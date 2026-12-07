@@ -8,45 +8,46 @@
 <style>
 :root{--rose:#e11d48;--gold:#c5a059;--dark:#0f0c0e;--bg:#fbf9f7;--card:#ffffff;--border:#ece8e4}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans',sans-serif}
-body{background:var(--bg);color:var(--dark);line-height:1.6;-webkit-font-smoothing:antialiased}
-h1,h2,h3,.serif{font-family:'Playfair Display',serif}
+body{background:var(--bg);color:var(--dark);line-height:1.6}
+h1,h2,h3{font-family:'Playfair Display',serif}
 .banner{background:var(--dark);color:#f3e8d2;text-align:center;padding:10px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid rgba(197,160,89,.3)}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 6%;background:rgba(251,249,247,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:12px}
-.logo{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;letter-spacing:5px;color:var(--dark)}
-nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.btn{background:transparent;border:1px solid #d6d0c9;padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;letter-spacing:0.8px;text-transform:uppercase;text-decoration:none;color:var(--dark);transition:.25s}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 6%;background:rgba(251,249,247,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:10px}
+.logo{font-family:'Playfair Display',serif;font-size:23px;font-weight:800;letter-spacing:4px;color:var(--dark);cursor:pointer}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:#fff;border:1px solid #d6d0c9;padding:8px 15px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;letter-spacing:.7px;text-transform:uppercase;text-decoration:none;color:var(--dark);transition:.2s}
 .btn:hover{border-color:var(--dark);background:#f3efe9}
-.btn-pink{background:var(--rose);color:#fff;border:none;box-shadow:0 4px 14px rgba(225,29,72,.25)}
-.btn-pink:hover{background:#be123c}
+.btn-pink{background:var(--rose);color:#fff;border:none}
 .btn-dark{background:var(--dark);color:#fff;border:none}
-.btn-dark:hover{background:#272024}
-.page{display:none;max-width:1200px;margin:0 auto;padding:35px 5%}
-.page.active{display:block;animation:fade .35s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.hero-bg{background:linear-gradient(rgba(15,12,14,.55),rgba(15,12,14,.82)),url('https://unsplash.com') center/cover;color:#fff;padding:80px 25px;border-radius:8px;text-align:center;margin-bottom:40px;box-shadow:0 20px 45px rgba(0,0,0,.15)}
-.hero-bg h1{font-size:42px;font-weight:600;letter-spacing:1px;margin:10px 0}
-.search-bar{display:flex;gap:8px;max-width:500px;margin:24px auto 0;background:rgba(255,255,255,.14);padding:6px;border-radius:6px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2)}
-.search-bar input{flex:1;padding:12px 14px;border-radius:4px;border:none;font-size:14px;outline:none;background:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px;margin-top:25px}
-.card{background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border);padding-bottom:22px;text-align:center;position:relative;transition:.3s}
-.card:hover{transform:translateY(-6px);box-shadow:0 16px 32px rgba(0,0,0,.07)}
-.card-img{overflow:hidden;height:330px}
-.card img{width:100%;height:100%;object-fit:cover;transition:.5s}
-.card:hover img{transform:scale(1.05)}
-.badge-live{position:absolute;top:14px;left:14px;background:var(--dark);color:var(--gold);border:1px solid var(--gold);font-size:10px;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:3px;z-index:2}
-.box{background:var(--card);padding:28px;border-radius:8px;border:1px solid var(--border);margin-bottom:24px}
-.inp{width:100%;padding:12px;margin-top:10px;border:1px solid #d6d0c9;border-radius:4px;font-size:14px;background:#fcfbf9}
-.row{display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid var(--border);border-radius:6px;margin-top:10px;flex-wrap:wrap;gap:10px;background:#fcfbf9}
-.tag{background:var(--dark);color:var(--gold);font-weight:700;padding:3px 9px;border-radius:3px;font-size:11px;letter-spacing:1px}
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:24px}
-.kpi{background:var(--dark);color:#fff;padding:20px;border-radius:6px;text-align:center;border-bottom:3px solid var(--gold)}
-.kpi strong{display:block;font-family:'Playfair Display',serif;font-size:26px;color:var(--gold);margin-top:4px}
+.btn-back{margin-bottom:18px;display:inline-block;background:#f3efe9;border-color:#d6d0c9}
+.page{display:none;max-width:1200px;margin:0 auto;padding:30px 5%}
+.page.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero-bg{background:linear-gradient(rgba(15,12,14,.55),rgba(15,12,14,.82)),url('https://unsplash.com') center/cover;color:#fff;padding:70px 25px;border-radius:8px;text-align:center;margin-bottom:35px}
+.hero-bg h1{font-size:38px;font-weight:600;margin:10px 0}
+.search-bar{display:flex;gap:8px;max-width:500px;margin:20px auto 0;background:rgba(255,255,255,.15);padding:6px;border-radius:6px}
+.search-bar input{flex:1;padding:12px;border-radius:4px;border:none;font-size:14px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px;margin-top:22px}
+.card{background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border);padding-bottom:20px;text-align:center;position:relative;transition:.3s}
+.card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(0,0,0,.07)}
+.card-img{overflow:hidden;height:310px;cursor:pointer}
+.card img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.card:hover img{transform:scale(1.04)}
+.badge-live{position:absolute;top:12px;left:12px;background:var(--dark);color:var(--gold);border:1px solid var(--gold);font-size:10px;font-weight:700;letter-spacing:1.2px;padding:4px 9px;border-radius:3px;z-index:2}
+.box{background:var(--card);padding:26px;border-radius:8px;border:1px solid var(--border);margin-bottom:22px}
+.inp{width:100%;padding:11px;margin-top:8px;border:1px solid #d6d0c9;border-radius:4px;font-size:14px;background:#fcfbf9}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px;border:1px solid var(--border);border-radius:6px;margin-top:10px;flex-wrap:wrap;gap:10px;background:#fcfbf9}
+.tag{background:var(--dark);color:var(--gold);font-weight:700;padding:3px 8px;border-radius:3px;font-size:11px}
+.prod-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:35px;align-items:start}
+.prod-detail img{width:100%;max-height:520px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--dark);color:#fff;padding:18px;border-radius:6px;text-align:center;border-bottom:3px solid var(--gold)}
+.kpi strong{display:block;font-family:'Playfair Display',serif;font-size:24px;color:var(--gold);margin-top:4px}
 </style>
 </head>
 <body>
 <div class="banner">✦ PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span> • ÉDITION LIMITÉE ✦</div>
 <header>
-  <div class="logo">MAISON ÉLÉGANCE</div>
+  <div class="logo" onclick="showPage('p-live')">MAISON ÉLÉGANCE</div>
   <nav>
     <button class="btn" onclick="showPage('p-live')">Live TikTok</button>
     <button class="btn" onclick="showPage('p-shop')">Collection</button>
@@ -71,14 +72,20 @@ nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 </div>
 
 <div id="p-shop" class="page">
-  <div class="hero-bg" style="padding:55px 20px;background-image:linear-gradient(rgba(15,12,14,.55),rgba(15,12,14,.8)),url('https://unsplash.com')">
+  <button class="btn btn-back" onclick="goBack()">← Retour</button>
+  <div class="hero-bg" style="padding:50px 20px;background-image:linear-gradient(rgba(15,12,14,.55),rgba(15,12,14,.8)),url('https://unsplash.com')">
     <h1>Collection Prêt-à-Porter</h1>
-    <p style="color:#e7e2dc;letter-spacing:1px">Savoir-faire parisien & pièces exclusives</p>
+    <p style="color:#e7e2dc;letter-spacing:1px">Cliquez sur une pièce pour voir sa fiche détaillée et choisir votre taille</p>
   </div>
   <div class="grid" id="shop-grid"></div>
 </div>
 
+<div id="p-detail" class="page">
+  <button class="btn btn-back" onclick="goBack()">← Retour</button>
+  <div class="box" id="prod-detail-box"></div>
+</div>
 <div id="p-cart" class="page">
+  <button class="btn btn-back" onclick="goBack()">← Retour</button>
   <div class="box" style="max-width:650px;margin:0 auto 25px">
     <h2 style="font-size:26px;margin-bottom:10px">Votre Sélection</h2>
     <div id="cart-items" style="margin:15px 0"></div>
@@ -97,6 +104,7 @@ nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 </div>
 
 <div id="p-client" class="page">
+  <button class="btn btn-back" onclick="goBack()">← Retour</button>
   <div class="box" id="cli-login" style="max-width:460px;margin:0 auto">
     <h2 style="font-size:26px;margin-bottom:8px">Espace Client</h2>
     <input type="text" id="u-psd" class="inp" placeholder="Pseudo TikTok (ex: @sarah) *">
@@ -112,7 +120,9 @@ nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
     <button class="btn btn-pink" style="margin-top:18px" onclick="user=null;save();render()">Se déconnecter</button>
   </div>
 </div>
+
 <div id="p-admin" class="page">
+  <button class="btn btn-back" onclick="goBack()">← Retour</button>
   <div class="box" id="adm-login" style="max-width:420px;margin:0 auto">
     <h2 style="font-size:26px;margin-bottom:8px">Back-Office Maison Élégance</h2>
     <input type="password" id="a-pwd" class="inp" placeholder="Mot de passe : admin123">
@@ -126,9 +136,11 @@ nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
       <div class="kpi"><span>Clientes Inscrites</span><strong id="k-cli">0</strong></div>
     </div>
     <div class="box" style="background:#fcfaf7;border:1px solid var(--gold)">
-      <h3 style="font-size:22px;margin-bottom:8px">Générateur de Code Live (Pseudo TikTok)</h3>
+      <h3 style="font-size:22px;margin-bottom:8px">Générateur de Code Live (Pseudo, Taille & Note)</h3>
       <input type="text" id="g-psd" class="inp" placeholder="Pseudo TikTok de la cliente (ex: @sarah)">
       <select id="g-prd" class="inp"></select>
+      <input type="text" id="g-size" class="inp" placeholder="Taille réservée (ex: S, M, L ou Unique)">
+      <input type="text" id="g-desc" class="inp" placeholder="Description / Note (ex: Robe longue coupe fluide)">
       <button class="btn btn-pink" style="width:100%;margin-top:12px;padding:13px" onclick="genCode()">Générer le Code Privé</button>
       <div id="g-res" style="display:none;background:var(--dark);color:#fff;padding:16px;border-radius:6px;margin-top:12px">
         <p style="color:var(--gold);font-weight:bold">Code généré : <span id="g-code"></span></p>
@@ -145,6 +157,8 @@ nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
       <input type="text" id="p-n" class="inp" placeholder="Nom de la pièce">
       <input type="number" id="p-p" class="inp" placeholder="Prix (€)">
       <input type="number" id="p-s" class="inp" placeholder="Stock">
+      <input type="text" id="p-sz" class="inp" placeholder="Tailles disponibles (ex: XS, S, M, L)" value="S, M, L">
+      <input type="text" id="p-d" class="inp" placeholder="Description complète du vêtement">
       <input type="text" id="p-i" class="inp" placeholder="Lien photo (https://...)">
       <label style="display:block;margin-top:10px;font-size:13px"><input type="checkbox" id="p-l"> Présenter en vedette dans le Live</label>
       <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:13px" onclick="addPrd()">Ajouter à la collection</button>
@@ -155,43 +169,86 @@ nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 <script>
 const PP="VotrePseudoPayPal",ST="https://stripe.com";
 const defP=[
-  {id:1,ref:"LIVE-101",n:"Robe Satinée Émeraude",p:45,s:8,l:true,i:"https://unsplash.com"},
-  {id:2,ref:"LIVE-102",n:"Ensemble Tailleur Rose Poudré",p:69,s:5,l:true,i:"https://unsplash.com"},
-  {id:3,ref:"LIVE-103",n:"Combi-pantalon Noire Couture",p:54,s:6,l:true,i:"https://unsplash.com"},
-  {id:4,ref:"WEB-104",n:"Jean Taille Haute Parisien",p:42,s:12,l:false,i:"https://unsplash.com"},
-  {id:5,ref:"WEB-105",n:"Blouse en Soie Ivoire",p:39,s:15,l:false,i:"https://unsplash.com"},
-  {id:6,ref:"WEB-106",n:"Veste Perfecto Cuir Végan",p:75,s:4,l:false,i:"https://unsplash.com"}
+  {id:1,ref:"LIVE-101",n:"Robe Satinée Émeraude",p:45,s:8,sz:["S","M","L"],d:"Robe longue fluide au tombé satiné soyeux, col drapé élégant et fente latérale discrète.",l:true,i:"https://unsplash.com"},
+  {id:2,ref:"LIVE-102",n:"Ensemble Tailleur Rose Poudré",p:69,s:5,sz:["XS","S","M","L"],d:"Veste structurée coupe cintrée accompagnée de son pantalon fluide taille haute.",l:true,i:"https://unsplash.com"},
+  {id:3,ref:"LIVE-103",n:"Combi-pantalon Noire Couture",p:54,s:6,sz:["S","M","L"],d:"Combinaison pantalon noire élégante, ceinture amovible à boucle dorée.",l:true,i:"https://unsplash.com"},
+  {id:4,ref:"WEB-104",n:"Jean Taille Haute Parisien",p:42,s:12,sz:["36","38","40","42"],d:"Denim brut coupe droite intemporelle, maintien parfait et finitions couture.",l:false,i:"https://unsplash.com"},
+  {id:5,ref:"WEB-105",n:"Blouse en Soie Ivoire",p:39,s:15,sz:["S","M","L"],d:"Blouse légère toucher soie, poignets boutonnés et coupe fluide raffinée.",l:false,i:"https://unsplash.com"},
+  {id:6,ref:"WEB-106",n:"Veste Perfecto Cuir Végan",p:75,s:4,sz:["XS","S","M","L"],d:"Blouson biker souple aux finitions métalliques argentées, doublure satinée.",l:false,i:"https://unsplash.com"}
 ];
-let sp=null;try{sp=JSON.parse(localStorage.getItem('v3_p'))}catch(e){}
-let prds=(sp&&sp.length)?sp:defP,res=JSON.parse(localStorage.getItem('v3_r')||'[]'),ords=JSON.parse(localStorage.getItem('v3_o')||'[]'),clis=JSON.parse(localStorage.getItem('v3_c')||'[]'),user=JSON.parse(localStorage.getItem('v3_u')||'null'),lDate=localStorage.getItem('v3_d')||"Ce soir à 20h30",cart=[];
-function save(){localStorage.setItem('v3_p',JSON.stringify(prds));localStorage.setItem('v3_r',JSON.stringify(res));localStorage.setItem('v3_o',JSON.stringify(ords));localStorage.setItem('v3_c',JSON.stringify(clis));localStorage.setItem('v3_u',JSON.stringify(user));localStorage.setItem('v3_d',lDate)}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');render()}
+let sp=null;try{sp=JSON.parse(localStorage.getItem('v4_p'))}catch(e){}
+let prds=(sp&&sp.length)?sp:defP,res=JSON.parse(localStorage.getItem('v4_r')||'[]'),ords=JSON.parse(localStorage.getItem('v4_o')||'[]'),clis=JSON.parse(localStorage.getItem('v4_c')||'[]'),user=JSON.parse(localStorage.getItem('v4_u')||'null'),lDate=localStorage.getItem('v4_d')||"Ce soir à 20h30",cart=[],hist=['p-live'];
+
+function save(){localStorage.setItem('v4_p',JSON.stringify(prds));localStorage.setItem('v4_r',JSON.stringify(res));localStorage.setItem('v4_o',JSON.stringify(ords));localStorage.setItem('v4_c',JSON.stringify(clis));localStorage.setItem('v4_u',JSON.stringify(user));localStorage.setItem('v4_d',lDate)}
+function showPage(id,fromBack){
+  const cur=document.querySelector('.page.active')?.id;
+  if(!fromBack&&cur&&cur!==id)hist.push(cur);
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);render();
+}
+function goBack(){const prev=hist.pop()||'p-live';showPage(prev,true)}
+
+function openProduct(id){
+  const p=prds.find(x=>x.id===id);if(!p)return;
+  const sizes=p.sz||["S","M","L"];
+  document.getElementById('prod-detail-box').innerHTML=`<div class="prod-detail">
+    <img src="${p.i}">
+    <div>
+      <span class="tag">#${p.ref}</span>
+      <h1 style="font-size:32px;margin:10px 0">${p.n}</h1>
+      <p style="font-size:24px;font-weight:700;color:var(--rose);margin-bottom:14px">${p.p.toFixed(2)} €</p>
+      <p style="color:#555;margin-bottom:18px;line-height:1.7">${p.d||"Pièce exclusive sélectionnée par Maison Élégance."}</p>
+      <p style="font-size:13px;margin-bottom:14px">Disponibilité : <strong>${p.s>0?p.s+' en stock':'Épuisé'}</strong></p>
+      <label style="font-size:13px;font-weight:700">Choisir votre taille :</label>
+      <select id="det-sz" class="inp" style="max-width:200px;display:block;margin-bottom:18px">${sizes.map(s=>`<option value="${s}">${s}</option>`).join('')}</select>
+      <button class="btn btn-dark" style="padding:14px 28px" onclick="addC(${p.id},document.getElementById('det-sz').value)" ${p.s<=0?'disabled':''}>${p.s>0?'Ajouter à ma sélection':'Épuisé'}</button>
+    </div>
+  </div>`;
+  showPage('p-detail');
+}
+
 function render(){
   document.getElementById('b-date').innerText=lDate;document.getElementById('c-cnt').innerText=cart.length;document.getElementById('nav-u').innerText=user?user.psd:"Mon Compte";
   if(user){document.getElementById('o-name').value=user.psd;document.getElementById('o-mail').value=user.mail;document.getElementById('o-addr').value=user.addr}
-  document.getElementById('live-list').innerHTML=prds.filter(x=>x.l).map(x=>`<div class="card"><span class="badge-live">#${x.ref}</span><div class="card-img"><img src="${x.i}"></div><h3 style="margin-top:14px;font-size:18px">${x.n}</h3><p style="color:#666;margin:6px 0 12px">${x.p.toFixed(2)} € • Stock : ${x.s}</p><button class="btn btn-pink" onclick="addC(${x.id})">Réserver cette pièce</button></div>`).join('');
-  document.getElementById('shop-grid').innerHTML=prds.map(x=>`<div class="card">${x.l?`<span class="badge-live">EN DIRECT</span>`:''}<div class="card-img"><img src="${x.i}"></div><h3 style="margin-top:14px;font-size:18px">${x.n}</h3><p style="color:#666;margin:6px 0 12px">${x.p.toFixed(2)} € • Stock : ${x.s}</p><button class="btn btn-dark" onclick="addC(${x.id})">Ajouter au panier</button></div>`).join('');
-  let tot=0;document.getElementById('cart-items').innerHTML=cart.length?cart.map((i,idx)=>{tot+=i.p;return`<div class="row"><span><strong>${i.n}</strong> — ${i.p.toFixed(2)} €</span><button class="btn" onclick="cart.splice(${idx},1);render()">✕</button></div>`}).join(''):"<p style='color:#777'>Votre sélection est vide.</p>";
+  document.getElementById('live-list').innerHTML=prds.filter(x=>x.l).map(x=>`<div class="card"><span class="badge-live">#${x.ref}</span><div class="card-img" onclick="openProduct(${x.id})"><img src="${x.i}"></div><h3 style="margin-top:14px;font-size:18px;cursor:pointer" onclick="openProduct(${x.id})">${x.n}</h3><p style="color:#666;margin:6px 0 12px">${x.p.toFixed(2)} € • Stock : ${x.s}</p><button class="btn" onclick="openProduct(${x.id})">Voir la pièce</button></div>`).join('');
+  document.getElementById('shop-grid').innerHTML=prds.map(x=>`<div class="card">${x.l?`<span class="badge-live">EN DIRECT</span>`:''}<div class="card-img" onclick="openProduct(${x.id})"><img src="${x.i}"></div><h3 style="margin-top:14px;font-size:18px;cursor:pointer" onclick="openProduct(${x.id})">${x.n}</h3><p style="color:#666;margin:6px 0 12px">${x.p.toFixed(2)} € • Stock : ${x.s}</p><button class="btn btn-dark" onclick="openProduct(${x.id})">Choisir la taille</button></div>`).join('');
+  let tot=0;document.getElementById('cart-items').innerHTML=cart.length?cart.map((i,idx)=>{tot+=i.p;return`<div class="row"><span><strong>${i.n}</strong> (Taille : ${i.selSz||'M'}) — ${i.p.toFixed(2)} €</span><button class="btn" onclick="cart.splice(${idx},1);render()">✕</button></div>`}).join(''):"<p style='color:#777'>Votre sélection est vide.</p>";
   document.getElementById('cart-tot').innerText=tot.toFixed(2);
   if(user){document.getElementById('cli-login').style.display='none';document.getElementById('cli-dash').style.display='block';document.getElementById('u-welc').innerText=`Bienvenue, ${user.psd}`;const mo=ords.filter(o=>o.m.toLowerCase()===user.mail.toLowerCase());document.getElementById('u-ords').innerHTML=mo.length?mo.map(o=>`<div class="row"><span><strong>${o.num}</strong> : ${o.it} (${o.tot.toFixed(2)} €) • <em>${o.st||'En attente'}</em></span><button class="btn btn-pink" onclick="showPay('${o.num}')">Régler</button></div>`).join(''):"<p style='color:#777'>Aucune commande enregistrée.</p>"}
   else{document.getElementById('cli-login').style.display='block';document.getElementById('cli-dash').style.display='none'}
 }
-function addC(id){const p=prds.find(x=>x.id===id);if(p&&p.s>0){cart.push(p);showPage('p-cart')}else alert("Pièce épuisée !")}
-function searchCode(){const c=document.getElementById('q-code').value.trim().toUpperCase().replace('#','');const o=ords.find(x=>x.num===c);if(o){showPage('p-cart');showPay(o.num);return}const r=res.find(x=>x.code===c);if(r){document.getElementById('o-name').value=r.psd;addC(r.pid);alert(`Réservation confirmée pour ${r.psd} : ${r.pn}`);return}const p=prds.find(x=>x.ref===c);if(p){addC(p.id);return}alert("Référence introuvable (ex: LIVE-101)")}
-function checkout(){const n=document.getElementById('o-name').value.trim(),m=document.getElementById('o-mail').value.trim(),a=document.getElementById('o-addr').value.trim();if(!cart.length||!n||!m||!a)return alert("Veuillez remplir votre panier et vos coordonnées (*)");const num="TIK-"+Math.floor(1000+Math.random()*9000),tot=cart.reduce((s,i)=>s+i.p,0);cart.forEach(c=>{const p=prds.find(x=>x.id===c.id);if(p&&p.s>0)p.s--});ords.unshift({num,n,m,a,tot,it:cart.map(i=>i.n).join(', '),st:"En attente"});cart=[];save();render();showPay(num)}
+
+function addC(id,selSz){const p=prds.find(x=>x.id===id);if(p&&p.s>0){cart.push({...p,selSz:selSz||(p.sz?p.sz[0]:'M')});showPage('p-cart')}else alert("Pièce épuisée !")}
+function searchCode(){
+  const c=document.getElementById('q-code').value.trim().toUpperCase().replace('#','');
+  const o=ords.find(x=>x.num===c);if(o){showPage('p-cart');showPay(o.num);return}
+  const r=res.find(x=>x.code===c);if(r){document.getElementById('o-name').value=r.psd;addC(r.pid,r.sz);alert(`Réservation confirmée pour ${r.psd} : ${r.pn} (Taille ${r.sz})${r.desc?' — '+r.desc:''}`);return}
+  const p=prds.find(x=>x.ref===c);if(p){openProduct(p.id);return}
+  alert("Référence introuvable (ex: LIVE-101)");
+}
+function checkout(){const n=document.getElementById('o-name').value.trim(),m=document.getElementById('o-mail').value.trim(),a=document.getElementById('o-addr').value.trim();if(!cart.length||!n||!m||!a)return alert("Veuillez remplir votre panier et vos coordonnées (*)");const num="TIK-"+Math.floor(1000+Math.random()*9000),tot=cart.reduce((s,i)=>s+i.p,0);cart.forEach(c=>{const p=prds.find(x=>x.id===c.id);if(p&&p.s>0)p.s--});ords.unshift({num,n,m,a,tot,it:cart.map(i=>`${i.n} [${i.selSz}]`).join(', '),st:"En attente"});cart=[];save();render();showPay(num)}
 function showPay(num){const o=ords.find(x=>x.num===num);if(!o)return;document.getElementById('pay-box').style.display='block';document.getElementById('pay-num').innerText=o.num;document.getElementById('pay-amt').innerText=o.tot.toFixed(2)+" €";document.getElementById('l-pp').href=`https://paypal.com{PP}/${o.tot.toFixed(2)}`;document.getElementById('l-st').href=ST}
 function authClient(){const psd=document.getElementById('u-psd').value.trim(),mail=document.getElementById('u-mail').value.trim().toLowerCase(),pwd=document.getElementById('u-pwd').value.trim(),addr=document.getElementById('u-addr').value.trim();if(!mail||!pwd)return alert("E-mail et mot de passe requis");let ex=clis.find(c=>c.mail===mail);if(ex){if(ex.pwd!==pwd)return alert("Mot de passe incorrect");user=ex}else{if(!psd||!addr)return alert("Pseudo TikTok et adresse requis");user={psd,mail,pwd,addr};clis.push(user)}save();render()}
 function loginAdmin(){if(document.getElementById('a-pwd').value.trim()==="admin123"){document.getElementById('adm-login').style.display='none';document.getElementById('adm-dash').style.display='block';renderAdmin()}else alert("Mot de passe : admin123")}
-function genCode(){const psd=document.getElementById('g-psd').value.trim(),pid=parseInt(document.getElementById('g-prd').value),p=prds.find(x=>x.id===pid);if(!psd||!p)return alert("Pseudo et pièce requis");const code=(psd.replace('@','').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,6)||"LIVE")+"-"+Math.floor(100+Math.random()*899);res.unshift({code,psd,pid:p.id,pn:p.n});save();document.getElementById('g-code').innerText=code;document.getElementById('g-msg').innerText=`✨ ${psd} votre pièce (${p.n} - ${p.p}€) est réservée ! Entrez le code ${code} sur notre boutique en bio pour finaliser.`;document.getElementById('g-res').style.display='block';renderAdmin()}
+function genCode(){
+  const psd=document.getElementById('g-psd').value.trim(),pid=parseInt(document.getElementById('g-prd').value),p=prds.find(x=>x.id===pid),sz=document.getElementById('g-size').value.trim()||"M",desc=document.getElementById('g-desc').value.trim();
+  if(!psd||!p)return alert("Pseudo et pièce requis");
+  const code=(psd.replace('@','').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,6)||"LIVE")+"-"+Math.floor(100+Math.random()*899);
+  res.unshift({code,psd,pid:p.id,pn:p.n,sz,desc});save();
+  document.getElementById('g-code').innerText=code;
+  document.getElementById('g-msg').innerText=`✨ ${psd} votre pièce (${p.n} • Taille ${sz}${desc?' • '+desc:''} - ${p.p}€) est réservée ! Entrez le code ${code} sur notre boutique en bio pour finaliser.`;
+  document.getElementById('g-res').style.display='block';renderAdmin();
+}
 function renderAdmin(){
   document.getElementById('a-date').value=lDate;document.getElementById('k-ca').innerText=ords.reduce((s,o)=>s+o.tot,0).toFixed(2)+" €";document.getElementById('k-ord').innerText=ords.length;document.getElementById('k-cod').innerText=res.length;document.getElementById('k-cli').innerText=clis.length;
   document.getElementById('g-prd').innerHTML=prds.map(p=>`<option value="${p.id}">#${p.ref} — ${p.n} (${p.p} €)</option>`).join('');
-  document.getElementById('a-codes').innerHTML=res.map((r,i)=>`<div class="row"><span><span class="tag">${r.code}</span> → <strong>${r.psd}</strong> (${r.pn})</span><button class="btn" onclick="res.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
+  document.getElementById('a-codes').innerHTML=res.map((r,i)=>`<div class="row"><span><span class="tag">${r.code}</span> → <strong>${r.psd}</strong> (${r.pn} • Taille ${r.sz}${r.desc?' • '+r.desc:''})</span><button class="btn" onclick="res.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
   document.getElementById('a-ords').innerHTML=ords.length?ords.map((o,i)=>`<div class="row"><div><strong>${o.num}</strong> — ${o.n} (${o.tot.toFixed(2)} €)<br><small>${o.it} • ${o.a} • <strong>${o.st||'En attente'}</strong></small></div><div><button class="btn btn-dark" onclick="ords[${i}].st='Expédiée';save();renderAdmin()">Expédier</button> <button class="btn" onclick="ords.splice(${i},1);save();renderAdmin()">✕</button></div></div>`).join(''):"<p style='color:#777'>Aucune commande.</p>";
   document.getElementById('a-clis').innerHTML=clis.length?clis.map(c=>`<div class="row"><span><strong>${c.psd}</strong> (${c.mail}) — ${c.addr}</span></div>`).join(''):"<p style='color:#777'>Aucune cliente inscrite.</p>";
   document.getElementById('a-prds').innerHTML=prds.map((p,i)=>`<div class="row"><span><strong>${p.n}</strong> (#${p.ref}) — ${p.p} € | Stock : <strong>${p.s}</strong></span><div><button class="btn" onclick="prds[${i}].s++;save();render();renderAdmin()">+1</button> <button class="btn" onclick="prds[${i}].s=Math.max(0,prds[${i}].s-1);save();render();renderAdmin()">-1</button> <button class="btn btn-pink" onclick="prds.splice(${i},1);save();render();renderAdmin()">Suppr</button></div></div>`).join('');
 }
-function addPrd(){const n=document.getElementById('p-n').value.trim(),p=parseFloat(document.getElementById('p-p').value),s=parseInt(document.getElementById('p-s').value),i=document.getElementById('p-i').value.trim()||"https://placeholder.com",l=document.getElementById('p-l').checked;if(!n||isNaN(p))return alert("Nom et prix requis");prds.push({id:Date.now(),ref:(l?"LIVE-":"WEB-")+Math.floor(100+Math.random()*900),n,p,s:s||1,l,i});save();render();renderAdmin()}
+function addPrd(){const n=document.getElementById('p-n').value.trim(),p=parseFloat(document.getElementById('p-p').value),s=parseInt(document.getElementById('p-s').value),sz=document.getElementById('p-sz').value.split(',').map(x=>x.trim()),d=document.getElementById('p-d').value.trim(),i=document.getElementById('p-i').value.trim()||"https://placeholder.com",l=document.getElementById('p-l').checked;if(!n||isNaN(p))return alert("Nom et prix requis");prds.push({id:Date.now(),ref:(l?"LIVE-":"WEB-")+Math.floor(100+Math.random()*900),n,p,s:s||1,sz,d,l,i});save();render();renderAdmin()}
 render();
 </script>
 </body>
