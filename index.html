@@ -8,10 +8,10 @@
 <style>
 :root{--rose:#e11d48;--gold:#c5a059;--dark:#0f0c0e;--bg:#fbf9f7;--card:#ffffff;--border:#ece8e4}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans',sans-serif}
-body{background:var(--bg);color:var(--dark);line-height:1.6}
+body{background-color:#fbf9f7;background-image:radial-gradient(circle at 15% 15%,rgba(225,29,72,.07) 0%,transparent 40%),radial-gradient(circle at 85% 80%,rgba(197,160,89,.12) 0%,transparent 45%),url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://w3.org d='M20 0L40 20L20 40L0 20Z' fill='none' stroke='%23c5a059' stroke-opacity='0.15' stroke-width='1'/%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23e11d48' fill-opacity='0.22'/%3E%3C/svg%3E");color:var(--dark);line-height:1.6}
 h1,h2,h3{font-family:'Playfair Display',serif}
 .banner{background:var(--dark);color:#f3e8d2;text-align:center;padding:10px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid rgba(197,160,89,.3)}
-header{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 5%;background:rgba(251,249,247,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:14px;text-align:center}
+header{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 5%;background:rgba(251,249,247,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:14px;text-align:center}
 .logo{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;letter-spacing:5px;color:var(--dark);cursor:pointer;margin:0 auto}
 nav{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto;width:100%}
 .btn{background:#fff;border:1px solid #d6d0c9;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;letter-spacing:.7px;text-transform:uppercase;text-decoration:none;color:var(--dark);transition:.2s}
@@ -30,7 +30,6 @@ nav{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wr
 .card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(0,0,0,.07)}
 .card-img{overflow:hidden;height:310px}
 .card img{width:100%;height:100%;object-fit:cover;transition:.4s}
-.card:hover img{transform:scale(1.04)}
 .badge-live{position:absolute;top:12px;left:12px;background:var(--dark);color:var(--gold);border:1px solid var(--gold);font-size:10px;font-weight:700;letter-spacing:1.2px;padding:4px 9px;border-radius:3px;z-index:2}
 .box{background:var(--card);padding:26px;border-radius:8px;border:1px solid var(--border);margin-bottom:22px}
 .inp{width:100%;padding:11px;margin-top:8px;border:1px solid #d6d0c9;border-radius:4px;font-size:14px;background:#fcfbf9}
@@ -129,7 +128,7 @@ nav{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wr
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="a-date" class="inp" style="margin:0;flex:1;color:#111"><button class="btn" style="background:var(--gold);color:#000;border:none;padding:11px 20px" onclick="lDate=document.getElementById('a-date').value;save();render();alert('✅ Date mise à jour !')">Enregistrer</button></div>
     </div>
     <div class="box" style="background:#fcfaf7;border:1px solid var(--gold)">
-      <h3 style="font-size:22px;margin-bottom:8px">Générateur de Code Live (Pseudo, Taille & Note)</h3>
+      <h3 style="font-size:22px;margin-bottom:8px">⚡ Générateur de Code Live (Pseudo, Taille & Note)</h3>
       <input type="text" id="g-psd" class="inp" placeholder="Pseudo TikTok de la cliente (ex: @sarah)">
       <select id="g-prd" class="inp"></select>
       <input type="text" id="g-size" class="inp" placeholder="Taille réservée (ex: S, M, L ou Unique)">
@@ -142,17 +141,17 @@ nav{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wr
       </div>
       <div id="a-codes"></div>
     </div>
-    <div class="box"><h3 style="font-size:22px;margin-bottom:8px">Commandes Clients</h3><div id="a-ords"></div></div>
-    <div class="box"><h3 style="font-size:22px;margin-bottom:8px">Base de Données Clientes</h3><div id="a-clis"></div></div>
-    <div class="box">
-      <h3 style="font-size:22px;margin-bottom:8px">Gestion des Articles & Live</h3>
-      <input type="text" id="p-n" class="inp" placeholder="Nom de la pièce">
-      <input type="number" id="p-p" class="inp" placeholder="Prix (€)">
+    <div class="box"><h3 style="font-size:22px;margin-bottom:8px">📦 Commandes Clients</h3><div id="a-ords"></div></div>
+    <div class="box"><h3 style="font-size:22px;margin-bottom:8px">👥 Base de Données Clientes</h3><div id="a-clis"></div></div>
+    <div class="box" style="border-top:3px solid var(--rose)">
+      <h3 style="font-size:22px;margin-bottom:8px">➕ Ajouter un Article (avec Photo & Live)</h3>
+      <input type="text" id="p-n" class="inp" placeholder="Nom de la pièce *">
+      <input type="number" id="p-p" class="inp" placeholder="Prix (€) *">
       <input type="number" id="p-s" class="inp" placeholder="Stock">
       <input type="text" id="p-sz" class="inp" placeholder="Tailles (ex: XS, S, M, L)" value="S, M, L">
       <input type="text" id="p-d" class="inp" placeholder="Description complète">
       <input type="text" id="p-i" class="inp" placeholder="Lien photo (https://...)">
-      <label style="display:block;margin-top:10px;font-size:13px"><input type="checkbox" id="p-l"> Présenter en direct dans le Live</label>
+      <label style="display:block;margin-top:10px;font-size:13px;font-weight:600"><input type="checkbox" id="p-l" checked> Présenter en direct dans le Live</label>
       <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:13px" onclick="addPrd()">Ajouter à la collection</button>
       <div id="edit-prd-box" style="display:none;background:#fff1f5;padding:16px;border-radius:8px;margin-top:14px;border:1px solid var(--rose)">
         <h4>✏️ Modifier l'article</h4><input type="hidden" id="e-id">
@@ -174,10 +173,10 @@ const defP=[
   {id:5,ref:"WEB-105",n:"Blouse en Soie Ivoire",p:39,s:15,sz:["S","M","L"],d:"Blouse légère toucher soie, poignets boutonnés et coupe fluide raffinée.",l:false,i:"https://unsplash.com"},
   {id:6,ref:"WEB-106",n:"Veste Perfecto Cuir Végan",p:75,s:4,sz:["XS","S","M","L"],d:"Blouson biker souple aux finitions métalliques argentées, doublure satinée.",l:false,i:"https://unsplash.com"}
 ];
-let sp=null;try{sp=JSON.parse(localStorage.getItem('v5_p'))}catch(e){}
-let prds=(sp&&sp.length)?sp:defP,res=JSON.parse(localStorage.getItem('v5_r')||'[]'),ords=JSON.parse(localStorage.getItem('v5_o')||'[]'),clis=JSON.parse(localStorage.getItem('v5_c')||'[]'),user=JSON.parse(localStorage.getItem('v5_u')||'null'),lDate=localStorage.getItem('v5_d')||"Ce soir à 20h30",cart=[],hist=['p-live'];
+let sp=null;try{sp=JSON.parse(localStorage.getItem('v6_p'))}catch(e){}
+let prds=(sp&&sp.length)?sp:defP,res=JSON.parse(localStorage.getItem('v6_r')||'[]'),ords=JSON.parse(localStorage.getItem('v6_o')||'[]'),clis=JSON.parse(localStorage.getItem('v6_c')||'[]'),user=JSON.parse(localStorage.getItem('v6_u')||'null'),lDate=localStorage.getItem('v6_d')||"Ce soir à 20h30",cart=[],hist=['p-live'];
 
-function save(){localStorage.setItem('v5_p',JSON.stringify(prds));localStorage.setItem('v5_r',JSON.stringify(res));localStorage.setItem('v5_o',JSON.stringify(ords));localStorage.setItem('v5_c',JSON.stringify(clis));localStorage.setItem('v5_u',JSON.stringify(user));localStorage.setItem('v5_d',lDate)}
+function save(){localStorage.setItem('v6_p',JSON.stringify(prds));localStorage.setItem('v6_r',JSON.stringify(res));localStorage.setItem('v6_o',JSON.stringify(ords));localStorage.setItem('v6_c',JSON.stringify(clis));localStorage.setItem('v6_u',JSON.stringify(user));localStorage.setItem('v6_d',lDate)}
 function showPage(id,fromBack){const cur=document.querySelector('.page.active')?.id;if(!fromBack&&cur&&cur!==id)hist.push(cur);document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);render()}
 function goBack(){const prev=hist.pop()||'p-live';showPage(prev,true)}
 
