@@ -151,5 +151,38 @@ function renderAdmin() {
         <div class="admin-card">
             <div><strong>${p.name}</strong> (#${p.liveRef}) - ${p.price.toFixed(2)} €<br><small>Stock : <strong>${p.stock}</strong> | Live : ${p.isLive ? 'Oui 🔴' : 'Non'}</small></div>
             <div>
-                <button onclick="updateStock(${idx}, 1)" style="padding:4px 8px;">+1</button>
+                               <button onclick="updateStock(${idx}, 1)" style="padding:4px 8px;">+1</button>
+                <button onclick="updateStock(${idx}, -1)" style="padding:4px 8px;">-1</button>
+                <button onclick="deleteProduct(${idx})" class="btn-danger">Supprimer</button>
+            </div>
+        </div>`).join('');
+}
+
+function markOrderShipped(idx) { orders[idx].status = "Expédiée 🚚"; saveData(); renderAdmin(); }
+function deleteOrder(idx) { orders.splice(idx, 1); saveData(); renderAdmin(); }
+
+function addNewProduct() {
+    const name = document.getElementById('prod-name').value.trim();
+    const price = parseFloat(document.getElementById('prod-price').value);
+    const stock = parseInt(document.getElementById('prod-stock').value);
+    const sizesStr = document.getElementById('prod-sizes').value.trim();
+    const image = document.getElementById('prod-img').value.trim() || "https://placeholder.com";
+    const isLive = document.getElementById('prod-is-live').checked;
+
+    if (!name || isNaN(price) || isNaN(stock)) return alert("Remplissez nom, prix et stock.");
+    const sizes = sizesStr ? sizesStr.split(',').map(s => s.trim()) : ["Unique"];
+    const liveRef = (isLive ? "LIVE-" : "WEB-") + Math.floor(100 + Math.random() * 900);
+    products.push({ id: Date.now(), liveRef, name, price, stock, sizes, isLive, image });
+    saveData(); renderStore(); renderAdmin();
+}
+
+function updateStock(idx, change) { products[idx].stock = Math.max(0, products[idx].stock + change); saveData(); renderStore(); renderAdmin(); }
+function deleteProduct(idx) { products.splice(idx, 1); saveData(); renderStore(); renderAdmin(); }
+function updateLiveDate() {
+    const newDate = document.getElementById('admin-live-date').value.trim();
+    if (newDate) { liveDate = newDate; saveData(); renderStore(); alert("Date mise à jour !"); }
+}
+
+renderStore();
+
                 <button onclick="updateStock(${idx}, -1)" style="padding:4px 8px;">-1</button>
