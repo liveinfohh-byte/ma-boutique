@@ -17,8 +17,8 @@
         <nav>
             <a href="#live">🔴 Live</a>
             <a href="#boutique">👗 Boutique</a>
-            <a href="https://tiktok.com" target="_blank" style="background:#fe2c55; color:#fff; padding:6px 12px; border-radius:6px;">📲 Rejoindre le Live</a>
-            <button class="btn-admin-open" onclick="openAdminLogin()">⚙️ Admin</button>
+            <a href="https://tiktok.com" target="_blank" class="btn-tiktok-nav">📲 Rejoindre le Live</a>
+            <button class="btn-admin-open" onclick="openAdminModal()">⚙️ Admin</button>
         </nav>
         <button id="cart-btn" onclick="toggleCart()">Panier (<span id="cart-count">0</span>)</button>
     </header>
@@ -27,16 +27,14 @@
         <h1>Shopping en Live TikTok</h1>
         <p>Entrez le code annoncé en direct pour ajouter l'article au panier :</p>
         
-        <div style="margin: 20px auto; max-width: 450px; display: flex; gap: 10px;">
-            <input type="text" id="quick-live-code" placeholder="Ex: LIVE-101" class="input-field" style="margin:0;">
-            <button onclick="addByLiveCode()" style="background:#25f4ee; color:#000; border:none; padding:10px 20px; border-radius:6px; font-weight:bold; cursor:pointer;">Ajouter</button>
+        <div class="quick-code-box">
+            <input type="text" id="quick-live-code" placeholder="Ex: LIVE-101">
+            <button onclick="addByLiveCode()">Ajouter</button>
         </div>
 
-        <div class="live-container">
-            <div class="live-products">
-                <h2>🔥 Articles du Live en cours</h2>
-                <div id="live-products-list"></div>
-            </div>
+        <div class="live-products">
+            <h2>🔥 Articles du Live en cours</h2>
+            <div id="live-products-list"></div>
         </div>
     </section>
 
@@ -45,6 +43,7 @@
         <div class="products-grid" id="products-grid"></div>
     </section>
 
+    <!-- Panier -->
     <div id="cart-sidebar" class="cart-sidebar">
         <div class="cart-header">
             <h3>Votre Panier</h3>
@@ -60,11 +59,40 @@
         </div>
     </div>
 
+    <!-- Fenêtre Paiement -->
+    <div id="pay-modal" class="modal">
+        <div class="modal-content" style="max-width:450px; text-align:center;">
+            <div class="modal-header">
+                <h3>✅ Commande enregistrée</h3>
+                <button onclick="document.getElementById('pay-modal').style.display='none'" class="close-btn">✕</button>
+            </div>
+            <p style="margin-top:15px;">Votre numéro de suivi Live :</p>
+            <div id="pay-order-num" class="order-badge-num">TIK-0000</div>
+            <p>Montant à régler : <strong id="pay-order-total">0.00 €</strong></p>
+            <a id="paypal-link" href="#" target="_blank" class="btn-paypal">💳 Payer avec PayPal</a>
+        </div>
+    </div>
+
+    <!-- Fenêtre Connexion Admin -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content" style="max-width:400px;">
+            <div class="modal-header">
+                <h3>🔐 Connexion Admin</h3>
+                <button onclick="document.getElementById('login-modal').style.display='none'" class="close-btn">✕</button>
+            </div>
+            <div style="margin-top:15px; display:flex; flex-direction:column; gap:10px;">
+                <input type="password" id="admin-pwd-input" placeholder="Mot de passe (admin123)" class="input-field">
+                <button onclick="verifyAdminLogin()" class="btn-save">Se connecter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau de bord Admin -->
     <div id="admin-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>⚙️ Tableau de Bord Admin</h2>
-                <button onclick="closeAdmin()" class="close-btn">✕</button>
+                <button onclick="document.getElementById('admin-modal').style.display='none'" class="close-btn">✕</button>
             </div>
             <div class="admin-tabs">
                 <button class="tab-btn active" onclick="switchTab(event, 'tab-orders')">📦 Commandes (<span id="order-badge">0</span>)</button>
@@ -72,7 +100,7 @@
                 <button class="tab-btn" onclick="switchTab(event, 'tab-live')">🔴 Date Live</button>
             </div>
             <div id="tab-orders" class="tab-content active">
-                <p id="ai-summary" style="margin-bottom:15px;"></p>
+                <p id="ai-summary" style="margin-bottom:15px; background:#f0f4ff; padding:10px; border-radius:6px;"></p>
                 <div id="admin-orders-list"></div>
             </div>
             <div id="tab-products" class="tab-content">
@@ -97,7 +125,7 @@
     </div>
 
     <footer>
-        <p>© 2026 ÉLÉGANCE PARIS - Mentions Légales & CGV : Vente de prêt-à-porter féminin, droit de rétractation 14 jours.</p>
+        <p>© 2026 ÉLÉGANCE PARIS — Mentions Légales & CGV : Prêt-à-porter féminin, droit de rétractation légal de 14 jours.</p>
     </footer>
 
     <script src="script.js"></script>
