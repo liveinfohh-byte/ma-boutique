@@ -26,50 +26,31 @@ function saveData() {
 
 function renderStore() {
     document.getElementById('banner-date-text').innerText = liveDate;
-
-    const liveContainer = document.getElementById('live-products-list');
-    liveContainer.innerHTML = products.filter(p => p.isLive).map(p => `
+    document.getElementById('live-products-list').innerHTML = products.filter(p => p.isLive).map(p => `
         <div class="live-item">
+            <div><span class="live-tag">#${p.liveRef}</span><strong>${p.name}</strong><br><small>${p.price.toFixed(2)} € • Stock : ${p.stock}</small></div>
             <div>
-                <span class="live-tag">#${p.liveRef}</span>
-                <strong>${p.name}</strong><br>
-                <small>${p.price.toFixed(2)} € • Stock : ${p.stock}</small>
+                <select id="live-size-${p.id}" class="size-select">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}</select>
+                <button onclick="addToCart(${p.id}, 'live-size-${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>${p.stock > 0 ? 'Ajouter' : 'Épuisé'}</button>
             </div>
-            <div>
-                <select id="live-size-${p.id}" class="size-select">
-                    ${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
-                </select>
-                <button onclick="addToCart(${p.id}, 'live-size-${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
-                    ${p.stock > 0 ? 'Ajouter' : 'Épuisé'}
-                </button>
-            </div>
-        </div>
-    `).join('');
+        </div>`).join('');
 
-    const grid = document.getElementById('products-grid');
-    grid.innerHTML = products.map(p => `
+    document.getElementById('products-grid').innerHTML = products.map(p => `
         <div class="product-card">
             <img src="${p.image}" alt="${p.name}">
             <h3>${p.name}</h3>
             <p style="font-weight:bold; color:#555; margin-bottom:5px;">${p.price.toFixed(2)} €</p>
-            <span class="stock-info ${p.stock === 0 ? 'stock-out' : ''}">
-                ${p.stock > 0 ? `En stock (${p.stock})` : 'Rupture de stock'}
-            </span>
+            <span class="stock-info ${p.stock === 0 ? 'stock-out' : ''}">${p.stock > 0 ? `En stock (${p.stock})` : 'Rupture de stock'}</span>
             <div>
-                <select id="cat-size-${p.id}" class="size-select">
-                    ${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
-                </select>
-                <button onclick="addToCart(${p.id}, 'cat-size-${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
-                    ${p.stock > 0 ? 'Ajouter' : 'Épuisé'}
-                </button>
+                <select id="cat-size-${p.id}" class="size-select">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}</select>
+                <button onclick="addToCart(${p.id}, 'cat-size-${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>${p.stock > 0 ? 'Ajouter' : 'Épuisé'}</button>
             </div>
-        </div>
-    `).join('');
+        </div>`).join('');
 }
 
 function addByLiveCode() {
-    const codeInput = document.getElementById('quick-live-code').value.trim().toUpperCase();
-    const product = products.find(p => p.liveRef.toUpperCase() === codeInput || ("#" + p.liveRef.toUpperCase()) === codeInput);
+    const code = document.getElementById('quick-live-code').value.trim().toUpperCase().replace('#', '');
+    const product = products.find(p => p.liveRef.toUpperCase() === code);
     if (!product) return alert("Code Live introuvable (ex: LIVE-101).");
     if (product.stock <= 0) return alert("Article épuisé !");
     cart.push({ ...product, selectedSize: product.sizes[0] || "Unique" });
@@ -81,43 +62,28 @@ function addByLiveCode() {
 function addToCart(productId, selectId) {
     const product = products.find(p => p.id === productId);
     const selectedSize = document.getElementById(selectId).value;
-    const inCartCount = cart.filter(item => item.id === productId).length;
-    if (product && inCartCount < product.stock) {
+    if (product && cart.filter(i => i.id === productId).length < product.stock) {
         cart.push({ ...product, selectedSize });
         updateCartUI();
         document.getElementById('cart-sidebar').classList.add('open');
-    } else {
-        alert("Stock maximum atteint !");
-    }
+    } else alert("Stock maximum atteint !");
 }
 
-function removeFromCart(index) {
-    cart.splice(index, 1);
-    updateCartUI();
-}
+function removeFromCart(idx) { cart.splice(idx, 1); updateCartUI(); }
 
 function updateCartUI() {
     document.getElementById('cart-count').innerText = cart.length;
     const cartItems = document.getElementById('cart-items');
-    if (cart.length === 0) {
-        cartItems.innerHTML = "<p>Votre panier est vide.</p>";
-        document.getElementById('cart-total').innerText = "0.00 €";
-        return;
-    }
+    if (cart.length === 0) { cartItems.innerHTML = "<p>Votre panier est vide.</p>"; document.getElementById('cart-total').innerText = "0.00 €"; return; }
     let total = 0;
     cartItems.innerHTML = cart.map((item, idx) => {
         total += item.price;
-        return `<div class="cart-item">
-            <div><strong>${item.name}</strong> (${item.selectedSize})<br><small>#${item.liveRef} — ${item.price.toFixed(2)} €</small></div>
-            <button onclick="removeFromCart(${idx})" style="color:red; border:none; background:none; cursor:pointer;">✕</button>
-        </div>`;
+        return `<div class="cart-item"><div><strong>${item.name}</strong> (${item.selectedSize})<br><small>#${item.liveRef} — ${item.price.toFixed(2)} €</small></div><button onclick="removeFromCart(${idx})" style="color:red; border:none; background:none; cursor:pointer;">✕</button></div>`;
     }).join('');
     document.getElementById('cart-total').innerText = total.toFixed(2) + " €";
 }
 
-function toggleCart() {
-    document.getElementById('cart-sidebar').classList.toggle('open');
-}
+function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('open'); }
 
 function checkout() {
     const clientName = document.getElementById('client-name').value.trim();
@@ -130,47 +96,33 @@ function checkout() {
     const total = cart.reduce((sum, item) => sum + item.price, 0);
     const itemsSummary = cart.map(i => `${i.name} [${i.selectedSize}] (#${i.liveRef})`).join(' | ');
 
-    cart.forEach(cartItem => {
-        const prod = products.find(p => p.id === cartItem.id);
-        if (prod && prod.stock > 0) prod.stock -= 1;
-    });
-
+    cart.forEach(c => { const p = products.find(x => x.id === c.id); if (p && p.stock > 0) p.stock -= 1; });
     orders.unshift({ orderNumber, clientName, clientEmail, clientAddress, items: [itemsSummary], total, status: "En attente" });
     saveData();
 
     if (BOUTIQUE_EMAIL !== "VOTRE_EMAIL@GMAIL.COM") {
         fetch(`https://formsubmit.co{BOUTIQUE_EMAIL}`, {
-            method: "POST",
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            method: "POST", headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify({ _subject: `Commande ${orderNumber}`, Client: clientName, Total: total + " €", Articles: itemsSummary })
         }).catch(() => {});
     }
 
-    renderStore();
-    cart = [];
-    updateCartUI();
-    toggleCart();
-
+    renderStore(); cart = []; updateCartUI(); toggleCart();
     document.getElementById('pay-order-num').innerText = orderNumber;
     document.getElementById('pay-order-total').innerText = total.toFixed(2) + " €";
     document.getElementById('paypal-link').href = `https://paypal.com{PAYPAL_ME_USER}/${total.toFixed(2)}`;
     document.getElementById('pay-modal').style.display = 'flex';
 }
 
-function openAdminModal() {
-    document.getElementById('login-modal').style.display = 'flex';
-}
+function openAdminModal() { document.getElementById('login-modal').style.display = 'flex'; }
 
 function verifyAdminLogin() {
-    const pwd = document.getElementById('admin-pwd-input').value;
-    if (pwd === ADMIN_PASSWORD) {
+    if (document.getElementById('admin-pwd-input').value === ADMIN_PASSWORD) {
         document.getElementById('login-modal').style.display = 'none';
         document.getElementById('admin-pwd-input').value = '';
         document.getElementById('admin-modal').style.display = 'flex';
         renderAdmin();
-    } else {
-        alert("Mot de passe incorrect !");
-    }
+    } else alert("Mot de passe incorrect !");
 }
 
 function switchTab(event, tabId) {
@@ -183,11 +135,21 @@ function switchTab(event, tabId) {
 function renderAdmin() {
     document.getElementById('order-badge').innerText = orders.length;
     document.getElementById('admin-live-date').value = liveDate;
-    const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
-    document.getElementById('ai-summary').innerHTML = `🤖 CA Total : <strong>${totalRevenue.toFixed(2)} €</strong> • Commandes : <strong>${orders.length}</strong>`;
+    const rev = orders.reduce((s, o) => s + o.total, 0);
+    document.getElementById('ai-summary').innerHTML = `🤖 CA Total : <strong>${rev.toFixed(2)} €</strong> • Commandes : <strong>${orders.length}</strong>`;
 
     document.getElementById('admin-orders-list').innerHTML = orders.length === 0 ? "<p>Aucune commande.</p>" : orders.map((o, idx) => `
         <div class="admin-card">
             <div><strong>${o.orderNumber}</strong> - ${o.clientName} (${o.total.toFixed(2)} €)<br><small>${o.items.join(', ')}</small><br><small>Statut : <strong>${o.status}</strong></small></div>
             <div>
-                <button onclick="markOrderShipped(${idx})" style="background:#28a745; color:#fff; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">Expédier</button>
+                <button onclick="markOrderShipped(${idx})" style="background:#28a745; color:#fff; border:none; padding:6px 10px; border-radius:4px;">Expédier</button>
+                <button onclick="deleteOrder(${idx})" class="btn-danger">✕</button>
+            </div>
+        </div>`).join('');
+
+    document.getElementById('admin-products-list').innerHTML = products.map((p, idx) => `
+        <div class="admin-card">
+            <div><strong>${p.name}</strong> (#${p.liveRef}) - ${p.price.toFixed(2)} €<br><small>Stock : <strong>${p.stock}</strong> | Live : ${p.isLive ? 'Oui 🔴' : 'Non'}</small></div>
+            <div>
+                <button onclick="updateStock(${idx}, 1)" style="padding:4px 8px;">+1</button>
+                <button onclick="updateStock(${idx}, -1)" style="padding:4px 8px;">-1</button>
