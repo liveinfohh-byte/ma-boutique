@@ -128,7 +128,8 @@
       </div>
 
       <div id="t-prods" class="adm-pane box">
-        <h3>➕ Ajouter un Produit</h3>
+        <h3 id="prod-form-title">➕ Ajouter / Modifier un Produit</h3>
+        <input type="hidden" id="np-edit-mode" value="">
         <input type="text" id="np-id" class="inp" placeholder="Référence (ex: LIVE-103)">
         <input type="text" id="np-name" class="inp" placeholder="Nom de l'article *">
         <input type="number" id="np-price" class="inp" placeholder="Prix (€) *">
@@ -136,7 +137,8 @@
         <input type="text" id="np-sizes" class="inp" placeholder="Tailles (ex: S,M,L)">
         <input type="number" id="np-stock" class="inp" placeholder="Stock disponible (ex: 10)">
         <label style="display:block;margin-top:10px;font-size:14px"><input type="checkbox" id="np-live"> Afficher en vedette dans le Live TikTok</label>
-        <button class="btn btn-dark" style="margin-top:12px" onclick="addProduct()">Ajouter le produit</button>
+        <button class="btn btn-dark" style="margin-top:12px" id="btn-save-prod" onclick="saveProduct()">Enregistrer le produit</button>
+        <button class="btn" style="margin-top:12px;display:none" id="btn-cancel-edit" onclick="cancelEdit()">Annuler</button>
         <div id="a-prods" style="margin-top:20px"></div>
       </div>
 
@@ -144,6 +146,13 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <h3>📦 Commandes Clients</h3>
           <button class="btn" onclick="exportCSV()">Exporter en CSV (Excel)</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" onclick="renderAdmin('ALL')">Toutes</button>
+          <button class="btn" onclick="renderAdmin('En attente')">⏳ En attente</button>
+          <button class="btn" onclick="renderAdmin('Payée')">💳 Payées</button>
+          <button class="btn" onclick="renderAdmin('En préparation')">📦 En préparation</button>
+          <button class="btn" onclick="renderAdmin('Expédiée')">🚚 Expédiées</button>
         </div>
         <div id="a-orders" style="margin-top:12px"></div>
       </div>
