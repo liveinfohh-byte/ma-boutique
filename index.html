@@ -1,3 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÉLÉGANCE PARIS — Boutique & Live TikTok</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#faf8f9;color:#111}
+.banner{background:#fe2c55;color:#fff;text-align:center;padding:9px;font-weight:700;font-size:13px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 5%;background:#fff;border-bottom:1px solid #eee;flex-wrap:wrap;gap:10px}
+.logo{font-size:20px;font-weight:900;letter-spacing:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:#f3f4f6;border:1px solid #ddd;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;font-size:13px;text-decoration:none;color:#111}
+.btn-pink{background:#fe2c55;color:#fff;border:none}
+.btn-dark{background:#111;color:#fff;border:none}
+.page{display:none;padding:30px 5%;max-width:1100px;margin:0 auto}
+.page.active{display:block}
+.hero{background:#181015;color:#fff;padding:35px;border-radius:16px;text-align:center;margin-bottom:25px}
+.search-bar{display:flex;gap:8px;max-width:450px;margin:15px auto 0}
+.search-bar input{flex:1;padding:11px;border-radius:8px;border:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:20px}
+.card{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #eee;padding-bottom:15px;text-align:center}
+.card img{width:100%;height:240px;object-fit:cover}
+.box{background:#fff;padding:22px;border-radius:14px;border:1px solid #eee;margin-bottom:20px}
+.inp{width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;border-radius:8px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:8px;margin-top:8px;flex-wrap:wrap;gap:10px}
+.tag{background:#25f4ee;color:#000;font-weight:800;padding:2px 7px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="banner">🔴 PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span></div>
+
+<header>
+  <div class="logo">ÉLÉGANCE</div>
+  <nav>
+    <button class="btn" onclick="showPage('p-live')">🔴 Live</button>
+    <button class="btn" onclick="showPage('p-shop')">👗 Boutique</button>
+    <a href="https://tiktok.com" target="_blank" class="btn btn-pink">📲 Rejoindre le Live</a>
+    <button class="btn" onclick="showPage('p-client')" id="nav-u">👤 Mon Compte</button>
+    <button class="btn" onclick="showPage('p-admin')">⚙️ Admin</button>
+    <button class="btn btn-dark" onclick="showPage('p-cart')">🛒 Panier (<span id="c-cnt">0</span>)</button>
+  </nav>
+</header>
+
+<div id="p-live" class="page active">
+  <div class="hero">
+    <h1>Shopping en Live TikTok</h1>
+    <p style="color:#ccc;margin-top:6px">Entrez votre code privé réservé, un code article (LIVE-101) ou votre numéro de commande :</p>
+    <div class="search-bar">
+      <input type="text" id="q-code" placeholder="Ex: LIVE-101, SARAH-482 ou TIK-1234">
+      <button class="btn btn-pink" onclick="searchCode()">Valider</button>
+    </div>
+  </div>
+  <h2>🔥 Articles présentés en direct</h2>
+  <div id="live-list"></div>
+</div>
+
+<div id="p-shop" class="page">
+  <h2>👗 Nouvelle Collection Prêt-à-Porter</h2>
+  <div class="grid" id="shop-grid"></div>
+</div>
+
+<div id="p-cart" class="page">
+  <div class="box">
+    <h2>🛒 Votre Panier & Règlement</h2>
+    <div id="cart-items" style="margin:15px 0"></div>
+    <h3>Total : <span id="cart-tot">0.00</span> €</h3>
+    <input type="text" id="o-name" class="inp" placeholder="Votre Nom & Pseudo TikTok *">
+    <input type="email" id="o-mail" class="inp" placeholder="Votre E-mail *">
+    <input type="text" id="o-addr" class="inp" placeholder="Adresse complète de livraison *">
+    <button class="btn btn-pink" style="width:100%;margin-top:12px;padding:12px" onclick="checkout()">Valider ma commande</button>
+  </div>
+  <div id="pay-box" class="box" style="display:none;text-align:center;border:2px solid #fe2c55">
+    <h3>✅ Commande enregistrée : <span id="pay-num" style="color:#fe2c55"></span></h3>
+    <p style="margin:10px 0">Montant à régler : <strong id="pay-amt"></strong></p>
+    <a id="l-pp" href="#" target="_blank" class="btn" style="background:#0070ba;color:#fff;display:inline-block;margin:5px">💳 Payer avec PayPal</a>
+    <a id="l-st" href="#" target="_blank" class="btn" style="background:#635bff;color:#fff;display:inline-block;margin:5px">💳 Payer par Carte Bancaire</a>
+  </div>
+</div>
+
+<div id="p-client" class="page">
+  <div class="box" id="cli-login">
+    <h2>👤 Connexion / Inscription Client</h2>
+    <input type="text" id="u-psd" class="inp" placeholder="Pseudo TikTok (ex: @sarah) *">
+    <input type="email" id="u-mail" class="inp" placeholder="E-mail *">
+    <input type="password" id="u-pwd" class="inp" placeholder="Mot de passe *">
+    <input type="text" id="u-addr" class="inp" placeholder="Adresse de livraison *">
+    <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:12px" onclick="authClient()">Accéder à mon compte</button>
+  </div>
+  <div class="box" id="cli-dash" style="display:none">
+    <h2 id="u-welc"></h2>
+    <h3 style="margin-top:15px">📦 Mes Commandes :</h3>
+    <div id="u-ords"></div>
+    <button class="btn btn-pink" style="margin-top:15px" onclick="user=null;save();render()">Se déconnecter</button>
+  </div>
+</div>
+<div id="p-admin" class="page">
+  <div class="box" id="adm-login">
+    <h2>🔐 Connexion Administrateur</h2>
+    <input type="password" id="a-pwd" class="inp" placeholder="Mot de passe : admin123">
+    <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:12px" onclick="loginAdmin()">Entrer dans l'Admin</button>
+  </div>
+  <div id="adm-dash" style="display:none">
+    <div class="box" style="background:#fff1f5">
+      <h3>⚡ Générer un Code Live avec Pseudo TikTok</h3>
+      <input type="text" id="g-psd" class="inp" placeholder="Pseudo TikTok de la cliente (ex: @sarah)">
+      <select id="g-prd" class="inp"></select>
+      <button class="btn btn-pink" style="width:100%;margin-top:10px;padding:11px" onclick="genCode()">Générer le Code Privé</button>
+      <div id="g-res" style="display:none;background:#111;color:#fff;padding:12px;border-radius:8px;margin-top:10px">
+        <p style="color:#25f4ee;font-weight:bold">Code : <span id="g-code"></span></p>
+        <p id="g-msg" style="font-size:13px;margin:6px 0"></p>
+        <button class="btn" style="background:#25f4ee" onclick="navigator.clipboard.writeText(document.getElementById('g-msg').innerText);alert('Copié !')">📋 Copier pour TikTok</button>
+      </div>
+      <div id="a-codes"></div>
+    </div>
+    <div class="box">
+      <h3>📦 Commandes & Base Clients (<span id="a-stat"></span>)</h3>
+      <div id="a-ords"></div>
+      <h4 style="margin-top:15px">👥 Comptes Clients :</h4>
+      <div id="a-clis"></div>
+    </div>
+    <div class="box">
+      <h3>👗 Ajouter un vêtement & Date du Live</h3>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><input type="text" id="a-date" class="inp" style="margin:0"><button class="btn btn-dark" onclick="lDate=document.getElementById('a-date').value;save();render();alert('Date OK')">OK</button></div>
+      <input type="text" id="p-n" class="inp" placeholder="Nom du vêtement">
+      <input type="number" id="p-p" class="inp" placeholder="Prix (€)">
+      <input type="number" id="p-s" class="inp" placeholder="Stock">
+      <input type="text" id="p-i" class="inp" placeholder="Lien photo (https://...)">
+      <label style="display:block;margin-top:8px"><input type="checkbox" id="p-l"> Afficher dans le Live</label>
+      <button class="btn btn-dark" style="width:100%;margin-top:10px" onclick="addPrd()">Ajouter au catalogue</button>
+      <div id="a-prds"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 const PP="VotrePseudoPayPal",ST="https://stripe.com";
 const defP=[
@@ -95,17 +232,3 @@ function renderAdmin(){
   document.getElementById('a-codes').innerHTML=res.map((r,i)=>`<div class="row"><span><strong>${r.code}</strong> → ${r.psd} (${r.pn})</span><button class="btn" onclick="res.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
   document.getElementById('a-stat').innerText=`${ords.length} commande(s) • CA : ${ords.reduce((s,o)=>s+o.tot,0).toFixed(2)} €`;
   document.getElementById('a-ords').innerHTML=ords.map((o,i)=>`<div class="row"><span><strong>${o.num}</strong> - ${o.n} (${o.tot}€) : ${o.it} [${o.a}]</span><button class="btn" onclick="ords.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
-  document.getElementById('a-clis').innerHTML=clis.map(c=>`<div class="row"><span><strong>${c.psd}</strong> (${c.mail}) — ${c.addr}</span></div>`).join('');
-  document.getElementById('a-prds').innerHTML=prds.map((p,i)=>`<div class="row"><span>${p.n} (#${p.ref}) - ${p.p}€ | Stock: ${p.s}</span><button class="btn" onclick="prds.splice(${i},1);save();render();renderAdmin()">Suppr</button></div>`).join('');
-}
-
-function addPrd(){
-  const n=document.getElementById('p-n').value.trim(),p=parseFloat(document.getElementById('p-p').value),s=parseInt(document.getElementById('p-s').value),i=document.getElementById('p-i').value.trim()||"https://placeholder.com",l=document.getElementById('p-l').checked;
-  if(!n||isNaN(p))return alert("Nom et prix requis");
-  prds.push({id:Date.now(),ref:(l?"LIVE-":"WEB-")+Math.floor(100+Math.random()*900),n,p,s:s||1,l,i});save();render();renderAdmin();
-}
-
-render();
-</script>
-</body>
-</html>
