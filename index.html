@@ -232,3 +232,41 @@ function renderAdmin(){
   document.getElementById('a-codes').innerHTML=res.map((r,i)=>`<div class="row"><span><strong>${r.code}</strong> → ${r.psd} (${r.pn})</span><button class="btn" onclick="res.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
   document.getElementById('a-stat').innerText=`${ords.length} commande(s) • CA : ${ords.reduce((s,o)=>s+o.tot,0).toFixed(2)} €`;
   document.getElementById('a-ords').innerHTML=ords.map((o,i)=>`<div class="row"><span><strong>${o.num}</strong> - ${o.n} (${o.tot}€) : ${o.it} [${o.a}]</span><button class="btn" onclick="ords.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
+function loginAdmin(){
+  if(document.getElementById('a-pwd').value.trim()==="admin123"){
+    document.getElementById('adm-login').style.display='none';
+    document.getElementById('adm-dash').style.display='block';
+    renderAdmin();
+  }else alert("Mot de passe : admin123");
+}
+
+function genCode(){
+  const psd=document.getElementById('g-psd').value.trim(),pid=parseInt(document.getElementById('g-prd').value),p=prds.find(x=>x.id===pid);
+  if(!psd||!p)return alert("Pseudo et produit requis");
+  const code=(psd.replace('@','').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,6)||"LIVE")+"-"+Math.floor(100+Math.random()*899);
+  res.unshift({code,psd,pid:p.id,pn:p.n});save();
+  document.getElementById('g-code').innerText=code;
+  document.getElementById('g-msg').innerText=`🎉 ${psd} ton article (${p.n} - ${p.p}€) est réservé ! Entre le code ${code} sur notre site pour payer.`;
+  document.getElementById('g-res').style.display='block';renderAdmin();
+}
+
+function renderAdmin(){
+  document.getElementById('a-date').value=lDate;
+  document.getElementById('g-prd').innerHTML=prds.map(p=>`<option value="${p.id}">#${p.ref} — ${p.n} (${p.p}€)</option>`).join('');
+  document.getElementById('a-codes').innerHTML=res.map((r,i)=>`<div class="row"><span><strong>${r.code}</strong> → ${r.psd} (${r.pn})</span><button class="btn" onclick="res.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
+  document.getElementById('a-stat').innerText=`${ords.length} commande(s) • CA : ${ords.reduce((s,o)=>s+o.tot,0).toFixed(2)} €`;
+  document.getElementById('a-ords').innerHTML=ords.map((o,i)=>`<div class="row"><span><strong>${o.num}</strong> - ${o.n} (${o.tot}€) : ${o.it} [${o.a}]</span><button class="btn" onclick="ords.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
+  document.getElementById('a-clis').innerHTML=clis.map(c=>`<div class="row"><span><strong>${c.psd}</strong> (${c.mail}) — ${c.addr}</span></div>`).join('');
+  document.getElementById('a-prds').innerHTML=prds.map((p,i)=>`<div class="row"><span>${p.n} (#${p.ref}) - ${p.p}€ | Stock: ${p.s}</span><button class="btn" onclick="prds.splice(${i},1);save();render();renderAdmin()">Suppr</button></div>`).join('');
+}
+
+function addPrd(){
+  const n=document.getElementById('p-n').value.trim(),p=parseFloat(document.getElementById('p-p').value),s=parseInt(document.getElementById('p-s').value),i=document.getElementById('p-i').value.trim()||"https://placeholder.com",l=document.getElementById('p-l').checked;
+  if(!n||isNaN(p))return alert("Nom et prix requis");
+  prds.push({id:Date.now(),ref:(l?"LIVE-":"WEB-")+Math.floor(100+Math.random()*900),n,p,s:s||1,l,i});save();render();renderAdmin();
+}
+
+render();
+</script>
+</body>
+</html>
