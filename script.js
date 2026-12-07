@@ -22,7 +22,8 @@ let state = {
   orders: JSON.parse(localStorage.getItem('me_orders')) || [],
   cart: JSON.parse(localStorage.getItem('me_cart')) || [],
   history: ['p-live'],
-  clientMail: localStorage.getItem('me_client') || ''
+  clientMail: localStorage.getItem('me_client') || '',
+  orderFilter: 'ALL'
 };
 
 function saveLocal() {
@@ -171,7 +172,7 @@ function searchCode() {
   }
 
   const order = state.orders.find(o => o.id.toUpperCase() === q);
-  if (order) return alert(`Commande ${order.id} (${order.client_nom}) : Statut = ${order.statut}`);
+  if (order) return alert(`Commande ${order.id} (${order.client_nom}) : Statut = ${order.statut}${order.suivi_colis ? ' | Colis : ' + order.suivi_colis : ''}`);
   alert('Aucun article, code privé ou suivi trouvé pour : ' + q);
 }
 
@@ -184,7 +185,7 @@ async function checkout() {
 
   const total = state.cart.reduce((s, x) => s + Number(x.prix), 0);
   const trackId = 'TIK-' + Math.floor(1000 + Math.random() * 9000);
-  const newOrder = { id: trackId, client_nom: nom, client_email: mail, adresse: addr, articles: [...state.cart], total, statut: 'En attente' };
+  const newOrder = { id: trackId, client_nom: nom, client_email: mail, adresse: addr, articles: [...state.cart], total, statut: 'En attente', suivi_colis: '' };
 
   for (const item of state.cart) {
     const p = state.products.find(x => x.id === item.id);
@@ -213,10 +214,25 @@ async function checkout() {
     payBox.style.display = 'block';
     document.getElementById('pay-id').textContent = trackId;
     document.getElementById('pay-amt').textContent = total.toFixed(2) + ' €';
-    document.getElementById('btn-pp').href = `${CONFIG.PAYPAL_URL}/${total.toFixed(2)}`;
-    document.getElementById('btn-cb').href = CONFIG.STRIPE_URL;
+    const ppBtn = document.getElementById('btn-pp');
+    const cbBtn = document.getElementById('btn-cb');
+    ppBtn.href = `${CONFIG.PAYPAL_URL}/${total.toFixed(2)}`;
+    cbBtn.href = CONFIG.STRIPE_URL;
+    ppBtn.onclick = () => markOrderPaid(trackId);
+    cbBtn.onclick = () => markOrderPaid(trackId);
   }
 }
+
+async function markOrderPaid(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (o && o.statut === 'En attente') {
+    o.statut = 'Payée';
+    if (db) await db.from('commandes').update({ statut: 'Payée' }).eq('id', id);
+    saveLocal();
+    renderAll();
+  }
+}
+
 function loginClient() {
   const mail = document.getElementById('c-mail').value.trim();
   if (!mail) return alert('Entrez votre e-mail.');
@@ -245,10 +261,9 @@ function renderClientOrders() {
   document.getElementById('c-user-mail').textContent = state.clientMail;
   const myOrders = state.orders.filter(o => o.client_email.toLowerCase() === state.clientMail.toLowerCase());
   document.getElementById('c-orders').innerHTML = myOrders.length
-    ? myOrders.map(o => `<div class="row"><div><strong>${o.id}</strong> — ${Number(o.total).toFixed(2)} €</div><span class="tag">${o.statut}</span></div>`).join('')
+    ? myOrders.map(o => `<div class="row"><div><strong>${o.id}</strong> — ${Number(o.total).toFixed(2)} €${o.suivi_colis ? '<br><small>Suivi transporteur : <strong>' + o.suivi_colis + '</strong></small>' : ''}</div><span class="tag">${o.statut}</span></div>`).join('')
     : '<p style="color:#777">Aucune commande trouvée pour cet e-mail.</p>';
 }
-
 function loginAdmin() {
   const pwd = document.getElementById('a-pass').value;
   if (pwd !== CONFIG.ADMIN_PASS) return alert('Mot de passe incorrect.');
@@ -298,22 +313,72 @@ function copyLiveCode() {
   alert('Message copié pour le chat TikTok !');
 }
 
-async function addProduct() {
-  const id = document.getElementById('np-id').value.trim().toUpperCase() || 'ART-' + Math.floor(100 + Math.random() * 899);
+function printLiveLabel(codeStr) {
+  const c = state.codes.find(x => x.code === codeStr);
+  if (!c) return;
+  const w = window.open('', '_blank', 'width=420,height=420');
+  w.document.write(`
+    <html><body style="font-family:sans-serif;text-align:center;border:3px solid #000;padding:20px;margin:10px">
+      <h3 style="margin:0;letter-spacing:2px">MAISON ÉLÉGANCE — LIVE</h3>
+      <hr>
+      <p style="font-size:16px;margin:8px 0">Cliente : <strong>${c.pseudo}</strong></p>
+      <div style="font-size:28px;font-weight:900;background:#000;color:#fff;padding:10px;margin:12px 0">${c.code}</div>
+      <p style="font-size:18px;margin:6px 0"><strong>${c.produit_nom}</strong></p>
+      <p style="font-size:16px">Taille : <strong>${c.taille}</strong> | Prix : <strong>${Number(c.prix).toFixed(2)} €</strong></p>
+      <script>window.print();<\/script>
+    </body></html>`);
+  w.document.close();
+}
+
+function editProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('np-edit-mode').value = p.id;
+  document.getElementById('np-id').value = p.id;
+  document.getElementById('np-id').disabled = true;
+  document.getElementById('np-name').value = p.nom;
+  document.getElementById('np-price').value = p.prix;
+  document.getElementById('np-img').value = p.image || '';
+  document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
+  document.getElementById('np-stock').value = p.stock;
+  document.getElementById('np-live').checked = !!p.en_live;
+  document.getElementById('prod-form-title').textContent = '✏️ Modifier : ' + p.nom;
+  document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+  window.scrollTo(0, 0);
+}
+
+function cancelEdit() {
+  document.getElementById('np-edit-mode').value = '';
+  document.getElementById('np-id').disabled = false;
+  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(k => document.getElementById(k).value = '');
+  document.getElementById('np-live').checked = false;
+  document.getElementById('prod-form-title').textContent = '➕ Ajouter / Modifier un Produit';
+  document.getElementById('btn-cancel-edit').style.display = 'none';
+}
+
+async function saveProduct() {
+  const editId = document.getElementById('np-edit-mode').value;
+  const id = editId || document.getElementById('np-id').value.trim().toUpperCase() || 'ART-' + Math.floor(100 + Math.random() * 899);
   const nom = document.getElementById('np-name').value.trim();
   const prix = parseFloat(document.getElementById('np-price').value);
   const image = document.getElementById('np-img').value.trim() || 'https://picsum.photos';
   const tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
-  const stock = parseInt(document.getElementById('np-stock').value) || 10;
+  const stock = parseInt(document.getElementById('np-stock').value) || 0;
   const en_live = document.getElementById('np-live').checked;
   if (!nom || isNaN(prix)) return alert('Nom et prix obligatoires.');
 
-  const newProd = { id, nom, prix, image, tailles, stock, en_live, description: 'Nouvelle création Maison Élégance.' };
-  state.products.unshift(newProd);
-  if (db) await db.from('produits').upsert([newProd]);
+  const prodObj = { id, nom, prix, image, tailles, stock, en_live, description: 'Création Maison Élégance.' };
+  if (editId) {
+    const idx = state.products.findIndex(x => x.id === editId);
+    if (idx !== -1) state.products[idx] = prodObj;
+  } else {
+    state.products.unshift(prodObj);
+  }
+  if (db) await db.from('produits').upsert([prodObj]);
+  cancelEdit();
   saveLocal();
   renderAll();
-  alert('Produit ajouté !');
+  alert('Produit enregistré !');
 }
 
 async function deleteProduct(id) {
@@ -324,18 +389,51 @@ async function deleteProduct(id) {
   renderAll();
 }
 
-async function updateOrderStatus(id, statut) {
+async function advanceOrder(id, nextStatus) {
   const o = state.orders.find(x => x.id === id);
-  if (o) o.statut = statut;
-  if (db) await db.from('commandes').update({ statut }).eq('id', id);
+  if (!o) return;
+  let tracking = o.suivi_colis || '';
+  if (nextStatus === 'Expédiée') {
+    const inp = prompt('Entrez le numéro de suivi transporteur (Colissimo / Mondial Relay) :', tracking);
+    if (inp === null) return;
+    tracking = inp.trim();
+  }
+  o.statut = nextStatus;
+  o.suivi_colis = tracking;
+  if (db) await db.from('commandes').update({ statut: nextStatus, suivi_colis: tracking }).eq('id', id);
   saveLocal();
-  renderAdmin();
+  renderAll();
+}
+
+function printShippingLabel(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  const itemsHtml = (o.articles || []).map(a => `<li>${a.nom} (Taille ${a.taille}) — ${Number(a.prix).toFixed(2)} €</li>`).join('');
+  const w = window.open('', '_blank', 'width=500,height=600');
+  w.document.write(`
+    <html><body style="font-family:sans-serif;border:2px solid #000;padding:20px;margin:10px">
+      <div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:10px">
+        <strong>EXPÉDITEUR : MAISON ÉLÉGANCE</strong>
+        <strong>CMD : ${o.id}</strong>
+      </div>
+      <div style="margin:18px 0;padding:14px;border:2px dashed #000">
+        <small>DESTINATAIRE :</small><br>
+        <strong style="font-size:18px">${o.client_nom}</strong><br>
+        <span style="font-size:15px">${o.adresse}</span><br>
+        <small>Contact : ${o.client_email}</small>
+      </div>
+      <p><strong>Contenu du colis :</strong></p>
+      <ul>${itemsHtml}</ul>
+      <p style="border-top:1px solid #000;padding-top:10px">Statut : <strong>${o.statut}</strong> | Total : <strong>${Number(o.total).toFixed(2)} €</strong></p>
+      <script>window.print();<\/script>
+    </body></html>`);
+  w.document.close();
 }
 
 function exportCSV() {
-  let csv = 'Suivi;Client;Email;Adresse;Total;Statut\n';
+  let csv = 'Suivi;Client;Email;Adresse;Total;Statut;Colis\n';
   state.orders.forEach(o => {
-    csv += `"${o.id}";"${o.client_nom}";"${o.client_email}";"${o.adresse}";"${o.total}";"${o.statut}"\n`;
+    csv += `"${o.id}";"${o.client_nom}";"${o.client_email}";"${o.adresse}";"${o.total}";"${o.statut}";"${o.suivi_colis || ''}"\n`;
   });
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
@@ -344,7 +442,8 @@ function exportCSV() {
   a.click();
 }
 
-function renderAdmin() {
+function renderAdmin(filter = state.orderFilter) {
+  state.orderFilter = filter;
   const ca = state.orders.reduce((s, o) => s + Number(o.total), 0);
   const clients = [...new Set(state.orders.map(o => o.client_email))];
   if (document.getElementById('k-ca')) document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
@@ -352,35 +451,37 @@ function renderAdmin() {
   if (document.getElementById('k-cod')) document.getElementById('k-cod').textContent = state.codes.filter(c => !c.utilise).length;
   if (document.getElementById('k-cli')) document.getElementById('k-cli').textContent = clients.length;
 
+  const codesList = document.getElementById('t-codes');
+  if (codesList) {
+    let box = document.getElementById('a-codes-list');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'a-codes-list';
+      box.style.marginTop = '16px';
+      codesList.appendChild(box);
+    }
+    box.innerHTML = state.codes.filter(c => !c.utilise).map(c => `
+      <div class="row">
+        <div><span class="tag">${c.code}</span> <strong>${c.pseudo}</strong> — ${c.produit_nom} (${c.taille})</div>
+        <button class="btn" onclick="printLiveLabel('${c.code}')">🖨️ Étiquette Live</button>
+      </div>`).join('');
+  }
+
   const aProds = document.getElementById('a-prods');
   if (aProds) {
     aProds.innerHTML = state.products.map(p => `
       <div class="row">
         <div><span class="tag">${p.id}</span> <strong>${p.nom}</strong> (${Number(p.prix).toFixed(2)} € • Stock: ${p.stock})</div>
-        <button class="btn btn-pink" onclick="deleteProduct('${p.id}')">Supprimer</button>
+        <div style="display:flex;gap:6px">
+          <button class="btn" onclick="editProduct('${p.id}')">✏️ Modifier</button>
+          <button class="btn btn-pink" onclick="deleteProduct('${p.id}')">Supprimer</button>
+        </div>
       </div>`).join('');
   }
 
   const aOrds = document.getElementById('a-orders');
   if (aOrds) {
-    aOrds.innerHTML = state.orders.map(o => `
+    const filtered = filter === 'ALL' ? state.orders : state.orders.filter(o => o.statut === filter);
+    aOrds.innerHTML = filtered.length ? filtered.map(o => `
       <div class="row">
         <div>
-          <strong>${o.id}</strong> — ${o.client_nom} (${o.client_email})<br>
-          <small>${o.adresse} • Total : <strong>${Number(o.total).toFixed(2)} €</strong></small>
-        </div>
-        <select class="inp" style="width:auto;margin:0" onchange="updateOrderStatus('${o.id}', this.value)">
-          <option ${o.statut === 'En attente' ? 'selected' : ''}>En attente</option>
-          <option ${o.statut === 'Payée' ? 'selected' : ''}>Payée</option>
-          <option ${o.statut === 'Expédiée' ? 'selected' : ''}>Expédiée</option>
-        </select>
-      </div>`).join('');
-  }
-
-  const aClis = document.getElementById('a-clients');
-  if (aClis) {
-    aClis.innerHTML = clients.map(mail => `<div class="row"><strong>${mail}</strong></div>`).join('');
-  }
-}
-
-document.addEventListener('DOMContentLoaded', syncDatabase);
