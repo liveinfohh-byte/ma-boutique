@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ÉLÉGANCE PARIS - Boutique Mode & Live TikTok</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Bandeau d'annonce Live dynamique -->
+    <div class="live-banner" id="live-banner">
+        🔴 PROCHAIN LIVE TIKTOK : <span id="banner-date-text">Ce soir à 20h30</span> — Préparez vos paniers !
+    </div>
+
+    <!-- En-tête -->
+    <header>
+        <div class="logo">ÉLÉGANCE</div>
+        <nav>
+            <a href="#live">🔴 Live TikTok</a>
+            <a href="#boutique">Collection</a>
+            <button class="btn-admin-open" onclick="openAdminLogin()">⚙️ Espace Admin</button>
+        </nav>
+        <button id="cart-btn" onclick="toggleCart()">Panier (<span id="cart-count">0</span>)</button>
+    </header>
+
+    <!-- Section Vente en Live TikTok -->
+    <section id="live" class="live-section">
+        <div class="live-badge">🔴 EN DIRECT SUR TIKTOK</div>
+        <h1>Shopping en Live</h1>
+        <p id="live-subtitle">Rejoignez-nous sur TikTok et commandez les pièces présentées en direct avec leur numéro !</p>
+        
+        <div class="live-container">
+            <div class="tiktok-player">
+                <div class="tiktok-placeholder">
+                    <h3>@VotreBoutiqueTikTok</h3>
+                    <p style="margin-top:10px;">Prochain rendez-vous :<br><strong id="player-date-text" style="color:#25f4ee;">Ce soir à 20h30</strong></p>
+                    <a href="https://tiktok.com" target="_blank" class="btn-tiktok">Rejoindre le Live TikTok</a>
+                </div>
+            </div>
+
+            <!-- Articles du Live générés dynamiquement -->
+            <div class="live-products">
+                <h2>🔥 Sélection du Live</h2>
+                <div id="live-products-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catalogue Classique -->
+    <section id="boutique" class="catalog">
+        <h2>Nouvelle Collection</h2>
+        <div class="products-grid" id="products-grid"></div>
+    </section>
+
+    <!-- Panier Latéral -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>Votre Panier</h3>
+            <button onclick="toggleCart()" class="close-btn">✕</button>
+        </div>
+        <div id="cart-items" class="cart-items"></div>
+        <div class="cart-footer">
+            <p>Total : <strong id="cart-total">0.00 €</strong></p>
+            <input type="text" id="client-name" placeholder="Votre Nom & Pseudo TikTok *" class="input-field">
+            <input type="email" id="client-email" placeholder="Votre E-mail (pour le suivi) *" class="input-field">
+            <input type="text" id="client-phone" placeholder="Votre Téléphone *" class="input-field">
+            <input type="text" id="client-address" placeholder="Adresse complète de livraison *" class="input-field">
+            <button onclick="checkout()" id="btn-submit-order" class="btn-checkout">Valider la commande</button>
+        </div>
+    </div>
+
+    <!-- PANNEAU D'ADMINISTRATION -->
+    <div id="admin-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Tableau de Bord Administrateur</h2>
+                <button onclick="closeAdmin()" class="close-btn">✕</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchTab(event, 'tab-orders')">📦 Commandes & IA (<span id="order-badge">0</span>)</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-products')">👗 Produits & Stocks</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-live')">🔴 Gestion du Live</button>
+            </div>
+
+            <!-- Onglet 1 : Commandes & Assistant IA -->
+            <div id="tab-orders" class="tab-content active">
+                <div class="ai-box">
+                    <h4>🤖 Assistant IA - Analyse & Automatisation</h4>
+                    <p id="ai-summary">Analyse en cours...</p>
+                    <button onclick="autoProcessOrders()" class="btn-ai">⚡ Valider & Préparer toutes les commandes en attente</button>
+                </div>
+                <div id="admin-orders-list" class="admin-list"></div>
+            </div>
+
+            <!-- Onglet 2 : Ajouter / Supprimer Produits & Stocks -->
+            <div id="tab-products" class="tab-content">
+                <div class="admin-form">
+                    <h4>Ajouter un nouveau vêtement</h4>
+                    <input type="text" id="prod-name" placeholder="Nom du vêtement (ex: Robe Satinée)">
+                    <input type="number" step="0.01" id="prod-price" placeholder="Prix en € (ex: 45.00)">
+                    <input type="number" id="prod-stock" placeholder="Quantité totale en stock (ex: 10)">
+                    <input type="text" id="prod-sizes" placeholder="Tailles disponibles (ex: S, M, L, XL)" value="S, M, L">
+                    <input type="text" id="prod-img" placeholder="Lien photo (https://...) ou chemin (images/robe.jpg)">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="prod-is-live"> Mettre en avant dans le Live TikTok
+                    </label>
+                    <button onclick="addNewProduct()" class="btn-save">Ajouter au catalogue</button>
+                </div>
+                <div id="admin-products-list" class="admin-list"></div>
+            </div>
+
+            <!-- Onglet 3 : Gestion des Dates de Live -->
+            <div id="tab-live" class="tab-content">
+                <div class="admin-form">
+                    <h4>Modifier l'annonce du Live TikTok</h4>
+                    <label>Date et heure du prochain Live :</label>
+                    <input type="text" id="admin-live-date" placeholder="Ex: Vendredi 11 Décembre à 21h00">
+                    <button onclick="updateLiveDate()" class="btn-save">Mettre à jour la bannière</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pied de page & Mentions Légales -->
+    <footer>
+        <div class="footer-content">
+            <div>
+                <h3>ÉLÉGANCE PARIS</h3>
+                <p>Mode féminine & Shopping en direct sur TikTok.</p>
+                <p style="font-size: 13px; margin-top: 8px; color: #888;">Paiement sécurisé & Expédition rapide sous 48h.</p>
+            </div>
+            <div class="footer-links">
+                <a href="#" onclick="showLegal(event, 'mentions')">Mentions Légales</a>
+                <a href="#" onclick="showLegal(event, 'cgv')">Conditions Générales de Vente (CGV)</a>
+                <a href="#" onclick="showLegal(event, 'rgpd')">Politique de Confidentialité (RGPD)</a>
+                <a href="#" onclick="showLegal(event, 'retours')">Livraison & Retours (14 jours)</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 ÉLÉGANCE PARIS - Tous droits réservés.
+        </div>
+    </footer>
+
+    <!-- Modale Mentions Légales -->
+    <div id="legal-modal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 id="legal-title">Mentions Légales</h3>
+                <button onclick="document.getElementById('legal-modal').style.display='none'" class="close-btn">✕</button>
+            </div>
+            <div id="legal-text" style="margin-top: 15px; line-height: 1.6; font-size: 14px;"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
