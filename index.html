@@ -21,60 +21,52 @@
   </header>
 
   <div id="p-live" class="page active">
-    <!-- Section Live et recherche (structure HTML complète disponible dans les sources) -->
-    <!-- ... -->
-  </div>
-  <div id="p-shop" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
-    <div class="hero-bg" style="padding:45px 20px">
-      <h1>Collection Prêt-à-Porter</h1>
-      <p style="color:#e7e2dc">Cliquez sur une pièce pour choisir votre taille</p>
-    </div>
-    <div class="grid" id="shop-grid"></div>
-  </div>
-
-  <div id="p-detail" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
-    <div class="box" id="prod-detail-box"></div>
-  </div>
-
-  <div id="p-cart" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
-    <div class="box" style="max-width:650px;margin:0 auto 22px">
-      <h2 style="font-size:26px;margin-bottom:10px">Votre Sélection</h2>
-      <div id="cart-items" style="margin:15px 0"></div>
-      <h3 style="font-size:20px;border-top:1px solid var(--border);padding-top:12px">Total : <span id="cart-tot">0.00</span> €</h3>
-      <input type="text" id="o-name" class="inp" placeholder="Nom & Pseudo TikTok *">
-      <input type="email" id="o-mail" class="inp" placeholder="Adresse E-mail *">
-      <input type="text" id="o-addr" class="inp" placeholder="Adresse complète de livraison *">
-      <button class="btn btn-dark" style="width:100%;margin-top:14px;padding:14px" onclick="checkout()">Confirmer la commande</button>
-    </div>
-    <div id="pay-box" class="box" style="display:none;max-width:650px;margin:0 auto;text-align:center">
-      <h3>Commande enregistrée : <span id="pay-id" class="tag"></span></h3>
-      <p style="margin:12px 0;font-size:16px">Montant à régler : <strong id="pay-amt" style="color:var(--rose)"></strong></p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <a id="btn-pp" href="#" target="_blank" class="btn btn-dark">Régler via PayPal</a>
-        <a id="btn-cb" href="#" target="_blank" class="btn btn-pink">Régler par Carte Bancaire</a>
+    <div class="hero-bg">
+      <span style="border:1px solid var(--gold);color:var(--gold);padding:4px 14px;border-radius:3px;font-size:11px;font-weight:700;letter-spacing:2px">● EN DIRECT SUR TIKTOK</span>
+      <h1>L'Élégance en Direct</h1>
+      <p style="color:#e7e2dc;font-size:15px;max-width:560px;margin:0 auto">Saisissez votre <strong>code réservé avec votre pseudo</strong>, une référence article (LIVE-101) ou votre suivi (TIK-XXXX) :</p>
+      <div class="search-bar">
+        <input type="text" id="q-code" placeholder="Ex: LIVE-101, SARAH-482 ou TIK-1234">
+        <button class="btn btn-pink" style="border-radius:4px" onclick="searchCode()">Valider</button>
       </div>
     </div>
+    <h2 style="font-size:28px;text-align:center;margin-bottom:10px">Pièces Présentées en Live</h2>
+    <div class="grid" id="live-list"></div>
   </div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAISON ÉLÉGANCE — Haute Couture & Live TikTok</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="banner">✦ PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span> • ÉDITION LIMITÉE ✦</div>
+  <header>
+    <div class="logo" onclick="showPage('p-live')">MAISON ÉLÉGANCE</div>
+    <nav>
+      <button class="btn" onclick="showPage('p-live')">Live TikTok</button>
+      <button class="btn" onclick="showPage('p-shop')">Collection</button>
+      <a href="https://tiktok.com" target="_blank" class="btn btn-pink">Rejoindre le Live</a>
+      <button class="btn" onclick="showPage('p-client')" id="nav-u">Mon Compte</button>
+      <button class="btn" onclick="showPage('p-admin')">Back-Office</button>
+      <button class="btn btn-dark" onclick="showPage('p-cart')">Panier (<span id="c-cnt">0</span>)</button>
+    </nav>
+  </header>
 
-  <div id="p-client" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
-    <div id="c-login" class="box" style="max-width:450px;margin:0 auto;text-align:center">
-      <h2>Espace Client</h2>
-      <p style="color:#666;font-size:14px;margin:8px 0">Consultez vos commandes avec votre e-mail :</p>
-      <input type="email" id="c-mail" class="inp" placeholder="Votre adresse e-mail">
-      <button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="loginClient()">Accéder à mon espace</button>
-    </div>
-    <div id="c-dash" class="box" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <h2 id="c-user-mail" style="font-size:20px"></h2>
-        <button class="btn" onclick="logoutClient()">Se déconnecter</button>
+  <div id="p-live" class="page active">
+    <div class="hero-bg">
+      <span style="border:1px solid var(--gold);color:var(--gold);padding:4px 14px;border-radius:3px;font-size:11px;font-weight:700;letter-spacing:2px">● EN DIRECT SUR TIKTOK</span>
+      <h1>L'Élégance en Direct</h1>
+      <p style="color:#e7e2dc;font-size:15px;max-width:560px;margin:0 auto">Saisissez votre <strong>code réservé avec votre pseudo</strong>, une référence article (LIVE-101) ou votre suivi (TIK-XXXX) :</p>
+      <div class="search-bar">
+        <input type="text" id="q-code" placeholder="Ex: LIVE-101, SARAH-482 ou TIK-1234">
+        <button class="btn btn-pink" style="border-radius:4px" onclick="searchCode()">Valider</button>
       </div>
-      <h3 style="margin-top:20px">Historique de mes commandes :</h3>
-      <div id="c-orders" style="margin-top:12px"></div>
     </div>
+    <h2 style="font-size:28px;text-align:center;margin-bottom:10px">Pièces Présentées en Live</h2>
+    <div class="grid" id="live-list"></div>
   </div>
   <div id="p-admin" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
