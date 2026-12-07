@@ -47,7 +47,6 @@ function renderStore() {
             </div>
         </div>`).join('');
 }
-
 function addByLiveCode() {
     const code = document.getElementById('quick-live-code').value.trim().toUpperCase().replace('#', '');
     const product = products.find(p => p.liveRef.toUpperCase() === code);
@@ -142,7 +141,7 @@ function renderAdmin() {
         <div class="admin-card">
             <div><strong>${o.orderNumber}</strong> - ${o.clientName} (${o.total.toFixed(2)} €)<br><small>${o.items.join(', ')}</small><br><small>Statut : <strong>${o.status}</strong></small></div>
             <div>
-                <button onclick="markOrderShipped(${idx})" style="background:#28a745; color:#fff; border:none; padding:6px 10px; border-radius:4px;">Expédier</button>
+                <button onclick="markOrderShipped(${idx})" style="background:#28a745; color:#fff; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">Expédier</button>
                 <button onclick="deleteOrder(${idx})" class="btn-danger">✕</button>
             </div>
         </div>`).join('');
@@ -151,7 +150,7 @@ function renderAdmin() {
         <div class="admin-card">
             <div><strong>${p.name}</strong> (#${p.liveRef}) - ${p.price.toFixed(2)} €<br><small>Stock : <strong>${p.stock}</strong> | Live : ${p.isLive ? 'Oui 🔴' : 'Non'}</small></div>
             <div>
-                               <button onclick="updateStock(${idx}, 1)" style="padding:4px 8px;">+1</button>
+                <button onclick="updateStock(${idx}, 1)" style="padding:4px 8px;">+1</button>
                 <button onclick="updateStock(${idx}, -1)" style="padding:4px 8px;">-1</button>
                 <button onclick="deleteProduct(${idx})" class="btn-danger">Supprimer</button>
             </div>
@@ -184,5 +183,3 @@ function updateLiveDate() {
 }
 
 renderStore();
-
-                <button onclick="updateStock(${idx}, -1)" style="padding:4px 8px;">-1</button>
