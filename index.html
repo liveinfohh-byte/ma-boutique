@@ -6,40 +6,44 @@
 <title>MAISON ÉLÉGANCE — Haute Couture & Live TikTok</title>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
-:root{--rose:#e11d48;--gold:#c5a059;--dark:#0f0c0e;--bg:#fbf9f7;--card:#ffffff;--border:#ece8e4}
+:root{--rose:#e11d48;--gold:#c5a059;--dark:#0f0c0e;--bg:#f5ede4;--card:#ffffff;--border:#e6ddd3}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans',sans-serif}
-body{background-color:#fbf9f7;background-image:radial-gradient(circle at 15% 15%,rgba(225,29,72,.07) 0%,transparent 40%),radial-gradient(circle at 85% 80%,rgba(197,160,89,.12) 0%,transparent 45%),url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://w3.org d='M20 0L40 20L20 40L0 20Z' fill='none' stroke='%23c5a059' stroke-opacity='0.15' stroke-width='1'/%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23e11d48' fill-opacity='0.22'/%3E%3C/svg%3E");color:var(--dark);line-height:1.6}
+body{background-color:#f5ede4;background-image:radial-gradient(circle at 8% 20%,rgba(225,29,72,.18) 0%,transparent 35%),radial-gradient(circle at 92% 25%,rgba(197,160,89,.28) 0%,transparent 38%),radial-gradient(circle at 10% 80%,rgba(236,72,153,.15) 0%,transparent 40%),url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://w3.org d='M28 4L52 28L28 52L4 28Z' fill='none' stroke='%23c5a059' stroke-opacity='0.42' stroke-width='1.3'/%3E%3Ccircle cx='28' cy='28' r='3' fill='%23e11d48' fill-opacity='0.35'/%3E%3Ccircle cx='4' cy='4' r='2' fill='%23c5a059' fill-opacity='0.45'/%3E%3C/svg%3E");color:var(--dark);line-height:1.6}
 h1,h2,h3{font-family:'Playfair Display',serif}
-.banner{background:var(--dark);color:#f3e8d2;text-align:center;padding:10px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid rgba(197,160,89,.3)}
-header{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 5%;background:rgba(251,249,247,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:14px;text-align:center}
+.banner{background:var(--dark);color:#f3e8d2;text-align:center;padding:10px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid rgba(197,160,89,.35)}
+header{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 5%;background:rgba(255,252,249,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:14px;text-align:center}
 .logo{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;letter-spacing:5px;color:var(--dark);cursor:pointer;margin:0 auto}
 nav{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto;width:100%}
 .btn{background:#fff;border:1px solid #d6d0c9;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;letter-spacing:.7px;text-transform:uppercase;text-decoration:none;color:var(--dark);transition:.2s}
 .btn:hover{border-color:var(--dark);background:#f3efe9}
 .btn-pink{background:var(--rose);color:#fff;border:none}
 .btn-dark{background:var(--dark);color:#fff;border:none}
-.btn-back{margin-bottom:18px;display:inline-block;background:#f3efe9}
-.page{display:none;max-width:1200px;margin:0 auto;padding:30px 5%}
+.btn-back{margin-bottom:18px;display:inline-block;background:#fff}
+.page{display:none;max-width:1180px;margin:0 auto;padding:30px 5%}
 .page.active{display:block}
-.hero-bg{background:linear-gradient(rgba(15,12,14,.55),rgba(15,12,14,.82)),url('https://unsplash.com') center/cover;color:#fff;padding:65px 25px;border-radius:8px;text-align:center;margin-bottom:35px}
+.hero-bg{background:linear-gradient(rgba(15,12,14,.55),rgba(15,12,14,.82)),url('https://picsum.photos') center/cover;color:#fff;padding:65px 25px;border-radius:8px;text-align:center;margin-bottom:35px;box-shadow:0 15px 35px rgba(0,0,0,.15)}
 .hero-bg h1{font-size:38px;font-weight:600;margin:10px 0}
 .search-bar{display:flex;gap:8px;max-width:500px;margin:20px auto 0;background:rgba(255,255,255,.15);padding:6px;border-radius:6px}
 .search-bar input{flex:1;padding:12px;border-radius:4px;border:none;font-size:14px;outline:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px;margin-top:22px}
-.card{background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border);padding-bottom:20px;text-align:center;position:relative;cursor:pointer;transition:.3s}
-.card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(0,0,0,.07)}
+.card{background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border);padding-bottom:20px;text-align:center;position:relative;cursor:pointer;transition:.3s;box-shadow:0 6px 18px rgba(0,0,0,.04)}
+.card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(0,0,0,.08)}
 .card-img{overflow:hidden;height:310px}
-.card img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.card img{width:100%;height:100%;object-fit:cover}
 .badge-live{position:absolute;top:12px;left:12px;background:var(--dark);color:var(--gold);border:1px solid var(--gold);font-size:10px;font-weight:700;letter-spacing:1.2px;padding:4px 9px;border-radius:3px;z-index:2}
-.box{background:var(--card);padding:26px;border-radius:8px;border:1px solid var(--border);margin-bottom:22px}
+.box{background:var(--card);padding:26px;border-radius:8px;border:1px solid var(--border);margin-bottom:22px;box-shadow:0 6px 20px rgba(0,0,0,.04)}
 .inp{width:100%;padding:11px;margin-top:8px;border:1px solid #d6d0c9;border-radius:4px;font-size:14px;background:#fcfbf9}
 .row{display:flex;justify-content:space-between;align-items:center;padding:13px;border:1px solid var(--border);border-radius:6px;margin-top:10px;flex-wrap:wrap;gap:10px;background:#fcfbf9}
 .tag{background:var(--dark);color:var(--gold);font-weight:700;padding:3px 8px;border-radius:3px;font-size:11px}
 .prod-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:35px;align-items:start}
 .prod-detail img{width:100%;max-height:520px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
 .kpi{background:var(--dark);color:#fff;padding:18px;border-radius:6px;text-align:center;border-bottom:3px solid var(--gold)}
 .kpi strong{display:block;font-family:'Playfair Display',serif;font-size:24px;color:var(--gold);margin-top:4px}
+.adm-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.adm-tab{background:#fff;border:1px solid #d6d0c9;padding:10px 18px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px}
+.adm-tab.active{background:var(--dark);color:var(--gold);border-color:var(--dark)}
+.adm-pane{display:none}.adm-pane.active{display:block}
 </style>
 </head>
 <body>
@@ -67,7 +71,7 @@ nav{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wr
 </div>
 <div id="p-shop" class="page">
   <button class="btn btn-back" onclick="goBack()">← Retour</button>
-  <div class="hero-bg" style="padding:50px 20px;background-image:linear-gradient(rgba(15,12,14,.55),rgba(15,12,14,.8)),url('https://unsplash.com')">
+  <div class="hero-bg" style="padding:50px 20px;background-image:linear-gradient(rgba(15,12,14,.55),rgba(15,12,14,.8)),url('https://picsum.photos')">
     <h1>Collection Prêt-à-Porter</h1>
     <p style="color:#e7e2dc;letter-spacing:1px">Cliquez sur une pièce pour ouvrir sa fiche détaillée et choisir votre taille</p>
   </div>
@@ -124,66 +128,77 @@ nav{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wr
       <div class="kpi"><span>Clientes Inscrites</span><strong id="k-cli">0</strong></div>
     </div>
     <div class="box" style="background:#0f0c0e;color:#fff;border:1px solid var(--gold)">
-      <h3 style="font-size:20px;color:var(--gold);margin-bottom:6px">📅 Date & Annonce du Prochain Live</h3>
+      <h3 style="font-size:18px;color:var(--gold);margin-bottom:6px">📅 Date & Annonce du Prochain Live (Bannière haut du site)</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="a-date" class="inp" style="margin:0;flex:1;color:#111"><button class="btn" style="background:var(--gold);color:#000;border:none;padding:11px 20px" onclick="lDate=document.getElementById('a-date').value;save();render();alert('✅ Date mise à jour !')">Enregistrer</button></div>
     </div>
-    <div class="box" style="background:#fcfaf7;border:1px solid var(--gold)">
-      <h3 style="font-size:22px;margin-bottom:8px">⚡ Générateur de Code Live (Pseudo, Taille & Note)</h3>
-      <input type="text" id="g-psd" class="inp" placeholder="Pseudo TikTok de la cliente (ex: @sarah)">
-      <select id="g-prd" class="inp"></select>
-      <input type="text" id="g-size" class="inp" placeholder="Taille réservée (ex: S, M, L ou Unique)">
-      <input type="text" id="g-desc" class="inp" placeholder="Description / Note (ex: Robe longue coupe fluide)">
-      <button class="btn btn-pink" style="width:100%;margin-top:12px;padding:13px" onclick="genCode()">Générer le Code Privé</button>
-      <div id="g-res" style="display:none;background:var(--dark);color:#fff;padding:16px;border-radius:6px;margin-top:12px">
-        <p style="color:var(--gold);font-weight:bold">Code généré : <span id="g-code"></span></p>
-        <p id="g-msg" style="font-size:13px;margin:8px 0;color:#e7e2dc"></p>
-        <button class="btn" style="background:var(--gold);color:#000;border:none" onclick="navigator.clipboard.writeText(document.getElementById('g-msg').innerText);alert('Copié !')">Copier pour le chat TikTok</button>
-      </div>
-      <div id="a-codes"></div>
+    <div class="adm-tabs">
+      <button class="adm-tab active" onclick="admTab(event,'tab-live')">⚡ Codes Live</button>
+      <button class="adm-tab" onclick="admTab(event,'tab-prod')">➕ Ajouter & Gérer les Produits</button>
+      <button class="adm-tab" onclick="admTab(event,'tab-ord')">📦 Commandes</button>
+      <button class="adm-tab" onclick="admTab(event,'tab-cli')">👥 Clientes</button>
     </div>
-    <div class="box"><h3 style="font-size:22px;margin-bottom:8px">📦 Commandes Clients</h3><div id="a-ords"></div></div>
-    <div class="box"><h3 style="font-size:22px;margin-bottom:8px">👥 Base de Données Clientes</h3><div id="a-clis"></div></div>
-    <div class="box" style="border-top:3px solid var(--rose)">
-      <h3 style="font-size:22px;margin-bottom:8px">➕ Ajouter un Article (avec Photo & Live)</h3>
-      <input type="text" id="p-n" class="inp" placeholder="Nom de la pièce *">
-      <input type="number" id="p-p" class="inp" placeholder="Prix (€) *">
-      <input type="number" id="p-s" class="inp" placeholder="Stock">
-      <input type="text" id="p-sz" class="inp" placeholder="Tailles (ex: XS, S, M, L)" value="S, M, L">
-      <input type="text" id="p-d" class="inp" placeholder="Description complète">
-      <input type="text" id="p-i" class="inp" placeholder="Lien photo (https://...)">
-      <label style="display:block;margin-top:10px;font-size:13px;font-weight:600"><input type="checkbox" id="p-l" checked> Présenter en direct dans le Live</label>
-      <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:13px" onclick="addPrd()">Ajouter à la collection</button>
-      <div id="edit-prd-box" style="display:none;background:#fff1f5;padding:16px;border-radius:8px;margin-top:14px;border:1px solid var(--rose)">
-        <h4>✏️ Modifier l'article</h4><input type="hidden" id="e-id">
-        <input type="text" id="e-n" class="inp" placeholder="Nom"><input type="number" id="e-p" class="inp" placeholder="Prix (€)"><input type="number" id="e-s" class="inp" placeholder="Stock"><input type="text" id="e-sz" class="inp" placeholder="Tailles"><input type="text" id="e-d" class="inp" placeholder="Description"><input type="text" id="e-i" class="inp" placeholder="Lien photo">
-        <label style="display:block;margin-top:8px;font-size:13px"><input type="checkbox" id="e-l"> Vendu en direct dans le Live</label>
-        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-dark" onclick="saveEditPrd()">Enregistrer</button><button class="btn" onclick="document.getElementById('edit-prd-box').style.display='none'">Annuler</button></div>
+    <div id="tab-live" class="adm-pane active">
+      <div class="box" style="background:#fcfaf7;border:1px solid var(--gold)">
+        <h3 style="font-size:22px;margin-bottom:8px">⚡ Générer un Code Live (Pseudo, Taille & Note)</h3>
+        <input type="text" id="g-psd" class="inp" placeholder="Pseudo TikTok de la cliente (ex: @sarah)">
+        <select id="g-prd" class="inp"></select>
+        <input type="text" id="g-size" class="inp" placeholder="Taille réservée (ex: S, M, L ou Unique)">
+        <input type="text" id="g-desc" class="inp" placeholder="Description / Note (ex: Robe longue coupe fluide)">
+        <button class="btn btn-pink" style="width:100%;margin-top:12px;padding:13px" onclick="genCode()">Générer le Code Privé</button>
+        <div id="g-res" style="display:none;background:var(--dark);color:#fff;padding:16px;border-radius:6px;margin-top:12px">
+          <p style="color:var(--gold);font-weight:bold">Code généré : <span id="g-code"></span></p>
+          <p id="g-msg" style="font-size:13px;margin:8px 0;color:#e7e2dc"></p>
+          <button class="btn" style="background:var(--gold);color:#000;border:none" onclick="navigator.clipboard.writeText(document.getElementById('g-msg').innerText);alert('Copié !')">Copier pour le chat TikTok</button>
+        </div>
+        <div id="a-codes"></div>
       </div>
-      <div id="a-prds" style="margin-top:14px"></div>
     </div>
+    <div id="tab-prod" class="adm-pane">
+      <div class="box" style="border-top:3px solid var(--rose)">
+        <h3 style="font-size:22px;margin-bottom:8px">➕ Ajouter un Produit au Site & au Live</h3>
+        <input type="text" id="p-n" class="inp" placeholder="Nom du vêtement *">
+        <input type="number" id="p-p" class="inp" placeholder="Prix (€) *">
+        <input type="number" id="p-s" class="inp" placeholder="Stock">
+        <input type="text" id="p-sz" class="inp" placeholder="Tailles (ex: XS, S, M, L)" value="S, M, L">
+        <input type="text" id="p-d" class="inp" placeholder="Description détaillée">
+        <input type="text" id="p-i" class="inp" placeholder="Lien photo (https://...)">
+        <label style="display:block;margin-top:10px;font-size:13px;font-weight:600"><input type="checkbox" id="p-l" checked> Afficher aussi en vedette dans le Live TikTok</label>
+        <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:13px" onclick="addPrd()">Ajouter le produit</button>
+        <div id="edit-prd-box" style="display:none;background:#fff1f5;padding:16px;border-radius:8px;margin-top:14px;border:1px solid var(--rose)">
+          <h4>✏️ Modifier l'article</h4><input type="hidden" id="e-id">
+          <input type="text" id="e-n" class="inp"><input type="number" id="e-p" class="inp"><input type="number" id="e-s" class="inp"><input type="text" id="e-sz" class="inp"><input type="text" id="e-d" class="inp"><input type="text" id="e-i" class="inp">
+          <label style="display:block;margin-top:8px;font-size:13px"><input type="checkbox" id="e-l"> Vendu en direct dans le Live</label>
+          <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-dark" onclick="saveEditPrd()">Enregistrer</button><button class="btn" onclick="document.getElementById('edit-prd-box').style.display='none'">Annuler</button></div>
+        </div>
+        <div id="a-prds" style="margin-top:16px"></div>
+      </div>
+    </div>
+    <div id="tab-ord" class="adm-pane"><div class="box"><h3 style="font-size:22px;margin-bottom:8px">📦 Commandes Clients</h3><div id="a-ords"></div></div></div>
+    <div id="tab-cli" class="adm-pane"><div class="box"><h3 style="font-size:22px;margin-bottom:8px">👥 Base de Données Clientes</h3><div id="a-clis"></div></div></div>
   </div>
 </div>
 <script>
 const PP="VotrePseudoPayPal",ST="https://stripe.com";
 const defP=[
-  {id:1,ref:"LIVE-101",n:"Robe Satinée Émeraude",p:45,s:8,sz:["S","M","L"],d:"Robe longue fluide au tombé satiné soyeux, col drapé élégant et fente latérale discrète.",l:true,i:"https://unsplash.com"},
-  {id:2,ref:"LIVE-102",n:"Ensemble Tailleur Rose Poudré",p:69,s:5,sz:["XS","S","M","L"],d:"Veste structurée coupe cintrée accompagnée de son pantalon fluide taille haute.",l:true,i:"https://unsplash.com"},
-  {id:3,ref:"LIVE-103",n:"Combi-pantalon Noire Couture",p:54,s:6,sz:["S","M","L"],d:"Combinaison pantalon noire élégante, ceinture amovible à boucle dorée.",l:true,i:"https://unsplash.com"},
-  {id:4,ref:"WEB-104",n:"Jean Taille Haute Parisien",p:42,s:12,sz:["36","38","40","42"],d:"Denim brut coupe droite intemporelle, maintien parfait et finitions couture.",l:false,i:"https://unsplash.com"},
-  {id:5,ref:"WEB-105",n:"Blouse en Soie Ivoire",p:39,s:15,sz:["S","M","L"],d:"Blouse légère toucher soie, poignets boutonnés et coupe fluide raffinée.",l:false,i:"https://unsplash.com"},
-  {id:6,ref:"WEB-106",n:"Veste Perfecto Cuir Végan",p:75,s:4,sz:["XS","S","M","L"],d:"Blouson biker souple aux finitions métalliques argentées, doublure satinée.",l:false,i:"https://unsplash.com"}
+  {id:1,ref:"LIVE-101",n:"Robe Satinée Émeraude",p:45,s:8,sz:["S","M","L"],d:"Robe longue fluide au tombé satiné soyeux, col drapé élégant.",l:true,i:"https://picsum.photos"},
+  {id:2,ref:"LIVE-102",n:"Ensemble Tailleur Rose Poudré",p:69,s:5,sz:["XS","S","M","L"],d:"Veste structurée coupe cintrée et pantalon fluide taille haute.",l:true,i:"https://picsum.photos"},
+  {id:3,ref:"LIVE-103",n:"Combi-pantalon Noire Couture",p:54,s:6,sz:["S","M","L"],d:"Combinaison pantalon noire élégante, ceinture dorée.",l:true,i:"https://picsum.photos"},
+  {id:4,ref:"WEB-104",n:"Jean Taille Haute Parisien",p:42,s:12,sz:["36","38","40","42"],d:"Denim brut coupe droite intemporelle.",l:false,i:"https://picsum.photos"},
+  {id:5,ref:"WEB-105",n:"Blouse en Soie Ivoire",p:39,s:15,sz:["S","M","L"],d:"Blouse légère toucher soie, coupe fluide raffinée.",l:false,i:"https://picsum.photos"},
+  {id:6,ref:"WEB-106",n:"Veste Perfecto Cuir Végan",p:75,s:4,sz:["XS","S","M","L"],d:"Blouson biker souple aux finitions argentées.",l:false,i:"https://picsum.photos"}
 ];
-let sp=null;try{sp=JSON.parse(localStorage.getItem('v6_p'))}catch(e){}
-let prds=(sp&&sp.length)?sp:defP,res=JSON.parse(localStorage.getItem('v6_r')||'[]'),ords=JSON.parse(localStorage.getItem('v6_o')||'[]'),clis=JSON.parse(localStorage.getItem('v6_c')||'[]'),user=JSON.parse(localStorage.getItem('v6_u')||'null'),lDate=localStorage.getItem('v6_d')||"Ce soir à 20h30",cart=[],hist=['p-live'];
+let sp=null;try{sp=JSON.parse(localStorage.getItem('v7_p'))}catch(e){}
+let prds=(sp&&sp.length)?sp:defP,res=JSON.parse(localStorage.getItem('v7_r')||'[]'),ords=JSON.parse(localStorage.getItem('v7_o')||'[]'),clis=JSON.parse(localStorage.getItem('v7_c')||'[]'),user=JSON.parse(localStorage.getItem('v7_u')||'null'),lDate=localStorage.getItem('v7_d')||"Ce soir à 20h30",cart=[],hist=['p-live'];
 
-function save(){localStorage.setItem('v6_p',JSON.stringify(prds));localStorage.setItem('v6_r',JSON.stringify(res));localStorage.setItem('v6_o',JSON.stringify(ords));localStorage.setItem('v6_c',JSON.stringify(clis));localStorage.setItem('v6_u',JSON.stringify(user));localStorage.setItem('v6_d',lDate)}
+function save(){localStorage.setItem('v7_p',JSON.stringify(prds));localStorage.setItem('v7_r',JSON.stringify(res));localStorage.setItem('v7_o',JSON.stringify(ords));localStorage.setItem('v7_c',JSON.stringify(clis));localStorage.setItem('v7_u',JSON.stringify(user));localStorage.setItem('v7_d',lDate)}
 function showPage(id,fromBack){const cur=document.querySelector('.page.active')?.id;if(!fromBack&&cur&&cur!==id)hist.push(cur);document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);render()}
 function goBack(){const prev=hist.pop()||'p-live';showPage(prev,true)}
+function admTab(e,id){document.querySelectorAll('.adm-pane').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.adm-tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('active');e.target.classList.add('active')}
 
 function openProduct(id){
   const p=prds.find(x=>Number(x.id)===Number(id));if(!p)return;
   const sizes=(p.sz&&p.sz.length)?p.sz:["S","M","L"];
-  document.getElementById('prod-detail-box').innerHTML=`<div class="prod-detail"><img src="${p.i}" onerror="this.src='https://placeholder.com'"><div><span class="tag">#${p.ref}</span><h1 style="font-size:32px;margin:10px 0">${p.n}</h1><p style="font-size:24px;font-weight:700;color:var(--rose);margin-bottom:14px">${Number(p.p).toFixed(2)} €</p><p style="color:#555;margin-bottom:18px;line-height:1.7">${p.d||"Pièce exclusive sélectionnée par Maison Élégance."}</p><p style="font-size:13px;margin-bottom:14px">Disponibilité : <strong>${p.s>0?p.s+' en stock':'Épuisé'}</strong></p><label style="font-size:13px;font-weight:700">Choisir votre taille :</label><select id="det-sz" class="inp" style="max-width:200px;display:block;margin-bottom:18px">${sizes.map(s=>`<option value="${s}">${s}</option>`).join('')}</select><button class="btn btn-dark" style="padding:14px 28px" onclick="addC(${p.id},document.getElementById('det-sz').value)" ${p.s<=0?'disabled':''}>${p.s>0?'Ajouter à ma sélection':'Épuisé'}</button></div></div>`;
+  document.getElementById('prod-detail-box').innerHTML=`<div class="prod-detail"><img src="${p.i}" onerror="this.src='https://picsum.photos'"><div><span class="tag">#${p.ref}</span><h1 style="font-size:32px;margin:10px 0">${p.n}</h1><p style="font-size:24px;font-weight:700;color:var(--rose);margin-bottom:14px">${Number(p.p).toFixed(2)} €</p><p style="color:#555;margin-bottom:18px;line-height:1.7">${p.d||"Pièce exclusive Maison Élégance."}</p><p style="font-size:13px;margin-bottom:14px">Disponibilité : <strong>${p.s>0?p.s+' en stock':'Épuisé'}</strong></p><label style="font-size:13px;font-weight:700">Choisir votre taille :</label><select id="det-sz" class="inp" style="max-width:200px;display:block;margin-bottom:18px">${sizes.map(s=>`<option value="${s}">${s}</option>`).join('')}</select><button class="btn btn-dark" style="padding:14px 28px" onclick="addC(${p.id},document.getElementById('det-sz').value)" ${p.s<=0?'disabled':''}>${p.s>0?'Ajouter à ma sélection':'Épuisé'}</button></div></div>`;
   showPage('p-detail');
 }
 
@@ -207,13 +222,14 @@ function loginAdmin(){if(document.getElementById('a-pwd').value.trim()==="admin1
 function genCode(){const psd=document.getElementById('g-psd').value.trim(),pid=parseInt(document.getElementById('g-prd').value),p=prds.find(x=>Number(x.id)===pid),sz=document.getElementById('g-size').value.trim()||"M",desc=document.getElementById('g-desc').value.trim();if(!psd||!p)return alert("Pseudo et pièce requis");const code=(psd.replace('@','').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,6)||"LIVE")+"-"+Math.floor(100+Math.random()*899);res.unshift({code,psd,pid:p.id,pn:p.n,sz,desc});save();document.getElementById('g-code').innerText=code;document.getElementById('g-msg').innerText=`✨ ${psd} votre pièce (${p.n} • Taille ${sz}${desc?' • '+desc:''} - ${p.p}€) est réservée ! Entrez le code ${code} sur notre boutique en bio pour finaliser.`;document.getElementById('g-res').style.display='block';renderAdmin()}
 function renderAdmin(){
   document.getElementById('a-date').value=lDate;document.getElementById('k-ca').innerText=ords.reduce((s,o)=>s+Number(o.tot),0).toFixed(2)+" €";document.getElementById('k-ord').innerText=ords.length;document.getElementById('k-cod').innerText=res.length;document.getElementById('k-cli').innerText=clis.length;
+  const sel=document.getElementById('g-prd');if(sel)sel.innerHTML=prds.map(p=>`<option value="${p.id}">#${p.ref} — ${p.n} (${Number(p.p).toFixed(2)} €)</option>`).join('');
   document.getElementById('a-ords').innerHTML=ords.length?ords.map((o,i)=>`<div class="row"><div><strong>${o.num}</strong> — ${o.n} (${Number(o.tot).toFixed(2)} €)<br><small>${o.it} • ${o.a} • <strong>${o.st||'En attente'}</strong></small></div><div><button class="btn btn-dark" onclick="ords[${i}].st='Expédiée';save();renderAdmin()">Expédier</button> <button class="btn" onclick="ords.splice(${i},1);save();renderAdmin()">✕</button></div></div>`).join(''):"<p style='color:#777'>Aucune commande.</p>";
   document.getElementById('a-clis').innerHTML=clis.length?clis.map(c=>`<div class="row"><span><strong>${c.psd}</strong> (${c.mail}) — ${c.addr}</span></div>`).join(''):"<p style='color:#777'>Aucune cliente inscrite.</p>";
   document.getElementById('a-prds').innerHTML=prds.map((p,i)=>`<div class="row"><span><strong>${p.n}</strong> (#${p.ref}) — ${p.p} € | Stock : <strong>${p.s}</strong> ${p.l?'<span class="tag">EN LIVE</span>':''}</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn" onclick="prds[${i}].l=!prds[${i}].l;save();render();renderAdmin()">${p.l?'Retirer du Live':'Mettre en Live'}</button><button class="btn btn-dark" onclick="openEditPrd(${p.id})">✏️ Modifier</button><button class="btn btn-pink" onclick="prds.splice(${i},1);save();render();renderAdmin()">Suppr</button></div></div>`).join('');
 }
 function openEditPrd(id){const p=prds.find(x=>Number(x.id)===Number(id));if(!p)return;document.getElementById('e-id').value=p.id;document.getElementById('e-n').value=p.n;document.getElementById('e-p').value=p.p;document.getElementById('e-s').value=p.s;document.getElementById('e-sz').value=(p.sz||['S','M','L']).join(', ');document.getElementById('e-d').value=p.d||'';document.getElementById('e-i').value=p.i;document.getElementById('e-l').checked=!!p.l;document.getElementById('edit-prd-box').style.display='block'}
 function saveEditPrd(){const id=Number(document.getElementById('e-id').value),p=prds.find(x=>Number(x.id)===id);if(!p)return;p.n=document.getElementById('e-n').value.trim();p.p=parseFloat(document.getElementById('e-p').value)||p.p;p.s=parseInt(document.getElementById('e-s').value)||0;p.sz=document.getElementById('e-sz').value.split(',').map(x=>x.trim());p.d=document.getElementById('e-d').value.trim();p.i=document.getElementById('e-i').value.trim()||p.i;p.l=document.getElementById('e-l').checked;document.getElementById('edit-prd-box').style.display='none';save();render();renderAdmin();alert('✅ Article mis à jour !')}
-function addPrd(){const n=document.getElementById('p-n').value.trim(),p=parseFloat(document.getElementById('p-p').value),s=parseInt(document.getElementById('p-s').value),sz=document.getElementById('p-sz').value.split(',').map(x=>x.trim()),d=document.getElementById('p-d').value.trim(),i=document.getElementById('p-i').value.trim()||"https://placeholder.com",l=document.getElementById('p-l').checked;if(!n||isNaN(p))return alert("Nom et prix requis");prds.push({id:Date.now(),ref:(l?"LIVE-":"WEB-")+Math.floor(100+Math.random()*900),n,p,s:s||1,sz,d,l,i});save();render();renderAdmin()}
+function addPrd(){const n=document.getElementById('p-n').value.trim(),p=parseFloat(document.getElementById('p-p').value),s=parseInt(document.getElementById('p-s').value),sz=document.getElementById('p-sz').value.split(',').map(x=>x.trim()),d=document.getElementById('p-d').value.trim(),i=document.getElementById('p-i').value.trim()||"https://picsum.photos",l=document.getElementById('p-l').checked;if(!n||isNaN(p))return alert("Nom et prix requis");prds.push({id:Date.now(),ref:(l?"LIVE-":"WEB-")+Math.floor(100+Math.random()*900),n,p,s:s||1,sz,d,l,i});save();render();renderAdmin()}
 render();
 </script>
 </body>
