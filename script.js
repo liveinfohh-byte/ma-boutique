@@ -485,3 +485,22 @@ function renderAdmin(filter = state.orderFilter) {
     aOrds.innerHTML = filtered.length ? filtered.map(o => `
       <div class="row">
         <div>
+          <strong>${o.id}</strong> <span class="tag">${o.statut}</span> — ${o.client_nom}<br>
+          <small>${o.adresse} • Total : <strong>${Number(o.total).toFixed(2)} €</strong>${o.suivi_colis ? ' • Suivi : ' + o.suivi_colis : ''}</small>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${o.statut === 'En attente' ? `<button class="btn btn-dark" onclick="advanceOrder('${o.id}', 'Payée')">💳 Valider Paiement</button>` : ''}
+          ${o.statut === 'Payée' ? `<button class="btn btn-dark" onclick="advanceOrder('${o.id}', 'En préparation')">📦 Préparer</button>` : ''}
+          ${o.statut === 'En préparation' ? `<button class="btn btn-pink" onclick="advanceOrder('${o.id}', 'Expédiée')">🚚 Expédier</button>` : ''}
+          <button class="btn" onclick="printShippingLabel('${o.id}')">🖨️ Étiquette Colis</button>
+        </div>
+      </div>`).join('') : '<p style="color:#777">Aucune commande dans ce statut.</p>';
+  }
+
+  const aClis = document.getElementById('a-clients');
+  if (aClis) {
+    aClis.innerHTML = clients.map(mail => `<div class="row"><strong>${mail}</strong></div>`).join('');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', syncDatabase);
