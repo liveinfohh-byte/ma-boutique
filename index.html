@@ -3,34 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ÉLÉGANCE PARIS — Boutique & Live TikTok</title>
+<title>ÉLÉGANCE PARIS — Prêt-à-Porter & Live TikTok</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:#faf8f9;color:#111}
-.banner{background:#fe2c55;color:#fff;text-align:center;padding:9px;font-weight:700;font-size:13px}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 5%;background:#fff;border-bottom:1px solid #eee;flex-wrap:wrap;gap:10px}
-.logo{font-size:20px;font-weight:900;letter-spacing:2px}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-.btn{background:#f3f4f6;border:1px solid #ddd;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;font-size:13px;text-decoration:none;color:#111}
-.btn-pink{background:#fe2c55;color:#fff;border:none}
+:root{--pink:#fe2c55;--cyan:#25f4ee;--gold:#d4af37}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#f8f6f7;color:#18181b;line-height:1.5}
+.banner{background:linear-gradient(90deg,#111,#fe2c55,#111);color:#fff;text-align:center;padding:9px;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 6%;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,0.06);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:10px}
+.logo{font-size:22px;font-weight:900;letter-spacing:4px;color:#111}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:#fff;border:1px solid #e4e4e7;padding:8px 15px;border-radius:25px;cursor:pointer;font-weight:700;font-size:13px;text-decoration:none;color:#18181b;transition:.2s}
+.btn:hover{border-color:#111}
+.btn-pink{background:var(--pink);color:#fff;border:none;box-shadow:0 4px 12px rgba(254,44,85,.3)}
 .btn-dark{background:#111;color:#fff;border:none}
-.page{display:none;padding:30px 5%;max-width:1100px;margin:0 auto}
+.page{display:none;max-width:1180px;margin:0 auto;padding:25px 5%}
 .page.active{display:block}
-.hero{background:#181015;color:#fff;padding:35px;border-radius:16px;text-align:center;margin-bottom:25px}
-.search-bar{display:flex;gap:8px;max-width:450px;margin:15px auto 0}
-.search-bar input{flex:1;padding:11px;border-radius:8px;border:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:20px}
-.card{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #eee;padding-bottom:15px;text-align:center}
-.card img{width:100%;height:240px;object-fit:cover}
-.box{background:#fff;padding:22px;border-radius:14px;border:1px solid #eee;margin-bottom:20px}
-.inp{width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;border-radius:8px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:8px;margin-top:8px;flex-wrap:wrap;gap:10px}
-.tag{background:#25f4ee;color:#000;font-weight:800;padding:2px 7px;border-radius:4px;font-size:12px}
+.hero-bg{background:linear-gradient(rgba(15,10,14,0.68),rgba(15,10,14,0.85)),url('https://unsplash.com') center/cover;color:#fff;padding:65px 25px;border-radius:20px;text-align:center;margin-bottom:30px;box-shadow:0 15px 35px rgba(0,0,0,.18)}
+.hero-bg h1{font-size:36px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+.search-bar{display:flex;gap:8px;max-width:480px;margin:20px auto 0;background:rgba(255,255,255,0.15);padding:6px;border-radius:14px;backdrop-filter:blur(6px)}
+.search-bar input{flex:1;padding:12px;border-radius:10px;border:none;font-size:14px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:20px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.05);padding-bottom:18px;text-align:center;position:relative;transition:.25s}
+.card:hover{transform:translateY(-5px)}
+.card img{width:100%;height:280px;object-fit:cover}
+.badge-live{position:absolute;top:12px;left:12px;background:var(--pink);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px}
+.box{background:#fff;padding:24px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.04);border:1px solid #f1f1f4;margin-bottom:22px}
+.inp{width:100%;padding:11px;margin-top:8px;border:1px solid #d4d4d8;border-radius:10px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid #f1f1f4;border-radius:10px;margin-top:8px;flex-wrap:wrap;gap:10px;background:#fafafa}
+.tag{background:var(--cyan);color:#000;font-weight:800;padding:3px 8px;border-radius:6px;font-size:12px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:#111;color:#fff;padding:16px;border-radius:14px;text-align:center}
+.kpi strong{display:block;font-size:22px;color:var(--cyan);margin-top:4px}
 </style>
 </head>
 <body>
 
-<div class="banner">🔴 PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span></div>
+<div class="banner">🔴 PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span> • PIÈCES LIMITÉES</div>
 
 <header>
   <div class="logo">ÉLÉGANCE</div>
@@ -39,26 +47,30 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
     <button class="btn" onclick="showPage('p-shop')">👗 Boutique</button>
     <a href="https://tiktok.com" target="_blank" class="btn btn-pink">📲 Rejoindre le Live</a>
     <button class="btn" onclick="showPage('p-client')" id="nav-u">👤 Mon Compte</button>
-    <button class="btn" onclick="showPage('p-admin')">⚙️ Admin</button>
+    <button class="btn" onclick="showPage('p-admin')">⚙️ Back-Office</button>
     <button class="btn btn-dark" onclick="showPage('p-cart')">🛒 Panier (<span id="c-cnt">0</span>)</button>
   </nav>
 </header>
 
 <div id="p-live" class="page active">
-  <div class="hero">
-    <h1>Shopping en Live TikTok</h1>
-    <p style="color:#ccc;margin-top:6px">Entrez votre code privé réservé, un code article (LIVE-101) ou votre numéro de commande :</p>
+  <div class="hero-bg">
+    <span style="background:rgba(254,44,85,.25);border:1px solid var(--pink);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700">● SHOPPING EN DIRECT</span>
+    <h1>Votre Dressing en Live</h1>
+    <p style="color:#e4e4e7;font-size:15px">Entrez votre <strong>code réservé avec votre pseudo</strong>, un code article (LIVE-101) ou votre suivi (TIK-XXXX) :</p>
     <div class="search-bar">
       <input type="text" id="q-code" placeholder="Ex: LIVE-101, SARAH-482 ou TIK-1234">
-      <button class="btn btn-pink" onclick="searchCode()">Valider</button>
+      <button class="btn btn-pink" style="border-radius:10px" onclick="searchCode()">Valider</button>
     </div>
   </div>
-  <h2>🔥 Articles présentés en direct</h2>
-  <div id="live-list"></div>
+  <h2>🔥 Sélection présentée en direct</h2>
+  <div class="grid" id="live-list"></div>
 </div>
 
 <div id="p-shop" class="page">
-  <h2>👗 Nouvelle Collection Prêt-à-Porter</h2>
+  <div class="hero-bg" style="padding:40px 20px;background-image:linear-gradient(rgba(15,10,14,.65),rgba(15,10,14,.8)),url('https://unsplash.com')">
+    <h1>Collection Prêt-à-Porter</h1>
+    <p style="color:#e4e4e7">Pièces sélectionnées avec soin • Expédition rapide</p>
+  </div>
   <div class="grid" id="shop-grid"></div>
 </div>
 
@@ -70,10 +82,10 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
     <input type="text" id="o-name" class="inp" placeholder="Votre Nom & Pseudo TikTok *">
     <input type="email" id="o-mail" class="inp" placeholder="Votre E-mail *">
     <input type="text" id="o-addr" class="inp" placeholder="Adresse complète de livraison *">
-    <button class="btn btn-pink" style="width:100%;margin-top:12px;padding:12px" onclick="checkout()">Valider ma commande</button>
+    <button class="btn btn-pink" style="width:100%;margin-top:12px;padding:13px" onclick="checkout()">Valider ma commande</button>
   </div>
-  <div id="pay-box" class="box" style="display:none;text-align:center;border:2px solid #fe2c55">
-    <h3>✅ Commande enregistrée : <span id="pay-num" style="color:#fe2c55"></span></h3>
+  <div id="pay-box" class="box" style="display:none;text-align:center;border:2px solid var(--pink)">
+    <h3>✅ Commande enregistrée : <span id="pay-num" style="color:var(--pink)"></span></h3>
     <p style="margin:10px 0">Montant à régler : <strong id="pay-amt"></strong></p>
     <a id="l-pp" href="#" target="_blank" class="btn" style="background:#0070ba;color:#fff;display:inline-block;margin:5px">💳 Payer avec PayPal</a>
     <a id="l-st" href="#" target="_blank" class="btn" style="background:#635bff;color:#fff;display:inline-block;margin:5px">💳 Payer par Carte Bancaire</a>
@@ -81,56 +93,68 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
 </div>
 
 <div id="p-client" class="page">
-  <div class="box" id="cli-login">
-    <h2>👤 Connexion / Inscription Client</h2>
+  <div class="box" id="cli-login" style="max-width:480px;margin:0 auto">
+    <h2>👤 Espace Client</h2>
     <input type="text" id="u-psd" class="inp" placeholder="Pseudo TikTok (ex: @sarah) *">
     <input type="email" id="u-mail" class="inp" placeholder="E-mail *">
     <input type="password" id="u-pwd" class="inp" placeholder="Mot de passe *">
     <input type="text" id="u-addr" class="inp" placeholder="Adresse de livraison *">
-    <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:12px" onclick="authClient()">Accéder à mon compte</button>
+    <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:12px" onclick="authClient()">Se connecter / Créer mon compte</button>
   </div>
   <div class="box" id="cli-dash" style="display:none">
     <h2 id="u-welc"></h2>
-    <h3 style="margin-top:15px">📦 Mes Commandes :</h3>
+    <h3 style="margin-top:15px">📦 Historique de mes commandes :</h3>
     <div id="u-ords"></div>
     <button class="btn btn-pink" style="margin-top:15px" onclick="user=null;save();render()">Se déconnecter</button>
   </div>
 </div>
 <div id="p-admin" class="page">
-  <div class="box" id="adm-login">
-    <h2>🔐 Connexion Administrateur</h2>
+  <div class="box" id="adm-login" style="max-width:400px;margin:0 auto">
+    <h2>🔐 Accès Back-Office</h2>
     <input type="password" id="a-pwd" class="inp" placeholder="Mot de passe : admin123">
-    <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:12px" onclick="loginAdmin()">Entrer dans l'Admin</button>
+    <button class="btn btn-dark" style="width:100%;margin-top:12px;padding:12px" onclick="loginAdmin()">Ouvrir le Back-Office</button>
   </div>
   <div id="adm-dash" style="display:none">
-    <div class="box" style="background:#fff1f5">
-      <h3>⚡ Générer un Code Live avec Pseudo TikTok</h3>
+    <div class="kpi-grid">
+      <div class="kpi"><span>Chiffre d'Affaires</span><strong id="k-ca">0.00 €</strong></div>
+      <div class="kpi"><span>Commandes</span><strong id="k-ord">0</strong></div>
+      <div class="kpi"><span>Codes Live Actifs</span><strong id="k-cod">0</strong></div>
+      <div class="kpi"><span>Clientes Inscrites</span><strong id="k-cli">0</strong></div>
+    </div>
+
+    <div class="box" style="background:linear-gradient(135deg,#fff1f5,#f0fdfa);border:1px solid #fecdd3">
+      <h3>⚡ Générateur de Code Live (Pseudo TikTok)</h3>
       <input type="text" id="g-psd" class="inp" placeholder="Pseudo TikTok de la cliente (ex: @sarah)">
       <select id="g-prd" class="inp"></select>
-      <button class="btn btn-pink" style="width:100%;margin-top:10px;padding:11px" onclick="genCode()">Générer le Code Privé</button>
-      <div id="g-res" style="display:none;background:#111;color:#fff;padding:12px;border-radius:8px;margin-top:10px">
-        <p style="color:#25f4ee;font-weight:bold">Code : <span id="g-code"></span></p>
+      <button class="btn btn-pink" style="width:100%;margin-top:10px;padding:12px" onclick="genCode()">Générer le Code Réservé</button>
+      <div id="g-res" style="display:none;background:#111;color:#fff;padding:14px;border-radius:10px;margin-top:10px">
+        <p style="color:var(--cyan);font-weight:bold">Code : <span id="g-code"></span></p>
         <p id="g-msg" style="font-size:13px;margin:6px 0"></p>
-        <button class="btn" style="background:#25f4ee" onclick="navigator.clipboard.writeText(document.getElementById('g-msg').innerText);alert('Copié !')">📋 Copier pour TikTok</button>
+        <button class="btn" style="background:var(--cyan)" onclick="navigator.clipboard.writeText(document.getElementById('g-msg').innerText);alert('Copié !')">📋 Copier le message TikTok</button>
       </div>
       <div id="a-codes"></div>
     </div>
+
     <div class="box">
-      <h3>📦 Commandes & Base Clients (<span id="a-stat"></span>)</h3>
+      <h3>📦 Gestion des Commandes</h3>
       <div id="a-ords"></div>
-      <h4 style="margin-top:15px">👥 Comptes Clients :</h4>
+    </div>
+
+    <div class="box">
+      <h3>👥 Base de Données Clientes</h3>
       <div id="a-clis"></div>
     </div>
+
     <div class="box">
-      <h3>👗 Ajouter un vêtement & Date du Live</h3>
-      <div style="display:flex;gap:8px;margin-bottom:10px"><input type="text" id="a-date" class="inp" style="margin:0"><button class="btn btn-dark" onclick="lDate=document.getElementById('a-date').value;save();render();alert('Date OK')">OK</button></div>
+      <h3>👗 Catalogue, Stocks & Date du Live</h3>
+      <div style="display:flex;gap:8px;margin-bottom:12px"><input type="text" id="a-date" class="inp" style="margin:0"><button class="btn btn-dark" onclick="lDate=document.getElementById('a-date').value;save();render();alert('Date OK')">Mettre à jour</button></div>
       <input type="text" id="p-n" class="inp" placeholder="Nom du vêtement">
       <input type="number" id="p-p" class="inp" placeholder="Prix (€)">
       <input type="number" id="p-s" class="inp" placeholder="Stock">
       <input type="text" id="p-i" class="inp" placeholder="Lien photo (https://...)">
-      <label style="display:block;margin-top:8px"><input type="checkbox" id="p-l"> Afficher dans le Live</label>
-      <button class="btn btn-dark" style="width:100%;margin-top:10px" onclick="addPrd()">Ajouter au catalogue</button>
-      <div id="a-prds"></div>
+      <label style="display:block;margin-top:8px"><input type="checkbox" id="p-l"> Mettre en avant dans le Live</label>
+      <button class="btn btn-dark" style="width:100%;margin-top:10px;padding:11px" onclick="addPrd()">Ajouter au catalogue</button>
+      <div id="a-prds" style="margin-top:12px"></div>
     </div>
   </div>
 </div>
@@ -149,99 +173,33 @@ let sp=null;try{sp=JSON.parse(localStorage.getItem('v3_p'))}catch(e){}
 let prds=(sp&&sp.length)?sp:defP,res=JSON.parse(localStorage.getItem('v3_r')||'[]'),ords=JSON.parse(localStorage.getItem('v3_o')||'[]'),clis=JSON.parse(localStorage.getItem('v3_c')||'[]'),user=JSON.parse(localStorage.getItem('v3_u')||'null'),lDate=localStorage.getItem('v3_d')||"Ce soir à 20h30",cart=[];
 
 function save(){localStorage.setItem('v3_p',JSON.stringify(prds));localStorage.setItem('v3_r',JSON.stringify(res));localStorage.setItem('v3_o',JSON.stringify(ords));localStorage.setItem('v3_c',JSON.stringify(clis));localStorage.setItem('v3_u',JSON.stringify(user));localStorage.setItem('v3_d',lDate)}
-
-function showPage(id){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  render();
-}
-
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');render()}
 function render(){
-  document.getElementById('b-date').innerText=lDate;
-  document.getElementById('c-cnt').innerText=cart.length;
-  document.getElementById('nav-u').innerText=user?`👤 ${user.psd}`:"👤 Mon Compte";
+  document.getElementById('b-date').innerText=lDate;document.getElementById('c-cnt').innerText=cart.length;document.getElementById('nav-u').innerText=user?`👤 ${user.psd}`:"👤 Mon Compte";
   if(user){document.getElementById('o-name').value=user.psd;document.getElementById('o-mail').value=user.mail;document.getElementById('o-addr').value=user.addr}
-  document.getElementById('live-list').innerHTML=prds.filter(x=>x.l).map(x=>`<div class="row"><div><span class="tag">#${x.ref}</span> <strong>${x.n}</strong> — ${x.p} € (Stock: ${x.s})</div><button class="btn btn-pink" onclick="addC(${x.id})">Ajouter au panier</button></div>`).join('');
-  document.getElementById('shop-grid').innerHTML=prds.map(x=>`<div class="card"><img src="${x.i}"><h3>${x.n}</h3><p>${x.p} € • Stock: ${x.s}</p><button class="btn btn-dark" style="margin-top:8px" onclick="addC(${x.id})">Ajouter au panier</button></div>`).join('');
-  let tot=0;
-  document.getElementById('cart-items').innerHTML=cart.length?cart.map((i,idx)=>{tot+=i.p;return`<div class="row"><span>${i.n} (${i.p}€)</span><button class="btn" onclick="cart.splice(${idx},1);render()">✕</button></div>`}).join(''):"<p>Panier vide.</p>";
+  document.getElementById('live-list').innerHTML=prds.filter(x=>x.l).map(x=>`<div class="card"><span class="badge-live">#${x.ref}</span><img src="${x.i}"><h3>${x.n}</h3><p style="font-weight:bold;color:#555">${x.p} € • Stock: ${x.s}</p><button class="btn btn-pink" style="margin-top:8px" onclick="addC(${x.id})">Réserver</button></div>`).join('');
+  document.getElementById('shop-grid').innerHTML=prds.map(x=>`<div class="card">${x.l?`<span class="badge-live">EN DIRECT</span>`:''}<img src="${x.i}"><h3>${x.n}</h3><p style="font-weight:bold;color:#555">${x.p} € • Stock: ${x.s}</p><button class="btn btn-dark" style="margin-top:8px" onclick="addC(${x.id})">Ajouter au panier</button></div>`).join('');
+  let tot=0;document.getElementById('cart-items').innerHTML=cart.length?cart.map((i,idx)=>{tot+=i.p;return`<div class="row"><span><strong>${i.n}</strong> (${i.p}€)</span><button class="btn" onclick="cart.splice(${idx},1);render()">✕</button></div>`}).join(''):"<p>Panier vide.</p>";
   document.getElementById('cart-tot').innerText=tot.toFixed(2);
-  if(user){
-    document.getElementById('cli-login').style.display='none';document.getElementById('cli-dash').style.display='block';
-    document.getElementById('u-welc').innerText=`Bienvenue ${user.psd}`;
-    const mo=ords.filter(o=>o.m.toLowerCase()===user.mail.toLowerCase());
-    document.getElementById('u-ords').innerHTML=mo.length?mo.map(o=>`<div class="row"><span><strong>${o.num}</strong> : ${o.it} (${o.tot}€)</span><button class="btn btn-pink" onclick="showPay('${o.num}')">Payer</button></div>`).join(''):"<p>Aucune commande.</p>";
-  }else{document.getElementById('cli-login').style.display='block';document.getElementById('cli-dash').style.display='none'}
+  if(user){document.getElementById('cli-login').style.display='none';document.getElementById('cli-dash').style.display='block';document.getElementById('u-welc').innerText=`Bienvenue ${user.psd}`;const mo=ords.filter(o=>o.m.toLowerCase()===user.mail.toLowerCase());document.getElementById('u-ords').innerHTML=mo.length?mo.map(o=>`<div class="row"><span><strong>${o.num}</strong> : ${o.it} (${o.tot}€) • <em>${o.st||'En attente'}</em></span><button class="btn btn-pink" onclick="showPay('${o.num}')">Payer</button></div>`).join(''):"<p>Aucune commande.</p>"}
+  else{document.getElementById('cli-login').style.display='block';document.getElementById('cli-dash').style.display='none'}
 }
-
 function addC(id){const p=prds.find(x=>x.id===id);if(p&&p.s>0){cart.push(p);showPage('p-cart')}else alert("Stock épuisé !")}
-
-function searchCode(){
-  const c=document.getElementById('q-code').value.trim().toUpperCase().replace('#','');
-  const o=ords.find(x=>x.num===c);if(o){showPage('p-cart');showPay(o.num);return}
-  const r=res.find(x=>x.code===c);if(r){document.getElementById('o-name').value=r.psd;addC(r.pid);alert(`🎉 Réservé pour ${r.psd} : ${r.pn}`);return}
-  const p=prds.find(x=>x.ref===c);if(p){addC(p.id);return}
-  alert("Code introuvable (essayez LIVE-101)");
-}
-
-function checkout(){
-  const n=document.getElementById('o-name').value.trim(),m=document.getElementById('o-mail').value.trim(),a=document.getElementById('o-addr').value.trim();
-  if(!cart.length||!n||!m||!a)return alert("Remplissez votre panier et vos coordonnées (*)");
-  const num="TIK-"+Math.floor(1000+Math.random()*9000),tot=cart.reduce((s,i)=>s+i.p,0);
-  cart.forEach(c=>{const p=prds.find(x=>x.id===c.id);if(p&&p.s>0)p.s--});
-  ords.unshift({num,n,m,a,tot,it:cart.map(i=>i.n).join(', ')});
-  cart=[];save();render();showPay(num);
-}
-
-function showPay(num){
-  const o=ords.find(x=>x.num===num);if(!o)return;
-  document.getElementById('pay-box').style.display='block';
-  document.getElementById('pay-num').innerText=o.num;
-  document.getElementById('pay-amt').innerText=o.tot.toFixed(2)+" €";
-  document.getElementById('l-pp').href=`https://paypal.com{PP}/${o.tot.toFixed(2)}`;
-  document.getElementById('l-st').href=ST;
-}
-
-function authClient(){
-  const psd=document.getElementById('u-psd').value.trim(),mail=document.getElementById('u-mail').value.trim().toLowerCase(),pwd=document.getElementById('u-pwd').value.trim(),addr=document.getElementById('u-addr').value.trim();
-  if(!mail||!pwd)return alert("E-mail et mot de passe requis");
-  let ex=clis.find(c=>c.mail===mail);
-  if(ex){if(ex.pwd!==pwd)return alert("Mot de passe faux");user=ex}else{if(!psd||!addr)return alert("Pseudo et adresse requis");user={psd,mail,pwd,addr};clis.push(user)}
-  save();render();
-}
-
-function loginAdmin(){
-  if(document.getElementById('a-pwd').value.trim()==="admin123"){
-    document.getElementById('adm-login').style.display='none';document.getElementById('adm-dash').style.display='block';renderAdmin();
-  }else alert("Mot de passe : admin123");
-}
-
-function genCode(){
-  const psd=document.getElementById('g-psd').value.trim(),pid=parseInt(document.getElementById('g-prd').value),p=prds.find(x=>x.id===pid);
-  if(!psd||!p)return alert("Pseudo et produit requis");
-  const code=(psd.replace('@','').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,6)||"LIVE")+"-"+Math.floor(100+Math.random()*899);
-  res.unshift({code,psd,pid:p.id,pn:p.n});save();
-  document.getElementById('g-code').innerText=code;
-  document.getElementById('g-msg').innerText=`🎉 ${psd} ton article (${p.n} - ${p.p}€) est réservé ! Entre le code ${code} sur notre site pour payer.`;
-  document.getElementById('g-res').style.display='block';renderAdmin();
-}
-
+function searchCode(){const c=document.getElementById('q-code').value.trim().toUpperCase().replace('#','');const o=ords.find(x=>x.num===c);if(o){showPage('p-cart');showPay(o.num);return}const r=res.find(x=>x.code===c);if(r){document.getElementById('o-name').value=r.psd;addC(r.pid);alert(`🎉 Réservé pour ${r.psd} : ${r.pn}`);return}const p=prds.find(x=>x.ref===c);if(p){addC(p.id);return}alert("Code introuvable (essayez LIVE-101)")}
+function checkout(){const n=document.getElementById('o-name').value.trim(),m=document.getElementById('o-mail').value.trim(),a=document.getElementById('o-addr').value.trim();if(!cart.length||!n||!m||!a)return alert("Remplissez votre panier et vos coordonnées (*)");const num="TIK-"+Math.floor(1000+Math.random()*9000),tot=cart.reduce((s,i)=>s+i.p,0);cart.forEach(c=>{const p=prds.find(x=>x.id===c.id);if(p&&p.s>0)p.s--});ords.unshift({num,n,m,a,tot,it:cart.map(i=>i.n).join(', '),st:"En attente"});cart=[];save();render();showPay(num)}
+function showPay(num){const o=ords.find(x=>x.num===num);if(!o)return;document.getElementById('pay-box').style.display='block';document.getElementById('pay-num').innerText=o.num;document.getElementById('pay-amt').innerText=o.tot.toFixed(2)+" €";document.getElementById('l-pp').href=`https://paypal.com{PP}/${o.tot.toFixed(2)}`;document.getElementById('l-st').href=ST}
+function authClient(){const psd=document.getElementById('u-psd').value.trim(),mail=document.getElementById('u-mail').value.trim().toLowerCase(),pwd=document.getElementById('u-pwd').value.trim(),addr=document.getElementById('u-addr').value.trim();if(!mail||!pwd)return alert("E-mail et mot de passe requis");let ex=clis.find(c=>c.mail===mail);if(ex){if(ex.pwd!==pwd)return alert("Mot de passe faux");user=ex}else{if(!psd||!addr)return alert("Pseudo et adresse requis");user={psd,mail,pwd,addr};clis.push(user)}save();render()}
+function loginAdmin(){if(document.getElementById('a-pwd').value.trim()==="admin123"){document.getElementById('adm-login').style.display='none';document.getElementById('adm-dash').style.display='block';renderAdmin()}else alert("Mot de passe : admin123")}
+function genCode(){const psd=document.getElementById('g-psd').value.trim(),pid=parseInt(document.getElementById('g-prd').value),p=prds.find(x=>x.id===pid);if(!psd||!p)return alert("Pseudo et produit requis");const code=(psd.replace('@','').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,6)||"LIVE")+"-"+Math.floor(100+Math.random()*899);res.unshift({code,psd,pid:p.id,pn:p.n});save();document.getElementById('g-code').innerText=code;document.getElementById('g-msg').innerText=`🎉 ${psd} ton article (${p.n} - ${p.p}€) est réservé ! Entre le code ${code} sur notre site pour payer.`;document.getElementById('g-res').style.display='block';renderAdmin()}
 function renderAdmin(){
-  document.getElementById('a-date').value=lDate;
+  document.getElementById('a-date').value=lDate;document.getElementById('k-ca').innerText=ords.reduce((s,o)=>s+o.tot,0).toFixed(2)+" €";document.getElementById('k-ord').innerText=ords.length;document.getElementById('k-cod').innerText=res.length;document.getElementById('k-cli').innerText=clis.length;
   document.getElementById('g-prd').innerHTML=prds.map(p=>`<option value="${p.id}">#${p.ref} — ${p.n} (${p.p}€)</option>`).join('');
-  document.getElementById('a-codes').innerHTML=res.map((r,i)=>`<div class="row"><span><strong>${r.code}</strong> → ${r.psd} (${r.pn})</span><button class="btn" onclick="res.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
-  document.getElementById('a-stat').innerText=`${ords.length} commande(s) • CA : ${ords.reduce((s,o)=>s+o.tot,0).toFixed(2)} €`;
-  document.getElementById('a-ords').innerHTML=ords.map((o,i)=>`<div class="row"><span><strong>${o.num}</strong> - ${o.n} (${o.tot}€) : ${o.it} [${o.a}]</span><button class="btn" onclick="ords.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
-  document.getElementById('a-clis').innerHTML=clis.map(c=>`<div class="row"><span><strong>${c.psd}</strong> (${c.mail}) — ${c.addr}</span></div>`).join('');
-  document.getElementById('a-prds').innerHTML=prds.map((p,i)=>`<div class="row"><span>${p.n} (#${p.ref}) - ${p.p}€ | Stock: ${p.s}</span><button class="btn" onclick="prds.splice(${i},1);save();render();renderAdmin()">Suppr</button></div>`).join('');
+  document.getElementById('a-codes').innerHTML=res.map((r,i)=>`<div class="row"><span><span class="tag">${r.code}</span> → <strong>${r.psd}</strong> (${r.pn})</span><button class="btn" onclick="res.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
+  document.getElementById('a-ords').innerHTML=ords.length?ords.map((o,i)=>`<div class="row"><div><strong>${o.num}</strong> - ${o.n} (${o.tot}€)<br><small>${o.it} • ${o.a} • <strong>${o.st||'En attente'}</strong></small></div><div><button class="btn btn-dark" onclick="ords[${i}].st='Expédiée 🚚';save();renderAdmin()">Expédier</button> <button class="btn" onclick="ords.splice(${i},1);save();renderAdmin()">✕</button></div></div>`).join(''):"<p>Aucune commande.</p>";
+  document.getElementById('a-clis').innerHTML=clis.length?clis.map(c=>`<div class="row"><span><strong>${c.psd}</strong> (${c.mail}) — ${c.addr}</span></div>`).join(''):"<p>Aucun client inscrit.</p>";
+  document.getElementById('a-prds').innerHTML=prds.map((p,i)=>`<div class="row"><span><strong>${p.n}</strong> (#${p.ref}) - ${p.p}€ | Stock: <strong>${p.s}</strong></span><div><button class="btn" onclick="prds[${i}].s++;save();render();renderAdmin()">+1</button> <button class="btn" onclick="prds[${i}].s=Math.max(0,prds[${i}].s-1);save();render();renderAdmin()">-1</button> <button class="btn btn-pink" onclick="prds.splice(${i},1);save();render();renderAdmin()">Suppr</button></div></div>`).join('');
 }
-
-function addPrd(){
-  const n=document.getElementById('p-n').value.trim(),p=parseFloat(document.getElementById('p-p').value),s=parseInt(document.getElementById('p-s').value),i=document.getElementById('p-i').value.trim()||"https://placeholder.com",l=document.getElementById('p-l').checked;
-  if(!n||isNaN(p))return alert("Nom et prix requis");
-  prds.push({id:Date.now(),ref:(l?"LIVE-":"WEB-")+Math.floor(100+Math.random()*900),n,p,s:s||1,l,i});save();render();renderAdmin();
-}
-
+function addPrd(){const n=document.getElementById('p-n').value.trim(),p=parseFloat(document.getElementById('p-p').value),s=parseInt(document.getElementById('p-s').value),i=document.getElementById('p-i').value.trim()||"https://placeholder.com",l=document.getElementById('p-l').checked;if(!n||isNaN(p))return alert("Nom et prix requis");prds.push({id:Date.now(),ref:(l?"LIVE-":"WEB-")+Math.floor(100+Math.random()*900),n,p,s:s||1,l,i});save();render();renderAdmin()}
 render();
 </script>
 </body>
