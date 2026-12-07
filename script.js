@@ -1,185 +1,386 @@
-const BOUTIQUE_EMAIL = "VOTRE_EMAIL@GMAIL.COM";
-const PAYPAL_ME_USER = "VotrePseudoPayPal";
-const ADMIN_PASSWORD = "admin123";
+const CONFIG = {
+  SUPABASE_URL: 'VOTRE_PROJECT_URL_SUPABASE',
+  SUPABASE_KEY: 'VOTRE_CLE_ANON_PUBLIC_SUPABASE',
+  ADMIN_PASS: 'admin123',
+  PAYPAL_URL: 'https://paypal.com',
+  STRIPE_URL: 'https://stripe.com'
+};
 
-const defaultProducts = [
-    { id: 1, liveRef: "LIVE-101", name: "Robe Satinée Émeraude", price: 45.00, stock: 8, sizes: ["S", "M", "L"], isLive: true, image: "https://unsplash.com" },
-    { id: 2, liveRef: "LIVE-102", name: "Ensemble Tailleur Rose", price: 69.00, stock: 5, sizes: ["XS", "S", "M", "L"], isLive: true, image: "https://unsplash.com" },
-    { id: 3, liveRef: "LIVE-103", name: "Combi-pantalon Noire Chic", price: 54.00, stock: 6, sizes: ["S", "M", "L"], isLive: true, image: "https://unsplash.com" },
-    { id: 4, liveRef: "LIVE-104", name: "Pull Maille Douce Beige", price: 35.00, stock: 10, sizes: ["Unique"], isLive: true, image: "https://unsplash.com" },
-    { id: 5, liveRef: "WEB-105", name: "Jean Taille Haute Vintage", price: 42.00, stock: 12, sizes: ["36", "38", "40", "42"], isLive: false, image: "https://unsplash.com" },
-    { id: 6, liveRef: "WEB-106", name: "Top en Soie Blanc", price: 29.90, stock: 15, sizes: ["S", "M", "L"], isLive: false, image: "https://unsplash.com" },
-    { id: 7, liveRef: "WEB-107", name: "Jupe Plissée Dorée", price: 38.00, stock: 7, sizes: ["S", "M", "L"], isLive: false, image: "https://unsplash.com" },
-    { id: 8, liveRef: "WEB-108", name: "Veste Perfecto Simili", price: 65.00, stock: 4, sizes: ["XS", "S", "M", "L"], isLive: false, image: "https://unsplash.com" }
-];
-
-let products = JSON.parse(localStorage.getItem('boutique_products')) || defaultProducts;
-let orders = JSON.parse(localStorage.getItem('boutique_orders')) || [];
-let liveDate = localStorage.getItem('boutique_live_date') || "Ce soir à 20h30";
-let cart = [];
-
-function saveData() {
-    localStorage.setItem('boutique_products', JSON.stringify(products));
-    localStorage.setItem('boutique_orders', JSON.stringify(orders));
-    localStorage.setItem('boutique_live_date', liveDate);
+let db = null;
+if (window.supabase && CONFIG.SUPABASE_URL.startsWith('http')) {
+  db = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
 }
 
-function renderStore() {
-    document.getElementById('banner-date-text').innerText = liveDate;
-    document.getElementById('live-products-list').innerHTML = products.filter(p => p.isLive).map(p => `
-        <div class="live-item">
-            <div><span class="live-tag">#${p.liveRef}</span><strong>${p.name}</strong><br><small>${p.price.toFixed(2)} € • Stock : ${p.stock}</small></div>
-            <div>
-                <select id="live-size-${p.id}" class="size-select">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}</select>
-                <button onclick="addToCart(${p.id}, 'live-size-${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>${p.stock > 0 ? 'Ajouter' : 'Épuisé'}</button>
-            </div>
-        </div>`).join('');
+let state = {
+  banner: localStorage.getItem('me_banner') || 'Ce soir à 20h30',
+  products: JSON.parse(localStorage.getItem('me_products')) || [
+    { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89.00, image: 'https://picsum.photos', tailles: 'S,M,L', stock: 12, en_live: true, description: 'Coupe fluide en satin de soie, idéale pour vos soirées.' },
+    { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129.00, image: 'https://picsum.photos', tailles: 'S,M,L', stock: 8, en_live: true, description: 'Ensemble veste cintrée et pantalon palazzo.' },
+    { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65.00, image: 'https://picsum.photos', tailles: 'S,M,L,XL', stock: 15, en_live: false, description: 'Finitions brodées main et coupe élégante.' }
+  ],
+  codes: JSON.parse(localStorage.getItem('me_codes')) || [],
+  orders: JSON.parse(localStorage.getItem('me_orders')) || [],
+  cart: JSON.parse(localStorage.getItem('me_cart')) || [],
+  history: ['p-live'],
+  clientMail: localStorage.getItem('me_client') || ''
+};
 
-    document.getElementById('products-grid').innerHTML = products.map(p => `
-        <div class="product-card">
-            <img src="${p.image}" alt="${p.name}">
-            <h3>${p.name}</h3>
-            <p style="font-weight:bold; color:#555; margin-bottom:5px;">${p.price.toFixed(2)} €</p>
-            <span class="stock-info ${p.stock === 0 ? 'stock-out' : ''}">${p.stock > 0 ? `En stock (${p.stock})` : 'Rupture de stock'}</span>
-            <div>
-                <select id="cat-size-${p.id}" class="size-select">${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}</select>
-                <button onclick="addToCart(${p.id}, 'cat-size-${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>${p.stock > 0 ? 'Ajouter' : 'Épuisé'}</button>
-            </div>
-        </div>`).join('');
-}
-function addByLiveCode() {
-    const code = document.getElementById('quick-live-code').value.trim().toUpperCase().replace('#', '');
-    const product = products.find(p => p.liveRef.toUpperCase() === code);
-    if (!product) return alert("Code Live introuvable (ex: LIVE-101).");
-    if (product.stock <= 0) return alert("Article épuisé !");
-    cart.push({ ...product, selectedSize: product.sizes[0] || "Unique" });
-    updateCartUI();
-    document.getElementById('quick-live-code').value = '';
-    document.getElementById('cart-sidebar').classList.add('open');
+function saveLocal() {
+  localStorage.setItem('me_banner', state.banner);
+  localStorage.setItem('me_products', JSON.stringify(state.products));
+  localStorage.setItem('me_codes', JSON.stringify(state.codes));
+  localStorage.setItem('me_orders', JSON.stringify(state.orders));
+  localStorage.setItem('me_cart', JSON.stringify(state.cart));
 }
 
-function addToCart(productId, selectId) {
-    const product = products.find(p => p.id === productId);
-    const selectedSize = document.getElementById(selectId).value;
-    if (product && cart.filter(i => i.id === productId).length < product.stock) {
-        cart.push({ ...product, selectedSize });
-        updateCartUI();
-        document.getElementById('cart-sidebar').classList.add('open');
-    } else alert("Stock maximum atteint !");
+async function syncDatabase() {
+  if (!db) { renderAll(); return; }
+  try {
+    const [p, c, o] = await Promise.all([
+      db.from('produits').select('*'),
+      db.from('codes_live').select('*').eq('utilise', false),
+      db.from('commandes').select('*').order('created_at', { ascending: false })
+    ]);
+    if (p.data && p.data.length) state.products = p.data;
+    if (c.data) state.codes = c.data;
+    if (o.data) state.orders = o.data;
+    saveLocal();
+  } catch (e) { console.error('Mode hors-ligne actif', e); }
+  renderAll();
 }
 
-function removeFromCart(idx) { cart.splice(idx, 1); updateCartUI(); }
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    if (state.history[state.history.length - 1] !== id) state.history.push(id);
+  }
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  if (state.history.length > 1) {
+    state.history.pop();
+    showPage(state.history[state.history.length - 1]);
+  } else {
+    showPage('p-live');
+  }
+}
+
+function renderAll() {
+  document.getElementById('b-date').textContent = state.banner;
+  const liveGrid = document.getElementById('live-list');
+  const shopGrid = document.getElementById('shop-grid');
+  if (liveGrid) liveGrid.innerHTML = state.products.filter(p => p.en_live).map(cardHTML).join('');
+  if (shopGrid) shopGrid.innerHTML = state.products.map(cardHTML).join('');
+  updateCartUI();
+  renderAdmin();
+  renderClientOrders();
+}
+
+function cardHTML(p) {
+  return `
+    <div class="card" onclick="openProduct('${p.id}')">
+      ${p.en_live ? '<span class="badge-live">● VU EN LIVE</span>' : ''}
+      <div class="card-img"><img src="${p.image || 'https://picsum.photos'}" alt="${p.nom}"></div>
+      <div style="padding:14px 12px 0">
+        <span class="tag">${p.id}</span>
+        <h3 style="font-size:18px;margin:8px 0 4px">${p.nom}</h3>
+        <p style="font-weight:700;color:var(--rose);font-size:16px">${Number(p.prix).toFixed(2)} €</p>
+        <p style="font-size:12px;color:#666;margin-top:4px">${p.stock > 0 ? 'En stock (' + p.stock + ')' : 'Épuisé'}</p>
+      </div>
+    </div>`;
+}
+function openProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  const sizes = (p.tailles || 'S,M,L').split(',').map(s => s.trim());
+  document.getElementById('prod-detail-box').innerHTML = `
+    <div class="prod-detail">
+      <img src="${p.image || 'https://picsum.photos'}" alt="${p.nom}">
+      <div>
+        <span class="tag">${p.id}</span>
+        <h2 style="font-size:30px;margin:10px 0">${p.nom}</h2>
+        <p style="font-size:24px;font-weight:700;color:var(--rose);margin-bottom:14px">${Number(p.prix).toFixed(2)} €</p>
+        <p style="color:#444;margin-bottom:20px">${p.description || 'Pièce exclusive Maison Élégance.'}</p>
+        <label style="font-weight:700;font-size:13px">Choisir votre taille :</label>
+        <select id="sel-size" class="inp" style="margin-bottom:18px">
+          ${sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
+        </select>
+        <button class="btn btn-dark" style="width:100%;padding:14px" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}')">
+          ${p.stock > 0 ? 'Ajouter au panier' : 'Article épuisé'}
+        </button>
+      </div>
+    </div>`;
+  showPage('p-detail');
+}
+
+function addToCart(id, customItem = null) {
+  if (customItem) {
+    state.cart.push(customItem);
+  } else {
+    const p = state.products.find(x => x.id === id);
+    const size = document.getElementById('sel-size')?.value || 'M';
+    if (!p || p.stock <= 0) return alert('Article indisponible');
+    state.cart.push({ id: p.id, nom: p.nom, prix: Number(p.prix), taille: size });
+  }
+  saveLocal();
+  updateCartUI();
+  showPage('p-cart');
+}
+
+function removeFromCart(index) {
+  state.cart.splice(index, 1);
+  saveLocal();
+  updateCartUI();
+}
 
 function updateCartUI() {
-    document.getElementById('cart-count').innerText = cart.length;
-    const cartItems = document.getElementById('cart-items');
-    if (cart.length === 0) { cartItems.innerHTML = "<p>Votre panier est vide.</p>"; document.getElementById('cart-total').innerText = "0.00 €"; return; }
-    let total = 0;
-    cartItems.innerHTML = cart.map((item, idx) => {
-        total += item.price;
-        return `<div class="cart-item"><div><strong>${item.name}</strong> (${item.selectedSize})<br><small>#${item.liveRef} — ${item.price.toFixed(2)} €</small></div><button onclick="removeFromCart(${idx})" style="color:red; border:none; background:none; cursor:pointer;">✕</button></div>`;
-    }).join('');
-    document.getElementById('cart-total').innerText = total.toFixed(2) + " €";
+  const cnt = document.getElementById('c-cnt');
+  if (cnt) cnt.textContent = state.cart.length;
+  const list = document.getElementById('cart-items');
+  const totEl = document.getElementById('cart-tot');
+  if (!list || !totEl) return;
+  if (!state.cart.length) {
+    list.innerHTML = '<p style="color:#777">Votre panier est vide.</p>';
+    totEl.textContent = '0.00';
+    return;
+  }
+  let total = 0;
+  list.innerHTML = state.cart.map((item, i) => {
+    total += Number(item.prix);
+    return `<div class="row">
+      <div><strong>${item.nom}</strong> <span class="tag">Taille ${item.taille}</span></div>
+      <div><strong>${Number(item.prix).toFixed(2)} €</strong> <button class="btn" style="padding:4px 8px;margin-left:8px" onclick="removeFromCart(${i})">✕</button></div>
+    </div>`;
+  }).join('');
+  totEl.textContent = total.toFixed(2);
 }
 
-function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('open'); }
+function searchCode() {
+  const q = document.getElementById('q-code').value.trim().toUpperCase();
+  if (!q) return alert('Veuillez saisir un code, une référence ou un suivi.');
+  const prod = state.products.find(p => p.id.toUpperCase() === q);
+  if (prod) return openProduct(prod.id);
 
-function checkout() {
-    const clientName = document.getElementById('client-name').value.trim();
-    const clientEmail = document.getElementById('client-email').value.trim();
-    const clientAddress = document.getElementById('client-address').value.trim();
-    if (cart.length === 0) return alert("Votre panier est vide.");
-    if (!clientName || !clientAddress) return alert("Veuillez indiquer votre nom et votre adresse.");
+  const liveCode = state.codes.find(c => c.code.toUpperCase() === q && !c.utilise);
+  if (liveCode) {
+    addToCart(null, { id: liveCode.code, nom: `[LIVE ${liveCode.pseudo}] ${liveCode.produit_nom}`, prix: Number(liveCode.prix), taille: liveCode.taille, codeRef: liveCode.code });
+    return alert(`Code ${liveCode.code} validé pour ${liveCode.pseudo} !`);
+  }
 
-    const orderNumber = `TIK-${Math.floor(1000 + Math.random() * 9000)}`;
-    const total = cart.reduce((sum, item) => sum + item.price, 0);
-    const itemsSummary = cart.map(i => `${i.name} [${i.selectedSize}] (#${i.liveRef})`).join(' | ');
+  const order = state.orders.find(o => o.id.toUpperCase() === q);
+  if (order) return alert(`Commande ${order.id} (${order.client_nom}) : Statut = ${order.statut}`);
+  alert('Aucun article, code privé ou suivi trouvé pour : ' + q);
+}
 
-    cart.forEach(c => { const p = products.find(x => x.id === c.id); if (p && p.stock > 0) p.stock -= 1; });
-    orders.unshift({ orderNumber, clientName, clientEmail, clientAddress, items: [itemsSummary], total, status: "En attente" });
-    saveData();
+async function checkout() {
+  if (!state.cart.length) return alert('Votre panier est vide.');
+  const nom = document.getElementById('o-name').value.trim();
+  const mail = document.getElementById('o-mail').value.trim();
+  const addr = document.getElementById('o-addr').value.trim();
+  if (!nom || !mail || !addr) return alert('Merci de remplir tous les champs obligatoires.');
 
-    if (BOUTIQUE_EMAIL !== "VOTRE_EMAIL@GMAIL.COM") {
-        fetch(`https://formsubmit.co{BOUTIQUE_EMAIL}`, {
-            method: "POST", headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ _subject: `Commande ${orderNumber}`, Client: clientName, Total: total + " €", Articles: itemsSummary })
-        }).catch(() => {});
+  const total = state.cart.reduce((s, x) => s + Number(x.prix), 0);
+  const trackId = 'TIK-' + Math.floor(1000 + Math.random() * 9000);
+  const newOrder = { id: trackId, client_nom: nom, client_email: mail, adresse: addr, articles: [...state.cart], total, statut: 'En attente' };
+
+  for (const item of state.cart) {
+    const p = state.products.find(x => x.id === item.id);
+    if (p && p.stock > 0) {
+      p.stock -= 1;
+      if (db) await db.from('produits').update({ stock: p.stock }).eq('id', p.id);
     }
+    if (item.codeRef) {
+      const c = state.codes.find(x => x.code === item.codeRef);
+      if (c) c.utilise = true;
+      if (db) await db.from('codes_live').update({ utilise: true }).eq('code', item.codeRef);
+    }
+  }
 
-    renderStore(); cart = []; updateCartUI(); toggleCart();
-    document.getElementById('pay-order-num').innerText = orderNumber;
-    document.getElementById('pay-order-total').innerText = total.toFixed(2) + " €";
-    document.getElementById('paypal-link').href = `https://paypal.com{PAYPAL_ME_USER}/${total.toFixed(2)}`;
-    document.getElementById('pay-modal').style.display = 'flex';
+  state.orders.unshift(newOrder);
+  if (db) await db.from('commandes').insert([newOrder]);
+
+  state.cart = [];
+  state.clientMail = mail;
+  localStorage.setItem('me_client', mail);
+  saveLocal();
+  renderAll();
+
+  const payBox = document.getElementById('pay-box');
+  if (payBox) {
+    payBox.style.display = 'block';
+    document.getElementById('pay-id').textContent = trackId;
+    document.getElementById('pay-amt').textContent = total.toFixed(2) + ' €';
+    document.getElementById('btn-pp').href = `${CONFIG.PAYPAL_URL}/${total.toFixed(2)}`;
+    document.getElementById('btn-cb').href = CONFIG.STRIPE_URL;
+  }
+}
+function loginClient() {
+  const mail = document.getElementById('c-mail').value.trim();
+  if (!mail) return alert('Entrez votre e-mail.');
+  state.clientMail = mail;
+  localStorage.setItem('me_client', mail);
+  renderClientOrders();
 }
 
-function openAdminModal() { document.getElementById('login-modal').style.display = 'flex'; }
-
-function verifyAdminLogin() {
-    if (document.getElementById('admin-pwd-input').value === ADMIN_PASSWORD) {
-        document.getElementById('login-modal').style.display = 'none';
-        document.getElementById('admin-pwd-input').value = '';
-        document.getElementById('admin-modal').style.display = 'flex';
-        renderAdmin();
-    } else alert("Mot de passe incorrect !");
+function logoutClient() {
+  state.clientMail = '';
+  localStorage.removeItem('me_client');
+  renderClientOrders();
 }
 
-function switchTab(event, tabId) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    event.target.classList.add('active');
+function renderClientOrders() {
+  const loginBox = document.getElementById('c-login');
+  const dashBox = document.getElementById('c-dash');
+  if (!loginBox || !dashBox) return;
+  if (!state.clientMail) {
+    loginBox.style.display = 'block';
+    dashBox.style.display = 'none';
+    return;
+  }
+  loginBox.style.display = 'none';
+  dashBox.style.display = 'block';
+  document.getElementById('c-user-mail').textContent = state.clientMail;
+  const myOrders = state.orders.filter(o => o.client_email.toLowerCase() === state.clientMail.toLowerCase());
+  document.getElementById('c-orders').innerHTML = myOrders.length
+    ? myOrders.map(o => `<div class="row"><div><strong>${o.id}</strong> — ${Number(o.total).toFixed(2)} €</div><span class="tag">${o.statut}</span></div>`).join('')
+    : '<p style="color:#777">Aucune commande trouvée pour cet e-mail.</p>';
+}
+
+function loginAdmin() {
+  const pwd = document.getElementById('a-pass').value;
+  if (pwd !== CONFIG.ADMIN_PASS) return alert('Mot de passe incorrect.');
+  document.getElementById('a-login').style.display = 'none';
+  document.getElementById('a-dash').style.display = 'block';
+  renderAdmin();
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.adm-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function saveBanner() {
+  const val = document.getElementById('a-banner-inp').value.trim();
+  if (!val) return;
+  state.banner = val;
+  saveLocal();
+  renderAll();
+  alert('Bannière mise à jour !');
+}
+
+async function generateLiveCode() {
+  const pseudo = document.getElementById('lc-pseudo').value.trim().toUpperCase();
+  const prod = document.getElementById('lc-prod').value.trim();
+  const size = document.getElementById('lc-size').value.trim().toUpperCase() || 'M';
+  const prix = parseFloat(document.getElementById('lc-price').value);
+  if (!pseudo || !prod || isNaN(prix)) return alert('Remplissez pseudo, article et prix.');
+
+  const code = `${pseudo.replace(/[^A-Z0-9]/g, '')}-${Math.floor(100 + Math.random() * 899)}`;
+  const newCode = { code, pseudo, produit_nom: prod, taille: size, prix, utilise: false };
+  state.codes.unshift(newCode);
+  if (db) await db.from('codes_live').insert([newCode]);
+  saveLocal();
+  renderAdmin();
+
+  const resEl = document.getElementById('lc-result');
+  resEl.textContent = `${code} (${prod} - Taille ${size} - ${prix.toFixed(2)} €)`;
+}
+
+function copyLiveCode() {
+  const txt = document.getElementById('lc-result').textContent;
+  if (!txt) return;
+  navigator.clipboard.writeText(`Réservé pour vous ! Tapez le code ${txt.split(' ')[0]} sur notre boutique pour valider votre panier.`);
+  alert('Message copié pour le chat TikTok !');
+}
+
+async function addProduct() {
+  const id = document.getElementById('np-id').value.trim().toUpperCase() || 'ART-' + Math.floor(100 + Math.random() * 899);
+  const nom = document.getElementById('np-name').value.trim();
+  const prix = parseFloat(document.getElementById('np-price').value);
+  const image = document.getElementById('np-img').value.trim() || 'https://picsum.photos';
+  const tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
+  const stock = parseInt(document.getElementById('np-stock').value) || 10;
+  const en_live = document.getElementById('np-live').checked;
+  if (!nom || isNaN(prix)) return alert('Nom et prix obligatoires.');
+
+  const newProd = { id, nom, prix, image, tailles, stock, en_live, description: 'Nouvelle création Maison Élégance.' };
+  state.products.unshift(newProd);
+  if (db) await db.from('produits').upsert([newProd]);
+  saveLocal();
+  renderAll();
+  alert('Produit ajouté !');
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Supprimer cet article ?')) return;
+  state.products = state.products.filter(p => p.id !== id);
+  if (db) await db.from('produits').delete().eq('id', id);
+  saveLocal();
+  renderAll();
+}
+
+async function updateOrderStatus(id, statut) {
+  const o = state.orders.find(x => x.id === id);
+  if (o) o.statut = statut;
+  if (db) await db.from('commandes').update({ statut }).eq('id', id);
+  saveLocal();
+  renderAdmin();
+}
+
+function exportCSV() {
+  let csv = 'Suivi;Client;Email;Adresse;Total;Statut\n';
+  state.orders.forEach(o => {
+    csv += `"${o.id}";"${o.client_nom}";"${o.client_email}";"${o.adresse}";"${o.total}";"${o.statut}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'commandes-maison-elegance.csv';
+  a.click();
 }
 
 function renderAdmin() {
-    document.getElementById('order-badge').innerText = orders.length;
-    document.getElementById('admin-live-date').value = liveDate;
-    const rev = orders.reduce((s, o) => s + o.total, 0);
-    document.getElementById('ai-summary').innerHTML = `🤖 CA Total : <strong>${rev.toFixed(2)} €</strong> • Commandes : <strong>${orders.length}</strong>`;
+  const ca = state.orders.reduce((s, o) => s + Number(o.total), 0);
+  const clients = [...new Set(state.orders.map(o => o.client_email))];
+  if (document.getElementById('k-ca')) document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
+  if (document.getElementById('k-ord')) document.getElementById('k-ord').textContent = state.orders.length;
+  if (document.getElementById('k-cod')) document.getElementById('k-cod').textContent = state.codes.filter(c => !c.utilise).length;
+  if (document.getElementById('k-cli')) document.getElementById('k-cli').textContent = clients.length;
 
-    document.getElementById('admin-orders-list').innerHTML = orders.length === 0 ? "<p>Aucune commande.</p>" : orders.map((o, idx) => `
-        <div class="admin-card">
-            <div><strong>${o.orderNumber}</strong> - ${o.clientName} (${o.total.toFixed(2)} €)<br><small>${o.items.join(', ')}</small><br><small>Statut : <strong>${o.status}</strong></small></div>
-            <div>
-                <button onclick="markOrderShipped(${idx})" style="background:#28a745; color:#fff; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">Expédier</button>
-                <button onclick="deleteOrder(${idx})" class="btn-danger">✕</button>
-            </div>
-        </div>`).join('');
+  const aProds = document.getElementById('a-prods');
+  if (aProds) {
+    aProds.innerHTML = state.products.map(p => `
+      <div class="row">
+        <div><span class="tag">${p.id}</span> <strong>${p.nom}</strong> (${Number(p.prix).toFixed(2)} € • Stock: ${p.stock})</div>
+        <button class="btn btn-pink" onclick="deleteProduct('${p.id}')">Supprimer</button>
+      </div>`).join('');
+  }
 
-    document.getElementById('admin-products-list').innerHTML = products.map((p, idx) => `
-        <div class="admin-card">
-            <div><strong>${p.name}</strong> (#${p.liveRef}) - ${p.price.toFixed(2)} €<br><small>Stock : <strong>${p.stock}</strong> | Live : ${p.isLive ? 'Oui 🔴' : 'Non'}</small></div>
-            <div>
-                <button onclick="updateStock(${idx}, 1)" style="padding:4px 8px;">+1</button>
-                <button onclick="updateStock(${idx}, -1)" style="padding:4px 8px;">-1</button>
-                <button onclick="deleteProduct(${idx})" class="btn-danger">Supprimer</button>
-            </div>
-        </div>`).join('');
+  const aOrds = document.getElementById('a-orders');
+  if (aOrds) {
+    aOrds.innerHTML = state.orders.map(o => `
+      <div class="row">
+        <div>
+          <strong>${o.id}</strong> — ${o.client_nom} (${o.client_email})<br>
+          <small>${o.adresse} • Total : <strong>${Number(o.total).toFixed(2)} €</strong></small>
+        </div>
+        <select class="inp" style="width:auto;margin:0" onchange="updateOrderStatus('${o.id}', this.value)">
+          <option ${o.statut === 'En attente' ? 'selected' : ''}>En attente</option>
+          <option ${o.statut === 'Payée' ? 'selected' : ''}>Payée</option>
+          <option ${o.statut === 'Expédiée' ? 'selected' : ''}>Expédiée</option>
+        </select>
+      </div>`).join('');
+  }
+
+  const aClis = document.getElementById('a-clients');
+  if (aClis) {
+    aClis.innerHTML = clients.map(mail => `<div class="row"><strong>${mail}</strong></div>`).join('');
+  }
 }
 
-function markOrderShipped(idx) { orders[idx].status = "Expédiée 🚚"; saveData(); renderAdmin(); }
-function deleteOrder(idx) { orders.splice(idx, 1); saveData(); renderAdmin(); }
-
-function addNewProduct() {
-    const name = document.getElementById('prod-name').value.trim();
-    const price = parseFloat(document.getElementById('prod-price').value);
-    const stock = parseInt(document.getElementById('prod-stock').value);
-    const sizesStr = document.getElementById('prod-sizes').value.trim();
-    const image = document.getElementById('prod-img').value.trim() || "https://placeholder.com";
-    const isLive = document.getElementById('prod-is-live').checked;
-
-    if (!name || isNaN(price) || isNaN(stock)) return alert("Remplissez nom, prix et stock.");
-    const sizes = sizesStr ? sizesStr.split(',').map(s => s.trim()) : ["Unique"];
-    const liveRef = (isLive ? "LIVE-" : "WEB-") + Math.floor(100 + Math.random() * 900);
-    products.push({ id: Date.now(), liveRef, name, price, stock, sizes, isLive, image });
-    saveData(); renderStore(); renderAdmin();
-}
-
-function updateStock(idx, change) { products[idx].stock = Math.max(0, products[idx].stock + change); saveData(); renderStore(); renderAdmin(); }
-function deleteProduct(idx) { products.splice(idx, 1); saveData(); renderStore(); renderAdmin(); }
-function updateLiveDate() {
-    const newDate = document.getElementById('admin-live-date').value.trim();
-    if (newDate) { liveDate = newDate; saveData(); renderStore(); alert("Date mise à jour !"); }
-}
-
-renderStore();
+document.addEventListener('DOMContentLoaded', syncDatabase);
