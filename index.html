@@ -162,39 +162,88 @@ footer{background:#111;color:#9ca3af;text-align:center;padding:25px 5%;font-size
 <footer>© 2026 ÉLÉGANCE PARIS — Mentions Légales & CGV : Prêt-à-porter féminin, droit de rétractation 14 jours.</footer>
 
 <script>
-const PP="VotrePseudoPayPal",ST="https://stripe.com";
-const defP=[
-{id:1,ref:"LIVE-101",n:"Robe Satinée Émeraude",p:45,s:8,l:true,i:"https://unsplash.com"},
-{id:2,ref:"LIVE-102",n:"Ensemble Tailleur Rose",p:69,s:5,l:true,i:"https://unsplash.com"},
-{id:3,ref:"LIVE-103",n:"Combi-pantalon Noire",p:54,s:6,l:true,i:"https://unsplash.com"},
-{id:4,ref:"WEB-104",n:"Jean Taille Haute",p:42,s:12,l:false,i:"https://unsplash.com"},
-{id:5,ref:"WEB-105",n:"Top en Soie Blanc",p:29,s:15,l:false,i:"https://unsplash.com"},
-{id:6,ref:"WEB-106",n:"Veste Perfecto Simili",p:65,s:4,l:false,i:"https://unsplash.com"}
+const PP = "VotrePseudoPayPal";
+const ST = "https://stripe.com";
+
+const defP = [
+    { id: 1, ref: "LIVE-101", n: "Robe Satinée Émeraude", p: 45, s: 8, l: true, i: "https://unsplash.com" },
+    { id: 2, ref: "LIVE-102", n: "Ensemble Tailleur Rose", p: 69, s: 5, l: true, i: "https://unsplash.com" },
+    { id: 3, ref: "LIVE-103", n: "Combi-pantalon Noire", p: 54, s: 6, l: true, i: "https://unsplash.com" },
+    { id: 4, ref: "WEB-104", n: "Jean Taille Haute", p: 42, s: 12, l: false, i: "https://unsplash.com" },
+    { id: 5, ref: "WEB-105", n: "Top en Soie Blanc", p: 29, s: 15, l: false, i: "https://unsplash.com" },
+    { id: 6, ref: "WEB-106", n: "Veste Perfecto Simili", p: 65, s: 4, l: false, i: "https://unsplash.com" }
 ];
-let sp=JSON.parse(localStorage.getItem('ep_p'));
-let prds=(sp&&sp.length)?sp:defP,res=JSON.parse(localStorage.getItem('ep_r'))||[],ords=JSON.parse(localStorage.getItem('ep_o'))||[],clis=JSON.parse(localStorage.getItem('ep_c'))||[],user=JSON.parse(localStorage.getItem('ep_u'))||null,lDate=localStorage.getItem('ep_d')||"Ce soir à 20h30",cart=[];
-function save(){localStorage.setItem('ep_p',JSON.stringify(prds));localStorage.setItem('ep_r',JSON.stringify(res));localStorage.setItem('ep_o',JSON.stringify(ords));localStorage.setItem('ep_c',JSON.stringify(clis));localStorage.setItem('ep_u',JSON.stringify(user));localStorage.setItem('ep_d',lDate)}
-function render(){
-document.getElementById('b-date').innerText=lDate;
-document.getElementById('nav-cli').innerText=user?`👤 ${user.psd}`:"👤 Mon Compte";
-if(user){document.getElementById('o-name').value=user.psd;document.getElementById('o-mail').value=user.mail;document.getElementById('o-addr').value=user.addr}
-document.getElementById('live-list').innerHTML=prds.filter(x=>x.l).map(x=>`<div class="live-item"><div><span class="tag">#${x.ref}</span><strong>${x.n}</strong> — ${x.p} € <small>(Stock: ${x.s})</small></div><button class="btn-pink" onclick="addC(${x.id})" ${x.s<=0?'disabled':''}>${x.s>0?'Ajouter':'Épuisé'}</button></div>`).join('');
-document.getElementById('prod-grid').innerHTML=prds.map(x=>`<div class="card"><img src="${x.i}"><h3>${x.n}</h3><p style="font-weight:bold;color:#555">${x.p} € • <span style="color:#10b981;font-size:13px">Stock: ${x.s}</span></p><button class="btn-dark" onclick="addC(${x.id})" ${x.s<=0?'disabled':''}>${x.s>0?'Ajouter au panier':'Épuisé'}</button></div>`).join('');
+
+let sp = null;
+try { sp = JSON.parse(localStorage.getItem('ep_p')); } catch(e) {}
+let prds = (sp && sp.length > 0) ? sp : defP;
+let res = JSON.parse(localStorage.getItem('ep_r') || '[]');
+let ords = JSON.parse(localStorage.getItem('ep_o') || '[]');
+let clis = JSON.parse(localStorage.getItem('ep_c') || '[]');
+let user = JSON.parse(localStorage.getItem('ep_u') || 'null');
+let lDate = localStorage.getItem('ep_d') || "Ce soir à 20h30";
+let cart = [];
+
+function save() {
+    localStorage.setItem('ep_p', JSON.stringify(prds));
+    localStorage.setItem('ep_r', JSON.stringify(res));
+    localStorage.setItem('ep_o', JSON.stringify(ords));
+    localStorage.setItem('ep_c', JSON.stringify(clis));
+    localStorage.setItem('ep_u', JSON.stringify(user));
+    localStorage.setItem('ep_d', lDate);
 }
-function searchCode(){
-const c=document.getElementById('q-code').value.trim().toUpperCase().replace('#','');
-const o=ords.find(x=>x.num===c);if(o){showPay(o);return}
-const r=res.find(x=>x.code===c);if(r){document.getElementById('o-name').value=r.psd;addC(r.pid);alert(`🎉 Réservé pour ${r.psd} : ${r.pn}`);return}
-const p=prds.find(x=>x.ref===c);if(p){addC(p.id);return}
-alert("Code introuvable (ex: LIVE-101 ou TIK-1234)");
+
+function render() {
+    document.getElementById('b-date').innerText = lDate;
+    document.getElementById('nav-cli').innerText = user ? `👤 ${user.psd}` : "👤 Mon Compte";
+    if (user) {
+        document.getElementById('o-name').value = user.psd;
+        document.getElementById('o-mail').value = user.mail;
+        document.getElementById('o-addr').value = user.addr;
+    }
+    document.getElementById('live-list').innerHTML = prds.filter(x => x.l).map(x => `
+        <div class="live-item">
+            <div><span class="tag">#${x.ref}</span><strong>${x.n}</strong> — ${x.p} € <small>(Stock: ${x.s})</small></div>
+            <button class="btn-pink" onclick="addC(${x.id})" ${x.s <= 0 ? 'disabled' : ''}>${x.s > 0 ? 'Ajouter' : 'Épuisé'}</button>
+        </div>`).join('');
+
+    document.getElementById('prod-grid').innerHTML = prds.map(x => `
+        <div class="card">
+            <img src="${x.i}" onerror="this.src='https://placeholder.com'">
+            <h3>${x.n}</h3>
+            <p style="font-weight:bold;color:#555">${x.p} € • <span style="color:#10b981;font-size:13px">Stock: ${x.s}</span></p>
+            <button class="btn-dark" onclick="addC(${x.id})" ${x.s <= 0 ? 'disabled' : ''}>${x.s > 0 ? 'Ajouter au panier' : 'Épuisé'}</button>
+        </div>`).join('');
 }
-function addC(id){const p=prds.find(x=>x.id===id);if(p&&p.s>cart.filter(c=>c.id===id).length){cart.push(p);renderC();document.getElementById('cart').classList.add('open')}else alert("Stock épuisé !")}
-function renderC(){document.getElementById('c-cnt').innerText=cart.length;let t=0;document.getElementById('c-items').innerHTML=cart.map((i,idx)=>{t+=i.p;return`<div style="display:flex;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #eee;padding-bottom:6px"><span><strong>${i.n}</strong> (${i.p}€)</span><button onclick="cart.splice(${idx},1);renderC()" style="color:red;border:none;background:none;cursor:pointer">✕</button></div>`}).join('');document.getElementById('c-tot').innerText=t.toFixed(2)+" €"}
-function checkout(){
-const n=document.getElementById('o-name').value.trim(),m=document.getElementById('o-mail').value.trim(),a=document.getElementById('o-addr').value.trim();
-if(!cart.length||!n||!m||!a)return alert("Remplissez votre panier et vos coordonnées (*)");
-const num="TIK-"+Math.floor(1000+Math.random()*9000),tot=cart.reduce((s,i)=>s+i.p,0);
-cart.forEach(c=>{const p=prds.find(x=>x.id===c.id);if(p&&p.s>0)p.s--});
-const o={num,d:new Date().toLocaleDateString('fr-FR'),n,m,a,tot,it:cart.map(i=>i.n).join(', '),st:"En attente"};
-ords.unshift(o);save();render();cart=[];renderC();document.getElementById('cart').classList.remove('open');showPay(o);
+
+function searchCode() {
+    const c = document.getElementById('q-code').value.trim().toUpperCase().replace('#', '');
+    const o = ords.find(x => x.num === c);
+    if (o) { openPayByNum(o.num); document.getElementById('q-code').value = ''; return; }
+    const r = res.find(x => x.code === c);
+    if (r) {
+        document.getElementById('o-name').value = r.psd;
+        addC(r.pid);
+        document.getElementById('q-code').value = '';
+        alert(`🎉 Réservé pour ${r.psd} : ${r.pn}`);
+        return;
+    }
+    const p = prds.find(x => x.ref === c);
+    if (p) { addC(p.id); document.getElementById('q-code').value = ''; return; }
+    alert("Code introuvable (ex: LIVE-101 ou TIK-1234)");
 }
+
+function addC(id) {
+    const p = prds.find(x => x.id === id);
+    if (p && p.s > cart.filter(c => c.id === id).length) {
+        cart.push(p);
+        renderC();
+        document.getElementById('cart').classList.add('open');
+    } else alert("Stock épuisé !");
+}
+
+function renderC() {
+    document.getElementById('c-cnt').innerText = cart.length;
+    let t = 0;
+    document.getElementById('c-items').innerHTML = cart.map((i, idx) => {
+        t += i.p;
