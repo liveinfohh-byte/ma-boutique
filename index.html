@@ -23,20 +23,22 @@
         .live-section { background: radial-gradient(circle at top right, #2e1424, #111111); color: #fff; padding: 45px 5%; text-align: center; }
         .live-badge { display: inline-block; background: #fe2c55; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 12px; }
         .live-container { display: flex; flex-wrap: wrap; gap: 25px; margin-top: 25px; justify-content: center; }
-        .tiktok-player { flex: 1; min-width: 280px; max-width: 360px; background: #000; border: 2px solid #25f4ee; border-radius: 16px; padding: 35px 20px; display: flex; align-items: center; justify-content: center; }
+        .tiktok-player { flex: 1; min-width: 280px; max-width: 350px; background: #000; border: 2px solid #25f4ee; border-radius: 16px; padding: 35px 20px; display: flex; align-items: center; justify-content: center; }
         .btn-tiktok { display: inline-block; margin-top: 18px; background: #fe2c55; color: #fff; padding: 12px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; }
-        .live-products { flex: 1.5; min-width: 300px; max-width: 580px; background: rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 22px; text-align: left; }
-        .live-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.55); padding: 14px; border-radius: 10px; margin-top: 12px; gap: 10px; flex-wrap: wrap; }
-        .live-tag { background: #25f4ee; color: #000; font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 6px; }
+        .live-products { flex: 1.6; min-width: 300px; max-width: 620px; background: rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 22px; text-align: left; }
+        .live-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.55); padding: 12px; border-radius: 10px; margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+        .live-item-info { display: flex; align-items: center; gap: 12px; }
+        .live-item-info img { width: 55px; height: 65px; object-fit: cover; border-radius: 6px; }
+        .live-tag { background: #25f4ee; color: #000; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 11px; margin-right: 5px; }
         .size-select { padding: 6px; border-radius: 5px; border: 1px solid #ccc; margin-right: 5px; }
-        .live-item button { background: #fe2c55; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .live-item button { background: #fe2c55; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; }
 
         /* Catalogue */
         .catalog { padding: 50px 5%; text-align: center; flex: 1; }
-        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; margin-top: 30px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 25px; margin-top: 30px; }
         .product-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); padding-bottom: 20px; }
-        .product-card img { width: 100%; height: 300px; object-fit: cover; }
-        .product-card h3 { margin: 14px 0 5px; font-size: 17px; }
+        .product-card img { width: 100%; height: 290px; object-fit: cover; }
+        .product-card h3 { margin: 14px 0 5px; font-size: 17px; padding: 0 10px; }
         .stock-info { font-size: 13px; color: #28a745; margin-bottom: 10px; display: block; }
         .stock-out { color: #dc3545; font-weight: bold; }
         .product-card button { background: #111; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; }
@@ -89,12 +91,10 @@
 </head>
 <body>
 
-    <!-- Bandeau d'annonce Live -->
     <div class="live-banner">
         🔴 PROCHAIN LIVE TIKTOK : <span id="banner-date-text">Ce soir à 20h30</span> — Préparez vos paniers !
     </div>
 
-    <!-- En-tête -->
     <header>
         <div class="logo">ÉLÉGANCE</div>
         <nav>
@@ -105,7 +105,6 @@
         <button id="cart-btn" onclick="toggleCart()">Panier (<span id="cart-count">0</span>)</button>
     </header>
 
-    <!-- Section Live TikTok -->
     <section id="live" class="live-section">
         <div class="live-badge">🔴 EN DIRECT SUR TIKTOK</div>
         <h1>Shopping en Live</h1>
@@ -115,6 +114,3 @@
                 <div>
                     <h3>@VotreBoutiqueTikTok</h3>
                     <p style="margin-top:10px;">Prochain rendez-vous :<br><strong id="player-date-text" style="color:#25f4ee;">Ce soir à 20h30</strong></p>
-                    <a href="https://tiktok.com" target="_blank" class="btn-tiktok">Rejoindre le Live TikTok</a>
-                </div>
-            </div>
