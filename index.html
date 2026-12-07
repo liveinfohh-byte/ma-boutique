@@ -44,7 +44,6 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
   </nav>
 </header>
 
-<!-- PAGE 1 : LIVE TIKTOK -->
 <div id="p-live" class="page active">
   <div class="hero">
     <h1>Shopping en Live TikTok</h1>
@@ -58,13 +57,11 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
   <div id="live-list"></div>
 </div>
 
-<!-- PAGE 2 : BOUTIQUE -->
 <div id="p-shop" class="page">
   <h2>👗 Nouvelle Collection Prêt-à-Porter</h2>
   <div class="grid" id="shop-grid"></div>
 </div>
 
-<!-- PAGE 3 : PANIER & PAIEMENT -->
 <div id="p-cart" class="page">
   <div class="box">
     <h2>🛒 Votre Panier & Règlement</h2>
@@ -83,7 +80,6 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
   </div>
 </div>
 
-<!-- PAGE 4 : MON COMPTE CLIENT -->
 <div id="p-client" class="page">
   <div class="box" id="cli-login">
     <h2>👤 Connexion / Inscription Client</h2>
@@ -100,8 +96,6 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
     <button class="btn btn-pink" style="margin-top:15px" onclick="user=null;save();render()">Se déconnecter</button>
   </div>
 </div>
-
-<!-- PAGE 5 : ESPACE ADMIN -->
 <div id="p-admin" class="page">
   <div class="box" id="adm-login">
     <h2>🔐 Connexion Administrateur</h2>
@@ -166,3 +160,75 @@ function render(){
   document.getElementById('b-date').innerText=lDate;
   document.getElementById('c-cnt').innerText=cart.length;
   document.getElementById('nav-u').innerText=user?`👤 ${user.psd}`:"👤 Mon Compte";
+  if(user){document.getElementById('o-name').value=user.psd;document.getElementById('o-mail').value=user.mail;document.getElementById('o-addr').value=user.addr}
+  document.getElementById('live-list').innerHTML=prds.filter(x=>x.l).map(x=>`<div class="row"><div><span class="tag">#${x.ref}</span> <strong>${x.n}</strong> — ${x.p} € (Stock: ${x.s})</div><button class="btn btn-pink" onclick="addC(${x.id})">Ajouter au panier</button></div>`).join('');
+  document.getElementById('shop-grid').innerHTML=prds.map(x=>`<div class="card"><img src="${x.i}"><h3>${x.n}</h3><p>${x.p} € • Stock: ${x.s}</p><button class="btn btn-dark" style="margin-top:8px" onclick="addC(${x.id})">Ajouter au panier</button></div>`).join('');
+  let tot=0;
+  document.getElementById('cart-items').innerHTML=cart.length?cart.map((i,idx)=>{tot+=i.p;return`<div class="row"><span>${i.n} (${i.p}€)</span><button class="btn" onclick="cart.splice(${idx},1);render()">✕</button></div>`}).join(''):"<p>Panier vide.</p>";
+  document.getElementById('cart-tot').innerText=tot.toFixed(2);
+  if(user){
+    document.getElementById('cli-login').style.display='none';document.getElementById('cli-dash').style.display='block';
+    document.getElementById('u-welc').innerText=`Bienvenue ${user.psd}`;
+    const mo=ords.filter(o=>o.m.toLowerCase()===user.mail.toLowerCase());
+    document.getElementById('u-ords').innerHTML=mo.length?mo.map(o=>`<div class="row"><span><strong>${o.num}</strong> : ${o.it} (${o.tot}€)</span><button class="btn btn-pink" onclick="showPay('${o.num}')">Payer</button></div>`).join(''):"<p>Aucune commande.</p>";
+  }else{document.getElementById('cli-login').style.display='block';document.getElementById('cli-dash').style.display='none'}
+}
+
+function addC(id){const p=prds.find(x=>x.id===id);if(p&&p.s>0){cart.push(p);showPage('p-cart')}else alert("Stock épuisé !")}
+
+function searchCode(){
+  const c=document.getElementById('q-code').value.trim().toUpperCase().replace('#','');
+  const o=ords.find(x=>x.num===c);if(o){showPage('p-cart');showPay(o.num);return}
+  const r=res.find(x=>x.code===c);if(r){document.getElementById('o-name').value=r.psd;addC(r.pid);alert(`🎉 Réservé pour ${r.psd} : ${r.pn}`);return}
+  const p=prds.find(x=>x.ref===c);if(p){addC(p.id);return}
+  alert("Code introuvable (essayez LIVE-101)");
+}
+
+function checkout(){
+  const n=document.getElementById('o-name').value.trim(),m=document.getElementById('o-mail').value.trim(),a=document.getElementById('o-addr').value.trim();
+  if(!cart.length||!n||!m||!a)return alert("Remplissez votre panier et vos coordonnées (*)");
+  const num="TIK-"+Math.floor(1000+Math.random()*9000),tot=cart.reduce((s,i)=>s+i.p,0);
+  cart.forEach(c=>{const p=prds.find(x=>x.id===c.id);if(p&&p.s>0)p.s--});
+  ords.unshift({num,n,m,a,tot,it:cart.map(i=>i.n).join(', ')});
+  cart=[];save();render();showPay(num);
+}
+
+function showPay(num){
+  const o=ords.find(x=>x.num===num);if(!o)return;
+  document.getElementById('pay-box').style.display='block';
+  document.getElementById('pay-num').innerText=o.num;
+  document.getElementById('pay-amt').innerText=o.tot.toFixed(2)+" €";
+  document.getElementById('l-pp').href=`https://paypal.com{PP}/${o.tot.toFixed(2)}`;
+  document.getElementById('l-st').href=ST;
+}
+
+function authClient(){
+  const psd=document.getElementById('u-psd').value.trim(),mail=document.getElementById('u-mail').value.trim().toLowerCase(),pwd=document.getElementById('u-pwd').value.trim(),addr=document.getElementById('u-addr').value.trim();
+  if(!mail||!pwd)return alert("E-mail et mot de passe requis");
+  let ex=clis.find(c=>c.mail===mail);
+  if(ex){if(ex.pwd!==pwd)return alert("Mot de passe faux");user=ex}else{if(!psd||!addr)return alert("Pseudo et adresse requis");user={psd,mail,pwd,addr};clis.push(user)}
+  save();render();
+}
+
+function loginAdmin(){
+  if(document.getElementById('a-pwd').value.trim()==="admin123"){
+    document.getElementById('adm-login').style.display='none';document.getElementById('adm-dash').style.display='block';renderAdmin();
+  }else alert("Mot de passe : admin123");
+}
+
+function genCode(){
+  const psd=document.getElementById('g-psd').value.trim(),pid=parseInt(document.getElementById('g-prd').value),p=prds.find(x=>x.id===pid);
+  if(!psd||!p)return alert("Pseudo et produit requis");
+  const code=(psd.replace('@','').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,6)||"LIVE")+"-"+Math.floor(100+Math.random()*899);
+  res.unshift({code,psd,pid:p.id,pn:p.n});save();
+  document.getElementById('g-code').innerText=code;
+  document.getElementById('g-msg').innerText=`🎉 ${psd} ton article (${p.n} - ${p.p}€) est réservé ! Entre le code ${code} sur notre site pour payer.`;
+  document.getElementById('g-res').style.display='block';renderAdmin();
+}
+
+function renderAdmin(){
+  document.getElementById('a-date').value=lDate;
+  document.getElementById('g-prd').innerHTML=prds.map(p=>`<option value="${p.id}">#${p.ref} — ${p.n} (${p.p}€)</option>`).join('');
+  document.getElementById('a-codes').innerHTML=res.map((r,i)=>`<div class="row"><span><strong>${r.code}</strong> → ${r.psd} (${r.pn})</span><button class="btn" onclick="res.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
+  document.getElementById('a-stat').innerText=`${ords.length} commande(s) • CA : ${ords.reduce((s,o)=>s+o.tot,0).toFixed(2)} €`;
+  document.getElementById('a-ords').innerHTML=ords.map((o,i)=>`<div class="row"><span><strong>${o.num}</strong> - ${o.n} (${o.tot}€) : ${o.it} [${o.a}]</span><button class="btn" onclick="ords.splice(${i},1);save();renderAdmin()">✕</button></div>`).join('');
