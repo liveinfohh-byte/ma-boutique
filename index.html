@@ -33,6 +33,7 @@
     <h2 style="font-size:28px;text-align:center;margin-bottom:10px">Pièces Présentées en Live</h2>
     <div class="grid" id="live-list"></div>
   </div>
+
   <div id="p-shop" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="hero-bg" style="padding:45px 20px">
@@ -46,7 +47,6 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" id="prod-detail-box"></div>
   </div>
-
   <div id="p-cart" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" style="max-width:650px;margin:0 auto 22px">
@@ -148,6 +148,7 @@
         <button class="btn btn-pink" style="margin-top:12px" onclick="generateLiveCode()">Générer le Code Privé</button>
         <p style="margin-top:12px;font-weight:700">Code généré : <span id="lc-result" class="tag"></span></p>
         <button class="btn" style="margin-top:8px" onclick="copyLiveCode()">Copier pour le chat TikTok</button>
+        <div id="a-codes-list" style="margin-top:16px"></div>
 
         <hr style="margin:20px 0;border:none;border-top:1px solid var(--border)">
         <h3>🎟️ Créer un Code Promo Global</h3>
