@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nos Lives — Maison Élégance</title>
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar">
+  <div class="container nav-inner">
+    <div class="logo" onclick="location.href='index.html'">Maison&nbsp;<span>Élégance</span></div>
+    <div class="nav-links">
+      <a href="index.html">Boutique</a>
+      <a href="lives.html" class="active">Nos Lives</a>
+      <a href="admin.html">Admin</a>
+    </div>
+  </div>
+</nav>
+
+<header class="section" style="text-align:center;background:var(--accent-light)">
+  <div class="container">
+    <h1 class="section-title">Nos Lives en cours</h1>
+    <p class="section-sub">Saisis le code annoncé en direct pour acheter à prix spécial.</p>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container" style="max-width:480px">
+    <div class="modal" style="margin:0;box-shadow:none;border:1px solid var(--border)">
+      <h3>🎥 Entrer mon code Live</h3>
+      <div class="field"><input id="live-input" class="input" placeholder="LIVE-XXXX" style="text-align:center;font-family:var(--mono);letter-spacing:.15em;font-size:1.1rem"></div>
+      <button class="btn btn-accent btn-block" id="btn-join">Rejoindre le live</button>
+    </div>
+
+    <div class="modal hidden" id="cart-modal" style="margin-top:24px;box-shadow:none;border:1px solid var(--border)">
+      <h3>🧾 Ta commande live</h3>
+      <div class="field"><label>Prénom & Nom</label><input id="c-name" class="input"></div>
+      <div class="field"><label>Téléphone</label><input id="c-phone" class="input"></div>
+      <div class="field"><label>Adresse</label><textarea id="c-addr" class="textarea"></textarea></div>
+      <div id="cart-lines" style="margin:14px 0;font-size:.9rem"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:16px"><span>Total (remise live -10%)</span><span id="cart-total"></span></div>
+      <button class="btn btn-accent btn-block" id="btn-checkout">Payer la commande 💳</button>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <small>© 2026 Maison Élégance — ventes en live shopping.</small>
+  </div>
+</footer>
+<div id="toast"></div>
+
+<script src="js/app.js"></script>
+<script>
+let session = { code:"", lines:[], total:0 };
+$("#btn-join").onclick = () => {
+  const code = $("#live-input").value.trim().toUpperCase();
+  if(!code.startsWith("LIVE-")){ toast("Code invalide (format LIVE-XXXX)"); return; }
+  const live = JSON.parse(localStorage.getItem("lm_lives")||"[]").find(c=>c.code===code && c.active);
+  if(!live){ toast("❌ Ce code n'est pas actif"); return; }
+  session.code = code;
+  const cart = JSON.parse(localStorage.getItem("lm_cart")||"[]");
+  const products = LS.getProducts();
+  session.lines = cart.map(c=>({ id:c.id, name:c.name, qty:c.qty, price:(products.find(p=>p.id===c.id)||{}).price||0 }));
+  const brut = session.lines.reduce((s,l)=>s+l.qty*l.price,0);
+  session.total = Math.round(brut * 0.9 * 100)/100;
+  $("#cart-lines").innerHTML = session.lines.length
+    ? session.lines.map(l=>`${l.qty}× ${l.name} — ${money(l.price)}`).join("<br>")
+    : `<span style="color:var(--text-muted)">Panier vide — ajoute des produits depuis la boutique d'abord.</span>`;
+  $("#cart-total").textContent = money(session.total);
+  show("cart-modal");
+  toast("🎉 Code valide — remise live -10% appliquée");
+};
+$("#btn-checkout").onclick = async () => {
+  if(!$("#c-name").value.trim()){ toast("Nom requis"); return; }
+  if(!$("#c-addr").value.trim()){ toast("Adresse requise"); return; }
+  const orders = LS.getOrders();
+  const order = {
+    id: uid(), code: session.code,
+    customer: { name:$("#c-name").value.trim(), phone:$("#c-phone").value.trim(), addr:$("#c-addr").value.trim() },
+    lines: session.lines, total: session.total, paid: false,
+    status: "attente", createdAt: new Date().toISOString()
+  };
+  orders.push(order); LS.saveOrders(orders);
+  toast("Paiement en cours…");
+  const res = await simulatePayment(order.total);
+  if(res.ok){
+    const all = LS.getOrders();
+    const o = all.find(x=>x.id===order.id);
+    o.paid = true; o.ref = res.ref; o.status = "validee";
+    LS.saveOrders(all);
+  }
+  localStorage.removeItem("lm_cart");
+  toast("✅ Commande confirmée ! Statut : "+statusLabel(o.status));
+  setTimeout(()=>location.reload(), 1500);
+};
+function show(id){ $("#"+id).classList.remove("hidden"); }
+</script>
+</body>
+</html>
