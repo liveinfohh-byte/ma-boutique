@@ -530,3 +530,38 @@ function renderAdmin(filter = null) {
   const clients = [...new Set(state.orders.map(o => o.client_email.toLowerCase()))];
   if (document.getElementById('k-ca')) document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
   if (document.getElementById('k-ord')) document.getElementById('k-ord').textContent = state.orders.length;
+  if (document.getElementById('k-cod')) document.getElementById('k-cod').textContent = state.codes.filter(c => !c.utilise).length;
+  if (document.getElementById('k-cli')) document.getElementById('k-cli').textContent = clients.length;
+
+  const codesEl = document.getElementById('a-codes-list');
+  if (codesEl) codesEl.innerHTML = state.codes.filter(c => !c.utilise).map(c => `<div class="row"><div><strong>${c.pseudo}</strong> — ${c.code} (${c.produit_nom}, ${c.taille}, ${Number(c.prix).toFixed(2)} €)</div><button class="btn" onclick="printLiveLabel('${c.code}')">🖨️ Étiquette</button></div>`).join('');
+
+  const promosEl = document.getElementById('a-promos');
+  if (promosEl) promosEl.innerHTML = state.promos.map(p => `<div class="row"><span><strong>${p.code}</strong> (-${p.pct}%)</span><button class="btn" onclick="deletePromoCode('${p.code}')">✕</button></div>`).join('');
+
+  const prodsEl = document.getElementById('a-prods');
+  if (prodsEl) prodsEl.innerHTML = state.products.map(p => `<div class="row"><div><strong>${p.id}</strong> — ${p.nom} (${Number(p.prix).toFixed(2)} € | Stock: ${p.stock})</div><div><button class="btn" onclick="editProduct('${p.id}')">✏️</button> <button class="btn" onclick="deleteProduct('${p.id}')">🗑️</button></div></div>`).join('');
+
+  const ordEl = document.getElementById('a-orders');
+  if (ordEl) {
+    const list = state.orderFilter === 'ALL' ? state.orders : state.orders.filter(o => o.statut === state.orderFilter);
+    ordEl.innerHTML = list.map(o => `<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px">
+      <div><strong>${o.id}</strong> — ${o.client_nom} (${o.client_tel}) — <strong>${Number(o.total).toFixed(2)} €</strong> <span class="tag">${o.statut}</span></div>
+      <div style="font-size:13px;color:#555">${o.adresse}${o.suivi_colis ? ' | Suivi : <strong>' + o.suivi_colis + '</strong>' : ''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" onclick="advanceOrder('${o.id}', 'Payée')">💳 Payée</button>
+        <button class="btn" onclick="advanceOrder('${o.id}', 'En préparation')">📦 Préparation</button>
+        <button class="btn" onclick="advanceOrder('${o.id}', 'Expédiée')">🚚 Expédiée</button>
+        <button class="btn btn-pink" onclick="sendWhatsApp('${o.id}')">💬 WhatsApp</button>
+      </div>
+    </div>`).join('') || '<p style="color:#777">Aucune commande dans cette catégorie.</p>';
+  }
+
+  const cliEl = document.getElementById('a-clients');
+  if (cliEl) cliEl.innerHTML = clients.map(m => {
+    const sample = state.orders.find(o => o.client_email.toLowerCase() === m);
+    return `<div class="row"><span><strong>${sample?.client_nom || ''}</strong> — ${m}</span><span>${sample?.client_tel || ''}</span></div>`;
+  }).join('') || '<p style="color:#777">Aucune cliente enregistrée.</p>';
+}
+
+syncDatabase();
