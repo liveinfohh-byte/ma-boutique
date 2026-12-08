@@ -1,9 +1,9 @@
 const CONFIG = {
   SUPABASE_URL: 'VOTRE_PROJECT_URL_SUPABASE',
   SUPABASE_KEY: 'VOTRE_CLE_ANON_PUBLIC_SUPABASE',
-  ADMIN_PASS: 'admin123',
   PAYPAL_URL: 'https://paypal.com',
-  STRIPE_URL: 'https://stripe.com'
+  STRIPE_URL: 'https://stripe.com',
+  ENTREPRISE: 'MAISON ÉLÉGANCE — SIRET : À COMPLÉTER — Adresse : À COMPLÉTER — Contact : contact@maisonelegance.fr'
 };
 
 let db = null;
@@ -299,8 +299,8 @@ async function checkout() {
 async function markOrderPaid(id) {
   const o = state.orders.find(x => x.id === id);
   if (o && o.statut === 'En attente') {
-    o.statut = 'Payée';
-    if (db) await db.from('commandes').update({ statut: 'Payée' }).eq('id', id);
+    o.statut = 'Paiement à vérifier';
+    if (db) await db.from('commandes').update({ statut: 'Paiement à vérifier' }).eq('id', id);
     saveLocal();
     renderAll();
   }
@@ -337,12 +337,28 @@ function renderClientOrders() {
     : '<p style="color:#777">Aucune commande trouvée pour cet e-mail.</p>';
 }
 
-function loginAdmin() {
-  const pwd = document.getElementById('a-pass').value;
-  if (pwd !== CONFIG.ADMIN_PASS) return alert('Mot de passe incorrect.');
+async function loginAdmin() {
+  const email = document.getElementById('a-email').value.trim();
+  const password = document.getElementById('a-pass').value;
+  if (!email || !password) return alert('Entrez votre e-mail et votre mot de passe.');
+  if (!db) return alert('Configurez vos clés Supabase dans CONFIG pour activer la connexion sécurisée.');
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) return alert('Accès refusé : ' + error.message);
+
   document.getElementById('a-login').style.display = 'none';
   document.getElementById('a-dash').style.display = 'block';
-  renderAdmin();
+  await syncDatabase();
+}
+
+function openLegal(type) {
+  const texts = {
+    mentions: `<h3>Mentions Légales</h3><p><strong>Éditeur du site :</strong> ${CONFIG.ENTREPRISE}</p><p><strong>Hébergement :</strong> GitHub Pages (GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis).</p>`,
+    cgv: `<h3>Conditions Générales de Vente (CGV)</h3><p><strong>1. Prix et Paiement :</strong> Les prix sont indiqués en euros TTC. La commande est expédiée après réception effective du règlement.</p><p><strong>2. Livraison :</strong> Expédition sous 24 à 72h ouvrées via Mondial Relay ou Colissimo (offerte dès 100 € d'achat).</p><p><strong>3. Droit de rétractation :</strong> Conformément à l'article L221-18 du Code de la consommation, vous disposez d'un délai légal de <strong>14 jours</strong> après réception pour retourner un article non porté avec ses étiquettes d'origine.</p>`,
+    rgpd: `<h3>Politique de Confidentialité (RGPD)</h3><p>Les données collectées (nom, pseudo TikTok, téléphone, e-mail, adresse de livraison) sont strictement nécessaires au traitement et à l'expédition de votre commande. Elles ne sont jamais revendues. Conformément au RGPD, vous pouvez demander la suppression de vos données à tout moment par e-mail.</p>`
+  };
+  document.getElementById('legal-content').innerHTML = texts[type];
+  document.getElementById('legal-modal').style.display = 'block';
 }
 
 function switchTab(tabId, btn) {
@@ -365,8 +381,8 @@ async function generateLiveCode() {
   const pseudo = document.getElementById('lc-pseudo').value.trim().toUpperCase();
   const prod = document.getElementById('lc-prod').value.trim();
   const size = document.getElementById('lc-size').value.trim().toUpperCase() || 'M';
-  const prix = parseFloat(document.getElementById('lc-price').value);
-  if (!pseudo || !prod || isNaN(prix)) return alert('Remplissez pseudo, article et prix.');
+  const prix = parseFloat(document.getElementById('lc-price').value.replace(',', '.'));
+  if (!pseudo || !prod || isNaN(prix)) return alert('Remplissez pseudo, article et prix (chiffres uniquement).');
 
   const cleanPseudo = pseudo.startsWith('@') ? pseudo : '@' + pseudo;
   const code = `${cleanPseudo.replace(/[^A-Z0-9]/g, '')}-${Math.floor(100 + Math.random() * 899)}`;
@@ -435,7 +451,7 @@ async function saveProduct() {
   const editId = document.getElementById('np-edit-mode').value;
   const id = editId || document.getElementById('np-id').value.trim().toUpperCase() || 'ART-' + Math.floor(100 + Math.random() * 899);
   const nom = document.getElementById('np-name').value.trim();
-  const prix = parseFloat(document.getElementById('np-price').value);
+  const prix = parseFloat(document.getElementById('np-price').value.replace(',', '.'));
   const image = document.getElementById('np-img').value.trim() || 'https://picsum.photos';
   const tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
   const stock = parseInt(document.getElementById('np-stock').value) || 0;
@@ -588,7 +604,7 @@ function renderAdmin(filter = state.orderFilter) {
           <small>${o.adresse} • Total : <strong>${Number(o.total).toFixed(2)} €</strong>${o.suivi_colis ? ' • Suivi : ' + o.suivi_colis : ''}</small>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          ${o.statut === 'En attente' ? `<button class="btn btn-dark" onclick="advanceOrder('${o.id}', 'Payée')">💳 Valider Paiement</button>` : ''}
+          ${(o.statut === 'En attente' || o.statut === 'Paiement à vérifier') ? `<button class="btn btn-dark" onclick="advanceOrder('${o.id}', 'Payée')">💳 Valider Paiement</button>` : ''}
           ${o.statut === 'Payée' ? `<button class="btn btn-dark" onclick="advanceOrder('${o.id}', 'En préparation')">📦 Préparer</button>` : ''}
           ${o.statut === 'En préparation' ? `<button class="btn btn-pink" onclick="advanceOrder('${o.id}', 'Expédiée')">🚚 Expédier</button>` : ''}
           <button class="btn" onclick="printShippingLabel('${o.id}')">🖨️ Étiquette Colis</button>
