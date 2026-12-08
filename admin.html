@@ -129,3 +129,133 @@
     </section>
   </main>
 </div>
+
+<div id="toast"></div>
+<script src="js/app.js"></script>
+<script>
+let liveCodes = JSON.parse(localStorage.getItem("lm_lives")||"[]");
+
+function checkAuth(){ isAdmin() ? (show("dash-screen"), fillAll()) : show("login-screen"); }
+$("#btn-login").onclick = async ()=>{
+  const ok = await loginAdmin($("#admin-pass").value.trim());
+  if(ok){ toast("✅ Connecté"); show("dash-screen"); fillAll(); } else toast("❌ Mot de passe incorrect");
+};
+$("#btn-logout").onclick = ()=>{ localStorage.removeItem("lm_admin"); location.reload(); };
+$("#set-name").value = localStorage.getItem("lm_name")||"Maison Élégance";
+$("#btn-save-set").onclick = ()=>{ localStorage.setItem("lm_name",$("#set-name").value); toast("Enregistré"); };
+$("#btn-reset").onclick = ()=>{ if(confirm("Réinitialiser ?")){ localStorage.clear(); location.reload(); } };
+
+$$(".admin-side a[data-tab]").forEach(a=>a.onclick=e=>{ e.preventDefault(); switchTab(a.dataset.tab); });
+function switchTab(tab){
+  $$(".admin-side a").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+  ["produits","commandes","lives","stats","param"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
+  if(tab==="stats") renderStats();
+}
+function show(id){ hideAll(); $("#"+id).classList.remove("hidden"); }
+function hideAll(){ ["login-screen","dash-screen"].forEach(i=>$("#"+i).classList.add("hidden")); }
+
+/* PRODUITS */
+function renderProducts(){
+  const list = LS.getProducts();
+  $("#prod-list").innerHTML = list.map(p=>`
+    <div class="prod-item">
+      <img src="${p.img||'https://picsum.photos/seed/'+p.id+'/100'}" onerror="this.src='https://picsum.photos/seed/ph/100'">
+      <div style="flex:1"><b>${p.name}</b><div style="font-size:.8rem;color:var(--text-muted)">${p.cat} — ${money(p.price)}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="editProd('${p.id}')">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="delProd('${p.id}')">🗑️</button>
+    </div>`).join("")||`<p class="section-sub">Aucun produit.</p>`;
+  renderQuickStats();
+}
+function editProd(id){
+  const p=LS.getProducts().find(x=>x.id===id); if(!p)return;
+  $("#p-id").value=p.id;$("#p-name").value=p.name;$("#p-cat").value=p.cat;
+  $("#p-price").value=p.price;$("#p-img").value=p.img||"";$("#p-desc").value=p.desc||"";
+  $("#prod-form-title").textContent="✏️ Modifier";
+}
+function delProd(id){ if(!confirm("Supprimer ?"))return; LS.saveProducts(LS.getProducts().filter(p=>p.id!==id)); renderProducts(); toast("Supprimé"); }
+$("#btn-cancel-prod").onclick=()=>{ $("#p-id").value="";$("#p-name").value="";$("#p-cat").value="";$("#p-price").value="";$("#p-img").value="";$("#p-desc").value="";$("#prod-form-title").textContent="➕ Nouveau produit"; };
+$("#btn-save-prod").onclick=()=>{
+  if(!$("#p-name").value.trim()){ toast("Nom requis"); return; }
+  const id=$("#p-id").value||uid();
+  const obj={id,name:$("#p-name").value,cat:$("#p-cat").value,price:parseFloat($("#p-price").value)||0,img:$("#p-img").value,desc:$("#p-desc").value};
+  const list=LS.getProducts();
+  const i=list.findIndex(p=>p.id===id);
+  i>=0 ? list[i]=obj : list.push(obj);
+  LS.saveProducts(list);
+  $("#btn-cancel-prod").click(); renderProducts(); toast("✅ Produit enregistré");
+};
+
+/* COMMANDES */
+function renderOrders(filter="all"){
+  const orders=LS.getOrders();
+  $("#order-tbody").innerHTML = orders.filter(o=>filter==="all"||o.status===filter).map(o=>`
+    <tr>
+      <td style="font-family:var(--mono)">${o.code}</td>
+      <td>${o.customer.name}<br><small style="color:var(--text-muted)">${o.customer.phone}</small></td>
+      <td>${o.lines.map(l=>`${l.qty}× ${l.name}`).join("<br>")}</td>
+      <td><b>${money(o.total)}</b></td>
+      <td><span class="badge ${statusClass(o.status)}">${statusLabel(o.status)}</span></td>
+      <td>${o.paid?`<span class="badge st-validee">Payé</span>`:`<button class="btn btn-accent btn-sm" onclick="markPaid('${o.id}')">💳 Payer</button>`}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="printLabelById('${o.id}')">🏷️</button></td>
+      <td>${nextStatus(o.status)?`<button class="btn btn-ghost btn-sm" onclick="advanceStatus('${o.id}')">➡️ ${statusLabel(nextStatus(o.status)).split(' ')[0]}</button>`:'<span style="color:var(--text-muted)">—</span>'}</td>
+    </tr>`).join("")||`<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">Aucune commande</td></tr>`;
+  renderQuickStats();
+}
+$$(".tab[data-f]").forEach(t=>t.onclick=()=>{
+  $$(".tab[data-f]").forEach(x=>x.classList.remove("active")); t.classList.add("active");
+  renderOrders(t.dataset.f);
+});
+function printLabelById(id){ const o=LS.getOrders().find(x=>x.id===id); if(o) printLabel(o); }
+function markPaid(id){
+  const orders=LS.getOrders(); const o=orders.find(x=>x.id===id); if(!o)return;
+  simulatePayment(o.total).then(res=>{
+    o.paid=res.ok; o.ref=res.ref; o.status="validee";
+    LS.saveOrders(orders); renderOrders(); toast("✅ Payé → Validée (en préparation)");
+  });
+}
+function advanceStatus(id){
+  const orders=LS.getOrders(); const o=orders.find(x=>x.id===id);
+  o.status=nextStatus(o.status);
+  LS.saveOrders(orders); renderOrders(); toast("Statut → "+statusLabel(o.status));
+}
+
+/* LIVES */
+$("#btn-gen-live").onclick=()=>{
+  const code=genLiveCode();
+  liveCodes.push({code,at:new Date().toISOString().slice(0,10),active:true});
+  localStorage.setItem("lm_lives",JSON.stringify(liveCodes));
+  const b=$("#live-code"); b.classList.remove("hidden"); b.textContent=code;
+  renderLives(); toast("Code "+code+" généré");
+};
+function renderLives(){
+  $("#live-tbody").innerHTML=liveCodes.map(c=>`
+    <tr><td style="font-family:var(--mono);font-weight:700">${c.code}</td><td>${c.at}</td>
+    <td>${c.active?`<span class="badge st-validee">Actif</span>`:`<span class="badge st-attente">Expiré</span>`}</td></tr>`
+  ).join("")||`<tr><td colspan="3" style="text-align:center;color:var(--text-muted)">Aucun code</td></tr>`;
+}
+
+/* STATS */
+function renderStats(){
+  const orders=LS.getOrders(); const paid=orders.filter(o=>o.paid);
+  const rev=paid.reduce((s,o)=>s+o.total,0);
+  $("#stats-detail").innerHTML=`
+    <div class="stats">
+      <div class="stat"><div class="stat-num">${orders.length}</div><div class="stat-label">Commandes</div></div>
+      <div class="stat"><div class="stat-num">${paid.length}</div><div class="stat-label">Payées</div></div>
+      <div class="stat"><div class="stat-num">${money(rev)}</div><div class="stat-label">CA encaissé</div></div>
+      <div class="stat"><div class="stat-num">${orders.length?Math.round(paid.length/orders.length*100):0}%</div><div class="stat-label">Taux paiement</div></div>
+    </div>`;
+}
+function renderQuickStats(){
+  const orders=LS.getOrders(); const paid=orders.filter(o=>o.paid);
+  $("#quick-stats").innerHTML=`
+    <div class="stat"><div class="stat-num">${LS.getProducts().length}</div><div class="stat-label">Produits</div></div>
+    <div class="stat"><div class="stat-num">${orders.length}</div><div class="stat-label">Commandes</div></div>
+    <div class="stat"><div class="stat-num">${money(paid.reduce((s,o)=>s+o.total,0))}</div><div class="stat-label">CA</div></div>
+    <div class="stat"><div class="stat-num">${liveCodes.length}</div><div class="stat-label">Codes Live</div></div>`;
+}
+function fillAll(){ renderProducts(); renderOrders(); renderLives(); renderQuickStats(); switchTab("produits"); }
+checkAuth();
+</script>
+</body>
+</html>
