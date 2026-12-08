@@ -43,7 +43,7 @@ h1, h2, h3 {
   text-transform: uppercase;
 }
 
-/* === HEADER FAÇON MAQUETTE === */
+/* === HEADER ÉDITORIAL === */
 header {
   display: flex;
   align-items: center;
@@ -145,6 +145,11 @@ header {
   background: #f5f2ef;
 }
 
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .btn-pink {
   background: var(--nude);
   color: var(--dark);
@@ -182,45 +187,49 @@ header {
   display: block;
 }
 
-/* === BANNIÈRE SPLIT BEIGE ROSÉ === */
+/* === BANNIÈRE SPLIT BEIGE ROSÉ AVEC PHOTO MODE === */
 .split-hero {
   background: var(--hero-bg);
   border-radius: 8px;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: 1.15fr 1fr;
   align-items: center;
   overflow: hidden;
-  margin-bottom: 34px;
-  min-height: 290px;
+  margin-bottom: 30px;
+  min-height: 270px;
 }
 
 .split-hero-text {
-  padding: 40px 44px;
+  padding: 34px 40px;
 }
 
 .split-hero-text h1 {
-  font-size: 38px;
+  font-size: 34px;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   color: var(--dark);
 }
 
 .split-hero-text p {
   color: #57504c;
   font-size: 14px;
-  margin-bottom: 22px;
-  max-width: 400px;
+  margin-bottom: 20px;
+  max-width: 410px;
 }
 
 .split-hero-img {
   height: 100%;
-  min-height: 290px;
-  background: url('https://unsplash.com') center top/cover;
+  min-height: 270px;
+  background-color: #ead7ce;
+  background-image: url('https://pexels.com');
+  background-position: center 20%;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
-/* === SECTION TRENDING / EN DIRECT (3 CARTES HORIZONTALES) === */
+/* === SECTION LIVE EN VEDETTE (3 CARTES HORIZONTALES) === */
 .sec-title {
   font-size: 17px;
   font-weight: 700;
@@ -302,7 +311,7 @@ header {
   flex-shrink: 0;
 }
 
-/* === GRILLE PRODUITS HORIZONTALE (4 COLONNES DESKTOP, 2 MOBILE) === */
+/* === GRILLE BOUTIQUE HORIZONTALE (4 COLONNES DESKTOP, 1-2 MOBILE) === */
 .grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -513,9 +522,9 @@ header {
     grid-template-columns: 1fr;
     min-height: auto;
   }
-  .split-hero-text { padding: 26px 20px; }
-  .split-hero-text h1 { font-size: 26px; }
-  .split-hero-img { min-height: 200px; }
+  .split-hero-text { padding: 24px 18px; }
+  .split-hero-text h1 { font-size: 24px; }
+  .split-hero-img { min-height: 220px; }
 
   .grid {
     grid-template-columns: 1fr;
