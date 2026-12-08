@@ -3,7 +3,7 @@ const CONFIG = {
   SUPABASE_KEY: 'VOTRE_CLE_ANON_PUBLIC_SUPABASE',
   PAYPAL_URL: 'https://paypal.me',
   STRIPE_URL: 'https://stripe.com',
-  ENTREPRISE: 'MAISON ÉLÉGANCE — SIRET : À COMPLÉTER — Adresse : À COMPLÉTER — Contact : contact@maisonelegance.fr'
+  ENTREPRISE: 'MAISON ÉLÉGANCE — SIRET : À COMPLÉTER — Adresse : À COMPLÉTER — Contact : live.infohh@gmail.com'
 };
 
 let db = null;
@@ -14,9 +14,10 @@ if (window.supabase && CONFIG.SUPABASE_URL.startsWith('http')) {
 let state = {
   banner: localStorage.getItem('me_banner') || 'Ce soir à 20h30',
   products: JSON.parse(localStorage.getItem('me_products')) || [
-    { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89.00, image: 'https://picsum.photos', tailles: 'S,M,L', stock: 12, en_live: true, description: 'Coupe fluide en satin de soie, idéale pour vos soirées.' },
-    { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129.00, image: 'https://picsum.photos', tailles: 'S,M,L', stock: 2, en_live: true, description: 'Ensemble veste cintrée et pantalon palazzo.' },
-    { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65.00, image: 'https://picsum.photos', tailles: 'S,M,L,XL', stock: 15, en_live: false, description: 'Finitions brodées main et coupe élégante.' }
+    { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89.00, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 12, en_live: true, description: 'Coupe fluide en satin de soie, idéale pour vos soirées.' },
+    { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129.00, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 2, en_live: true, description: 'Ensemble veste cintrée et pantalon palazzo.' },
+    { id: 'LIVE-103', nom: 'Pochette Dorée Soirée', prix: 55.00, image: 'https://unsplash.com', tailles: 'Unique', stock: 5, en_live: true, description: 'Accessoire indispensable aux reflets dorés.' },
+    { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65.00, image: 'https://unsplash.com', tailles: 'S,M,L,XL', stock: 15, en_live: false, description: 'Finitions brodées main et coupe élégante.' }
   ],
   codes: JSON.parse(localStorage.getItem('me_codes')) || [],
   promos: JSON.parse(localStorage.getItem('me_promos')) || [{ code: 'LIVE10', pct: 10 }],
@@ -95,44 +96,66 @@ function compressPhoto(input) {
 
 function renderAll() {
   document.getElementById('b-date').textContent = state.banner;
+  const liveProds = state.products.filter(p => p.en_live);
+  const liveSec = document.getElementById('live-section');
   const liveGrid = document.getElementById('live-list');
+  const homeShop = document.getElementById('home-shop-grid');
   const shopGrid = document.getElementById('shop-grid');
-  if (liveGrid) liveGrid.innerHTML = state.products.filter(p => p.en_live).map(cardHTML).join('');
-  if (shopGrid) shopGrid.innerHTML = state.products.map(cardHTML).join('');
+
+  if (liveSec && liveGrid) {
+    liveSec.style.display = liveProds.length ? 'block' : 'none';
+    liveGrid.innerHTML = liveProds.map(trendCardHTML).join('');
+  }
+  const allHTML = state.products.map(cardHTML).join('');
+  if (homeShop) homeShop.innerHTML = allHTML;
+  if (shopGrid) shopGrid.innerHTML = allHTML;
+
   updateCartUI();
   renderAdmin();
   renderClientOrders();
 }
 
-function cardHTML(p) {
-  const lowStock = p.stock > 0 && p.stock <= 3;
+function trendCardHTML(p) {
+  const img = p.image || 'https://unsplash.com';
   return `
-    <div class="card" onclick="openProduct('${p.id}')">
-      ${p.en_live ? '<span class="badge-live">● VU EN LIVE</span>' : ''}
-      <div class="card-img"><img src="${p.image || 'https://picsum.photos'}" alt="${p.nom}"></div>
-      <div style="padding:14px 12px 0">
-        <span class="tag">${p.id}</span>
-        <h3 style="font-size:18px;margin:8px 0 4px">${p.nom}</h3>
-        <p style="font-weight:700;color:var(--rose);font-size:16px">${Number(p.prix).toFixed(2)} €</p>
-        <p style="font-size:12px;color:${lowStock ? 'var(--rose)' : '#666'};font-weight:${lowStock ? '700' : '400'};margin-top:4px">
-          ${p.stock <= 0 ? 'Épuisé' : (lowStock ? '🔥 Plus que ' + p.stock + ' en stock !' : 'En stock (' + p.stock + ')')}
-        </p>
+    <div class="trend-card" onclick="openProduct('${p.id}')">
+      <img class="trend-avatar" src="${img}" alt="${p.nom}">
+      <div class="trend-info">
+        <span class="badge-live-red">● LIVE</span>
+        <div class="trend-name">${p.nom}</div>
+        <div class="trend-price">${Number(p.prix).toFixed(2)} €</div>
       </div>
+      <img class="trend-thumb" src="${img}" alt="${p.nom}">
     </div>`;
 }
 
+function cardHTML(p) {
+  const img = p.image || 'https://unsplash.com';
+  return `
+    <div class="card" onclick="openProduct('${p.id}')">
+      <div class="card-img"><img src="${img}" alt="${p.nom}"></div>
+      <div class="card-body">
+        <div class="card-title">${p.nom}</div>
+        <div class="card-price">${Number(p.prix).toFixed(2)} €</div>
+        <button class="btn-card-add" ${p.stock <= 0 ? 'disabled' : ''}>
+          ${p.stock > 0 ? 'Choisir la taille' : 'Épuisé'}
+        </button>
+      </div>
+    </div>`;
+}
 function openProduct(id) {
   const p = state.products.find(x => x.id === id);
   if (!p) return;
   const sizes = (p.tailles || 'S,M,L').split(',').map(s => s.trim());
+  const img = p.image || 'https://unsplash.com';
   document.getElementById('prod-detail-box').innerHTML = `
     <div class="prod-detail">
-      <img src="${p.image || 'https://picsum.photos'}" alt="${p.nom}">
+      <img src="${img}" alt="${p.nom}">
       <div>
         <span class="tag">${p.id}</span>
-        <h2 style="font-size:30px;margin:10px 0">${p.nom}</h2>
-        <p style="font-size:24px;font-weight:700;color:var(--rose);margin-bottom:14px">${Number(p.prix).toFixed(2)} €</p>
-        <p style="color:#444;margin-bottom:20px">${p.description || 'Pièce exclusive Maison Élégance.'}</p>
+        <h2 style="font-size:28px;margin:10px 0">${p.nom}</h2>
+        <p style="font-size:22px;font-weight:700;color:var(--dark);margin-bottom:14px">${Number(p.prix).toFixed(2)} €</p>
+        <p style="color:#555;margin-bottom:20px">${p.description || 'Pièce exclusive Maison Élégance.'}</p>
         <label style="font-weight:700;font-size:13px">Choisir votre taille :</label>
         <select id="sel-size" class="inp" style="margin-bottom:18px">
           ${sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
@@ -144,6 +167,7 @@ function openProduct(id) {
     </div>`;
   showPage('p-detail');
 }
+
 function addToCart(id, customItem = null) {
   if (customItem) {
     if (!state.cart.some(x => x.codeRef && x.codeRef === customItem.codeRef)) {
@@ -179,16 +203,19 @@ function updateCartUI() {
   const cnt = document.getElementById('c-cnt');
   if (cnt) cnt.textContent = state.cart.length;
   const list = document.getElementById('cart-items');
+  const emptyCta = document.getElementById('cart-empty-cta');
+  const checkoutArea = document.getElementById('cart-checkout-area');
   const totEl = document.getElementById('cart-tot');
   if (!list || !totEl) return;
 
   if (!state.cart.length) {
-    list.innerHTML = '<p style="color:#777">Votre panier est vide.</p>';
-    document.getElementById('cart-sub').textContent = '0.00';
-    document.getElementById('cart-ship').textContent = '0.00';
-    totEl.textContent = '0.00';
+    list.innerHTML = '';
+    if (emptyCta) emptyCta.style.display = 'block';
+    if (checkoutArea) checkoutArea.style.display = 'none';
     return;
   }
+  if (emptyCta) emptyCta.style.display = 'none';
+  if (checkoutArea) checkoutArea.style.display = 'block';
 
   let sub = 0;
   list.innerHTML = state.cart.map((item, i) => {
@@ -452,7 +479,7 @@ async function saveProduct() {
   const id = editId || document.getElementById('np-id').value.trim().toUpperCase() || 'ART-' + Math.floor(100 + Math.random() * 899);
   const nom = document.getElementById('np-name').value.trim();
   const prix = parseFloat(document.getElementById('np-price').value.replace(',', '.'));
-  const image = document.getElementById('np-img').value.trim() || 'https://picsum.photos';
+  const image = document.getElementById('np-img').value.trim() || 'https://unsplash.com';
   const tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
   const stock = parseInt(document.getElementById('np-stock').value) || 0;
   const en_live = document.getElementById('np-live').checked;
@@ -530,38 +557,3 @@ function renderAdmin(filter = null) {
   const clients = [...new Set(state.orders.map(o => o.client_email.toLowerCase()))];
   if (document.getElementById('k-ca')) document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
   if (document.getElementById('k-ord')) document.getElementById('k-ord').textContent = state.orders.length;
-  if (document.getElementById('k-cod')) document.getElementById('k-cod').textContent = state.codes.filter(c => !c.utilise).length;
-  if (document.getElementById('k-cli')) document.getElementById('k-cli').textContent = clients.length;
-
-  const codesEl = document.getElementById('a-codes-list');
-  if (codesEl) codesEl.innerHTML = state.codes.filter(c => !c.utilise).map(c => `<div class="row"><div><strong>${c.pseudo}</strong> — ${c.code} (${c.produit_nom}, ${c.taille}, ${Number(c.prix).toFixed(2)} €)</div><button class="btn" onclick="printLiveLabel('${c.code}')">🖨️ Étiquette</button></div>`).join('');
-
-  const promosEl = document.getElementById('a-promos');
-  if (promosEl) promosEl.innerHTML = state.promos.map(p => `<div class="row"><span><strong>${p.code}</strong> (-${p.pct}%)</span><button class="btn" onclick="deletePromoCode('${p.code}')">✕</button></div>`).join('');
-
-  const prodsEl = document.getElementById('a-prods');
-  if (prodsEl) prodsEl.innerHTML = state.products.map(p => `<div class="row"><div><strong>${p.id}</strong> — ${p.nom} (${Number(p.prix).toFixed(2)} € | Stock: ${p.stock})</div><div><button class="btn" onclick="editProduct('${p.id}')">✏️</button> <button class="btn" onclick="deleteProduct('${p.id}')">🗑️</button></div></div>`).join('');
-
-  const ordEl = document.getElementById('a-orders');
-  if (ordEl) {
-    const list = state.orderFilter === 'ALL' ? state.orders : state.orders.filter(o => o.statut === state.orderFilter);
-    ordEl.innerHTML = list.map(o => `<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px">
-      <div><strong>${o.id}</strong> — ${o.client_nom} (${o.client_tel}) — <strong>${Number(o.total).toFixed(2)} €</strong> <span class="tag">${o.statut}</span></div>
-      <div style="font-size:13px;color:#555">${o.adresse}${o.suivi_colis ? ' | Suivi : <strong>' + o.suivi_colis + '</strong>' : ''}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn" onclick="advanceOrder('${o.id}', 'Payée')">💳 Payée</button>
-        <button class="btn" onclick="advanceOrder('${o.id}', 'En préparation')">📦 Préparation</button>
-        <button class="btn" onclick="advanceOrder('${o.id}', 'Expédiée')">🚚 Expédiée</button>
-        <button class="btn btn-pink" onclick="sendWhatsApp('${o.id}')">💬 WhatsApp</button>
-      </div>
-    </div>`).join('') || '<p style="color:#777">Aucune commande dans cette catégorie.</p>';
-  }
-
-  const cliEl = document.getElementById('a-clients');
-  if (cliEl) cliEl.innerHTML = clients.map(m => {
-    const sample = state.orders.find(o => o.client_email.toLowerCase() === m);
-    return `<div class="row"><span><strong>${sample?.client_nom || ''}</strong> — ${m}</span><span>${sample?.client_tel || ''}</span></div>`;
-  }).join('') || '<p style="color:#777">Aucune cliente enregistrée.</p>';
-}
-
-syncDatabase();
