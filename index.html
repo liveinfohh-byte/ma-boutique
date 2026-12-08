@@ -1,250 +1,87 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAISON ÉLÉGANCE — Boutique & Live TikTok</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique — Maison Élégance</title>
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="top-bar">✦ PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span> • LIVRAISON OFFERTE DÈS 100€ ✦</div>
-  <header>
-    <div class="logo" onclick="tapLogo()">MAISON ÉLÉGANCE</div>
-    <div class="nav-4">
-      <button class="nav-btn" onclick="toggleCodeDrawer()"><span>⚡</span>J'ai un code Live</button>
-      <a class="nav-btn live-cta" href="https://tiktok.com" target="_blank"><span>🔴</span>Rejoindre le Live</a>
-      <button class="nav-btn" onclick="showPage('p-cart')"><span>🛍 (<span id="c-cnt">0</span>)</span>Panier</button>
-      <button class="nav-btn" onclick="showPage('p-client')"><span>👤</span>Membre</button>
-    </div>
-  </header>
 
-  <div id="code-drawer" class="code-drawer">
-    <div class="code-box">
-      <input type="text" id="q-code" class="inp" style="margin:0" placeholder="Pseudo @tiktok, code privé ou suivi...">
-      <button class="btn btn-dark" onclick="searchCode()">Valider</button>
+<nav class="navbar">
+  <div class="container nav-inner">
+    <div class="logo" id="logo">Maison&nbsp;<span>Élégance</span></div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Boutique</a>
+      <a href="lives.html">Nos Lives</a>
+      <a href="admin.html">Admin</a>
     </div>
+    <button class="btn btn-ghost btn-sm" onclick="toast('Panier ('+cartCount()+' items)')">🛒 <span id="cart-badge">0</span></button>
   </div>
+</nav>
 
+<header class="section" style="text-align:center;background:linear-gradient(180deg,var(--accent-light),#fff)">
   <div class="container">
-    <!-- BOUTIQUE EN AVANT-PREMIÈRE -->
-    <div id="p-live" class="page active">
-      <div class="toolbar">
-        <div class="cat-bar" id="cat-filters">
-          <button class="cat-btn active" onclick="setCategory('ALL', this)">Tout</button>
-          <button class="cat-btn" onclick="setCategory('LIVE', this)">🔴 En Live</button>
-          <button class="cat-btn" onclick="setCategory('Robes', this)">Robes</button>
-          <button class="cat-btn" onclick="setCategory('Pantalons', this)">Pantalons</button>
-          <button class="cat-btn" onclick="setCategory('Pulls', this)">Pulls</button>
-          <button class="cat-btn" onclick="setCategory('Leggings', this)">Leggings</button>
-          <button class="cat-btn" onclick="setCategory('Accessoires', this)">Accessoires</button>
-        </div>
-        <div class="view-toggle" title="Format d'affichage">
-          <button id="v-double" class="v-btn active" onclick="setGridView('double')">⊞ 2</button>
-          <button id="v-single" class="v-btn" onclick="setGridView('single')">▢ 1</button>
-        </div>
-      </div>
-      <div id="home-shop-grid" class="shop-grid"></div>
-    </div>
-
-    <!-- FICHE PRODUIT -->
-    <div id="p-detail" class="page">
-      <button class="btn" onclick="showPage('p-live')" style="margin-bottom:12px">← Retour à la boutique</button>
-      <div id="prod-detail-box" class="box"></div>
-    </div>
-
-    <!-- PANIER & COMMANDE -->
-    <div id="p-cart" class="page">
-      <button class="btn" onclick="showPage('p-live')" style="margin-bottom:12px">← Continuer mes achats</button>
-      <div class="box">
-        <h2 style="margin-bottom:12px">Votre Panier</h2>
-        <div id="cart-items"></div>
-        <div id="cart-empty-cta" style="text-align:center;padding:20px 0">
-          <p style="color:var(--muted);margin-bottom:12px">Votre panier est vide.</p>
-          <button class="btn btn-dark" onclick="showPage('p-live')">Voir la boutique</button>
-        </div>
-        <div id="cart-checkout-area" style="display:none;margin-top:14px">
-          <div style="display:flex;gap:8px;margin-bottom:12px">
-            <input type="text" id="promo-inp" class="inp" style="margin:0" placeholder="Code promo">
-            <button class="btn" onclick="applyPromo()">Appliquer</button>
-          </div>
-          <label style="font-size:12px;font-weight:700">Mode de livraison :</label>
-          <select id="ship-mode" class="inp" onchange="updateCartUI()">
-            <option value="4.90">Mondial Relay (4.90 €)</option>
-            <option value="7.90">Colissimo (7.90 €)</option>
-            <option value="0">Remise en main propre (Gratuit)</option>
-          </select>
-          <div style="margin:14px 0;font-size:14px;background:var(--sand);padding:12px;border-radius:8px">
-            <div style="display:flex;justify-content:space-between"><span>Sous-total :</span><span><span id="cart-sub">0.00</span> €</span></div>
-            <div id="cart-disc-row" style="display:none;color:var(--pink);font-weight:700">Remise : -<span id="cart-disc">0.00</span> €</div>
-            <div style="display:flex;justify-content:space-between"><span>Livraison :</span><span><span id="cart-ship">4.90</span> €</span></div>
-            <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-top:6px;border-top:1px solid var(--border);padding-top:6px">
-              <span>Total :</span><span><span id="cart-tot">0.00</span> €</span>
-            </div>
-          </div>
-          <h3 style="margin-bottom:6px;font-size:15px">Vos coordonnées de livraison</h3>
-          <input type="text" id="o-name" class="inp" placeholder="Nom complet ou Pseudo TikTok *">
-          <input type="tel" id="o-phone" class="inp" placeholder="Téléphone (pour suivi WhatsApp/SMS) *">
-          <input type="email" id="o-mail" class="inp" placeholder="Votre e-mail *">
-          <input type="text" id="o-addr" class="inp" placeholder="Adresse complète ou Point Relais *">
-          <button class="btn btn-dark" style="width:100%;margin-top:14px;padding:12px" onclick="checkout()">Confirmer la commande</button>
-          <div id="pay-box" style="display:none;margin-top:14px;padding:14px;background:#fff0f4;border:1px solid #f3bccb;border-radius:8px;text-align:center">
-            <p style="font-weight:700;margin-bottom:8px">Commande <span id="pay-id"></span> enregistrée (<span id="pay-amt"></span>) !</p>
-            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-              <a id="btn-pp" href="#" target="_blank" class="btn btn-dark">Payer via PayPal</a>
-              <a id="btn-cb" href="#" target="_blank" class="btn btn-pink">Payer par Carte</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ESPACE MEMBRE -->
-    <div id="p-client" class="page">
-      <button class="btn" onclick="showPage('p-live')" style="margin-bottom:12px">← Retour à la boutique</button>
-      <div class="box">
-        <h2 style="margin-bottom:8px">Espace Membre</h2>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Retrouvez l'historique et le suivi de vos commandes.</p>
-        <div style="display:flex;gap:8px">
-          <input type="email" id="c-mail" class="inp" style="margin:0" placeholder="votre@email.com">
-          <button class="btn btn-dark" onclick="loginClient()">Voir</button>
-        </div>
-        <div id="client-orders" style="margin-top:16px"></div>
-      </div>
-    </div>
-    <!-- BACK-OFFICE ADMIN COMPLET -->
-    <div id="p-admin" class="page">
-      <button class="btn" onclick="showPage('p-live')" style="margin-bottom:12px">← Quitter l'Admin</button>
-      <div id="adm-auth" class="box" style="max-width:400px;margin:20px auto;text-align:center">
-        <h3 style="margin-bottom:8px">Back-Office Sécurisé</h3>
-        <input type="password" id="adm-pass" class="inp" placeholder="Mot de passe admin">
-        <button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="loginAdmin()">Connexion</button>
-      </div>
-
-      <div id="adm-panel" style="display:none">
-        <div class="kpi-grid">
-          <div class="kpi"><span>Chiffre d'Affaires</span><strong id="k-ca">0.00 €</strong></div>
-          <div class="kpi"><span>Commandes</span><strong id="k-ord">0</strong></div>
-          <div class="kpi"><span>Codes Live</span><strong id="k-cod">0</strong></div>
-          <div class="kpi"><span>Clientes</span><strong id="k-cli">0</strong></div>
-        </div>
-
-        <div class="box">
-          <label style="font-size:12px;font-weight:700">✦ Annonce Prochain Live TikTok :</label>
-          <div style="display:flex;gap:8px;margin-top:6px">
-            <input type="text" id="a-banner-inp" class="inp" style="margin:0" placeholder="Ex: Ce soir à 20h30">
-            <button class="btn btn-dark" onclick="updateBanner()">Mettre à jour</button>
-          </div>
-        </div>
-
-        <div class="adm-tabs">
-          <button class="adm-tab active" onclick="switchTab('t-codes', this)">⚡ Codes Live</button>
-          <button class="adm-tab" onclick="switchTab('t-prods', this)">➕ Produits</button>
-          <button class="adm-tab" onclick="switchTab('t-orders', this)">📦 Commandes</button>
-          <button class="adm-tab" onclick="switchTab('t-clients', this)">👥 Clientes</button>
-        </div>
-
-        <div id="t-codes" class="adm-pane active box">
-          <h3>⚡ Générer un Code Live</h3>
-          <input type="text" id="lc-pseudo" class="inp" placeholder="Pseudo TikTok (ex: @sarah)">
-          <input type="text" id="lc-prod" class="inp" placeholder="Nom de l'article">
-          <input type="text" id="lc-size" class="inp" placeholder="Taille (S, M, L...)">
-          <input type="number" id="lc-price" class="inp" placeholder="Prix (€)">
-          <button class="btn btn-pink" style="margin-top:12px" onclick="generateLiveCode()">Générer le Code Privé</button>
-          <p style="margin-top:12px;font-weight:700">Code généré : <span id="lc-result" class="tag"></span></p>
-          <button class="btn" style="margin-top:8px" onclick="copyLiveCode()">Copier pour le chat TikTok</button>
-          <div id="a-codes-list" style="margin-top:16px"></div>
-
-          <hr style="margin:20px 0;border:none;border-top:1px solid var(--border)">
-          <h3>🎟️ Créer un Code Promo Global</h3>
-          <div style="display:flex;gap:8px;margin-top:8px">
-            <input type="text" id="pr-code" class="inp" style="margin:0" placeholder="Code (ex: LIVE10)">
-            <input type="number" id="pr-pct" class="inp" style="margin:0;max-width:110px" placeholder="% (ex: 10)">
-            <button class="btn btn-dark" onclick="addPromoCode()">Créer</button>
-          </div>
-          <div id="a-promos" style="margin-top:10px"></div>
-        </div>
-
-        <div id="t-prods" class="adm-pane box">
-          <h3 id="prod-form-title">➕ Ajouter / Modifier un Produit</h3>
-          <input type="hidden" id="np-edit-mode" value="">
-          <input type="text" id="np-id" class="inp" placeholder="Référence (ex: LIVE-103)">
-          <input type="text" id="np-name" class="inp" placeholder="Nom de l'article *">
-          <select id="np-cat" class="inp">
-            <option value="Robes">Catégorie : Robes</option>
-            <option value="Pantalons">Catégorie : Pantalons</option>
-            <option value="Pulls">Catégorie : Pulls</option>
-            <option value="Leggings">Catégorie : Leggings</option>
-            <option value="Accessoires">Catégorie : Accessoires</option>
-          </select>
-          <input type="number" id="np-price" class="inp" placeholder="Prix (€) *">
-          <label style="display:block;margin-top:10px;font-size:13px;font-weight:700">📸 Photo de l'article :</label>
-          <input type="file" id="np-file" accept="image/*" class="inp" onchange="compressPhoto(this)">
-          <input type="text" id="np-img" class="inp" placeholder="Ou collez un lien URL de photo">
-          <input type="text" id="np-sizes" class="inp" placeholder="Tailles (ex: S,M,L)">
-          <input type="number" id="np-stock" class="inp" placeholder="Stock disponible (ex: 10)">
-          <label style="display:block;margin-top:10px;font-size:14px"><input type="checkbox" id="np-live"> Afficher en vedette dans le Live TikTok</label>
-          <button class="btn btn-dark" style="margin-top:12px" id="btn-save-prod" onclick="saveProduct()">Enregistrer le produit</button>
-          <button class="btn" style="margin-top:12px;display:none" id="btn-cancel-edit" onclick="cancelEdit()">Annuler</button>
-          <div id="a-prods" style="margin-top:20px"></div>
-        </div>
-
-        <div id="t-orders" class="adm-pane box">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-            <h3>📦 Commandes Clients</h3>
-            <button class="btn" onclick="exportCSV()">Exporter en CSV (Excel)</button>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
-            <button class="btn" onclick="renderAdmin('ALL')">Toutes</button>
-            <button class="btn" onclick="renderAdmin('En attente')">⏳ En attente</button>
-            <button class="btn" onclick="renderAdmin('Paiement à vérifier')">🔍 À vérifier</button>
-            <button class="btn" onclick="renderAdmin('Payée')">💳 Payées</button>
-            <button class="btn" onclick="renderAdmin('En préparation')">📦 En préparation</button>
-            <button class="btn" onclick="renderAdmin('Expédiée')">🚚 Expédiées</button>
-          </div>
-          <div id="a-orders" style="margin-top:12px"></div>
-        </div>
-
-        <div id="t-clients" class="adm-pane box">
-          <h3>👥 Base de Données Clientes</h3>
-          <div id="a-clients" style="margin-top:12px"></div>
-        </div>
-      </div>
-    </div>
+    <h1 class="section-title">Maison Élégance — Mode Femme</h1>
+    <p class="section-sub">Habilles-toi en direct : achète en live, paye sécurisé, suis ton colis.</p>
+    <a href="#produits" class="btn btn-accent">Voir la boutique ↓</a>
   </div>
+</header>
 
-  <footer>
-    <p style="font-size:15px;font-weight:900;color:var(--dark);letter-spacing:3px;margin-bottom:8px">MAISON ÉLÉGANCE</p>
-    <div style="display:flex;justify-content:center;gap:14px;margin-bottom:10px">
-      <a href="javascript:void(0)" onclick="openLegal('mentions')" style="color:var(--dark)">Mentions Légales</a>
-      <a href="javascript:void(0)" onclick="openLegal('cgv')" style="color:var(--dark)">CGV</a>
-      <a href="javascript:void(0)" onclick="openLegal('rgpd')" style="color:var(--dark)">RGPD</a>
-    </div>
-    <p>© 2026 Maison Élégance — Tous droits réservés.</p>
-  </footer>
-
-  <div id="legal-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;padding:16px">
-    <div class="box" style="max-width:600px;margin:20px auto">
-      <button class="btn btn-pink" style="float:right" onclick="document.getElementById('legal-modal').style.display='none'">Fermer ✕</button>
-      <div id="legal-content" style="margin-top:10px;font-size:14px;line-height:1.7"></div>
-    </div>
+<main class="section" id="produits">
+  <div class="container">
+    <h2 class="section-title">Nos créations</h2>
+    <p class="section-sub">Vêtements sélectionnés, prêts à l'envoi.</p>
+    <div class="grid" id="grid"></div>
   </div>
+</main>
 
-  <script>
-    let logoTaps = 0, logoTimer;
-    function tapLogo() {
-      logoTaps++;
-      clearTimeout(logoTimer);
-      if (logoTaps >= 5) { logoTaps = 0; showPage('p-admin'); }
-      else { logoTimer = setTimeout(() => { logoTaps = 0; showPage('p-live'); }, 600); }
-    }
-    const sb = document.createElement('script');
-    sb.src = 'https://jsdelivr.net';
-    sb.onload = sb.onerror = () => {
-      const app = document.createElement('script');
-      app.src = 'script.js';
-      document.body.appendChild(app);
-    };
-    document.body.appendChild(sb);
-  </script>
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <div class="logo" style="color:#fff">Maison&nbsp;<span style="color:var(--accent)">Élégance</span></div>
+      <p>Mode femme — vente en live shopping.</p>
+    </div>
+    <small>© 2026 Maison Élégance. Tous droits réservés.</small>
+  </div>
+</footer>
+
+<div id="toast"></div>
+<script src="js/app.js"></script>
+<script>
+function cartCount(){ return JSON.parse(localStorage.getItem("lm_cart")||"[]").reduce((s,c)=>s+c.qty,0); }
+function renderProducts(){
+  const products = LS.getProducts();
+  $("#grid").innerHTML = products.length ? products.map(p=>`
+    <div class="card">
+      <img class="card-img" src="${p.img||'https://picsum.photos/seed/'+p.id+'/400/400'}" alt="${p.name}" onerror="this.src='https://picsum.photos/seed/placeholder/400/400'">
+      <div class="card-body">
+        <div class="card-cat">${p.cat}</div>
+        <div class="card-title">${p.name}</div>
+        <div class="card-price">${money(p.price)}</div>
+        <div class="card-actions">
+          <button class="btn btn-accent btn-sm" onclick="addCart('${p.id}','${p.name.replace(/'/g,"\\'")}')">🛒 Ajouter</button>
+        </div>
+      </div>
+    </div>`).join("") : `<p class="section-sub">Aucun produit pour le moment.</p>`;
+  $("#cart-badge").textContent = cartCount();
+}
+function addCart(id,name){
+  let cart = JSON.parse(localStorage.getItem("lm_cart")||"[]");
+  const item = cart.find(c=>c.id===id);
+  if(item) item.qty++; else cart.push({id,name,qty:1});
+  localStorage.setItem("lm_cart",JSON.stringify(cart));
+  renderProducts();
+  toast(name+" ajouté au panier 🛒");
+}
+let clicks=0, timer=null;
+$("#logo").addEventListener("click",()=>{
+  clicks++; clearTimeout(timer);
+  timer=setTimeout(()=>clicks=0,1500);
+  if(clicks>=5) location.href="admin.html";
+});
+renderProducts();
+</script>
 </body>
 </html>
