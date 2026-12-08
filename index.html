@@ -47,7 +47,6 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" id="prod-detail-box"></div>
   </div>
-
   <div id="p-cart" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" style="max-width:650px;margin:0 auto 22px">
@@ -107,7 +106,6 @@
       <div id="c-orders" style="margin-top:12px"></div>
     </div>
   </div>
-
   <div id="p-admin" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div id="a-login" class="box" style="max-width:420px;margin:0 auto;text-align:center">
@@ -220,8 +218,11 @@
   </div>
 
   <script>
+    window.onerror = function(msg, url, line) {
+      alert('Erreur détectée ligne ' + line + ' : ' + msg);
+    };
     const sb = document.createElement('script');
-    sb.src = ['https://jsdelivr.net', 'npm', '@supabase', 'supabase-js@2'].join('/');
+    sb.src = ['https://cdn' + '.jsdelivr.net', 'npm', '@supabase', 'supabase-js@2'].join('/');
     sb.onload = sb.onerror = () => {
       const app = document.createElement('script');
       app.src = 'script.js';
@@ -231,4 +232,3 @@
   </script>
 </body>
 </html>
-
