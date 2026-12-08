@@ -9,35 +9,55 @@
 <body>
   <div class="banner">✦ PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span> • LIVRAISON OFFERTE DÈS 100€ ✦</div>
   <header>
-    <div class="logo" onclick="tapLogo()" style="cursor:pointer;user-select:none">MAISON ÉLÉGANCE</div>
+    <div class="logo" onclick="tapLogo()">MAISON ÉLÉGANCE</div>
     <nav>
-      <button class="btn" onclick="showPage('p-live')">Live TikTok</button>
+      <button class="btn" onclick="showPage('p-live')">Boutique & Live</button>
       <button class="btn" onclick="showPage('p-shop')">Collection</button>
       <button class="btn" onclick="showPage('p-client')" id="nav-u">Mon Compte</button>
       <button class="btn btn-dark" onclick="showPage('p-cart')">Panier (<span id="c-cnt">0</span>)</button>
-      <a href="https://tiktok.com" target="_blank" class="btn btn-pink" style="grid-column: 1 / -1">Rejoindre le Live</a>
+      <a href="https://tiktok.com" target="_blank" class="btn btn-pink" style="grid-column: 1 / -1">Rejoindre le Live TikTok</a>
     </nav>
   </header>
 
   <div id="p-live" class="page active">
-    <div class="hero-bg">
-      <span style="border:1px solid var(--gold);color:var(--gold);padding:4px 14px;border-radius:3px;font-size:11px;font-weight:700;letter-spacing:2px">● EN DIRECT SUR TIKTOK</span>
+    <div class="hero-editorial">
+      <span class="hero-kicker">● Sélection Exclusive TikTok Live</span>
       <h1>L'Élégance en Direct</h1>
-      <p style="color:#e7e2dc;font-size:15px;max-width:560px;margin:0 auto">Saisissez votre <strong>pseudo TikTok</strong> (pour regrouper tous vos articles réservés), un code privé ou votre suivi (TIK-XXXX) :</p>
-      <div class="search-bar">
-        <input type="text" id="q-code" placeholder="Ex: @sarah, SARAH-482 ou TIK-1234">
-        <button class="btn btn-pink" style="border-radius:4px" onclick="searchCode()">Valider</button>
+      <p class="hero-lead">Vos pièces réservées pendant le live sont automatiquement regroupées sous votre pseudo TikTok.</p>
+
+      <div class="lookup-box">
+        <div class="lookup-tabs">
+          <button class="l-tab active" onclick="setLookupMode('pseudo', this)">Pseudo TikTok</button>
+          <button class="l-tab" onclick="setLookupMode('code', this)">Code Privé</button>
+          <button class="l-tab" onclick="setLookupMode('suivi', this)">Suivi Colis</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="q-code" placeholder="Ex: @sarah">
+          <button class="btn btn-dark" style="padding:12px 20px" onclick="searchCode()">Accéder</button>
+        </div>
       </div>
     </div>
-    <h2 style="font-size:28px;text-align:center;margin-bottom:10px">Pièces Présentées en Live</h2>
-    <div class="grid" id="live-list"></div>
+
+    <div id="live-section">
+      <div class="sec-head">
+        <h2>Pièces Présentées en Live</h2>
+        <span class="sec-sub">Édition limitée</span>
+      </div>
+      <div class="grid" id="live-list"></div>
+    </div>
+
+    <div class="sec-head">
+      <h2>Toute la Collection</h2>
+      <span class="sec-sub">Prêt-à-porter & nouveautés</span>
+    </div>
+    <div class="grid" id="home-shop-grid"></div>
   </div>
 
   <div id="p-shop" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
-    <div class="hero-bg" style="padding:45px 20px">
-      <h1>Collection Prêt-à-Porter</h1>
-      <p style="color:#e7e2dc">Cliquez sur une pièce pour choisir votre taille</p>
+    <div class="sec-head" style="margin-top:0">
+      <h2>Collection Prêt-à-Porter</h2>
+      <span class="sec-sub">Sélectionnez une pièce</span>
     </div>
     <div class="grid" id="shop-grid"></div>
   </div>
@@ -52,30 +72,37 @@
       <h2 style="font-size:26px;margin-bottom:10px">Votre Sélection</h2>
       <div id="cart-items" style="margin:15px 0"></div>
 
-      <div style="display:flex;gap:8px;margin:14px 0">
-        <input type="text" id="promo-inp" class="inp" style="margin:0" placeholder="Code promo (ex: LIVE10)">
-        <button class="btn btn-dark" onclick="applyPromo()">Appliquer</button>
+      <div id="cart-empty-cta" style="text-align:center;padding:24px 10px">
+        <p style="color:var(--muted);margin-bottom:16px">Votre panier est actuellement vide.</p>
+        <button class="btn btn-dark" onclick="showPage('p-shop')">Découvrir la collection</button>
       </div>
 
-      <label style="font-weight:700;font-size:13px">Mode de livraison (Offert dès 100 €) :</label>
-      <select id="ship-mode" class="inp" style="margin-bottom:14px" onchange="updateCartUI()">
-        <option value="4.90">Mondial Relay — Point Relais (4.90 €)</option>
-        <option value="7.90">Colissimo — Domicile (7.90 €)</option>
-        <option value="0">Remise en main propre (Gratuit)</option>
-      </select>
+      <div id="cart-checkout-area" style="display:none">
+        <div style="display:flex;gap:8px;margin:14px 0">
+          <input type="text" id="promo-inp" class="inp" style="margin:0" placeholder="Code promo (ex: LIVE10)">
+          <button class="btn btn-dark" onclick="applyPromo()">Appliquer</button>
+        </div>
 
-      <div style="border-top:1px solid var(--border);padding-top:12px;font-size:15px">
-        <p>Sous-total : <strong id="cart-sub">0.00</strong> €</p>
-        <p id="cart-disc-row" style="color:var(--rose);display:none">Remise promo : -<strong id="cart-disc">0.00</strong> €</p>
-        <p>Livraison : <strong id="cart-ship">4.90</strong> €</p>
-        <h3 style="font-size:21px;margin-top:6px">Total à régler : <span id="cart-tot">0.00</span> €</h3>
+        <label style="font-weight:700;font-size:13px">Mode de livraison (Offert dès 100 €) :</label>
+        <select id="ship-mode" class="inp" style="margin-bottom:14px" onchange="updateCartUI()">
+          <option value="4.90">Mondial Relay — Point Relais (4.90 €)</option>
+          <option value="7.90">Colissimo — Domicile (7.90 €)</option>
+          <option value="0">Remise en main propre (Gratuit)</option>
+        </select>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;font-size:15px">
+          <p>Sous-total : <strong id="cart-sub">0.00</strong> €</p>
+          <p id="cart-disc-row" style="color:var(--rose);display:none">Remise promo : -<strong id="cart-disc">0.00</strong> €</p>
+          <p>Livraison : <strong id="cart-ship">4.90</strong> €</p>
+          <h3 style="font-size:21px;margin-top:6px">Total à régler : <span id="cart-tot">0.00</span> €</h3>
+        </div>
+
+        <input type="text" id="o-name" class="inp" placeholder="Nom & Pseudo TikTok *">
+        <input type="tel" id="o-phone" class="inp" placeholder="Téléphone mobile (pour suivi SMS/WhatsApp) *">
+        <input type="email" id="o-mail" class="inp" placeholder="Adresse E-mail *">
+        <input type="text" id="o-addr" class="inp" placeholder="Adresse complète ou Point Relais choisi *">
+        <button class="btn btn-dark" style="width:100%;margin-top:14px;padding:14px" onclick="checkout()">Confirmer la commande</button>
       </div>
-
-      <input type="text" id="o-name" class="inp" placeholder="Nom & Pseudo TikTok *">
-      <input type="tel" id="o-phone" class="inp" placeholder="Téléphone mobile (pour suivi SMS/WhatsApp) *">
-      <input type="email" id="o-mail" class="inp" placeholder="Adresse E-mail *">
-      <input type="text" id="o-addr" class="inp" placeholder="Adresse complète ou Point Relais choisi *">
-      <button class="btn btn-dark" style="width:100%;margin-top:14px;padding:14px" onclick="checkout()">Confirmer la commande</button>
     </div>
 
     <div id="pay-box" class="box" style="display:none;max-width:650px;margin:0 auto;text-align:center">
@@ -92,7 +119,7 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div id="c-login" class="box" style="max-width:450px;margin:0 auto;text-align:center">
       <h2>Espace Client</h2>
-      <p style="color:#666;font-size:14px;margin:8px 0">Consultez vos commandes avec votre e-mail :</p>
+      <p style="color:var(--muted);font-size:14px;margin:8px 0">Consultez vos commandes avec votre e-mail :</p>
       <input type="email" id="c-mail" class="inp" placeholder="Votre adresse e-mail">
       <button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="loginClient()">Accéder à mon espace</button>
     </div>
@@ -109,7 +136,7 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div id="a-login" class="box" style="max-width:420px;margin:0 auto;text-align:center">
       <h2>Back-Office Sécurisé</h2>
-      <p style="color:#666;font-size:14px;margin:8px 0">Connectez-vous avec votre compte administrateur :</p>
+      <p style="color:var(--muted);font-size:14px;margin:8px 0">Connectez-vous avec votre compte administrateur :</p>
       <input type="email" id="a-email" class="inp" placeholder="Votre e-mail administrateur">
       <input type="password" id="a-pass" class="inp" placeholder="Votre mot de passe">
       <button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="loginAdmin()">Connexion Sécurisée</button>
@@ -199,14 +226,14 @@
     </div>
   </div>
 
-  <footer style="background:var(--dark);color:#e7e2dc;text-align:center;padding:28px 5%;margin-top:40px;font-size:12px">
-    <p style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);letter-spacing:3px;margin-bottom:10px">MAISON ÉLÉGANCE</p>
-    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+  <footer style="background:var(--dark);color:#e7e2dc;text-align:center;padding:32px 5%;margin-top:40px;font-size:12px">
+    <p style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);letter-spacing:4px;margin-bottom:10px">MAISON ÉLÉGANCE</p>
+    <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:12px">
       <a href="javascript:void(0)" onclick="openLegal('mentions')" style="color:#fff;text-decoration:underline">Mentions Légales</a>
       <a href="javascript:void(0)" onclick="openLegal('cgv')" style="color:#fff;text-decoration:underline">Conditions Générales de Vente (CGV)</a>
       <a href="javascript:void(0)" onclick="openLegal('rgpd')" style="color:#fff;text-decoration:underline">Politique de Confidentialité (RGPD)</a>
     </div>
-    <p style="color:#999">© 2026 Maison Élégance — Tous droits réservés.</p>
+    <p style="color:#888">© 2026 Maison Élégance — Tous droits réservés.</p>
   </footer>
 
   <div id="legal-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;padding:20px;overflow-y:auto">
