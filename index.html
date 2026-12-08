@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAISON ÉLÉGANCE — Live Shopping & Couture</title>
+  <title>MAISON ÉLÉGANCE — Boutique & Live TikTok</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,58 +13,52 @@
 
     <div class="header-search">
       <input type="text" id="q-code" placeholder="Pseudo @tiktok, code privé ou suivi TIK-XXXX...">
-      <button onclick="searchCode()">OK</button>
+      <button onclick="searchCode()">Valider</button>
     </div>
 
     <div class="header-actions">
-      <button class="icon-btn" onclick="showPage('p-shop')">Collection</button>
       <button class="icon-btn" onclick="showPage('p-client')" id="nav-u">👤 <span class="lbl">Compte</span></button>
       <button class="icon-btn" onclick="showPage('p-cart')">🛍️ (<span id="c-cnt">0</span>)</button>
-      <a href="https://tiktok.com" target="_blank" class="btn btn-pink">Live TikTok</a>
+      <a href="https://tiktok.com" target="_blank" class="btn btn-pink">Rejoindre le Live</a>
     </div>
   </header>
 
   <div id="p-live" class="page active">
-    <div class="split-hero">
-      <div class="split-hero-text">
-        <h1>L'Élégance<br>Dévoilée en Direct</h1>
-        <p>Retrouvez instantanément vos pièces réservées en live grâce à votre pseudo TikTok ou explorez la collection.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a href="https://tiktok.com" target="_blank" class="btn btn-pink" style="padding:12px 22px">Rejoindre le Live</a>
-          <button class="btn" style="padding:12px 18px" onclick="showPage('p-shop')">Voir la collection</button>
+    <div class="split-hero" style="min-height:230px;margin-bottom:26px">
+      <div class="split-hero-text" style="padding:28px 32px">
+        <h1 style="font-size:30px;margin-bottom:8px">Collection & Live TikTok</h1>
+        <p style="margin-bottom:16px">Entrez votre pseudo TikTok ou votre code privé pour regrouper vos pièces réservées.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" id="q-code-hero" class="inp" style="margin:0;max-width:240px;background:#fff" placeholder="Ex: @sarah ou SARAH-482">
+          <button class="btn btn-dark" onclick="document.getElementById('q-code').value=document.getElementById('q-code-hero').value;searchCode()">Valider mon code</button>
+          <a href="https://tiktok.com" target="_blank" class="btn btn-pink">Rejoindre le Live</a>
         </div>
       </div>
-      <div class="split-hero-img"></div>
+      <div class="split-hero-img" style="min-height:230px"></div>
     </div>
 
     <div id="live-section">
-      <h2 class="sec-title">En Vedette dans le Live</h2>
+      <h2 class="sec-title">Pièces Présentées en Live</h2>
       <div class="trending-grid" id="live-list"></div>
     </div>
 
-    <h2 class="sec-title">Toute la Sélection</h2>
+    <h2 class="sec-title">Toute la Boutique</h2>
     <div class="grid" id="home-shop-grid"></div>
   </div>
 
-  <div id="p-shop" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
-    <h2 class="sec-title" style="font-size:24px;margin-bottom:18px">Collection Prêt-à-Porter</h2>
-    <div class="grid" id="shop-grid"></div>
-  </div>
-
   <div id="p-detail" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
+    <button class="btn btn-back" onclick="goBack()">← Retour à la boutique</button>
     <div class="box" id="prod-detail-box"></div>
   </div>
   <div id="p-cart" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
+    <button class="btn btn-back" onclick="goBack()">← Retour à la boutique</button>
     <div class="box" style="max-width:650px;margin:0 auto 22px">
       <h2 style="font-size:24px;margin-bottom:10px">Votre Panier</h2>
       <div id="cart-items" style="margin:15px 0"></div>
 
       <div id="cart-empty-cta" style="text-align:center;padding:24px 10px">
         <p style="color:var(--muted);margin-bottom:16px">Votre panier est actuellement vide.</p>
-        <button class="btn btn-dark" onclick="showPage('p-shop')">Découvrir la collection</button>
+        <button class="btn btn-dark" onclick="showPage('p-live')">Voir les articles</button>
       </div>
 
       <div id="cart-checkout-area" style="display:none">
@@ -106,7 +100,7 @@
   </div>
 
   <div id="p-client" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
+    <button class="btn btn-back" onclick="goBack()">← Retour à la boutique</button>
     <div id="c-login" class="box" style="max-width:450px;margin:0 auto;text-align:center">
       <h2>Espace Client</h2>
       <p style="color:var(--muted);font-size:14px;margin:8px 0">Consultez vos commandes avec votre e-mail :</p>
@@ -123,7 +117,7 @@
     </div>
   </div>
   <div id="p-admin" class="page">
-    <button class="btn btn-back" onclick="goBack()">← Retour</button>
+    <button class="btn btn-back" onclick="goBack()">← Retour à la boutique</button>
     <div id="a-login" class="box" style="max-width:420px;margin:0 auto;text-align:center">
       <h2>Back-Office Sécurisé</h2>
       <p style="color:var(--muted);font-size:14px;margin:8px 0">Connectez-vous avec votre compte administrateur :</p>
