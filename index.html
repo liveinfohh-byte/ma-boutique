@@ -217,7 +217,15 @@
     </div>
   </div>
 
-  <script src="https://jsdelivr.net"></script>
-  <script src="script.js"></script>
+  <script>
+    const sb = document.createElement('script');
+    sb.src = 'https://jsdelivr.net' + '@supabase/supabase-js@2';
+    sb.onload = () => {
+      const app = document.createElement('script');
+      app.src = 'script.js';
+      document.body.appendChild(app);
+    };
+    document.body.appendChild(sb);
+  </script>
 </body>
 </html>
