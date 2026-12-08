@@ -1,3 +1,6 @@
+// ==========================================
+// BLOC 1 : CONFIGURATION & AFFICHAGE BOUTIQUE
+// ==========================================
 const CONFIG = {
   SUPABASE_URL: 'VOTRE_PROJECT_URL_SUPABASE',
   SUPABASE_KEY: 'VOTRE_CLE_ANON_PUBLIC_SUPABASE',
@@ -95,7 +98,9 @@ function compressPhoto(input) {
 }
 
 function renderAll() {
-  document.getElementById('b-date').textContent = state.banner;
+  const bDate = document.getElementById('b-date');
+  if (bDate) bDate.textContent = state.banner;
+
   const liveProds = state.products.filter(p => p.en_live);
   const liveSec = document.getElementById('live-section');
   const liveGrid = document.getElementById('live-list');
@@ -143,28 +148,34 @@ function cardHTML(p) {
       </div>
     </div>`;
 }
+// ==========================================
+// BLOC 2 : FICHE PRODUIT, PANIER & COMMANDE
+// ==========================================
 function openProduct(id) {
   const p = state.products.find(x => x.id === id);
   if (!p) return;
   const sizes = (p.tailles || 'S,M,L').split(',').map(s => s.trim());
   const img = p.image || 'https://unsplash.com';
-  document.getElementById('prod-detail-box').innerHTML = `
-    <div class="prod-detail">
-      <img src="${img}" alt="${p.nom}">
-      <div>
-        <span class="tag">${p.id}</span>
-        <h2 style="font-size:28px;margin:10px 0">${p.nom}</h2>
-        <p style="font-size:22px;font-weight:700;color:var(--dark);margin-bottom:14px">${Number(p.prix).toFixed(2)} €</p>
-        <p style="color:#555;margin-bottom:20px">${p.description || 'Pièce exclusive Maison Élégance.'}</p>
-        <label style="font-weight:700;font-size:13px">Choisir votre taille :</label>
-        <select id="sel-size" class="inp" style="margin-bottom:18px">
-          ${sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
-        </select>
-        <button class="btn btn-dark" style="width:100%;padding:14px" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}')">
-          ${p.stock > 0 ? 'Ajouter au panier' : 'Article épuisé'}
-        </button>
-      </div>
-    </div>`;
+  const box = document.getElementById('prod-detail-box');
+  if (box) {
+    box.innerHTML = `
+      <div class="prod-detail">
+        <img src="${img}" alt="${p.nom}">
+        <div>
+          <span class="tag">${p.id}</span>
+          <h2 style="font-size:28px;margin:10px 0">${p.nom}</h2>
+          <p style="font-size:22px;font-weight:700;color:var(--dark);margin-bottom:14px">${Number(p.prix).toFixed(2)} €</p>
+          <p style="color:#555;margin-bottom:20px">${p.description || 'Pièce exclusive Maison Élégance.'}</p>
+          <label style="font-weight:700;font-size:13px">Choisir votre taille :</label>
+          <select id="sel-size" class="inp" style="margin-bottom:18px">
+            ${sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
+          </select>
+          <button class="btn btn-dark" style="width:100%;padding:14px" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}')">
+            ${p.stock > 0 ? 'Ajouter au panier' : 'Article épuisé'}
+          </button>
+        </div>
+      </div>`;
+  }
   showPage('p-detail');
 }
 
@@ -228,11 +239,13 @@ function updateCartUI() {
 
   let discount = state.activePromo ? (sub * state.activePromo.pct) / 100 : 0;
   const discRow = document.getElementById('cart-disc-row');
-  if (discount > 0) {
-    discRow.style.display = 'block';
-    document.getElementById('cart-disc').textContent = discount.toFixed(2);
-  } else {
-    discRow.style.display = 'none';
+  if (discRow) {
+    if (discount > 0) {
+      discRow.style.display = 'block';
+      document.getElementById('cart-disc').textContent = discount.toFixed(2);
+    } else {
+      discRow.style.display = 'none';
+    }
   }
 
   const afterDisc = sub - discount;
@@ -240,8 +253,8 @@ function updateCartUI() {
   const ship = afterDisc >= 100 ? 0 : baseShip;
   const total = afterDisc + ship;
 
-  document.getElementById('cart-sub').textContent = sub.toFixed(2);
-  document.getElementById('cart-ship').textContent = ship === 0 ? '0.00 (Offert)' : ship.toFixed(2);
+  if (document.getElementById('cart-sub')) document.getElementById('cart-sub').textContent = sub.toFixed(2);
+  if (document.getElementById('cart-ship')) document.getElementById('cart-ship').textContent = ship === 0 ? '0.00 (Offert)' : ship.toFixed(2);
   totEl.textContent = total.toFixed(2);
 }
 
@@ -258,7 +271,7 @@ function searchCode() {
     userCodes.forEach(c => {
       addToCart(null, { id: c.code, nom: `[LIVE ${c.pseudo}] ${c.produit_nom}`, prix: Number(c.prix), taille: c.taille, codeRef: c.code });
     });
-    document.getElementById('o-name').value = userCodes[0].pseudo;
+    if (document.getElementById('o-name')) document.getElementById('o-name').value = userCodes[0].pseudo;
     return alert(`${userCodes.length} pièce(s) réservée(s) trouvée(s) pour ${userCodes[0].pseudo} et regroupée(s) dans votre panier !`);
   }
 
@@ -282,7 +295,8 @@ async function checkout() {
   if (!nom || !phone || !mail || !addr) return alert('Merci de remplir tous les champs obligatoires.');
 
   const total = parseFloat(document.getElementById('cart-tot').textContent);
-  const shipLabel = document.getElementById('ship-mode').selectedOptions[0].text;
+  const shipSelect = document.getElementById('ship-mode');
+  const shipLabel = shipSelect && shipSelect.selectedOptions.length ? shipSelect.selectedOptions[0].text : 'Standard';
   const trackId = 'TIK-' + Math.floor(1000 + Math.random() * 9000);
   const newOrder = { id: trackId, client_nom: nom, client_tel: phone, client_email: mail, adresse: `[${shipLabel}] ${addr}`, articles: [...state.cart], total, statut: 'En attente', suivi_colis: '' };
 
@@ -316,10 +330,14 @@ async function checkout() {
     document.getElementById('pay-amt').textContent = total.toFixed(2) + ' €';
     const ppBtn = document.getElementById('btn-pp');
     const cbBtn = document.getElementById('btn-cb');
-    ppBtn.href = `${CONFIG.PAYPAL_URL}/${total.toFixed(2)}`;
-    cbBtn.href = CONFIG.STRIPE_URL;
-    ppBtn.onclick = () => markOrderPaid(trackId);
-    cbBtn.onclick = () => markOrderPaid(trackId);
+    if (ppBtn) {
+      ppBtn.href = `${CONFIG.PAYPAL_URL}/${total.toFixed(2)}`;
+      ppBtn.onclick = () => markOrderPaid(trackId);
+    }
+    if (cbBtn) {
+      cbBtn.href = CONFIG.STRIPE_URL;
+      cbBtn.onclick = () => markOrderPaid(trackId);
+    }
   }
 }
 
@@ -339,64 +357,41 @@ function loginClient() {
   state.clientMail = mail;
   localStorage.setItem('me_client', mail);
   renderClientOrders();
-}
-
-function logoutClient() {
-  state.clientMail = '';
-  localStorage.removeItem('me_client');
-  renderClientOrders();
+  alert('Espace client connecté !');
 }
 
 function renderClientOrders() {
-  const loginBox = document.getElementById('c-login');
-  const dashBox = document.getElementById('c-dash');
-  if (!loginBox || !dashBox) return;
+  const box = document.getElementById('client-orders');
+  if (!box) return;
   if (!state.clientMail) {
-    loginBox.style.display = 'block';
-    dashBox.style.display = 'none';
+    box.innerHTML = '<p style="color:#666">Saisissez votre e-mail ci-dessus pour retrouver vos commandes.</p>';
     return;
   }
-  loginBox.style.display = 'none';
-  dashBox.style.display = 'block';
-  document.getElementById('c-user-mail').textContent = state.clientMail;
-  const myOrders = state.orders.filter(o => o.client_email.toLowerCase() === state.clientMail.toLowerCase());
-  document.getElementById('c-orders').innerHTML = myOrders.length
-    ? myOrders.map(o => `<div class="row"><div><strong>${o.id}</strong> — ${Number(o.total).toFixed(2)} €${o.suivi_colis ? '<br><small>Suivi transporteur : <strong>' + o.suivi_colis + '</strong></small>' : ''}</div><span class="tag">${o.statut}</span></div>`).join('')
-    : '<p style="color:#777">Aucune commande trouvée pour cet e-mail.</p>';
-}
-async function loginAdmin() {
-  const email = document.getElementById('a-email').value.trim();
-  const password = document.getElementById('a-pass').value;
-  if (!email || !password) return alert('Entrez votre e-mail et votre mot de passe.');
-  if (!db) return alert('Configurez vos clés Supabase dans CONFIG pour activer la connexion sécurisée.');
-
-  const { error } = await db.auth.signInWithPassword({ email, password });
-  if (error) return alert('Accès refusé : ' + error.message);
-
-  document.getElementById('a-login').style.display = 'none';
-  document.getElementById('a-dash').style.display = 'block';
-  await syncDatabase();
-}
-
-function openLegal(type) {
-  const texts = {
-    mentions: `<h3>Mentions Légales</h3><p><strong>Éditeur du site :</strong> ${CONFIG.ENTREPRISE}</p><p><strong>Hébergement :</strong> GitHub Pages (GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis).</p>`,
-    cgv: `<h3>Conditions Générales de Vente (CGV)</h3><p><strong>1. Prix et Paiement :</strong> Les prix sont indiqués en euros TTC. La commande est expédiée après réception effective du règlement.</p><p><strong>2. Livraison :</strong> Expédition sous 24 à 72h ouvrées via Mondial Relay ou Colissimo (offerte dès 100 € d'achat).</p><p><strong>3. Droit de rétractation :</strong> Conformément à l'article L221-18 du Code de la consommation, vous disposez d'un délai légal de <strong>14 jours</strong> après réception pour retourner un article non porté avec ses étiquettes d'origine.</p>`,
-    rgpd: `<h3>Politique de Confidentialité (RGPD)</h3><p>Les données collectées (nom, pseudo TikTok, téléphone, e-mail, adresse de livraison) sont strictement nécessaires au traitement et à l'expédition de votre commande. Elles ne sont jamais revendues. Conformément au RGPD, vous pouvez demander la suppression de vos données à tout moment par e-mail.</p>`
-  };
-  document.getElementById('legal-content').innerHTML = texts[type];
-  document.getElementById('legal-modal').style.display = 'block';
-}
-
+  const myOrders = state.orders.filter(o => o.client_email && o.client_email.toLowerCase() === state.clientMail.toLowerCase());
+  if (!myOrders.length) {
+    box.innerHTML = '<p>Aucune commande trouvée pour cet e-mail.</p>';
+    return;
+  }
+  box.innerHTML = myOrders.map(o => `
+    <div class="box" style="margin-bottom:10px;border:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between">
+        <strong>Commande ${o.id}</strong>
+        <span class="tag">${o.statut}</span>
+      </div>
+      <p style="font-size:13px;margin:6px 0">${Array.isArray(o.articles) ? o.articles.map(a => `${a.nom} (${a.taille})`).join(', ') : o.articles}</p>
+      <div style="font-weight:700">Total : ${Number(o.total).toFixed(2)} €</div>
+// ==========================================
+// BLOC 3 : ADMINISTRATION & MENTIONS LÉGALES
+// ==========================================
 function switchTab(tabId, btn) {
   document.querySelectorAll('.adm-pane').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById(tabId).classList.add('active');
-  btn.classList.add('active');
+  document.querySelectorAll('.adm-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId)?.classList.add('active');
+  btn?.classList.add('active');
 }
 
-function saveBanner() {
-  const val = document.getElementById('a-banner-inp').value.trim();
+function updateBanner() {
+  const val = document.getElementById('a-banner-inp')?.value.trim();
   if (!val) return;
   state.banner = val;
   saveLocal();
@@ -420,13 +415,14 @@ async function generateLiveCode() {
   renderAdmin();
 
   const resEl = document.getElementById('lc-result');
-  resEl.textContent = `${code} (${prod} - Taille ${size} - ${prix.toFixed(2)} €)`;
+  if (resEl) resEl.textContent = `${code} (${prod} - Taille ${size} - ${prix.toFixed(2)} €)`;
 }
 
 function copyLiveCode() {
-  const txt = document.getElementById('lc-result').textContent;
+  const txt = document.getElementById('lc-result')?.textContent;
   if (!txt) return;
-  navigator.clipboard.writeText(`Réservé pour vous ! Tapez votre pseudo ou le code ${txt.split(' ')[0]} sur notre boutique pour regrouper et valider votre panier.`);
+  const codeOnly = txt.split(' ')[0];
+  navigator.clipboard.writeText(`Réservé pour vous ! Tapez votre pseudo ou le code ${codeOnly} sur notre boutique pour regrouper et valider votre panier.`);
   alert('Message copié pour le chat TikTok !');
 }
 
@@ -467,7 +463,10 @@ function editProduct(id) {
 function cancelEdit() {
   document.getElementById('np-edit-mode').value = '';
   document.getElementById('np-id').disabled = false;
-  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(k => document.getElementById(k).value = '');
+  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(k => {
+    const el = document.getElementById(k);
+    if (el) el.value = '';
+  });
   if (document.getElementById('np-file')) document.getElementById('np-file').value = '';
   document.getElementById('np-live').checked = false;
   document.getElementById('prod-form-title').textContent = '➕ Ajouter / Modifier un Produit';
@@ -557,3 +556,25 @@ function renderAdmin(filter = null) {
   const clients = [...new Set(state.orders.map(o => o.client_email.toLowerCase()))];
   if (document.getElementById('k-ca')) document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
   if (document.getElementById('k-ord')) document.getElementById('k-ord').textContent = state.orders.length;
+  if (document.getElementById('k-cli')) document.getElementById('k-cli').textContent = clients.length;
+
+  const cList = document.getElementById('a-codes-list');
+  if (cList) {
+    cList.innerHTML = state.codes.map(c => `<div class="row" style="font-size:13px"><div><strong>${c.code}</strong> — ${c.pseudo} (${c.produit_nom}, Taille ${c.taille}) — <strong>${Number(c.prix).toFixed(2)} €</strong></div><button class="btn" style="padding:4px 8px;font-size:12px" onclick="printLiveLabel('${c.code}')">🖨️ Étiquette</button></div>`).join('');
+  }
+
+  const pList = document.getElementById('a-promos');
+  if (pList) {
+    pList.innerHTML = state.promos.map(pr => `<div class="row" style="font-size:13px"><span>🎟️ <strong>${pr.code}</strong> (-${pr.pct}%)</span><button class="btn" style="padding:2px 8px" onclick="deletePromoCode('${pr.code}')">✕</button></div>`).join('');
+  }
+
+  const prodList = document.getElementById('a-prods');
+  if (prodList) {
+    prodList.innerHTML = state.products.map(p => `<div class="row" style="font-size:13px"><div><strong>${p.nom}</strong> <span class="tag">${p.id}</span> ${p.en_live ? '🔴 LIVE' : ''}<br><small>${Number(p.prix).toFixed(2)} € | Tailles : ${p.tailles} | Stock : ${p.stock}</small></div><div><button class="btn" onclick="editProduct('${p.id}')">✏️</button><button class="btn" onclick="deleteProduct('${p.id}')">🗑️</button></div></div>`).join('');
+  }
+
+  const ordList = document.getElementById('a-orders');
+  if (ordList) {
+    const filtered = state.orderFilter === 'ALL' ? state.orders : state.orders.filter(o => o.statut === state.orderFilter);
+    ordList.innerHTML = filtered.length ? filtered.map(o => {
+      const arts = Array.isArray(o.articles) ? o.articles.map(a => `${a.nom} (${a.taille})`).join(', ') : o.articles;
