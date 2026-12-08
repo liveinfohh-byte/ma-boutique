@@ -1,7 +1,7 @@
 const CONFIG = {
   SUPABASE_URL: 'VOTRE_PROJECT_URL_SUPABASE',
   SUPABASE_KEY: 'VOTRE_CLE_ANON_PUBLIC_SUPABASE',
-  PAYPAL_URL: 'https://paypal.com',
+  PAYPAL_URL: 'https://paypal.me',
   STRIPE_URL: 'https://stripe.com',
   ENTREPRISE: 'MAISON ÉLÉGANCE — SIRET : À COMPLÉTER — Adresse : À COMPLÉTER — Contact : contact@maisonelegance.fr'
 };
@@ -120,6 +120,7 @@ function cardHTML(p) {
       </div>
     </div>`;
 }
+
 function openProduct(id) {
   const p = state.products.find(x => x.id === id);
   if (!p) return;
@@ -143,7 +144,6 @@ function openProduct(id) {
     </div>`;
   showPage('p-detail');
 }
-
 function addToCart(id, customItem = null) {
   if (customItem) {
     if (!state.cart.some(x => x.codeRef && x.codeRef === customItem.codeRef)) {
@@ -305,6 +305,7 @@ async function markOrderPaid(id) {
     renderAll();
   }
 }
+
 function loginClient() {
   const mail = document.getElementById('c-mail').value.trim();
   if (!mail) return alert('Entrez votre e-mail.');
@@ -336,7 +337,6 @@ function renderClientOrders() {
     ? myOrders.map(o => `<div class="row"><div><strong>${o.id}</strong> — ${Number(o.total).toFixed(2)} €${o.suivi_colis ? '<br><small>Suivi transporteur : <strong>' + o.suivi_colis + '</strong></small>' : ''}</div><span class="tag">${o.statut}</span></div>`).join('')
     : '<p style="color:#777">Aucune commande trouvée pour cet e-mail.</p>';
 }
-
 async function loginAdmin() {
   const email = document.getElementById('a-email').value.trim();
   const password = document.getElementById('a-pass').value;
@@ -509,3 +509,24 @@ function printLiveLabel(codeStr) {
   const c = state.codes.find(x => x.code === codeStr);
   if (!c) return;
   const w = window.open('', '_blank', 'width=420,height=420');
+  w.document.write(`<div style="font-family:sans-serif;text-align:center;padding:24px;border:2px dashed #000"><h2>MAISON ÉLÉGANCE</h2><p style="font-size:20px;font-weight:bold">${c.pseudo}</p><p>Code : <strong>${c.code}</strong></p><p>${c.produit_nom} — Taille ${c.taille}</p><p style="font-size:18px;font-weight:bold">${Number(c.prix).toFixed(2)} €</p></div>`);
+  w.document.close();
+  w.print();
+}
+
+function exportCSV() {
+  const rows = [['ID', 'Client', 'Telephone', 'Email', 'Adresse', 'Total', 'Statut', 'Suivi']];
+  state.orders.forEach(o => rows.push([o.id, o.client_nom, o.client_tel, o.client_email, o.adresse.replace(/,/g, ' '), o.total, o.statut, o.suivi_colis || '']));
+  const csv = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = encodeURI(csv);
+  a.download = 'commandes_maison_elegance.csv';
+  a.click();
+}
+
+function renderAdmin(filter = null) {
+  if (filter) state.orderFilter = filter;
+  const ca = state.orders.filter(o => o.statut !== 'En attente').reduce((s, o) => s + Number(o.total), 0);
+  const clients = [...new Set(state.orders.map(o => o.client_email.toLowerCase()))];
+  if (document.getElementById('k-ca')) document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
+  if (document.getElementById('k-ord')) document.getElementById('k-ord').textContent = state.orders.length;
