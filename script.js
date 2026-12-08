@@ -1,6 +1,7 @@
 const CONFIG = {
   SUPABASE_URL: 'VOTRE_PROJECT_URL_SUPABASE',
   SUPABASE_KEY: 'VOTRE_CLE_ANON_PUBLIC_SUPABASE',
+  ADMIN_PASS: 'admin123',
   PAYPAL_URL: 'https://paypal.com',
   STRIPE_URL: 'https://stripe.com',
   ENTREPRISE: 'MAISON ÉLÉGANCE — SIRET : À COMPLÉTER — Adresse : À COMPLÉTER — Contact : contact@maisonelegance.fr'
@@ -94,7 +95,8 @@ function compressPhoto(input) {
 }
 
 function renderAll() {
-  document.getElementById('b-date').textContent = state.banner;
+  const bDate = document.getElementById('b-date');
+  if (bDate) bDate.textContent = state.banner;
   const liveGrid = document.getElementById('live-list');
   const shopGrid = document.getElementById('shop-grid');
   if (liveGrid) liveGrid.innerHTML = state.products.filter(p => p.en_live).map(cardHTML).join('');
@@ -338,11 +340,16 @@ function renderClientOrders() {
 }
 
 async function loginAdmin() {
-  const email = document.getElementById('a-email').value.trim();
+  const email = document.getElementById('a-email') ? document.getElementById('a-email').value.trim() : '';
   const password = document.getElementById('a-pass').value;
+  if (!db) {
+    if (password !== CONFIG.ADMIN_PASS) return alert('Mot de passe incorrect.');
+    document.getElementById('a-login').style.display = 'none';
+    document.getElementById('a-dash').style.display = 'block';
+    renderAdmin();
+    return;
+  }
   if (!email || !password) return alert('Entrez votre e-mail et votre mot de passe.');
-  if (!db) return alert('Configurez vos clés Supabase dans CONFIG pour activer la connexion sécurisée.');
-
   const { error } = await db.auth.signInWithPassword({ email, password });
   if (error) return alert('Accès refusé : ' + error.message);
 
@@ -495,128 +502,14 @@ async function advanceOrder(id, nextStatus) {
   saveLocal();
   renderAll();
 }
+
 function sendWhatsApp(id) {
   const o = state.orders.find(x => x.id === id);
   if (!o || !o.client_tel) return alert('Aucun numéro de téléphone enregistré pour cette commande.');
   let tel = o.client_tel.replace(/[^0-9]/g, '');
   if (tel.startsWith('0')) tel = '33' + tel.slice(1);
-  const msg = encodeURIComponent(`Bonjour ${o.client_nom}, merci pour votre commande ${o.id} chez Maison Élégance ! Statut : ${o.statut}.${o.suivi_colis ? ' Votre numéro de suivi colis : ' + o.suivi_colis : ''}`);
-  window.open(`https://wa.me{tel}?text=${msg}`, '_blank');
+  const msg = encodeURIComponent('Bonjour ' + o.client_nom + ', merci pour votre commande ' + o.id + ' chez Maison Élégance ! Statut : ' + o.statut + '.' + (o.suivi_colis ? ' Votre numéro de suivi colis : ' + o.suivi_colis : ''));
+  window.open('https://wa.me' + tel + '?text=' + msg, '_blank');
 }
 
 function printLiveLabel(codeStr) {
-  const c = state.codes.find(x => x.code === codeStr);
-  if (!c) return;
-  const w = window.open('', '_blank', 'width=420,height=420');
-  w.document.write('<html><body style="font-family:sans-serif;text-align:center;border:3px solid #000;padding:20px;margin:10px">' +
-    '<h3 style="margin:0;letter-spacing:2px">MAISON ÉLÉGANCE — LIVE</h3><hr>' +
-    '<p style="font-size:16px;margin:8px 0">Cliente : <strong>' + c.pseudo + '</strong></p>' +
-    '<div style="font-size:28px;font-weight:900;background:#000;color:#fff;padding:10px;margin:12px 0">' + c.code + '</div>' +
-    '<p style="font-size:18px;margin:6px 0"><strong>' + c.produit_nom + '</strong></p>' +
-    '<p style="font-size:16px">Taille : <strong>' + c.taille + '</strong> | Prix : <strong>' + Number(c.prix).toFixed(2) + ' €</strong></p>' +
-    '<script>window.print();<\/script></body></html>');
-  w.document.close();
-}
-
-function printShippingLabel(id) {
-  const o = state.orders.find(x => x.id === id);
-  if (!o) return;
-  const itemsHtml = (o.articles || []).map(a => '<li>' + a.nom + ' (Taille ' + a.taille + ') — ' + Number(a.prix).toFixed(2) + ' €</li>').join('');
-  const w = window.open('', '_blank', 'width=500,height=600');
-  w.document.write('<html><body style="font-family:sans-serif;border:2px solid #000;padding:20px;margin:10px">' +
-    '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:10px">' +
-    '<strong>EXPÉDITEUR : MAISON ÉLÉGANCE</strong><strong>CMD : ' + o.id + '</strong></div>' +
-    '<div style="margin:18px 0;padding:14px;border:2px dashed #000"><small>DESTINATAIRE :</small><br>' +
-    '<strong style="font-size:18px">' + o.client_nom + '</strong><br>' +
-    '<span style="font-size:15px">' + o.adresse + '</span><br>' +
-    '<small>Tél : ' + (o.client_tel || 'Non renseigné') + ' | Email : ' + o.client_email + '</small></div>' +
-    '<p><strong>Contenu du colis :</strong></p><ul>' + itemsHtml + '</ul>' +
-    '<p style="border-top:1px solid #000;padding-top:10px">Statut : <strong>' + o.statut + '</strong> | Total : <strong>' + Number(o.total).toFixed(2) + ' €</strong></p>' +
-    '<script>window.print();<\/script></body></html>');
-  w.document.close();
-}
-
-function exportCSV() {
-  let csv = 'Suivi;Client;Telephone;Email;Adresse;Total;Statut;Colis\n';
-  state.orders.forEach(o => {
-    csv += `"${o.id}";"${o.client_nom}";"${o.client_tel || ''}";"${o.client_email}";"${o.adresse}";"${o.total}";"${o.statut}";"${o.suivi_colis || ''}"\n`;
-  });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'commandes-maison-elegance.csv';
-  a.click();
-}
-
-function renderAdmin(filter = state.orderFilter) {
-  state.orderFilter = filter;
-  const ca = state.orders.reduce((s, o) => s + Number(o.total), 0);
-  const clients = [...new Set(state.orders.map(o => o.client_email))];
-  if (document.getElementById('k-ca')) document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
-  if (document.getElementById('k-ord')) document.getElementById('k-ord').textContent = state.orders.length;
-  if (document.getElementById('k-cod')) document.getElementById('k-cod').textContent = state.codes.filter(c => !c.utilise).length;
-  if (document.getElementById('k-cli')) document.getElementById('k-cli').textContent = clients.length;
-
-  const aPromos = document.getElementById('a-promos');
-  if (aPromos) {
-    aPromos.innerHTML = state.promos.map(pr => `
-      <div class="row">
-        <div><span class="tag">${pr.code}</span> <strong>-${pr.pct}%</strong></div>
-        <button class="btn btn-pink" onclick="deletePromoCode('${pr.code}')">Supprimer</button>
-      </div>`).join('');
-  }
-
-  const codesList = document.getElementById('t-codes');
-  if (codesList) {
-    let box = document.getElementById('a-codes-list');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'a-codes-list';
-      box.style.marginTop = '16px';
-      codesList.appendChild(box);
-    }
-    box.innerHTML = state.codes.filter(c => !c.utilise).map(c => `
-      <div class="row">
-        <div><span class="tag">${c.code}</span> <strong>${c.pseudo}</strong> — ${c.produit_nom} (${c.taille})</div>
-        <button class="btn" onclick="printLiveLabel('${c.code}')">🖨️ Étiquette Live</button>
-      </div>`).join('');
-  }
-
-  const aProds = document.getElementById('a-prods');
-  if (aProds) {
-    aProds.innerHTML = state.products.map(p => `
-      <div class="row">
-        <div><span class="tag">${p.id}</span> <strong>${p.nom}</strong> (${Number(p.prix).toFixed(2)} € • Stock: ${p.stock})</div>
-        <div style="display:flex;gap:6px">
-          <button class="btn" onclick="editProduct('${p.id}')">✏️ Modifier</button>
-          <button class="btn btn-pink" onclick="deleteProduct('${p.id}')">Supprimer</button>
-        </div>
-      </div>`).join('');
-  }
-
-  const aOrds = document.getElementById('a-orders');
-  if (aOrds) {
-    const filtered = filter === 'ALL' ? state.orders : state.orders.filter(o => o.statut === filter);
-    aOrds.innerHTML = filtered.length ? filtered.map(o => `
-      <div class="row">
-        <div>
-          <strong>${o.id}</strong> <span class="tag">${o.statut}</span> — ${o.client_nom} (${o.client_tel || 'Sans tél'})<br>
-          <small>${o.adresse} • Total : <strong>${Number(o.total).toFixed(2)} €</strong>${o.suivi_colis ? ' • Suivi : ' + o.suivi_colis : ''}</small>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          ${(o.statut === 'En attente' || o.statut === 'Paiement à vérifier') ? `<button class="btn btn-dark" onclick="advanceOrder('${o.id}', 'Payée')">💳 Valider Paiement</button>` : ''}
-          ${o.statut === 'Payée' ? `<button class="btn btn-dark" onclick="advanceOrder('${o.id}', 'En préparation')">📦 Préparer</button>` : ''}
-          ${o.statut === 'En préparation' ? `<button class="btn btn-pink" onclick="advanceOrder('${o.id}', 'Expédiée')">🚚 Expédier</button>` : ''}
-          <button class="btn" onclick="printShippingLabel('${o.id}')">🖨️ Étiquette Colis</button>
-          <button class="btn" onclick="sendWhatsApp('${o.id}')">💬 WhatsApp</button>
-        </div>
-      </div>`).join('') : '<p style="color:#777">Aucune commande dans ce statut.</p>';
-  }
-
-  const aClis = document.getElementById('a-clients');
-  if (aClis) {
-    aClis.innerHTML = clients.map(mail => `<div class="row"><strong>${mail}</strong></div>`).join('');
-  }
-}
-
-document.addEventListener('DOMContentLoaded', syncDatabase);
