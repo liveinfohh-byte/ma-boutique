@@ -9,13 +9,12 @@
 <body>
   <div class="banner">✦ PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span> • LIVRAISON OFFERTE DÈS 100€ ✦</div>
   <header>
-    <div class="logo" onclick="showPage('p-live')">MAISON ÉLÉGANCE</div>
+    <div class="logo" onclick="tapLogo()" style="cursor:pointer;user-select:none">MAISON ÉLÉGANCE</div>
     <nav>
       <button class="btn" onclick="showPage('p-live')">Live TikTok</button>
       <button class="btn" onclick="showPage('p-shop')">Collection</button>
       <a href="https://tiktok.com" target="_blank" class="btn btn-pink">Rejoindre le Live</a>
       <button class="btn" onclick="showPage('p-client')" id="nav-u">Mon Compte</button>
-      <button class="btn" onclick="showPage('p-admin')">Back-Office</button>
       <button class="btn btn-dark" onclick="showPage('p-cart')">Panier (<span id="c-cnt">0</span>)</button>
     </nav>
   </header>
@@ -218,9 +217,21 @@
   </div>
 
   <script>
-    window.onerror = function(msg, url, line) {
-      alert('Erreur détectée ligne ' + line + ' : ' + msg);
-    };
+    let logoTaps = 0, logoTimer;
+    function tapLogo() {
+      logoTaps++;
+      clearTimeout(logoTimer);
+      if (logoTaps >= 5) {
+        logoTaps = 0;
+        showPage('p-admin');
+      } else {
+        logoTimer = setTimeout(() => {
+          logoTaps = 0;
+          showPage('p-live');
+        }, 600);
+      }
+    }
+
     const sb = document.createElement('script');
     sb.src = ['https://cdn' + '.jsdelivr.net', 'npm', '@supabase', 'supabase-js@2'].join('/');
     sb.onload = sb.onerror = () => {
