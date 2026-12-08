@@ -24,17 +24,15 @@
   </header>
 
   <div id="p-live" class="page active">
-    <div class="split-hero" style="min-height:230px;margin-bottom:26px">
-      <div class="split-hero-text" style="padding:28px 32px">
-        <h1 style="font-size:30px;margin-bottom:8px">Collection & Live TikTok</h1>
-        <p style="margin-bottom:16px">Entrez votre pseudo TikTok ou votre code privé pour regrouper vos pièces réservées.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="q-code-hero" class="inp" style="margin:0;max-width:240px;background:#fff" placeholder="Ex: @sarah ou SARAH-482">
-          <button class="btn btn-dark" onclick="document.getElementById('q-code').value=document.getElementById('q-code-hero').value;searchCode()">Valider mon code</button>
-          <a href="https://tiktok.com" target="_blank" class="btn btn-pink">Rejoindre le Live</a>
-        </div>
+    <div class="split-hero">
+      <div class="split-hero-text">
+        <h1>L'Élégance<br>Dévoilée en Direct</h1>
+        <p>Retrouvez vos pièces réservées en live via votre pseudo TikTok en haut, ou explorez notre sélection prête à expédier.</p>
+        <button class="btn btn-dark" style="padding:12px 22px" onclick="document.getElementById('boutique-anchor').scrollIntoView({behavior:'smooth'})">Voir la sélection</button>
       </div>
-      <div class="split-hero-img" style="min-height:230px"></div>
+      <div class="split-hero-img">
+        <img id="hero-model-img" src="https://pexels.com" alt="Collection Maison Élégance" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block">
+      </div>
     </div>
 
     <div id="live-section">
@@ -42,7 +40,7 @@
       <div class="trending-grid" id="live-list"></div>
     </div>
 
-    <h2 class="sec-title">Toute la Boutique</h2>
+    <h2 class="sec-title" id="boutique-anchor">Toute la Boutique</h2>
     <div class="grid" id="home-shop-grid"></div>
   </div>
 
