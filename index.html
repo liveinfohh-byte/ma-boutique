@@ -109,10 +109,11 @@
   <div id="p-admin" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div id="a-login" class="box" style="max-width:420px;margin:0 auto;text-align:center">
-      <h2>Back-Office Maison Élégance</h2>
-      <p style="color:#666;font-size:14px;margin:8px 0">Entrez votre mot de passe administrateur :</p>
-      <input type="password" id="a-pass" class="inp" placeholder="Mot de passe">
-      <button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="loginAdmin()">Accéder au Back-Office</button>
+      <h2>Back-Office Sécurisé</h2>
+      <p style="color:#666;font-size:14px;margin:8px 0">Connectez-vous avec votre compte administrateur :</p>
+      <input type="email" id="a-email" class="inp" placeholder="Votre e-mail administrateur">
+      <input type="password" id="a-pass" class="inp" placeholder="Votre mot de passe">
+      <button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="loginAdmin()">Connexion Sécurisée</button>
     </div>
 
     <div id="a-dash" style="display:none">
@@ -182,6 +183,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
           <button class="btn" onclick="renderAdmin('ALL')">Toutes</button>
           <button class="btn" onclick="renderAdmin('En attente')">⏳ En attente</button>
+          <button class="btn" onclick="renderAdmin('Paiement à vérifier')">🔍 À vérifier</button>
           <button class="btn" onclick="renderAdmin('Payée')">💳 Payées</button>
           <button class="btn" onclick="renderAdmin('En préparation')">📦 En préparation</button>
           <button class="btn" onclick="renderAdmin('Expédiée')">🚚 Expédiées</button>
@@ -196,6 +198,24 @@
     </div>
   </div>
 
+  <footer style="background:var(--dark);color:#e7e2dc;text-align:center;padding:28px 5%;margin-top:40px;font-size:12px">
+    <p style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);letter-spacing:3px;margin-bottom:10px">MAISON ÉLÉGANCE</p>
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+      <a href="javascript:void(0)" onclick="openLegal('mentions')" style="color:#fff;text-decoration:underline">Mentions Légales</a>
+      <a href="javascript:void(0)" onclick="openLegal('cgv')" style="color:#fff;text-decoration:underline">Conditions Générales de Vente (CGV)</a>
+      <a href="javascript:void(0)" onclick="openLegal('rgpd')" style="color:#fff;text-decoration:underline">Politique de Confidentialité (RGPD)</a>
+    </div>
+    <p style="color:#999">© 2026 Maison Élégance — Tous droits réservés.</p>
+  </footer>
+
+  <div id="legal-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;padding:20px;overflow-y:auto">
+    <div class="box" style="max-width:650px;margin:30px auto;position:relative">
+      <button class="btn btn-pink" style="float:right" onclick="document.getElementById('legal-modal').style.display='none'">Fermer ✕</button>
+      <div id="legal-content" style="margin-top:10px;font-size:14px;line-height:1.7"></div>
+    </div>
+  </div>
+
+  <script src="https://jsdelivr.net"></script>
   <script src="script.js"></script>
 </body>
 </html>
