@@ -1,7 +1,6 @@
 const CONFIG = {
   SUPABASE_URL: 'VOTRE_PROJECT_URL_SUPABASE',
   SUPABASE_KEY: 'VOTRE_CLE_ANON_PUBLIC_SUPABASE',
-  ADMIN_PASS: 'admin123',
   PAYPAL_URL: 'https://paypal.com',
   STRIPE_URL: 'https://stripe.com',
   ENTREPRISE: 'MAISON ÉLÉGANCE — SIRET : À COMPLÉTER — Adresse : À COMPLÉTER — Contact : contact@maisonelegance.fr'
@@ -95,8 +94,7 @@ function compressPhoto(input) {
 }
 
 function renderAll() {
-  const bDate = document.getElementById('b-date');
-  if (bDate) bDate.textContent = state.banner;
+  document.getElementById('b-date').textContent = state.banner;
   const liveGrid = document.getElementById('live-list');
   const shopGrid = document.getElementById('shop-grid');
   if (liveGrid) liveGrid.innerHTML = state.products.filter(p => p.en_live).map(cardHTML).join('');
@@ -340,16 +338,11 @@ function renderClientOrders() {
 }
 
 async function loginAdmin() {
-  const email = document.getElementById('a-email') ? document.getElementById('a-email').value.trim() : '';
+  const email = document.getElementById('a-email').value.trim();
   const password = document.getElementById('a-pass').value;
-  if (!db) {
-    if (password !== CONFIG.ADMIN_PASS) return alert('Mot de passe incorrect.');
-    document.getElementById('a-login').style.display = 'none';
-    document.getElementById('a-dash').style.display = 'block';
-    renderAdmin();
-    return;
-  }
   if (!email || !password) return alert('Entrez votre e-mail et votre mot de passe.');
+  if (!db) return alert('Configurez vos clés Supabase dans CONFIG pour activer la connexion sécurisée.');
+
   const { error } = await db.auth.signInWithPassword({ email, password });
   if (error) return alert('Accès refusé : ' + error.message);
 
@@ -508,8 +501,11 @@ function sendWhatsApp(id) {
   if (!o || !o.client_tel) return alert('Aucun numéro de téléphone enregistré pour cette commande.');
   let tel = o.client_tel.replace(/[^0-9]/g, '');
   if (tel.startsWith('0')) tel = '33' + tel.slice(1);
-  const msg = encodeURIComponent('Bonjour ' + o.client_nom + ', merci pour votre commande ' + o.id + ' chez Maison Élégance ! Statut : ' + o.statut + '.' + (o.suivi_colis ? ' Votre numéro de suivi colis : ' + o.suivi_colis : ''));
-  window.open('https://wa.me' + tel + '?text=' + msg, '_blank');
+  const msg = encodeURIComponent(`Bonjour ${o.client_nom}, merci pour votre commande ${o.id} chez Maison Élégance ! Statut : ${o.statut}.${o.suivi_colis ? ' Votre numéro de suivi colis : ' + o.suivi_colis : ''}`);
+  window.open(`https://wa.me{tel}?text=${msg}`, '_blank');
 }
 
 function printLiveLabel(codeStr) {
+  const c = state.codes.find(x => x.code === codeStr);
+  if (!c) return;
+  const w = window.open('', '_blank', 'width=420,height=420');
