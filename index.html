@@ -3,62 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAISON ÉLÉGANCE — Haute Couture & Live TikTok</title>
+  <title>MAISON ÉLÉGANCE — Live Shopping & Couture</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="banner">✦ PROCHAIN LIVE TIKTOK : <span id="b-date">Ce soir à 20h30</span> • LIVRAISON OFFERTE DÈS 100€ ✦</div>
   <header>
     <div class="logo" onclick="tapLogo()">MAISON ÉLÉGANCE</div>
-    <nav>
-      <button class="btn" onclick="showPage('p-live')">Boutique & Live</button>
-      <button class="btn" onclick="showPage('p-shop')">Collection</button>
-      <button class="btn" onclick="showPage('p-client')" id="nav-u">Mon Compte</button>
-      <button class="btn btn-dark" onclick="showPage('p-cart')">Panier (<span id="c-cnt">0</span>)</button>
-      <a href="https://tiktok.com" target="_blank" class="btn btn-pink" style="grid-column: 1 / -1">Rejoindre le Live TikTok</a>
-    </nav>
+
+    <div class="header-search">
+      <input type="text" id="q-code" placeholder="Pseudo @tiktok, code privé ou suivi TIK-XXXX...">
+      <button onclick="searchCode()">OK</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" onclick="showPage('p-shop')">Collection</button>
+      <button class="icon-btn" onclick="showPage('p-client')" id="nav-u">👤 <span class="lbl">Compte</span></button>
+      <button class="icon-btn" onclick="showPage('p-cart')">🛍️ (<span id="c-cnt">0</span>)</button>
+      <a href="https://tiktok.com" target="_blank" class="btn btn-pink">Live TikTok</a>
+    </div>
   </header>
 
   <div id="p-live" class="page active">
-    <div class="hero-editorial">
-      <span class="hero-kicker">● Sélection Exclusive TikTok Live</span>
-      <h1>L'Élégance en Direct</h1>
-      <p class="hero-lead">Vos pièces réservées pendant le live sont automatiquement regroupées sous votre pseudo TikTok.</p>
-
-      <div class="lookup-box">
-        <div class="lookup-tabs">
-          <button class="l-tab active" onclick="setLookupMode('pseudo', this)">Pseudo TikTok</button>
-          <button class="l-tab" onclick="setLookupMode('code', this)">Code Privé</button>
-          <button class="l-tab" onclick="setLookupMode('suivi', this)">Suivi Colis</button>
-        </div>
-        <div class="search-bar">
-          <input type="text" id="q-code" placeholder="Ex: @sarah">
-          <button class="btn btn-dark" style="padding:12px 20px" onclick="searchCode()">Accéder</button>
+    <div class="split-hero">
+      <div class="split-hero-text">
+        <h1>L'Élégance<br>Dévoilée en Direct</h1>
+        <p>Retrouvez instantanément vos pièces réservées en live grâce à votre pseudo TikTok ou explorez la collection.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="https://tiktok.com" target="_blank" class="btn btn-pink" style="padding:12px 22px">Rejoindre le Live</a>
+          <button class="btn" style="padding:12px 18px" onclick="showPage('p-shop')">Voir la collection</button>
         </div>
       </div>
+      <div class="split-hero-img"></div>
     </div>
 
     <div id="live-section">
-      <div class="sec-head">
-        <h2>Pièces Présentées en Live</h2>
-        <span class="sec-sub">Édition limitée</span>
-      </div>
-      <div class="grid" id="live-list"></div>
+      <h2 class="sec-title">En Vedette dans le Live</h2>
+      <div class="trending-grid" id="live-list"></div>
     </div>
 
-    <div class="sec-head">
-      <h2>Toute la Collection</h2>
-      <span class="sec-sub">Prêt-à-porter & nouveautés</span>
-    </div>
+    <h2 class="sec-title">Toute la Sélection</h2>
     <div class="grid" id="home-shop-grid"></div>
   </div>
 
   <div id="p-shop" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
-    <div class="sec-head" style="margin-top:0">
-      <h2>Collection Prêt-à-Porter</h2>
-      <span class="sec-sub">Sélectionnez une pièce</span>
-    </div>
+    <h2 class="sec-title" style="font-size:24px;margin-bottom:18px">Collection Prêt-à-Porter</h2>
     <div class="grid" id="shop-grid"></div>
   </div>
 
@@ -69,7 +59,7 @@
   <div id="p-cart" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" style="max-width:650px;margin:0 auto 22px">
-      <h2 style="font-size:26px;margin-bottom:10px">Votre Sélection</h2>
+      <h2 style="font-size:24px;margin-bottom:10px">Votre Panier</h2>
       <div id="cart-items" style="margin:15px 0"></div>
 
       <div id="cart-empty-cta" style="text-align:center;padding:24px 10px">
@@ -92,9 +82,9 @@
 
         <div style="border-top:1px solid var(--border);padding-top:12px;font-size:15px">
           <p>Sous-total : <strong id="cart-sub">0.00</strong> €</p>
-          <p id="cart-disc-row" style="color:var(--rose);display:none">Remise promo : -<strong id="cart-disc">0.00</strong> €</p>
+          <p id="cart-disc-row" style="color:var(--live-red);display:none">Remise promo : -<strong id="cart-disc">0.00</strong> €</p>
           <p>Livraison : <strong id="cart-ship">4.90</strong> €</p>
-          <h3 style="font-size:21px;margin-top:6px">Total à régler : <span id="cart-tot">0.00</span> €</h3>
+          <h3 style="font-size:20px;margin-top:6px">Total à régler : <span id="cart-tot">0.00</span> €</h3>
         </div>
 
         <input type="text" id="o-name" class="inp" placeholder="Nom & Pseudo TikTok *">
@@ -107,7 +97,7 @@
 
     <div id="pay-box" class="box" style="display:none;max-width:650px;margin:0 auto;text-align:center">
       <h3>Commande enregistrée : <span id="pay-id" class="tag"></span></h3>
-      <p style="margin:12px 0;font-size:16px">Montant à régler : <strong id="pay-amt" style="color:var(--rose)"></strong></p>
+      <p style="margin:12px 0;font-size:16px">Montant à régler : <strong id="pay-amt" style="color:var(--live-red)"></strong></p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
         <a id="btn-pp" href="#" target="_blank" class="btn btn-dark">Régler via PayPal</a>
         <a id="btn-cb" href="#" target="_blank" class="btn btn-pink">Régler par Carte Bancaire</a>
@@ -226,14 +216,14 @@
     </div>
   </div>
 
-  <footer style="background:var(--dark);color:#e7e2dc;text-align:center;padding:32px 5%;margin-top:40px;font-size:12px">
-    <p style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);letter-spacing:4px;margin-bottom:10px">MAISON ÉLÉGANCE</p>
+  <footer style="background:#faf8f5;border-top:1px solid var(--border);color:var(--muted);text-align:center;padding:28px 5%;margin-top:40px;font-size:12px">
+    <p style="font-size:16px;font-weight:800;color:var(--dark);letter-spacing:3px;margin-bottom:10px">MAISON ÉLÉGANCE</p>
     <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:12px">
-      <a href="javascript:void(0)" onclick="openLegal('mentions')" style="color:#fff;text-decoration:underline">Mentions Légales</a>
-      <a href="javascript:void(0)" onclick="openLegal('cgv')" style="color:#fff;text-decoration:underline">Conditions Générales de Vente (CGV)</a>
-      <a href="javascript:void(0)" onclick="openLegal('rgpd')" style="color:#fff;text-decoration:underline">Politique de Confidentialité (RGPD)</a>
+      <a href="javascript:void(0)" onclick="openLegal('mentions')" style="color:var(--dark);text-decoration:underline">Mentions Légales</a>
+      <a href="javascript:void(0)" onclick="openLegal('cgv')" style="color:var(--dark);text-decoration:underline">CGV</a>
+      <a href="javascript:void(0)" onclick="openLegal('rgpd')" style="color:var(--dark);text-decoration:underline">Confidentialité (RGPD)</a>
     </div>
-    <p style="color:#888">© 2026 Maison Élégance — Tous droits réservés.</p>
+    <p>© 2026 Maison Élégance — Tous droits réservés.</p>
   </footer>
 
   <div id="legal-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;padding:20px;overflow-y:auto">
