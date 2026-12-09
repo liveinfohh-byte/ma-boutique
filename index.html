@@ -1,111 +1,232 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Maison Élégance — Mode Femme & Live Shopping</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maison Élégance — Mode femme premium</title>
+    <style>
+        :root {
+            --bg-primary: #FFFFFF;
+            --bg-soft: #FAF7F2;
+            --bg-card: #FFFFFF;
+            --text-main: #231F20;
+            --text-muted: #78716C;
+            --accent: #C59B6D;
+            --accent-light: #F6EFE6;
+            --accent-dark: #A67C52;
+            --live-red: #E11D48;
+            --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #f0f0f0;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-container { display: flex; align-items: center; gap: 1rem; }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cart-btn {
+            position: relative;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--live-red);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: var(--bg-soft);
+        }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .hero .tagline { color: var(--text-muted); margin-bottom: 1.5rem; }
+        .live-cta {
+            background: var(--accent);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Boutons nav */
+        .nav-actions { display: flex; gap: 1rem; align-items: center; }
+        .btn-action {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            font-weight: 500;
+        }
+        .btn-action:hover { background: var(--bg-soft); }
+    </style>
 </head>
 <body>
-  <!-- NAV -->
-  <nav class="nav">
-    <span class="nav-logo" id="nav-logo">Maison <span>Élégance</span></span>
-    <div class="nav-links">
-      <a href="#produits">Shop</a>
-      <a href="#avantages">Avantages</a>
-      <a href="lives.html" class="btn btn-accent">💎 Entrer mon code Live</a>
-    </div>
-    <div class="nav-right">
-      <button class="cart-icon" id="cart-btn" onclick="showCart()"><span style="font-size:1.2rem">🛍</span><span id="cart-count" class="cart-count">0</span></button>
-    </div>
-  </nav>
+    <header>
+        <div class="logo-container">
+            <div class="logo" id="hidden-logo">Maison Élégance</div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Mode femme premium</span>
+        </div>
+        <div class="nav-actions">
+            <button class="btn-action" onclick="openModal('cart-modal')">Panier</button>
+            <button class="btn-action" onclick="openModal('live-modal')">Code LIVE</button>
+            <button class="btn-action" onclick="openModal('login-modal')">Compte</button>
+        </div>
+    </header>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-badge">✦ Mode femme premium</div>
-    <h1 class="hero-title">L'élégance qui te ressemble</h1>
-    <p class="hero-sub">Boutique live shopping — entre ton code <b>LIVE</b> pour -10% sur ton panier.</p>
-    <a href="#produits" class="btn btn-accent">Découvrir la collection</a>
-  </section>
+    <section class="hero">
+        <h1>L'élégance qui te ressemble</h1>
+        <p class="tagline">Boutique live shopping — entre ton code LIVE pour -10% sur ton panier.</p>
+        <a href="#creations" class="live-cta">Découvrir la collection</a>
+    </section>
+    <section id="creations" style="padding: 4rem 5%;">
+        <h2 style="text-align: center; margin-bottom: 2rem; font-size: 1.8rem;">Nos créations</h2>
+        <div id="products-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem;">
+            <!-- Produits injectés par JS -->
+        </div>
+    </section>
 
-  <!-- PRODUITS -->
-  <section class="section" id="produits">
-    <h2 class="section-title">Nos créations</h2>
-    <div class="prod-grid" id="prod-grid"></div>
-  </section>
+    <section style="padding: 4rem 5%; background: var(--bg-soft);">
+        <h2 style="text-align: center; margin-bottom: 2rem; font-size: 1.8rem;">Pourquoi nous</h2>
+        <div style="display: flex; justify-content: center; gap: 3rem; text-align: center;">
+            <div><p style="font-size: 2rem;">🚚</p><strong>Livraison 24/48h</strong><p style="color: var(--text-muted); font-size: 0.9rem;">Partout en France.</p></div>
+            <div><p style="font-size: 2rem;">🔄</p><strong>Retours 14 jours</strong><p style="color: var(--text-muted); font-size: 0.9rem;">Gratuit et sans condition.</p></div>
+            <div><p style="font-size: 2rem;">💎</p><strong>Prix Live</strong><p style="color: var(--text-muted); font-size: 0.9rem;">-10% avec ton code LIVE.</p></div>
+        </div>
+    </section>
 
-  <!-- AVANTAGES -->
-  <section class="section" id="avantages">
-    <h2 class="section-title">Pourquoi nous</h2>
-    <div class="adv-grid">
-      <div class="adv-card"><div class="adv-icon">🚚</div><h3>Livraison 24/48h</h3><p class="adv-sub">Partout en France.</p></div>
-      <div class="adv-card"><div class="adv-icon">↩️</div><h3>Retours 14 jours</h3><p class="adv-sub">Gratuit et sans condition.</p></div>
-      <div class="adv-card"><div class="adv-icon">💎</div><h3>Prix Live</h3><p class="adv-sub">-10% avec ton code LIVE.</p></div>
-    </div>
-  </section>
+    <footer style="padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid #eee;">
+        <p>© 2026 Maison Élégance. Tous droits réservés.</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="#" onclick="openModal('legal-modal'); return false;">Mentions légales</a> | 
+            <a href="#" onclick="openModal('privacy-modal'); return false;">Confidentialité</a>
+        </p>
+    </footer>
 
-  <!-- FOOTER / MENTIONS LÉGALES -->
-  <footer class="site-footer">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <div class="nav-logo">Maison <span>Élégance</span></div>
-        <p class="footer-sub">Mode femme premium &amp; live shopping — livraison 24/48h partout en France.</p>
-      </div>
-      <div class="footer-col">
-        <div class="footer-title">Boutique</div>
-        <ul class="footer-list">
-          <li><a href="#produits">Nos créations</a></li>
-          <li><a href="lives.html">Code Live</a></li>
-          <li><a href="#avantages">Livraison &amp; retours</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <div class="footer-title">Mentions légales</div>
-        <ul class="footer-list">
-          <li><a href="#" onclick="alert('CGV à compléter');return false">Conditions générales de vente</a></li>
-          <li><a href="#" onclick="alert('Mentions légales à compléter');return false">Mentions légales</a></li>
-          <li><a href="#" onclick="alert('Confidentialité (RGPD) à compléter');return false">Politique de confidentialité</a></li>
-          <li><a href="#" onclick="alert('Retours à compléter');return false">Livraison &amp; retours</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">© 2026 Maison Élégance — Tous droits réservés</div>
-  </footer>
+    <!-- Modals -->
+    <div id="modal-root" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center;"></div>
 
-  <!-- PANIER -->
-  <div class="cart-overlay" id="cart-overlay" onclick="hideCart()"></div>
-  <div class="cart-panel" id="cart-panel">
-    <div class="cart-head"><h3>Ton panier</h3><button class="btn-ghost" onclick="hideCart()">✕</button></div>
-    <div id="cart-items"><p class="empty-msg">Panier vide</p></div>
-    <div class="cart-foot">
-      <div class="cart-line"><span>Sous-total</span><b id="cart-subtotal">0,00 €</b></div>
-      <div class="cart-line"><span>Remise Live</span><b id="cart-disc" style="color:var(--accent-dark)">−0,00 €</b></div>
-      <div class="cart-line total"><span>Total</span><b id="cart-total">0,00 €</b></div>
-      <button class="btn btn-accent" style="width:100%" onclick="checkout()">🛒 Commander</button>
-    </div>
-  </div>
+    <script>
+        // Gestion de base
+        const state = {
+            cart: JSON.parse(localStorage.getItem('cart')) || [],
+            liveCode: localStorage.getItem('liveCode') || '',
+            adminMode: false,
+            products: []
+        };
 
-  <div class="modal-overlay hidden" id="modal-overlay">
-    <div class="modal" id="checkout-modal">
-      <h2>Finaliser la commande</h2>
-      <p class="section-sub">Remplis tes infos, ton statut passera <b>Impayée → Validée → Préparation → Expédiée → Livrée</b>.</p>
-      <div class="form-grid" style="grid-template-columns:1fr">
-        <input id="co-name" placeholder="Nom complet">
-        <input id="co-phone" placeholder="Téléphone">
-        <input id="co-addr" placeholder="Adresse complète">
-      </div>
-      <button class="btn btn-accent" style="width:100%;margin-top:16px" onclick="finishOrder()">💳 Payer maintenant</button>
-      <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="saveOrder();hideModal()">Plus tard</button>
-      <button class="btn-ghost" style="margin:8px auto 0;display:block" onclick="hideModal()">Annuler</button>
-    </div>
-  </div>
-  <div class="modal-overlay hidden" id="label-modal"><div class="modal" style="max-width:480px;text-align:center">
-    <h2>🏷️ Étiquette</h2><div id="label-body" style="font-family:var(--mono);white-space:pre-wrap"></div>
-    <button class="btn btn-accent" style="width:100%;margin-top:16px" onclick="window.print()">🖨️ Imprimer</button>
-  </div></div>
-  <div id="toast"></div>
-  <script src="js/app.js"></script>
+        const templates = {
+            'cart-modal': `
+                <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 400px;">
+                    <h3 style="margin-bottom: 1rem;">Mon Panier</h3>
+                    <div id="cart-items-list"></div>
+                    <p style="margin-top: 1rem; font-weight: bold;">Total: ${(() => {
+                        let sum = 0;
+                        state.cart.forEach(i => sum += i.price * i.qty);
+                        if (state.liveCode) sum *= 0.9;
+                        return sum.toFixed(2);
+                    })()} €</p>
+                    <button onclick="closeModal()" style="width: 100%; padding: 0.5rem; margin-top: 1rem; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer;">Commander</button>
+                </div>`,
+            'live-modal': `
+                <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 350px; text-align: center;">
+                    <h3 style="margin-bottom: 1rem;">Code LIVE</h3>
+                    <input type="text" id="live-code-input" placeholder="Ex: LIVE-001" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 1rem;">
+                    <button onclick="validateLiveCode()" style="width: 100%; padding: 0.5rem; background: var(--live-red); color: white; border: none; border-radius: 8px; cursor: pointer;">Valider</button>
+                </div>`,
+            'admin-dashboard': `
+                <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 600px;">
+                    <h3 style="margin-bottom: 1rem;">Espace Admin</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <button onclick="showAddProductForm()" style="padding: 1rem; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">➕ Ajouter Produit</button>
+                        <button onclick="showOrdersList()" style="padding: 1rem; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">📦 Commandes</button>
+                        <button onclick="generateLiveCode()" style="padding: 1rem; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; background: white;">🎲 Générer Code LIVE</button>
+                        <button onclick="logout()" style="padding: 1rem; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; background: white; color: red;">Déconnexion</button>
+                    </div>
+                    <div id="admin-action-zone" style="margin-top: 1.5rem;"></div>
+                </div>`,
+            'legal-modal': `<div style="background: white; padding: 2rem; border-radius: 12px; max-width: 500px;"><h3>Mentions Légales</h3><p>Maison Élégance SARL au capital de 10 000 €.</p><button onclick="closeModal()" style="margin-top: 1rem;">Fermer</button></div>`,
+            'privacy-modal': `<div style="background: white; padding: 2rem; border-radius: 12px; max-width: 500px;"><h3>Confidentialité</h3><p>Vos données sont utilisées pour la gestion de vos commandes.</p><button onclick="closeModal()" style="margin-top: 1rem;">Fermer</button></div>`,
+            'login-modal': `
+                <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 350px; text-align: center;">
+                    <h3 style="margin-bottom: 1rem;">Connexion</h3>
+                    <input type="text" id="login-user" placeholder="Pseudo" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 1rem;">
+                    <input type="password" id="login-pass" placeholder="Mot de passe" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 1rem;">
+                    <button onclick="login()" style="width: 100%; padding: 0.5rem; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer;">Se connecter</button>
+                </div>`
+        };
+
+        function openModal(id) {
+            const root = document.getElementById('modal-root');
+            root.style.display = 'flex';
+            root.innerHTML = templates[id] || 'Modal introuvable';
+            if (id === 'cart-modal') renderCart();
+        }
+        function closeModal() {
+            document.getElementById('modal-root').style.display = 'none';
+            document.getElementById('modal-root').innerHTML = '';
+        }
+
+        // Clic logo secret
+        let logoClicks = 0;
+        document.getElementById('hidden-logo').addEventListener('click', () => {
+            logoClicks++;
+            if (logoClicks === 5) {
+                logoClicks = 0;
+                openModal('login-modal');
+            }
+        });
+
+        function login() {
+            const u = document.getElementById('login-user').value;
+            const p = document.getElementById('login-pass').value;
+            // Admin secret
+            if (u === 'admin' && p === 'elegance2026') {
+                state.adminMode = true;
+                openModal('admin-dashboard');
+            } else {
+                localStorage.setItem('userPseudo', u);
+                alert('Connexion en tant que ' + u);
+                closeModal();
+            }
+        }
+        function logout() {
+            state.adminMode = false;
+            closeModal();
+        }
+    </script>
 </body>
 </html>
