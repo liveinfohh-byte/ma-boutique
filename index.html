@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maison Élégance — Boutique Live Shopping</title>
+    <title>Maison Élégance — Mode femme premium</title>
     <style>
         :root {
             --bg-primary: #FFFFFF;
@@ -18,7 +18,8 @@
         body { 
             font-family: 'Inter', sans-serif; 
             background-color: var(--bg-primary); 
-            color: var(--text-main); 
+            color: var(--text-main);
+            line-height: 1.6;
         }
         a { text-decoration: none; color: inherit; }
 
@@ -34,7 +35,7 @@
         .tagline { font-size: 0.8rem; color: var(--text-muted); }
 
         /* BOUTONS NAVIGATION */
-        .nav-links { display: flex; gap: 1.5rem; }
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
         .nav-item { cursor: pointer; font-weight: 500; font-size: 0.95rem; position: relative; }
         .nav-item.live-code { color: var(--live-red); font-weight: bold; }
         .cart-badge {
@@ -61,12 +62,13 @@
             display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem;
         }
         .card {
-            background: var(--bg-card, #fff); border: 1px solid #eee;
+            background: white; border: 1px solid #eee;
             padding: 1.5rem; border-radius: 12px; text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
         }
         .card h3 { margin-bottom: 0.5rem; }
         .card .desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
-        .card .price { color: var(--accent-dark, #A67C52); font-weight: bold; font-size: 1.2rem; }
+        .card .price { color: var(--accent); font-weight: bold; font-size: 1.2rem; }
         .card button {
             width: 100%; padding: 0.8rem; margin-top: 1rem;
             border: 1px solid var(--accent); background: white; color: var(--accent);
@@ -109,35 +111,35 @@
     <section class="hero">
         <h1>L'élégance qui te ressemble</h1>
         <p class="sub">Boutique live shopping — Entre ton code LIVE pour -10% sur ton panier.</p>
-        <button class="btn-main" onclick="scrollToProducts()">Découvrir la collection</button>
+        <button class="btn-main" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Découvrir la collection</button>
     </section>
 
     <!-- NOS CRÉATIONS -->
     <section class="section" id="products">
         <h2 style="text-align: center; margin-bottom: 2rem;">Nos créations</h2>
         <div class="grid" id="products-grid">
-            <!-- Les produits seront générés ici par le code ci-dessous -->
+            <!-- Les produits seront affichés ici -->
         </div>
     </section>
 
     <!-- POURQUOI NOUS -->
     <section class="section" style="background: var(--bg-soft);">
         <h2 style="text-align: center; margin-bottom: 2rem;">Pourquoi nous ?</h2>
-        <div style="display: flex; justify-content: center; gap: 2rem; text-align: center;">
+        <div style="display: flex; justify-content: center; gap: 2rem; text-align: center; flex-wrap: wrap;">
             <div style="max-width: 150px;">
                 <div style="font-size: 2rem;">🚚</div>
                 <strong>Livraison 24/48h</strong>
-                <p style="color: var(--text-muted); font-size: 0.8rem;">Partout en France.</p>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Partout en France.</p>
             </div>
             <div style="max-width: 150px;">
                 <div style="font-size: 2rem;">🔄</div>
                 <strong>Retours 14 jours</strong>
-                <p style="color: var(--text-muted); font-size: 0.8rem;">Gratuit et sans condition.</p>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Gratuit et sans condition.</p>
             </div>
             <div style="max-width: 150px;">
                 <div style="font-size: 2rem;">💎</div>
                 <strong>Prix Live</strong>
-                <p style="color: var(--text-muted); font-size: 0.8rem;">-10% avec ton code LIVE.</p>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">-10% avec ton code LIVE.</p>
             </div>
         </div>
     </section>
@@ -160,19 +162,22 @@
     // --- DONNÉES ---
     let products = [
         { id: 1, name: "Robe du Soir", price: 89.90, desc: "Coton bio, coupe fluide" },
-        { id: 2, name: "Chemise en Lin", price: 45.00, desc: "Couleur ivoire" },
-        { id: 3, name: "Jean Slim", price: 59.00, desc: "Denim premium" }
+        { id: 2, name: "Chemise en Lin", price: 45.00, desc: "Couleur ivoire, respirante" },
+        { id: 3, name: "Jean Slim", price: 59.00, desc: "Denim premium, taille haute" },
+        { id: 4, name: "Pull Côtelé", price: 65.00, desc: "Laine mérinos, ultra-doux" }
     ];
+    let state = {
+        cart: JSON.parse(localStorage.getItem('me-cart')) || [],
+        liveCode: localStorage.getItem('me-live') || null
+    };
     let orders = JSON.parse(localStorage.getItem('me-orders')) || [];
     let liveCodes = JSON.parse(localStorage.getItem('me-livecodes')) || [];
     let user = localStorage.getItem('me-user') || '';
     let isAdmin = false;
 
-    // --- FONCTIONS ---
+    // --- AFFICHAGE DES PRODUITS ---
     function updateUI() {
-        // Panier
         document.getElementById('cart-count').innerText = state.cart.reduce((a,b) => a+b.qty, 0);
-        // Produits
         document.getElementById('products-grid').innerHTML = products.map(p => `
             <div class="card">
                 <h3>${p.name}</h3>
@@ -183,49 +188,69 @@
         `).join('');
     }
 
+    // --- PANIER ---
+    function addToCart(id) {
+        const p = products.find(x => x.id === id);
+        let item = state.cart.find(x => x.id === id);
+        if (item) item.qty++; 
+        else state.cart.push({...p, qty: 1});
+        localStorage.setItem('me-cart', JSON.stringify(state.cart));
+        updateUI();
+        alert("Produit ajouté au panier !");
+    }
+
+    // --- MODALES ---
     function openModal(type) {
         const body = document.getElementById('modal-body');
         const root = document.getElementById('modal-root');
         root.style.display = 'flex';
-        if (type === 'live') {
+        
+        if (type === 'cart') {
+            const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const discount = state.liveCode ? total * 0.9 : total;
             body.innerHTML = `
-                <h3>Utiliser un code LIVE</h3>
-                <p style="margin: 1rem 0;">Entrez le code remis en live :</p>
-                <input type="text" id="live-input" placeholder="LIVE-XXX" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ddd;">
-                <button onclick="checkLiveCode()" style="width: 100%; padding: 10px; background: var(--live-red); color: white; border: none; border-radius: 5px;">Valider</button>
-                <button onclick="closeModal()" style="width: 100%; margin-top: 10px; background: #eee;">Annuler</button>
+                <h3>Mon Panier</h3>
+                ${state.cart.length ? state.cart.map(i => `<p style="font-size:0.9rem; margin:5px 0;">${i.name} x${i.qty} - ${i.price * i.qty}€</p>`).join('') : "Panier vide"}
+                ${state.liveCode ? `<p style="color: green; font-size: 0.8rem;">Code LIVE appliqué (-10%)</p>` : ''}
+                <p style="font-weight: bold; margin-top: 1rem;">Total: ${discount.toFixed(2)} €</p>
+                <button onclick="checkout()" style="width: 100%; padding: 10px; background: var(--accent); color: white; border: none; border-radius: 5px;">Commander</button>
+                <button onclick="closeModal()" style="width: 100%; padding: 10px; margin-top: 5px; background: #eee;">Continuer</button>
             `;
-        } else if (type === 'cart') {
-            body.innerHTML = `<h3>Mon Panier</h3>
-            ${state.cart.length ? state.cart.map(i => `<p>${i.name} x${i.qty} - ${i.price * i.qty}€</p>`).join('') : "Panier vide"}
-            <p style="font-weight: bold; margin-top: 1rem;">Total: ${state.cart.reduce((a,b)=>a+b.price*b.qty,0)} €</p>
-            <button onclick="checkout()" style="width: 100%; padding: 10px; background: var(--accent); color: white; border: none; border-radius: 5px;">Commander</button>`;
-        } else if (type === 'account') {
-            body.innerHTML = `<h3>Compte</h3>
-            <input type="text" id="user-input" placeholder="Votre Pseudo" style="width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ddd;">
-            <button onclick="saveUser()" style="width: 100%; padding: 10px; background: var(--text-main); color: white; border: none; border-radius: 5px;">Se connecter</button>
-            <p style="font-size: 0.8rem; margin-top: 10px; color: var(--text-muted);">Astuce : 5 clics sur le logo en haut pour accéder à l'admin.</p>`;
+        } else if (type === 'live') {
+            body.innerHTML = `
+                <h3>Code LIVE</h3>
+                <input type="text" id="live-input" placeholder="Ex: LIVE-123" style="width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ddd;">
+                <button onclick="checkLiveCode()" style="width: 100%; padding: 10px; background: var(--live-red); color: white; border: none; border-radius: 5px;">Valider</button>
+                <button onclick="closeModal()" style="width: 100%; padding: 10px; margin-top: 5px; background: #eee;">Annuler</button>
+            `;
         } else if (type === 'admin') {
-            // L'ADMIN AVEC LES NOUVELLES OPTIONS
             body.innerHTML = `
                 <h3>Espace Admin</h3>
-                <button onclick="adminAction('products')" style="width: 100%; padding: 10px; margin-bottom: 5px; border: 1px solid; border-radius: 5px;">Gérer Produits</button>
-                <button onclick="adminAction('orders')" style="width: 100%; padding: 10px; margin-bottom: 5px; border: 1px solid; border-radius: 5px;">Gérer Commandes</button>
-                <button onclick="adminAction('codes')" style="width: 100%; padding: 10px; margin-bottom: 5px; border: 1px solid; border-radius: 5px;">Générer Code Live</button>
-                <button onclick="adminAction('logout')" style="width: 100%; padding: 10px; border: 1px solid red; color: red; border-radius: 5px;">Logout</button>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-bottom:10px;">
+                    <button onclick="adminAction('products')" style="padding: 8px; border:1px solid; border-radius:5px;">Produits</button>
+                    <button onclick="adminAction('orders')" style="padding: 8px; border:1px solid; border-radius:5px;">Commandes</button>
+                    <button onclick="adminAction('codes')" style="padding: 8px; border:1px solid; border-radius:5px;">Code LIVE</button>
+                    <button onclick="logout()" style="padding: 8px; border:1px solid red; color:red; border-radius:5px;">Logout</button>
+                </div>
                 <div id="admin-zone" style="margin-top: 1rem; border-top: 1px solid #eee; padding-top: 1rem;"></div>
             `;
-        } else {
-            body.innerHTML = `<h3>Informations</h3><p>Contenu à venir...</p><button onclick="closeModal()">Fermer</button>`;
+        } else if (type === 'account') {
+            body.innerHTML = `
+                <h3>Compte</h3>
+                <input type="text" id="user-input" placeholder="Votre Pseudo" style="width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ddd;">
+                <button onclick="saveUser()" style="width: 100%; padding: 10px; background: var(--text-main); color: white; border: none; border-radius: 5px;">Se connecter</button>
+            `;
+        } else if (type === 'legal' || type === 'privacy' || type === 'shipping') {
+            body.innerHTML = `<h3>Informations</h3><p>Texte de la politique à venir...</p><button onclick="closeModal()" style="width: 100%; padding: 10px; background: #eee;">Fermer</button>`;
         }
     }
 
     function adminAction(type) {
         const zone = document.getElementById('admin-zone');
         if (type === 'codes') {
-            // NOUVELLE OPTION : Générateur de code complet
+            // GÉNÉRATEUR AVEC LES NOUVELLES OPTIONS
             zone.innerHTML = `
-                <strong>Créer un Code LIVE</strong>
+                <strong>Générer un Code LIVE</strong>
                 <input type="text" id="lc-pseudo" placeholder="Pseudo client" style="width: 100%; margin: 5px 0; padding: 5px; border: 1px solid #ddd; border-radius: 5px;">
                 <input type="number" id="lc-qty" placeholder="Quantité" style="width: 100%; margin: 5px 0; padding: 5px; border: 1px solid #ddd; border-radius: 5px;">
                 <input type="text" id="lc-detail" placeholder="Détail (ex: -10%)" style="width: 100%; margin: 5px 0; padding: 5px; border: 1px solid #ddd; border-radius: 5px;">
@@ -241,36 +266,103 @@
                 <button onclick="addProduct()" style="width: 100%; margin-top: 10px; padding: 10px; background: var(--accent); color: white; border: none; border-radius: 5px;">Ajouter</button>
             `;
         } else if (type === 'orders') {
-            zone.innerHTML = `<h4>Commandes récentes</h4><ul>${orders.slice(0,5).map(o => `<li>${o.id} - ${o.pseudo}</li>`).join('') || "Aucune"}</ul>`;
+            zone.innerHTML = `<h4>Vos Commandes</h4><ul>${orders.slice(0,5).map(o => `<li style="font-size:0.8rem;">${o.id} - ${o.pseudo} : ${o.status}</li>`).join('') || "Aucune"}</ul>`;
         }
     }
 
-    // --- BOUTON SECRET (5 CLICS SUR LE LOGO) ---
-    let logoClicks = 0;
-    document.getElementById('secret-logo').addEventListener('click', () => {
-        logoClicks++;
-        if (logoClicks === 5) {
-            logoClicks = 0;
-            openModal('admin');
-        }
-    });
+    // --- FONCTIONS ---
+    function addProduct() {
+        products.push({
+            id: products.length + 1,
+            name: document.getElementById('p-name').value,
+            price: parseFloat(document.getElementById('p-price').value),
+            desc: document.getElementById('p-desc').value
+        });
+        updateUI();
+        document.getElementById('admin-zone').innerHTML = "";
+        alert("Produit ajouté !");
+    }
 
     function generateLiveCode() {
         const code = "LIVE-" + Math.floor(Math.random() * 9000 + 1000);
-        const newCode = {
+        liveCodes.push({
             code: code,
             pseudo: document.getElementById('lc-pseudo').value,
             qty: document.getElementById('lc-qty').value,
             detail: document.getElementById('lc-detail').value,
             price: document.getElementById('lc-price').value,
             active: true
-        };
-        liveCodes.push(newCode);
+        });
         localStorage.setItem('me-livecodes', JSON.stringify(liveCodes));
+        document.getElementById('admin-zone').innerHTML = "";
         alert("Code créé : " + code);
     }
 
-    // Initialisation
+    function checkLiveCode() {
+        const input = document.getElementById('live-input').value;
+        if (liveCodes.find(c => c.code === input)) {
+            state.liveCode = input;
+            localStorage.setItem('me-live', input);
+            alert("Code validé ! -10% activé.");
+            closeModal();
+        } else {
+            alert("Code invalide.");
+        }
+    }
+
+    function saveUser() {
+        user = document.getElementById('user-input').value;
+        localStorage.setItem('me-user', user);
+        alert("Bienvenue " + user);
+        closeModal();
+    }
+
+    function checkout() {
+        if (!user) {
+            alert("Veuillez créer un compte (bouton Compte en haut).");
+            return;
+        }
+        if (state.cart.length === 0) {
+            alert("Votre panier est vide.");
+            return;
+        }
+        const order = {
+            id: "CMD-" + Math.floor(Math.random() * 100000),
+            pseudo: user,
+            status: "Paiement en cours...",
+            date: new Date().toLocaleDateString()
+        };
+        orders.push(order);
+        localStorage.setItem('me-orders', JSON.stringify(orders));
+        state.cart = [];
+        localStorage.setItem('me-cart', "[]");
+        alert("Merci pour votre commande !");
+        updateUI();
+        closeModal();
+    }
+
+    function logout() {
+        isAdmin = false;
+        closeModal();
+    }
+
+    function closeModal() {
+        document.getElementById('modal-root').style.display = 'none';
+        document.getElementById('modal-body').innerHTML = '';
+    }
+
+    // BOUTON SECRET (5 CLICS SUR LE LOGO)
+    let logoClicks = 0;
+    document.getElementById('secret-logo').addEventListener('click', () => {
+        logoClicks++;
+        if (logoClicks === 5) {
+            logoClicks = 0;
+            isAdmin = true;
+            openModal('admin');
+        }
+    });
+
+    // INIT
     updateUI();
 </script>
 </body>
