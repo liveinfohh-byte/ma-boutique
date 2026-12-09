@@ -1,284 +1,87 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maison Élégance</title>
-    <style>
-        :root {
-            --bg-soft: #F5F1EA;
-            --text-main: #231F20;
-            --text-muted: #78716C;
-            --accent: #C59B6D;
-            --gold: #D4AF37;
-            --beige: #EAE2D8;
-            --live-red: #E11D48;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-soft); color: var(--text-main); }
-        .app { max-width: 480px; margin: 0 auto; background: white; min-height: 100vh; position: relative; }
-
-        /* HEADER */
-        header { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; border-bottom: 1px solid #eee; }
-        .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.5px; cursor: pointer; }
-        .nav-links { display: flex; gap: 1rem; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
-        .nav-item { cursor: pointer; }
-        .nav-item.live { color: var(--live-red); }
-
-        /* HERO (Le grand rectangle beige) */
-        .hero { padding: 1.5rem; }
-        .hero-frame { border: 2px solid var(--gold); padding: 5px; }
-        .hero-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; background: var(--beige); }
-
-        /* LIVE SHOPPING (Le carrousel) */
-        .live-shopping { padding: 1rem 1.5rem; }
-        .section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
-        .live-badge { background: #fdf2f2; color: var(--live-red); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; }
-        .carousel { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; scrollbar-width: none; }
-        .product-card { min-width: 140px; flex-shrink: 0; }
-        .product-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border: 1px solid #eee; }
-        .product-name { font-size: 0.8rem; font-weight: 600; margin-top: 0.5rem; }
-        .product-price { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
-        .product-btn { width: 100%; padding: 0.5rem; border: 1px solid #ddd; background: white; border-radius: 4px; font-size: 0.7rem; margin-top: 0.5rem; cursor: pointer; font-weight: bold; }
-
-        /* ADMIN (Gestion) */
-        .admin { background: var(--bg-soft); padding: 1.5rem; border-top: 1px solid #eee; display: none; }
-        .admin.active { display: block; }
-        .admin-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-        .admin-tab { flex: 1; padding: 0.6rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.8rem; cursor: pointer; background: white; }
-        .admin-tab.active { background: var(--accent); color: white; }
-        .admin-form { display: none; } .admin-form.active { display: block; }
-        .input { width: 100%; padding: 0.8rem; margin-bottom: 0.5rem; border: 1px solid #ddd; border-radius: 8px; }
-        .btn-action { width: 100%; padding: 0.8rem; background: var(--live-red); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
-
-        /* FAB (Le bouton +) */
-        .fab-add { position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: var(--accent); color: white; border: none; border-radius: 50%; font-size: 1.8rem; cursor: pointer; z-index: 50; box-shadow: 0 4px 15px rgba(197, 155, 109, 0.4); display: none; }
-
-        /* FOOTER */
-        footer { background: var(--text-main); color: white; padding: 2rem; text-align: center; }
-        .footer-logo { font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; }
-        .footer-links { display: flex; justify-content: center; gap: 1.5rem; font-size: 0.8rem; }
-        .footer-links span { color: #aaa; cursor: pointer; }
-
-        /* MODALES */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
-        .modal.active { display: flex; }
-        .m-content { background: white; width: 100%; max-width: 400px; padding: 1.5rem; border-radius: 12px; position: relative; max-height: 90vh; overflow-y: auto; }
-        .close { position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 1.2rem; }
-        .order-item { background: white; padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid #eee; }
-        .status-btn { font-size: 0.6rem; padding: 3px 8px; border-radius: 4px; border: 1px solid #ccc; margin-left: 5px; cursor: pointer; background: white; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique — Maison Élégance</title>
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<div class="app">
-    <header>
-        <div class="logo" id="secret-logo">Maison Élégance</div>
-        <div class="nav-links">
-            <span class="nav-item" onclick="scrollToShop()">Voir boutique</span>
-            <span class="nav-item live" onclick="openModal('liveModal')">Code LIVE</span>
-            <span class="nav-item" onclick="openModal('cartModal')">Voir panier</span>
-        </div>
-    </header>
 
-    <section class="hero">
-        <div class="hero-frame">
-            <img src="https://images.unsplash.com/photo-1595777450573-3f0d8e3d1f11?w=600" class="hero-img" alt="Robe">
-        </div>
-    </section>
-
-    <section class="live-shopping" id="shop">
-        <div class="section-title">
-            <span>Nos créations</span>
-            <div class="live-badge">Live Shopping</div>
-        </div>
-        <div class="carousel" id="grid"></div>
-    </section>
-
-    <section class="admin" id="adminSection">
-        <div class="admin-tabs">
-            <div class="admin-tab active" onclick="switchTab('products', this)">Produits</div>
-            <div class="admin-tab" onclick="switchTab('codes', this)">Codes LIVE</div>
-            <div class="admin-tab" onclick="switchTab('orders', this)">Commandes</div>
-        </div>
-        <div id="tab-products" class="admin-form active">
-            <input type="text" id="p-name" class="input" placeholder="Nom produit">
-            <input type="number" id="p-price" class="input" placeholder="Prix (€)">
-            <input type="text" id="p-img" class="input" placeholder="Lien Image (URL)">
-            <button class="btn-action" style="background: var(--accent)" onclick="addProduct()">Ajouter un produit</button>
-            <div id="plist" style="margin-top:1rem;"></div>
-        </div>
-        <div id="tab-codes" class="admin-form">
-            <input type="text" id="c-pseudo" class="input" placeholder="Pseudo">
-            <input type="number" id="c-qty" class="input" placeholder="Quantité">
-            <input type="text" id="c-detail" class="input" placeholder="Détail produit">
-            <input type="number" id="c-price" class="input" placeholder="Prix">
-            <button class="btn-action" onclick="genCode()">Générer Code LIVE</button>
-            <div id="clist" style="margin-top:1rem;"></div>
-        </div>
-        <div id="tab-orders" class="admin-form"><div id="olist"></div></div>
-    </section>
-
-    <footer>
-        <div class="footer-logo">Maison Élégance</div>
-        <div class="footer-links">
-            <span onclick="openModal('legal')">Mentions légales</span>
-            <span onclick="openModal('privacy')">Confidentialité</span>
-            <span onclick="openModal('returns')">Retours</span>
-        </div>
-        <p style="font-size:0.6rem; margin-top:1rem; color:#666;">© 2026 Maison Élégance</p>
-    </footer>
-</div>
-
-<button class="fab-add" id="fabBtn" onclick="switchTab('products', document.querySelector('.admin-tab'))">+</button>
-
-<div id="liveModal" class="modal">
-    <div class="m-content">
-        <span class="close" onclick="closeModal('liveModal')">×</span>
-        <h3 style="text-align:center; margin-bottom:1rem;">Entrer votre code LIVE</h3>
-        <input type="text" id="live-in" class="input" placeholder="LIVE-123">
-        <button class="btn-action" onclick="checkLive()">Valider</button>
+<nav class="navbar">
+  <div class="container nav-inner">
+    <div class="logo" id="logo">Maison&nbsp;<span>Élégance</span></div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Boutique</a>
+      <a href="lives.html">Nos Lives</a>
+      <a href="admin.html">Admin</a>
     </div>
-</div>
+    <button class="btn btn-ghost btn-sm" onclick="toast('Panier ('+cartCount()+' items)')">🛒 <span id="cart-badge">0</span></button>
+  </div>
+</nav>
 
-<div id="cartModal" class="modal">
-    <div class="m-content">
-        <span class="close" onclick="closeModal('cartModal')">×</span>
-        <h3 style="text-align:center; margin-bottom:1rem;">Finaliser</h3>
-        <div id="cart-items" style="margin-bottom:1rem; font-size:0.9rem;"></div>
-        <div style="border-top:1px solid #eee; padding-top:1rem;">
-            <input type="text" id="ord-name" class="input" placeholder="Nom complet">
-            <input type="text" id="ord-addr" class="input" placeholder="Adresse de livraison">
-            <input type="email" id="ord-email" class="input" placeholder="Email">
-            <input type="file" id="ord-proof" class="input" accept="image/*">
-            <div style="display:flex; gap:10px; margin-bottom:1rem;">
-                <button class="btn-action" style="background:#222; flex:1" onclick="saveProof()">Payer</button>
-                <button class="btn-action" style="flex:1" onclick="checkout()">Commander</button>
-            </div>
-        </div>
+<header class="section" style="text-align:center;background:linear-gradient(180deg,var(--accent-light),#fff)">
+  <div class="container">
+    <h1 class="section-title">Maison Élégance — Mode Femme</h1>
+    <p class="section-sub">Habilles-toi en direct : achète en live, paye sécurisé, suis ton colis.</p>
+    <a href="#produits" class="btn btn-accent">Voir la boutique ↓</a>
+  </div>
+</header>
+
+<main class="section" id="produits">
+  <div class="container">
+    <h2 class="section-title">Nos créations</h2>
+    <p class="section-sub">Vêtements sélectionnés, prêts à l'envoi.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <div class="logo" style="color:#fff">Maison&nbsp;<span style="color:var(--accent)">Élégance</span></div>
+      <p>Mode femme — vente en live shopping.</p>
     </div>
-</div>
+    <small>© 2026 Maison Élégance. Tous droits réservés.</small>
+  </div>
+</footer>
 
-<div id="legal" class="modal"><div class="m-content"><span class="close" onclick="closeModal('legal')">×</span><h3>Mentions légales</h3><p style="font-size:0.9rem; color:#777;">Maison Élégance SARL au capital de 10 000 €.</p></div></div>
-<div id="privacy" class="modal"><div class="m-content"><span class="close" onclick="closeModal('privacy')">×</span><h3>Confidentialité</h3><p style="font-size:0.9rem; color:#777;">Vos données sont protégées.</p></div></div>
-<div id="returns" class="modal"><div class="m-content"><span class="close" onclick="closeModal('returns')">×</span><h3>Retours</h3><p style="font-size:0.9rem; color:#777;">30 jours pour changer d'avis.</p></div></div>
+<div id="toast"></div>
+<script src="js/app.js"></script>
 <script>
-    let products = JSON.parse(localStorage.getItem('me-products')) || [
-        { id: 1, name: "Tenue sac & miroir", price: 45.00, image: "https://images.unsplash.com/photo-1594633312351-1d71559b5b1a?w=400" },
-        { id: 2, name: "Robe beign rouge", price: 120.00, image: "https://images.unsplash.com/photo-1595777450573-3f0d8e3d1f11?w=400" },
-        { id: 3, name: "Chaussettes", price: 15.00, image: "https://images.unsplash.com/photo-1702424775494-196ecc3cf3c4?w=400" },
-        { id: 4, name: "Tenue jean & sac", price: 89.00, image: "https://images.unsplash.com/photo-1541099669-ac9b2e59c9f2?w=400" }
-    ];
-    let cart = JSON.parse(localStorage.getItem('me-cart')) || [];
-    let orders = JSON.parse(localStorage.getItem('me-orders')) || [];
-    let liveCodes = JSON.parse(localStorage.getItem('me-livecodes')) || [];
-    let activeCode = false;
-    let proofUrl = "";
-
-    function render() {
-        document.getElementById('grid').innerHTML = products.map(p => `
-            <div class="product-card">
-                <img src="${p.image}" class="product-img" onerror="this.src='https://images.unsplash.com/photo-1595777450573-3f0d8e3d1f11?w=400'">
-                <div class="product-name">${p.name}</div>
-                <div class="product-price">${p.price.toFixed(2)} €</div>
-                <button class="product-btn" onclick="addCart(${p.id})">Ajouter</button>
-            </div>
-        `).join('');
-        
-        document.getElementById('plist').innerHTML = products.map(p => `<div style="display:flex; justify-content:space-between; font-size:0.8rem; border-bottom:1px solid #ddd;">${p.name} <button onclick="delProd(${p.id})" style="color:red; background:none; border:none;">Suppr</button></div>`).join('');
-        
-        document.getElementById('clist').innerHTML = liveCodes.map((c,i) => `<div style="font-size:0.8rem; background:white; padding:0.5rem; border-radius:4px; margin:0.5rem 0;">${c.code} - ${c.pseudo} <button onclick="toggleCode(${i})" style="float:right; font-size:0.7rem; border:none; background:#eee; border-radius:4px;">${c.active ? 'On' : 'Off'}</button></div>`).join('');
-        
-        document.getElementById('olist').innerHTML = orders.map((o, i) => `
-            <div class="order-item">
-                <div style="font-weight:bold">${o.id} - ${o.name}</div>
-                <div style="font-size:0.8rem; color:#777">${o.items} | ${o.total} €</div>
-                <div style="margin-top:5px">
-                    <button class="status-btn" onclick="setStatut(${i}, 'En attente')">Attente</button>
-                    <button class="status-btn" onclick="setStatut(${i}, 'Payé')">Payé</button>
-                    <button class="status-btn" onclick="setStatut(${i}, 'Expédié')">Expédié</button>
-                </div>
-                ${o.proof ? `<img src="${o.proof}" style="width:100%; border-radius:4px;">` : ''}
-            </div>
-        `).join('');
-
-        document.getElementById('cart-items').innerHTML = cart.map(i => `<div style="display:flex; justify-content:space-between"><span>${i.name}</span><span>${i.price} € x ${i.qty}</span></div>`).join('') || "Panier vide";
-        const total = cart.reduce((s,i)=>s+i.price*i.qty, 0);
-        if(total > 0) document.getElementById('cart-items').innerHTML += `<div style="font-weight:bold; margin-top:5px; border-top:1px solid #eee; padding-top:5px;">Total : ${activeCode ? total*0.9 : total} €</div>`;
-    }
-
-    function addCart(id) { let i = cart.find(x=>x.id===id); if(i) i.qty++; else cart.push({...products.find(p=>p.id===id), qty:1}); localStorage.setItem('me-cart', JSON.stringify(cart)); render(); }
-    function addProduct() {
-        const n = document.getElementById('p-name').value;
-        const p = document.getElementById('p-price').value;
-        const img = document.getElementById('p-img').value || "https://images.unsplash.com/photo-1595777450573-3f0d8e3d1f11?w=400";
-        if(n && p) { products.push({id: Date.now(), name: n, price: parseFloat(p), image: img}); localStorage.setItem('me-products', JSON.stringify(products)); render(); }
-    }
-    function delProd(id) { products = products.filter(p => p.id !== id); localStorage.setItem('me-products', JSON.stringify(products)); render(); }
-    function genCode() {
-        const code = "LIVE-" + Math.floor(Math.random()*999+100);
-        liveCodes.push({ code, pseudo: document.getElementById('c-pseudo').value, qty: document.getElementById('c-qty').value, detail: document.getElementById('c-detail').value, price: document.getElementById('c-price').value, active: true });
-        localStorage.setItem('me-livecodes', JSON.stringify(liveCodes));
-        render();
-        alert("Code : " + code);
-    }
-    function toggleCode(i) { liveCodes[i].active = !liveCodes[i].active; localStorage.setItem('me-livecodes', JSON.stringify(liveCodes)); render(); }
-    function checkLive() { if(liveCodes.find(c => c.code === document.getElementById('live-in').value.toUpperCase() && c.active)) { activeCode = true; alert("Code validé (-10%)"); closeModal('liveModal'); } else alert("Invalide"); }
-    
-    function saveProof() {
-        const file = document.getElementById('ord-proof').files[0];
-        if(file) {
-            const reader = new FileReader();
-            reader.onload = e => { proofUrl = e.target.result; alert("Preuve enregistrée !"); };
-            reader.readAsDataURL(file);
-        }
-    }
-
-    function checkout() {
-        const name = document.getElementById('ord-name').value;
-        const addr = document.getElementById('ord-addr').value;
-        const email = document.getElementById('ord-email').value;
-        if(!name || !addr) return alert("Champs obligatoires manquants.");
-        const total = cart.reduce((s,i)=>s+i.price*i.qty, 0) * (activeCode ? 0.9 : 1);
-        orders.push({ id: "ORD-"+Date.now(), name, addr, email, items: cart.map(i=>i.name+" x"+i.qty).join(", "), total: total, proof: proofUrl, status: "En attente" });
-        localStorage.setItem('me-orders', JSON.stringify(orders));
-        cart = []; proofUrl = ""; activeCode = false;
-        localStorage.setItem('me-cart', "[]");
-        alert("Merci !");
-        render();
-        closeModal('cartModal');
-    }
-
-    function setStatut(i, s) { orders[i].status = s; localStorage.setItem('me-orders', JSON.stringify(orders)); render(); }
-    function openModal(id) { document.getElementById(id).classList.add('active'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-    function scrollToShop() { document.getElementById('shop').scrollIntoView(); }
-    function switchTab(id, btn) {
-        document.querySelectorAll('.admin-form').forEach(f => f.classList.remove('active'));
-        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-        document.getElementById('tab-'+id).classList.add('active');
-        btn.classList.add('active');
-    }
-
-    let c = 0;
-    document.getElementById('secret-logo').addEventListener('click', () => {
-        c++;
-        if(c === 5) {
-            c = 0;
-            document.getElementById('adminSection').classList.add('active');
-            document.getElementById('fabBtn').style.display = 'block';
-            document.getElementById('adminSection').scrollIntoView();
-        }
-    });
-
-    window.addEventListener('scroll', () => {
-        if(document.getElementById('adminSection').classList.contains('active')) {
-            document.getElementById('fabBtn').style.display = 'none';
-        } else {
-            document.getElementById('fabBtn').style.display = 'block';
-        }
-    });
-
-    render();
+function cartCount(){ return JSON.parse(localStorage.getItem("lm_cart")||"[]").reduce((s,c)=>s+c.qty,0); }
+function renderProducts(){
+  const products = LS.getProducts();
+  $("#grid").innerHTML = products.length ? products.map(p=>`
+    <div class="card">
+      <img class="card-img" src="${p.img||'https://picsum.photos/seed/'+p.id+'/400/400'}" alt="${p.name}" onerror="this.src='https://picsum.photos/seed/placeholder/400/400'">
+      <div class="card-body">
+        <div class="card-cat">${p.cat}</div>
+        <div class="card-title">${p.name}</div>
+        <div class="card-price">${money(p.price)}</div>
+        <div class="card-actions">
+          <button class="btn btn-accent btn-sm" onclick="addCart('${p.id}','${p.name.replace(/'/g,"\\'")}')">🛒 Ajouter</button>
+        </div>
+      </div>
+    </div>`).join("") : `<p class="section-sub">Aucun produit pour le moment.</p>`;
+  $("#cart-badge").textContent = cartCount();
+}
+function addCart(id,name){
+  let cart = JSON.parse(localStorage.getItem("lm_cart")||"[]");
+  const item = cart.find(c=>c.id===id);
+  if(item) item.qty++; else cart.push({id,name,qty:1});
+  localStorage.setItem("lm_cart",JSON.stringify(cart));
+  renderProducts();
+  toast(name+" ajouté au panier 🛒");
+}
+let clicks=0, timer=null;
+$("#logo").addEventListener("click",()=>{
+  clicks++; clearTimeout(timer);
+  timer=setTimeout(()=>clicks=0,1500);
+  if(clicks>=5) location.href="admin.html";
+});
+renderProducts();
 </script>
 </body>
 </html>
