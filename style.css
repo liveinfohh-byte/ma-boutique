@@ -114,3 +114,32 @@ tr:hover td { background: #FCFAF7; }
   .section { padding: 44px 0; }
   .stats { grid-template-columns: repeat(2, 1fr); }
 }
+/* ============ FOOTER / MENTIONS LÉGALES ============ */
+.site-footer {
+  background: var(--bg-card);
+  border-top: 1px solid var(--line);
+  padding: 48px 24px 16px;
+}
+.site-footer .footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 32px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.site-footer .footer-col { display: flex; flex-direction: column; gap: 12px; }
+.site-footer .footer-sub { color: var(--text-muted); font-size: .9rem; line-height: 1.6; }
+.site-footer .footer-title {
+  font-size: .75rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-main); font-weight: 700; margin-bottom: 4px;
+}
+.site-footer .footer-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.site-footer .footer-list a { color: var(--text-muted); font-size: .85rem; transition: color .2s; }
+.site-footer .footer-list a:hover { color: var(--accent-dark); }
+.site-footer .footer-bottom {
+  margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
+  text-align: center; font-size: .8rem; color: var(--text-muted);
+}
+@media (max-width: 768px) {
+  .site-footer .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+}
