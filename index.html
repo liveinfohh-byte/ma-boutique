@@ -6,7 +6,6 @@
   <title>Maison Élégance — Mode Femme & Live Shopping</title>
   <meta name="description" content="Maison Élégance — Boutique mode femme en live sur TikTok. Découvrez nos collections, rejoignez le live et suivez vos commandes." />
 
-  <!-- Polices -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -174,6 +173,7 @@
       align-items: center;
       gap: 6px;
       font-weight: 600;
+      font-size: 14px;
     }
 
     .cart-count span {
@@ -187,29 +187,6 @@
       align-items: center;
       justify-content: center;
       padding: 0 5px;
-    }
-
-    .live-btn {
-      background: var(--red);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .live-btn:hover { background: var(--red-dark); }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      background: #fff;
-      border-radius: 50%;
-      animation: pulse 1.2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: .5; transform: scale(1.4); }
     }
 
     /* ===== HERO LIVE BANNER ===== */
@@ -272,9 +249,9 @@
 
     .hero-actions {
       display: flex;
-      gap: 14px;
-      justify-content: center;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
     }
 
     .join-live {
@@ -290,6 +267,7 @@
       letter-spacing: .02em;
       transition: all .25s;
       box-shadow: 0 8px 24px rgba(192,57,43,.35);
+      text-decoration: none;
     }
 
     .join-live:hover {
@@ -298,19 +276,35 @@
       box-shadow: 0 12px 30px rgba(192,57,43,.45);
     }
 
-    .browse-live {
-      background: rgba(245,240,230,.1);
-      border: 1.5px solid rgba(245,240,230,.35);
+    .view-shop {
+      background: rgba(245,240,230,.12);
+      border: 1.5px solid rgba(245,240,230,.4);
       color: #f5f0e6;
       font-size: 15px;
-      padding: 14px 28px;
+      padding: 12px 28px;
       border-radius: 999px;
       transition: all .2s;
+      text-decoration: none;
+      display: inline-block;
     }
 
-    .browse-live:hover {
-      background: rgba(245,240,230,.2);
+    .view-shop:hover {
+      background: rgba(245,240,230,.25);
       border-color: #f5f0e6;
+      transform: translateY(-1px);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(1.4); }
     }
 
     /* ===== SECTIONS ===== */
@@ -407,6 +401,8 @@
       padding: 10px;
       border-radius: 999px;
       transition: background .2s;
+      cursor: pointer;
+      user-select: none;
     }
 
     .add-btn:hover { background: #000; }
@@ -419,12 +415,132 @@
       padding: 10px 14px;
       border-radius: 999px;
       transition: all .2s;
+      cursor: pointer;
+      user-select: none;
     }
 
     .detail-btn:hover {
       border-color: var(--gold);
       color: var(--gold-dark);
     }
+
+    /* ===== MODALE PRODUIT ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.6);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      animation: fadeIn .25s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255,255,255,.85);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: background .2s;
+    }
+
+    .modal-close:hover { background: #fff; }
+
+    .modal-img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+
+    .modal-body { padding: 24px; }
+
+    .modal-body .product-tag { margin-bottom: 8px; display: block; }
+
+    .modal-body h3 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .modal-body .price {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-body .price small {
+      color: var(--ink-soft);
+      font-weight: 400;
+      text-decoration: line-through;
+      margin-left: 8px;
+      font-size: 15px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .size-options {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .size-opt {
+      border: 1.5px solid var(--beige);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .2s;
+      user-select: none;
+    }
+
+    .size-opt:hover,
+    .size-opt.selected {
+      border-color: var(--gold);
+      background: var(--bg-soft);
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-actions .btn { flex: 1; text-align: center; }
 
     /* ===== CODES LIVE SECTION ===== */
     .codes-section {
@@ -462,7 +578,10 @@
       font-size: 12px;
       color: var(--ink-soft);
       margin-bottom: 4px;
+      margin-top: 12px;
     }
+
+    .code-card .label:first-of-type { margin-top: 0; }
 
     .code-value {
       font-family: monospace;
@@ -553,6 +672,16 @@
       margin-bottom: 16px;
     }
 
+    .admin-access .form-group input {
+      background: rgba(255,255,255,.1);
+      border-color: rgba(255,255,255,.2);
+      color: #fff;
+    }
+
+    .admin-access .form-group input::placeholder {
+      color: rgba(255,255,255,.4);
+    }
+
     /* ===== FOOTER ===== */
     .site-footer {
       background: var(--ink);
@@ -613,7 +742,7 @@
       color: rgba(255,255,255,.45);
     }
 
-    .legal-links { display: flex; gap: 20px; }
+    .legal-links { display: flex; gap: 20px; flex-wrap: wrap; }
     .legal-links a:hover { color: var(--gold); }
 
     /* ===== RESPONSIVE ===== */
@@ -628,8 +757,8 @@
     @media (max-width: 600px) {
       .header-inner { flex-wrap: wrap; padding: 14px 16px; }
       .brand-name { font-size: 18px; }
-      .hero-actions { flex-direction: column; }
-      .join-live, .browse-live { width: 100%; }
+      .hero-actions { gap: 10px; }
+      .join-live, .view-shop { width: 100%; }
       .section { padding: 48px 16px; }
       .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
       .product-img { height: 180px; }
@@ -659,9 +788,6 @@
 
       <div class="header-actions">
         <span class="cart-count">Panier <span id="cartCount">0</span></span>
-        <a class="btn live-btn" href="https://www.tiktok.com/@votre-pseudo-live" target="_blank" rel="noopener">
-          <span class="live-dot"></span> Rejoindre le live
-        </a>
       </div>
     </div>
   </header>
@@ -681,7 +807,7 @@
         <a class="join-live" href="https://www.tiktok.com/@votre-pseudo-live" target="_blank" rel="noopener">
           Rejoindre le live maintenant
         </a>
-        <a class="browse-live" href="#boutique">Voir la boutique</a>
+        <a class="view-shop" href="#boutique">Voir la boutique</a>
       </div>
     </div>
   </section>
@@ -693,60 +819,79 @@
 
     <div class="shop-grid">
 
-      <article class="product-card" onclick="goToProduct('robe-satin')">
+      <article class="product-card">
         <img class="product-img" src="https://images.unsplash.com/photo-1595777457583-676d59140be0?w=500&q=80" alt="Robe en satin" />
         <div class="product-body">
           <span class="product-tag">Nouveau</span>
           <h3 class="product-name">Robe Satin Ivoire</h3>
           <div class="product-price">89,00 € <small>110,00 €</small></div>
           <div class="product-actions">
-            <span class="add-btn">Ajouter au panier</span>
-            <span class="detail-btn">Détails</span>
+            <span class="add-btn" onclick="addToCart('robe-satin')">Ajouter au panier</span>
+            <span class="detail-btn" onclick="openProduct('robe-satin')">Détails</span>
           </div>
         </div>
       </article>
 
-      <article class="product-card" onclick="goToProduct('blazer-beige')">
+      <article class="product-card">
         <img class="product-img" src="https://images.unsplash.com/photo-1591046128546-90bf53930434?w=500&q=80" alt="Blazer beige" />
         <div class="product-body">
           <span class="product-tag">Bestseller</span>
           <h3 class="product-name">Blazer Beige Cuir</h3>
           <div class="product-price">129,00 €</div>
           <div class="product-actions">
-            <span class="add-btn">Ajouter au panier</span>
-            <span class="detail-btn">Détails</span>
+            <span class="add-btn" onclick="addToCart('blazer-beige')">Ajouter au panier</span>
+            <span class="detail-btn" onclick="openProduct('blazer-beige')">Détails</span>
           </div>
         </div>
       </article>
 
-      <article class="product-card" onclick="goToProduct('jupe-midi')">
+      <article class="product-card">
         <img class="product-img" src="https://images.unsplash.com/photo-1583496661118-6f6a7a68b2d5?w=500&q=80" alt="Jupe midi" />
         <div class="product-body">
           <span class="product-tag">Coupé</span>
           <h3 class="product-name">Jupe Midi Satinée</h3>
           <div class="product-price">59,00 €</div>
           <div class="product-actions">
-            <span class="add-btn">Ajouter au panier</span>
-            <span class="detail-btn">Détails</span>
+            <span class="add-btn" onclick="addToCart('jupe-midi')">Ajouter au panier</span>
+            <span class="detail-btn" onclick="openProduct('jupe-midi')">Détails</span>
           </div>
         </div>
       </article>
 
-      <article class="product-card" onclick="goToProduct('top-cashmere')">
+      <article class="product-card">
         <img class="product-img" src="https://images.unsplash.com/photo-1576526435712-1726ddd94a2a?w=500&q=80" alt="Top en cashmere" />
         <div class="product-body">
           <span class="product-tag">Édition live</span>
           <h3 class="product-name">Top Cashmere Rose</h3>
           <div class="product-price">45,00 € <small>60,00 €</small></div>
           <div class="product-actions">
-            <span class="add-btn">Ajouter au panier</span>
-            <span class="detail-btn">Détails</span>
+            <span class="add-btn" onclick="addToCart('top-cashmere')">Ajouter au panier</span>
+            <span class="detail-btn" onclick="openProduct('top-cashmere')">Détails</span>
           </div>
         </div>
       </article>
 
     </div>
   </section>
+
+  <!-- ===== MODALE PRODUIT ===== -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeProduct()">×</button>
+      <img class="modal-img" id="modalImg" src="" alt="" />
+      <div class="modal-body">
+        <span class="product-tag" id="modalTag"></span>
+        <h3 class="serif" id="modalName"></h3>
+        <div class="price" id="modalPrice"></div>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="size-options" id="modalSizes"></div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="addModalToCart()">Ajouter au panier</button>
+          <button class="btn btn-gold" onclick="closeProduct()">Continuer</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ===== CODES LIVE ===== -->
   <section id="codes" class="section">
@@ -759,7 +904,7 @@
           <h3><span class="live-dot"></span> Code Live</h3>
           <div class="label">Pseudo TikTok</div>
           <div class="code-value">@maison-elegance</div>
-          <div class="label" style="margin-top:12px">Code privé</div>
+          <div class="label">Code privé</div>
           <div class="code-value">ME-2026-LIVE</div>
         </div>
 
@@ -887,15 +1032,113 @@
 
   <!-- ===== SCRIPTS ===== -->
   <script>
+    // Données produits
+    const PRODUCTS = {
+      'robe-satin': {
+        name: 'Robe Satin Ivoire',
+        price: '89,00 €',
+        oldPrice: '110,00 €',
+        tag: 'Nouveau',
+        img: 'https://images.unsplash.com/photo-1595777457583-676d59140be0?w=800&q=80',
+        desc: "Robe longue en satin fluide ivoire, coupe évasée, encolure bateau. Idéale pour les occasions comme le quotidien. Taille unique ajustable à l'intérieur.",
+        sizes: ['S', 'M', 'L']
+      },
+      'blazer-beige': {
+        name: 'Blazer Beige Cuir',
+        price: '129,00 €',
+        oldPrice: '',
+        tag: 'Bestseller',
+        img: 'https://images.unsplash.com/photo-1591046128546-90bf53930434?w=800&q=80',
+        desc: "Blazer oversize en tissu beige structuré, boutons dorés, poches plaquées. Porté sur un jean ou une jupe pour un look sophistiqué.",
+        sizes: ['S', 'M', 'L', 'XL']
+      },
+      'jupe-midi': {
+        name: 'Jupe Midi Satinée',
+        price: '59,00 €',
+        oldPrice: '',
+        tag: 'Coupé',
+        img: 'https://images.unsplash.com/photo-1583496661118-6f6a7a68b2d5?w=800&q=80',
+        desc: "Jupe midi en satiné de coton, plis marqués, fermeture invisible dos. Se porte avec un top ou un chemisier.",
+        sizes: ['S', 'M', 'L']
+      },
+      'top-cashmere': {
+        name: 'Top Cashmere Rose',
+        price: '45,00 €',
+        oldPrice: '60,00 €',
+        tag: 'Édition live',
+        img: 'https://images.unsplash.com/photo-1576526435712-1726ddd94a2a?w=800&q=80',
+        desc: "Top en cachemire rose poudré, col V, manches longues. Finitions main, maille fine et chaude. Édition live exclusive.",
+        sizes: ['S', 'M', 'L']
+      }
+    };
+
+    let currentProduct = null;
+    let selectedSize = null;
+
     // Panier
     let cartCount = parseInt(localStorage.getItem('cartCount') || '0', 10);
     const cartEl = document.getElementById('cartCount');
     cartEl.textContent = cartCount;
 
-    // Navigation produit (page description)
-    function goToProduct(slug) {
-      window.location.href = 'product.html?slug=' + encodeURIComponent(slug);
+    function addToCart(slug) {
+      cartCount++;
+      localStorage.setItem('cartCount', cartCount);
+      cartEl.textContent = cartCount;
+      cartEl.parentElement.style.animation = 'pulse .3s';
+      setTimeout(() => cartEl.parentElement.style.animation = '', 300);
     }
+
+    function openProduct(slug) {
+      const p = PRODUCTS[slug];
+      if (!p) return;
+      currentProduct = slug;
+      selectedSize = null;
+
+      document.getElementById('modalImg').src = p.img;
+      document.getElementById('modalTag').textContent = p.tag;
+      document.getElementById('modalName').textContent = p.name;
+      document.getElementById('modalPrice').innerHTML = p.oldPrice
+        ? p.price + ' <small>' + p.oldPrice + '</small>'
+        : p.price;
+      document.getElementById('modalDesc').textContent = p.desc;
+
+      const sizesDiv = document.getElementById('modalSizes');
+      sizesDiv.innerHTML = '';
+      p.sizes.forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'size-opt';
+        el.textContent = s;
+        el.onclick = () => {
+          selectedSize = s;
+          document.querySelectorAll('.size-opt').forEach(x => x.classList.remove('selected'));
+          el.classList.add('selected');
+        };
+        sizesDiv.appendChild(el);
+      });
+
+      document.getElementById('productModal').classList.add('open');
+    }
+
+    function closeProduct() {
+      document.getElementById('productModal').classList.remove('open');
+    }
+
+    function addModalToCart() {
+      if (!selectedSize) {
+        alert('Veuillez choisir une taille avant de valider.');
+        return;
+      }
+      addToCart(currentProduct);
+      closeProduct();
+    }
+
+    // Fermer la modale au clic hors carte ou touche Échap
+    document.getElementById('productModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('productModal')) closeProduct();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProduct();
+    });
 
     // Accès admin caché : 5 clics sur le logo
     let clicks = 0;
@@ -912,13 +1155,12 @@
       }
     });
 
-    // Suivi commande
+    // Formulaire
     document.querySelectorAll('form').forEach(f => {
       f.addEventListener('submit', (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(f).entries());
         console.log('Formulaire soumis :', data);
-        // À brancher sur votre backend plus tard
       });
     });
   </script>
