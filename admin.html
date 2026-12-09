@@ -1,261 +1,302 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin — Maison Élégance</title>
-<link rel="stylesheet" href="css/style.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  .admin-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 66px)}
-  .admin-side{background:var(--text-main);color:#fff;padding:24px}
-  .admin-side .logo{color:#fff;margin-bottom:24px}
-  .admin-side a{display:block;padding:11px 14px;border-radius:10px;color:#cfc8c2;font-size:.92rem;margin-bottom:4px;cursor:pointer}
-  .admin-side a.active,.admin-side a:hover{background:rgba(255,255,255,.08);color:#fff}
-  .admin-main{padding:28px}
-  .prod-item{display:flex;gap:12px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#fff}
-  .prod-item img{width:54px;height:54px;border-radius:8px;object-fit:cover;background:var(--accent-light)}
-  @media(max-width:860px){.admin-layout{grid-template-columns:1fr}.admin-side{position:static}}
-</style>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Maison Élégance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: var(--bg-soft); }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-card { width: 100%; max-width: 380px; padding: 40px; background: var(--bg-card);
+      border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.08); text-align: center; }
+    .login-card h2 { font-size: 1.3rem; margin-bottom: 4px; }
+    .login-card input { width: 100%; padding: 12px; margin: 16px 0; border: 1px solid var(--line);
+      border-radius: 10px; font-size: 1rem; font-family: var(--mono); }
+    .admin-layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+    .admin-side { background: var(--bg-card); border-right: 1px solid var(--line); padding: 24px 0; }
+    .admin-side .side-logo { padding: 0 20px 16px; font-weight: 800; font-size: 1.1rem; }
+    .admin-side a { display: block; padding: 10px 20px; color: var(--text-muted); font-size: .9rem; text-decoration: none; }
+    .admin-side a.active, .admin-side a:hover { color: var(--accent-dark); background: var(--accent-light); border-left: 3px solid var(--accent); }
+    .admin-main { padding: 24px; }
+    .admin-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .admin-tab { display: none; }
+    .admin-tab.active { display: block; }
+    .prod-grid-admin { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 16px; }
+    .prod-item { display: flex; gap: 12px; align-items: center; background: var(--bg-card);
+      padding: 12px; border-radius: 10px; }
+    .prod-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th, .admin-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--line); font-size: .85rem; }
+    .admin-table th { color: var(--text-muted); font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 16px; }
+    .stat { background: var(--bg-card); padding: 20px; border-radius: 12px; text-align: center; }
+    .stat-num { font-size: 1.8rem; font-weight: 800; color: var(--accent-dark); }
+    .stat-label { font-size: .8rem; color: var(--text-muted); }
+    .prod-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .prod-form label { font-size: .8rem; color: var(--text-muted); }
+    .prod-form input, .prod-form select { padding: 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; font-size: .9rem; }
+    .prod-form .full { grid-column: 1 / -1; }
+    .live-code { display: inline-block; padding: 16px 24px; background: var(--accent-light);
+      border: 2px dashed var(--accent); border-radius: 12px; font-family: var(--mono);
+      font-size: 1.6rem; font-weight: 700; letter-spacing: 4px; color: var(--accent-dark); }
+    .live-code .code-label { font-size: .7rem; color: var(--text-muted); letter-spacing: 2px; margin-bottom: 4px; }
+    .quick-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 12px; margin-bottom: 16px; }
+    .tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tabs-bar .tab { padding: 8px 14px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--line);
+      font-size: .85rem; cursor: pointer; }
+    .tabs-bar .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    @media (max-width: 768px) { .admin-layout { grid-template-columns: 1fr; } .admin-side { display: none; } }
+  </style>
 </head>
 <body>
-
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo">Maison&nbsp;<span>Élégance</span>&nbsp;<small style="font-size:.6rem;color:var(--text-muted)">ADMIN</small></div>
-    <div class="nav-links">
-      <a href="index.html">Boutique</a>
-      <a href="lives.html">Lives</a>
-      <a href="#" class="active">Admin</a>
+  <!-- LOGIN -->
+  <div class="login-wrap hidden" id="login-screen">
+    <div class="login-card">
+      <h2>🔐 Espace Admin</h2>
+      <p class="section-sub" style="font-size:.85rem">Mot de passe par défaut : <b>admin123</b></p>
+      <input id="admin-pass" type="password" placeholder="Mot de passe">
+      <button class="btn btn-accent" style="width:100%" id="btn-login">Se connecter</button>
     </div>
   </div>
-</nav>
 
-<!-- CONNEXION -->
-<div id="login-screen" class="section">
-  <div class="container" style="max-width:420px">
-    <div class="modal" style="margin:0;box-shadow:none;border:1px solid var(--border)">
-      <h3>🔐 Espace Admin</h3>
-      <p class="section-sub">Accès réservé. Mot de passe : <code>admin123</code> (à changer).</p>
-      <div class="field"><input type="password" id="admin-pass" class="input" placeholder="Mot de passe"></div>
-      <button class="btn btn-block" id="btn-login">Se connecter</button>
-      <a href="index.html" style="display:block;text-align:center;margin-top:14px;font-size:.85rem;color:var(--text-muted)">← Retour boutique</a>
-    </div>
-  </div>
-</div>
+  <!-- DASHBOARD -->
+  <div class="admin-layout hidden" id="dash-screen">
+    <aside class="admin-side">
+      <div class="side-logo">Maison <span style="color:var(--accent-dark)">Élégance</span> <small style="font-size:.6rem;color:var(--text-muted)">Admin</small></div>
+      <a data-tab="produits" class="active">📦 Produits</a>
+      <a data-tab="commandes">🧾 Commandes</a>
+      <a data-tab="lives">💎 Codes Live</a>
+      <a data-tab="stats">📊 Statistiques</a>
+      <a data-tab="param">⚙️ Paramètres</a>
+      <hr style="margin:16px 20px;border:none;border-top:1px solid var(--line)">
+      <a id="btn-logout">🚪 Déconnexion</a>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <h2 id="tab-title">Produits</h2>
+        <button class="btn btn-ghost btn-sm" id="btn-refresh">↻</button>
+      </div>
+      <div id="quick-stats" class="quick-stats"></div>
 
-<!-- TABLEAU DE BORD -->
-<div id="dash-screen" class="admin-layout hidden">
-  <aside class="admin-side">
-    <div class="logo">Maison&nbsp;<span>Élégance</span></div>
-    <a data-tab="produits">📦 Produits</a>
-    <a data-tab="commandes">🧾 Commandes</a>
-    <a data-tab="lives">🎥 Codes Live</a>
-    <a data-tab="stats">📊 Statistiques</a>
-    <a data-tab="param">⚙️ Paramètres</a>
-    <a id="btn-logout" style="margin-top:30px;color:var(--live-red)">🚪 Déconnexion</a>
-  </aside>
-
-  <main class="admin-main">
-    <div class="stats" id="quick-stats"></div>
-
-    <!-- PRODUITS -->
-    <section id="tab-produits">
-      <h2 class="section-title">Produits (Mode Femme)</h2>
-      <p class="section-sub">Ajouter, modifier, supprimer — photo, prix, catégorie.</p>
-      <div class="modal" style="max-width:560px;margin-bottom:24px;box-shadow:none;border:1px solid var(--border)">
-        <h3 id="prod-form-title">➕ Nouveau produit</h3>
-        <input type="hidden" id="p-id">
-        <div class="field"><label>Nom</label><input id="p-name" class="input" placeholder="Ex : Robe Satin Ivory"></div>
-        <div class="field"><label>Catégorie</label><input id="p-cat" class="input" placeholder="Robes / Blazers / Pantalons / Tops…"></div>
-        <div class="field"><label>Prix (€)</label><input id="p-price" type="number" step="0.01" class="input" placeholder="89.90"></div>
-        <div class="field"><label>URL photo</label><input id="p-img" class="input" placeholder="https://… ou /images/robes.jpg"></div>
-        <div class="field"><label>Description</label><textarea id="p-desc" class="textarea"></textarea></div>
-        <div style="display:flex;gap:10px">
-          <button class="btn btn-accent" id="btn-save-prod">💾 Enregistrer</button>
-          <button class="btn btn-ghost" id="btn-cancel-prod">Annuler</button>
+      <!-- PRODUITS -->
+      <section class="admin-tab active" id="tab-produits">
+        <div class="prod-form" style="background:var(--bg-card);padding:20px;border-radius:12px;margin-bottom:16px">
+          <h3 style="grid-column:1/-1" id="prod-form-title">➕ Nouveau produit</h3>
+          <input type="hidden" id="p-id">
+          <label>Nom<input id="p-name" placeholder="ex : Robe Satin"></label>
+          <label>Catégorie<input id="p-cat" placeholder="ex : Robes"></label>
+          <label>Prix (€)<input id="p-price" type="number" placeholder="89.90"></label>
+          <label>URL image<input id="p-img" placeholder="https://..."></label>
+          <label class="full">Description<textarea id="p-desc" rows="2"></textarea></label>
+          <div class="full"><button class="btn btn-accent" id="btn-save-prod">💾 Enregistrer</button>
+          <button class="btn btn-ghost" id="btn-cancel-prod" style="margin-left:8px">Annuler</button></div>
         </div>
-      </div>
-      <div id="prod-list"></div>
-    </section>
+        <div id="prod-list" class="prod-grid-admin"></div>
+      </section>
 
-    <!-- COMMANDES -->
-    <section id="tab-commandes" class="hidden">
-      <h2 class="section-title">Commandes</h2>
-      <p class="section-sub">Statuts auto : en attente → validée → préparation → expédiée → livrée.</p>
-      <div class="tabs">
-        <button class="tab active" data-f="all">Toutes</button>
-        <button class="tab" data-f="impayee">Non payées</button>
-        <button class="tab" data-f="validee">Validées</button>
-        <button class="tab" data-f="expediee">Expédiées</button>
-        <button class="tab" data-f="livree">Livrées</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Code</th><th>Client</th><th>Articles</th><th>Total</th><th>Statut</th><th>Paiement</th><th>Étiquette</th><th>Avancer</th></tr></thead>
-          <tbody id="order-tbody"></tbody>
-        </table>
-      </div>
-    </section>
+      <!-- COMMANDES -->
+      <section class="admin-tab hidden" id="tab-commandes">
+        <div class="tabs-bar">
+          <div class="tab active" data-f="all">Toutes</div>
+          <div class="tab" data-f="impayee">⚠️ Impayées</div>
+          <div class="tab" data-f="attente">En attente</div>
+          <div class="tab" data-f="validee">Validées</div>
+          <div class="tab" data-f="preparation">Préparation</div>
+          <div class="tab" data-f="expediee">Expédiées</div>
+          <div class="tab" data-f="livree">Livrées</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr><th>Code</th><th>Client</th><th>Produits</th><th>Total</th><th>Statut</th><th>Paiement</th><th>Étiquette</th><th>Statut</th></tr></thead>
+            <tbody id="order-tbody"></tbody>
+          </table>
+        </div>
+      </section>
 
-    <!-- LIVES -->
-    <section id="tab-lives" class="hidden">
-      <h2 class="section-title">Codes Live</h2>
-      <p class="section-sub">Génère un code à partager pendant le live.</p>
-      <button class="btn btn-accent" id="btn-gen-live">🎥 Générer un code Live</button>
-      <div class="code-box hidden" id="live-code"></div>
-      <h3 style="margin:24px 0 12px;font-size:1.1rem">Codes actifs</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Code</th><th>Créé</th><th>Statut</th></tr></thead>
-          <tbody id="live-tbody"></tbody>
-        </table>
-      </div>
-    </section>
+      <!-- LIVES (détail) -->
+      <section class="admin-tab hidden" id="tab-lives">
+        <div class="prod-form" style="background:var(--bg-card);padding:20px;border-radius:12px;margin-bottom:16px">
+          <h3 style="grid-column:1/-1">➕ Générer un code Live</h3>
+          <label>Produit lié<select id="live-prod"></select></label>
+          <label>Quantité<input id="live-qty" type="number" min="1" value="1"></label>
+          <label>Prix promo (€)<input id="live-price" type="number" min="0" placeholder="ex : 35.90"></label>
+          <label>Réduction (%)<input id="live-disc" type="number" min="0" max="100" placeholder="ex : 10"></label>
+          <label class="full">Détail / note<input id="live-detail" placeholder="ex : live TikTok, stock limité"></label>
+          <div class="full"><button class="btn btn-accent" id="btn-gen-live">💎 Générer le code</button></div>
+        </div>
+        <div id="live-code" class="live-code" style="display:none"></div>
+        <div style="overflow-x:auto;margin-top:16px">
+          <table class="admin-table">
+            <thead><tr><th>Code</th><th>Produit</th><th>Qté</th><th>Prix</th><th>Réduc.</th><th>Détail</th><th>Date</th><th>Statut</th></tr></thead>
+            <tbody id="live-tbody"></tbody>
+          </table>
+        </div>
+      </section>
 
-    <!-- STATS -->
-    <section id="tab-stats" class="hidden">
-      <h2 class="section-title">Statistiques</h2>
-      <div id="stats-detail" class="modal" style="max-width:640px;box-shadow:none;border:1px solid var(--border)"></div>
-    </section>
+      <!-- STATS -->
+      <section class="admin-tab hidden" id="tab-stats">
+        <div id="stats-detail" class="stats"></div>
+      </section>
 
-    <!-- PARAM -->
-    <section id="tab-param" class="hidden">
-      <h2 class="section-title">Paramètres</h2>
-      <div class="field"><label>Nom de la boutique</label><input id="set-name" class="input"></div>
-      <button class="btn btn-ghost" id="btn-save-set">💾 Enregistrer</button>
-      <hr style="margin:24px 0;border:none;border-top:1px solid var(--border)">
-      <button class="btn btn-danger btn-sm" id="btn-reset">🗑️ Réinitialiser les données</button>
-    </section>
-  </main>
-</div>
+      <!-- PARAMÈTRES -->
+      <section class="admin-tab hidden" id="tab-param">
+        <div class="prod-form" style="background:var(--bg-card);padding:20px;border-radius:12px;max-width:480px">
+          <label class="full">Nom du site<input id="set-name" value="Maison Élégance"></label>
+          <div class="full"><button class="btn btn-accent" id="btn-save-set">💾 Enregistrer</button>
+          <button class="btn btn-danger" id="btn-reset" style="margin-left:8px">🗑️ Réinitialiser toutes les données</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-<div id="toast"></div>
-<script src="js/app.js"></script>
-<script>
-let liveCodes = JSON.parse(localStorage.getItem("lm_lives")||"[]");
+  <div id="toast"></div>
+  <script src="js/app.js"></script>
+  <script>
+    let liveCodes = JSON.parse(localStorage.getItem("lm_lives")||"[]");
 
-function checkAuth(){ isAdmin() ? (show("dash-screen"), fillAll()) : show("login-screen"); }
-$("#btn-login").onclick = async ()=>{
-  const ok = await loginAdmin($("#admin-pass").value.trim());
-  if(ok){ toast("✅ Connecté"); show("dash-screen"); fillAll(); } else toast("❌ Mot de passe incorrect");
-};
-$("#btn-logout").onclick = ()=>{ localStorage.removeItem("lm_admin"); location.reload(); };
-$("#set-name").value = localStorage.getItem("lm_name")||"Maison Élégance";
-$("#btn-save-set").onclick = ()=>{ localStorage.setItem("lm_name",$("#set-name").value); toast("Enregistré"); };
-$("#btn-reset").onclick = ()=>{ if(confirm("Réinitialiser ?")){ localStorage.clear(); location.reload(); } };
+    function checkAuth(){ isAdmin() ? (show("dash-screen"), fillAll()) : show("login-screen"); }
+    $("#btn-login").onclick = async ()=>{
+      const ok = await loginAdmin($("#admin-pass").value.trim());
+      if(ok){ toast("✅ Connecté"); show("dash-screen"); fillAll(); } else toast("❌ Mot de passe incorrect");
+    };
+    $("#btn-logout").onclick = ()=>{ localStorage.removeItem("lm_admin"); location.reload(); };
+    $("#btn-refresh").onclick = fillAll;
+    $("#set-name").value = localStorage.getItem("lm_name")||"Maison Élégance";
+    $("#btn-save-set").onclick = ()=>{ localStorage.setItem("lm_name",$("#set-name").value); toast("Enregistré"); };
+    $("#btn-reset").onclick = ()=>{ if(confirm("Réinitialiser toutes les données ?")){ localStorage.clear(); location.reload(); } };
 
-$$(".admin-side a[data-tab]").forEach(a=>a.onclick=e=>{ e.preventDefault(); switchTab(a.dataset.tab); });
-function switchTab(tab){
-  $$(".admin-side a").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
-  ["produits","commandes","lives","stats","param"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
-  if(tab==="stats") renderStats();
-}
-function show(id){ hideAll(); $("#"+id).classList.remove("hidden"); }
-function hideAll(){ ["login-screen","dash-screen"].forEach(i=>$("#"+i).classList.add("hidden")); }
+    $$(".admin-side a[data-tab]").forEach(a=>a.onclick=e=>{ e.preventDefault(); switchTab(a.dataset.tab); });
+    function switchTab(tab){
+      $$(".admin-side a").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+      ["produits","commandes","lives","stats","param"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
+      $("#tab-title").textContent={produits:"Produits",commandes:"Commandes",lives:"Codes Live",stats:"Statistiques",param:"Paramètres"}[tab];
+      if(tab==="stats") renderStats();
+      if(tab==="lives") loadLiveProds();
+    }
+    function show(id){ hideAll(); $("#"+id).classList.remove("hidden"); }
+    function hideAll(){ ["login-screen","dash-screen"].forEach(i=>$("#"+i).classList.add("hidden")); }
 
-/* PRODUITS */
-function renderProducts(){
-  const list = LS.getProducts();
-  $("#prod-list").innerHTML = list.map(p=>`
-    <div class="prod-item">
-      <img src="${p.img||'https://picsum.photos/seed/'+p.id+'/100'}" onerror="this.src='https://picsum.photos/seed/ph/100'">
-      <div style="flex:1"><b>${p.name}</b><div style="font-size:.8rem;color:var(--text-muted)">${p.cat} — ${money(p.price)}</div></div>
-      <button class="btn btn-ghost btn-sm" onclick="editProd('${p.id}')">✏️</button>
-      <button class="btn btn-danger btn-sm" onclick="delProd('${p.id}')">🗑️</button>
-    </div>`).join("")||`<p class="section-sub">Aucun produit.</p>`;
-  renderQuickStats();
-}
-function editProd(id){
-  const p=LS.getProducts().find(x=>x.id===id); if(!p)return;
-  $("#p-id").value=p.id;$("#p-name").value=p.name;$("#p-cat").value=p.cat;
-  $("#p-price").value=p.price;$("#p-img").value=p.img||"";$("#p-desc").value=p.desc||"";
-  $("#prod-form-title").textContent="✏️ Modifier";
-}
-function delProd(id){ if(!confirm("Supprimer ?"))return; LS.saveProducts(LS.getProducts().filter(p=>p.id!==id)); renderProducts(); toast("Supprimé"); }
-$("#btn-cancel-prod").onclick=()=>{ $("#p-id").value="";$("#p-name").value="";$("#p-cat").value="";$("#p-price").value="";$("#p-img").value="";$("#p-desc").value="";$("#prod-form-title").textContent="➕ Nouveau produit"; };
-$("#btn-save-prod").onclick=()=>{
-  if(!$("#p-name").value.trim()){ toast("Nom requis"); return; }
-  const id=$("#p-id").value||uid();
-  const obj={id,name:$("#p-name").value,cat:$("#p-cat").value,price:parseFloat($("#p-price").value)||0,img:$("#p-img").value,desc:$("#p-desc").value};
-  const list=LS.getProducts();
-  const i=list.findIndex(p=>p.id===id);
-  i>=0 ? list[i]=obj : list.push(obj);
-  LS.saveProducts(list);
-  $("#btn-cancel-prod").click(); renderProducts(); toast("✅ Produit enregistré");
-};
+    /* PRODUITS */
+    function renderProducts(){
+      const list=LS.getProducts();
+      $("#prod-list").innerHTML=list.map(p=>`
+        <div class="prod-item">
+          <img src="${p.img||'https://picsum.photos/seed/'+p.id+'/100'}" onerror="this.src='https://picsum.photos/seed/ph/100'">
+          <div style="flex:1"><b>${p.name}</b><div style="font-size:.8rem;color:var(--text-muted)">${p.cat} — ${money(p.price)}</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="editProd('${p.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="delProd('${p.id}')">🗑️</button>
+        </div>`).join("")||`<p class="section-sub">Aucun produit.</p>`;
+      renderQuickStats();
+    }
+    function editProd(id){
+      const p=LS.getProducts().find(x=>x.id===id); if(!p)return;
+      $("#p-id").value=p.id;$("#p-name").value=p.name;$("#p-cat").value=p.cat;
+      $("#p-price").value=p.price;$("#p-img").value=p.img||"";$("#p-desc").value=p.desc||"";
+      $("#prod-form-title").textContent="✏️ Modifier le produit";
+    }
+    function delProd(id){ if(!confirm("Supprimer ce produit ?"))return; LS.saveProducts(LS.getProducts().filter(p=>p.id!==id)); renderProducts(); toast("Produit supprimé"); }
+    $("#btn-cancel-prod").onclick=()=>{ $("#p-id").value="";$("#p-name").value="";$("#p-cat").value="";$("#p-price").value="";$("#p-img").value="";$("#p-desc").value="";$("#prod-form-title").textContent="➕ Nouveau produit"; };
+    $("#btn-save-prod").onclick=()=>{
+      if(!$("#p-name").value.trim()){ toast("Nom requis"); return; }
+      const id=$("#p-id").value||uid();
+      const obj={id,name:$("#p-name").value,cat:$("#p-cat").value,price:parseFloat($("#p-price").value)||0,img:$("#p-img").value,desc:$("#p-desc").value};
+      const list=LS.getProducts(); const i=list.findIndex(p=>p.id===id);
+      i>=0 ? list[i]=obj : list.push(obj);
+      LS.saveProducts(list); $("#btn-cancel-prod").click(); renderProducts(); toast("✅ Produit enregistré");
+    };
 
-/* COMMANDES */
-function renderOrders(filter="all"){
-  const orders=LS.getOrders();
-  $("#order-tbody").innerHTML = orders.filter(o=>filter==="all"||o.status===filter).map(o=>`
-    <tr>
-      <td style="font-family:var(--mono)">${o.code}</td>
-      <td>${o.customer.name}<br><small style="color:var(--text-muted)">${o.customer.phone}</small></td>
-      <td>${o.lines.map(l=>`${l.qty}× ${l.name}`).join("<br>")}</td>
-      <td><b>${money(o.total)}</b></td>
-      <td><span class="badge ${statusClass(o.status)}">${statusLabel(o.status)}</span></td>
-      <td>${o.paid?`<span class="badge st-validee">Payé</span>`:`<button class="btn btn-accent btn-sm" onclick="markPaid('${o.id}')">💳 Payer</button>`}</td>
-      <td><button class="btn btn-ghost btn-sm" onclick="printLabelById('${o.id}')">🏷️</button></td>
-      <td>${nextStatus(o.status)?`<button class="btn btn-ghost btn-sm" onclick="advanceStatus('${o.id}')">➡️ ${statusLabel(nextStatus(o.status)).split(' ')[0]}</button>`:'<span style="color:var(--text-muted)">—</span>'}</td>
-    </tr>`).join("")||`<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">Aucune commande</td></tr>`;
-  renderQuickStats();
-}
-$$(".tab[data-f]").forEach(t=>t.onclick=()=>{
-  $$(".tab[data-f]").forEach(x=>x.classList.remove("active")); t.classList.add("active");
-  renderOrders(t.dataset.f);
-});
-function printLabelById(id){ const o=LS.getOrders().find(x=>x.id===id); if(o) printLabel(o); }
-function markPaid(id){
-  const orders=LS.getOrders(); const o=orders.find(x=>x.id===id); if(!o)return;
-  simulatePayment(o.total).then(res=>{
-    o.paid=res.ok; o.ref=res.ref; o.status="validee";
-    LS.saveOrders(orders); renderOrders(); toast("✅ Payé → Validée (en préparation)");
-  });
-}
-function advanceStatus(id){
-  const orders=LS.getOrders(); const o=orders.find(x=>x.id===id);
-  o.status=nextStatus(o.status);
-  LS.saveOrders(orders); renderOrders(); toast("Statut → "+statusLabel(o.status));
-}
+    /* COMMANDES */
+    function renderOrders(filter="all"){
+      const orders=LS.getOrders();
+      $("#order-tbody").innerHTML=orders.filter(o=>filter==="all"||o.status===filter).map(o=>`
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">${o.code}</td>
+          <td>${o.customer.name}<br><small style="color:var(--text-muted)">${o.customer.phone}</small></td>
+          <td>${o.lines.map(l=>`${l.qty}× ${l.name}`).join("<br>")}</td>
+          <td><b>${money(o.total)}</b></td>
+          <td><span class="badge ${statusClass(o.status)}">${statusLabel(o.status)}</span></td>
+          <td>${o.paid?`<span class="badge st-validee">Payé</span>`:`<button class="btn btn-accent btn-sm" onclick="markPaid('${o.id}')">💳 Payer</button>`}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="printLabelById('${o.id}')">🏷️</button></td>
+          <td>${nextStatus(o.status)?`<button class="btn btn-ghost btn-sm" onclick="advanceStatus('${o.id}')">➡️ ${statusLabel(nextStatus(o.status)).split(' ')[0]}</button>`:'<span style="color:var(--text-muted)">—</span>'}</td>
+        </tr>`).join("")||`<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">Aucune commande</td></tr>`;
+      renderQuickStats();
+    }
+    $$(".tab[data-f]").forEach(t=>t.onclick=()=>{
+      $$(".tab[data-f]").forEach(x=>x.classList.remove("active")); t.classList.add("active");
+      renderOrders(t.dataset.f);
+    });
+    function printLabelById(id){ const o=LS.getOrders().find(x=>x.id===id); if(o) printLabel(o); }
+    function markPaid(id){
+      const orders=LS.getOrders(); const o=orders.find(x=>x.id===id); if(!o)return;
+      simulatePayment(o.total).then(res=>{
+        o.paid=res.ok; o.ref=res.ref; o.status="validee";
+        LS.saveOrders(orders); renderOrders(); toast("✅ Payé → Validée (en préparation)");
+      });
+    }
+    function advanceStatus(id){
+      const orders=LS.getOrders(); const o=orders.find(x=>x.id===id);
+      o.status=nextStatus(o.status); LS.saveOrders(orders); renderOrders(); toast("Statut → "+statusLabel(o.status));
+    }
 
-/* LIVES */
-$("#btn-gen-live").onclick=()=>{
-  const code=genLiveCode();
-  liveCodes.push({code,at:new Date().toISOString().slice(0,10),active:true});
-  localStorage.setItem("lm_lives",JSON.stringify(liveCodes));
-  const b=$("#live-code"); b.classList.remove("hidden"); b.textContent=code;
-  renderLives(); toast("Code "+code+" généré");
-};
-function renderLives(){
-  $("#live-tbody").innerHTML=liveCodes.map(c=>`
-    <tr><td style="font-family:var(--mono);font-weight:700">${c.code}</td><td>${c.at}</td>
-    <td>${c.active?`<span class="badge st-validee">Actif</span>`:`<span class="badge st-attente">Expiré</span>`}</td></tr>`
-  ).join("")||`<tr><td colspan="3" style="text-align:center;color:var(--text-muted)">Aucun code</td></tr>`;
-}
+    /* LIVES (détail : produit, quantité, prix, réduction, détail) */
+    function loadLiveProds(){
+      const list=LS.getProducts();
+      $("#live-prod").innerHTML='<option value="">Général (remise globale)</option>'+list.map(p=>`<option value="${p.id}">${p.name} — ${money(p.price)}</option>`).join("");
+    }
+    $("#btn-gen-live").onclick=()=>{
+      const pid=$("#live-prod").value;
+      const p=LS.getProducts().find(x=>x.id===pid);
+      const qty=parseInt($("#live-qty").value)||1;
+      const price=parseFloat($("#live-price").value)||0;
+      const disc=parseInt($("#live-disc").value)||0;
+      const detail=$("#live-detail").value.trim();
+      const code=genLiveCode();
+      liveCodes.push({ code, product:p?p.name:"Général", pid:pid||"", qty, price, disc, detail,
+        at:new Date().toISOString().slice(0,10), active:true });
+      localStorage.setItem("lm_lives",JSON.stringify(liveCodes));
+      const b=$("#live-code"); b.style.display="inline-block";
+      b.innerHTML=`<div class="code-label">NOUVEAU CODE LIVE</div>${code}`;
+      $("#live-qty").value="1";$("#live-price").value="";$("#live-disc").value="";$("#live-detail").value="";
+      renderLives(); toast("Code "+code+" généré");
+    };
+    function renderLives(){
+      $("#live-tbody").innerHTML=liveCodes.map(c=>`
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700;color:var(--accent-dark)">${c.code}</td>
+          <td>${c.product||"—"}</td>
+          <td>${c.qty??1}×</td>
+          <td>${c.price?money(c.price):"—"}</td>
+          <td>${c.disc?("−"+c.disc+"%"):"—"}</td>
+          <td style="font-size:.8rem;color:var(--text-muted)">${c.detail||"—"}</td>
+          <td>${c.at}</td>
+          <td>${c.active?`<span class="badge st-validee">Actif</span>`:`<span class="badge st-attente">Expiré</span>`}</td>
+        </tr>`).join("")||`<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">Aucun code</td></tr>`;
+    }
 
-/* STATS */
-function renderStats(){
-  const orders=LS.getOrders(); const paid=orders.filter(o=>o.paid);
-  const rev=paid.reduce((s,o)=>s+o.total,0);
-  $("#stats-detail").innerHTML=`
-    <div class="stats">
-      <div class="stat"><div class="stat-num">${orders.length}</div><div class="stat-label">Commandes</div></div>
-      <div class="stat"><div class="stat-num">${paid.length}</div><div class="stat-label">Payées</div></div>
-      <div class="stat"><div class="stat-num">${money(rev)}</div><div class="stat-label">CA encaissé</div></div>
-      <div class="stat"><div class="stat-num">${orders.length?Math.round(paid.length/orders.length*100):0}%</div><div class="stat-label">Taux paiement</div></div>
-    </div>`;
-}
-function renderQuickStats(){
-  const orders=LS.getOrders(); const paid=orders.filter(o=>o.paid);
-  $("#quick-stats").innerHTML=`
-    <div class="stat"><div class="stat-num">${LS.getProducts().length}</div><div class="stat-label">Produits</div></div>
-    <div class="stat"><div class="stat-num">${orders.length}</div><div class="stat-label">Commandes</div></div>
-    <div class="stat"><div class="stat-num">${money(paid.reduce((s,o)=>s+o.total,0))}</div><div class="stat-label">CA</div></div>
-    <div class="stat"><div class="stat-num">${liveCodes.length}</div><div class="stat-label">Codes Live</div></div>`;
-}
-function fillAll(){ renderProducts(); renderOrders(); renderLives(); renderQuickStats(); switchTab("produits"); }
-checkAuth();
-</script>
+    /* STATS */
+    function renderStats(){
+      const orders=LS.getOrders(); const paid=orders.filter(o=>o.paid);
+      const rev=paid.reduce((s,o)=>s+o.total,0);
+      $("#stats-detail").innerHTML=`
+        <div class="stats">
+          <div class="stat"><div class="stat-num">${orders.length}</div><div class="stat-label">Commandes</div></div>
+          <div class="stat"><div class="stat-num">${paid.length}</div><div class="stat-label">Payées</div></div>
+          <div class="stat"><div class="stat-num">${money(rev)}</div><div class="stat-label">CA encaissé</div></div>
+          <div class="stat"><div class="stat-num">${orders.length?Math.round(paid.length/orders.length*100):0}%</div><div class="stat-label">Taux paiement</div></div>
+        </div>`;
+    }
+    function renderQuickStats(){
+      const orders=LS.getOrders(); const paid=orders.filter(o=>o.paid);
+      $("#quick-stats").innerHTML=`
+        <div class="stat"><div class="stat-num">${LS.getProducts().length}</div><div class="stat-label">Produits</div></div>
+        <div class="stat"><div class="stat-num">${orders.length}</div><div class="stat-label">Commandes</div></div>
+        <div class="stat"><div class="stat-num">${money(paid.reduce((s,o)=>s+o.total,0))}</div><div class="stat-label">CA</div></div>
+        <div class="stat"><div class="stat-num">${liveCodes.length}</div><div class="stat-label">Codes Live</div></div>`;
+    }
+    function fillAll(){ renderProducts(); renderOrders(); loadLiveProds(); renderLives(); renderQuickStats(); switchTab("produits"); }
+    checkAuth();
+  </script>
 </body>
 </html>
