@@ -11,9 +11,11 @@ if (window.supabase && CONFIG.SUPABASE_URL.startsWith('http')) {
   db = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
 }
 
+const DEFAULT_HERO = 'https://unsplash.com';
+
 let state = {
   banner: localStorage.getItem('me_banner') || 'Ce soir à 20h30',
-  heroImg: localStorage.getItem('me_hero') || 'https://unsplash.com',
+  heroImg: localStorage.getItem('me_hero') || DEFAULT_HERO,
   products: JSON.parse(localStorage.getItem('me_products')) || [
     { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89.00, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 12, en_live: true, description: 'Coupe fluide en satin de soie, idéale pour vos soirées.' },
     { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129.00, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 2, en_live: true, description: 'Ensemble veste cintrée et pantalon palazzo.' },
@@ -115,8 +117,9 @@ function compressPhoto(input) {
 function renderAll() {
   document.getElementById('b-date').textContent = state.banner;
   const hero = document.getElementById('hero-banner');
-  if (hero && state.heroImg) {
-    hero.style.backgroundImage = `linear-gradient(rgba(22, 22, 22, 0.45), rgba(22, 22, 22, 0.72)), url('${state.heroImg}')`;
+  const imgUrl = (state.heroImg && state.heroImg.length > 25) ? state.heroImg : DEFAULT_HERO;
+  if (hero) {
+    hero.style.backgroundImage = `linear-gradient(rgba(22, 22, 22, 0.42), rgba(22, 22, 22, 0.72)), url('${imgUrl}')`;
   }
   const liveGrid = document.getElementById('live-list');
   const shopGrid = document.getElementById('shop-grid');
@@ -129,10 +132,11 @@ function renderAll() {
 
 function cardHTML(p) {
   const lowStock = p.stock > 0 && p.stock <= 3;
+  const imgSrc = (p.image && p.image.length > 25) ? p.image : 'https://unsplash.com';
   return `
     <div class="card" onclick="openProduct('${p.id}')">
       ${p.en_live ? '<span class="badge-live">● VU EN LIVE</span>' : ''}
-      <div class="card-img"><img src="${p.image || 'https://unsplash.com'}" alt="${p.nom}"></div>
+      <div class="card-img"><img src="${imgSrc}" alt="${p.nom}"></div>
       <div style="padding:14px 12px 0">
         <span class="tag">${p.id}</span>
         <h3 style="font-size:18px;margin:8px 0 4px">${p.nom}</h3>
@@ -154,9 +158,10 @@ function openProduct(id) {
   if (!p) return;
   const sizes = (p.tailles || 'S,M,L').split(',').map(s => s.trim());
   state.selectedSize = sizes[0] || 'M';
+  const imgSrc = (p.image && p.image.length > 25) ? p.image : 'https://unsplash.com';
   document.getElementById('prod-detail-box').innerHTML = `
     <div class="prod-detail">
-      <img src="${p.image || 'https://unsplash.com'}" alt="${p.nom}">
+      <img src="${imgSrc}" alt="${p.nom}">
       <div>
         <span class="tag">${p.id}</span>
         <h2 style="font-size:30px;margin:10px 0">${p.nom}</h2>
