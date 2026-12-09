@@ -6,7 +6,7 @@ const CONFIG = {
 };
 
 function makeSVG(bg, accent, label) {
-  const svg = `<svg xmlns="http://w3.org" width="600" height="750" viewBox="0 0 600 750"><rect width="600" height="750" fill="${bg}"/><circle cx="300" cy="330" r="140" fill="${accent}" opacity="0.22"/><text x="300" y="370" font-family="Georgia,serif" font-size="30" fill="#161616" text-anchor="middle" letter-spacing="3">${label}</text></svg>`;
+  const svg = '<svg xmlns="http://w3.org" width="600" height="750" viewBox="0 0 600 750"><rect width="600" height="750" fill="' + bg + '"/><circle cx="300" cy="330" r="140" fill="' + accent + '" opacity="0.22"/><text x="300" y="370" font-family="Georgia,serif" font-size="30" fill="#161616" text-anchor="middle" letter-spacing="3">' + label + '</text></svg>';
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
 
@@ -20,10 +20,10 @@ let state = {
     { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129.00, image: makeSVG('#d8e2dc', '#2d6a4f', 'TAILLEUR COUTURE'), tailles: 'S,M,L', stock: 2, en_live: true, description: 'Ensemble veste cintrée et pantalon palazzo.' },
     { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65.00, image: makeSVG('#efe2d5', '#c8a96e', 'BLOUSE DENTELLE'), tailles: 'S,M,L,XL', stock: 15, en_live: false, description: 'Finitions brodées main et coupe élégante.' }
   ],
-  codes: JSON.parse(localStorage.getItem('me_codes')) || [],
+  codes: JSON.parse(localStorage.getItem('me_codes')) || new Array(),
   promos: JSON.parse(localStorage.getItem('me_promos')) || [{ code: 'LIVE10', pct: 10 }],
-  orders: JSON.parse(localStorage.getItem('me_orders')) || [],
-  cart: JSON.parse(localStorage.getItem('me_cart')) || [],
+  orders: JSON.parse(localStorage.getItem('me_orders')) || new Array(),
+  cart: JSON.parse(localStorage.getItem('me_cart')) || new Array(),
   selectedSize: 'M',
   activePromo: null,
   history: ['p-live'],
@@ -76,7 +76,8 @@ function goBack() {
   }
 }
 
-function compressPhoto(input, targetInputId = 'np-img') {
+function compressPhoto(input, targetInputId) {
+  const targetId = targetInputId || 'np-img';
   const file = input.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -89,7 +90,7 @@ function compressPhoto(input, targetInputId = 'np-img') {
       canvas.width = maxW;
       canvas.height = img.height * scale;
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      const target = document.getElementById(targetInputId);
+      const target = document.getElementById(targetId);
       if (target) target.value = canvas.toDataURL('image/jpeg', 0.78);
       alert('Photo chargée avec succès !');
     };
@@ -103,7 +104,7 @@ function renderAll() {
   if (bDate) bDate.textContent = state.banner;
   const hero = document.getElementById('hero-banner');
   if (hero) {
-    hero.style.backgroundImage = `linear-gradient(rgba(22, 22, 22, 0.42), rgba(22, 22, 22, 0.72)), url('${state.heroImg}')`;
+    hero.style.backgroundImage = 'linear-gradient(rgba(22, 22, 22, 0.42), rgba(22, 22, 22, 0.72)), url("' + state.heroImg + '")';
   }
   const liveGrid = document.getElementById('live-list');
   const shopGrid = document.getElementById('shop-grid');
@@ -116,19 +117,19 @@ function renderAll() {
 
 function cardHTML(p) {
   const lowStock = p.stock > 0 && p.stock <= 3;
-  return `
-    <div class="card" onclick="openProduct('${p.id}')">
-      ${p.en_live ? '<span class="badge-live">● VU EN LIVE</span>' : ''}
-      <div class="card-img"><img src="${p.image || DEFAULT_HERO}" alt="${p.nom}"></div>
-      <div style="padding:14px 12px 0">
-        <span class="tag">${p.id}</span>
-        <h3 style="font-size:18px;margin:8px 0 4px">${p.nom}</h3>
-        <p style="font-weight:700;color:var(--rose);font-size:16px">${Number(p.prix).toFixed(2)} €</p>
-        <p style="font-size:12px;color:${lowStock ? 'var(--rose)' : '#555'};font-weight:${lowStock ? '700' : '400'};margin-top:4px">
-          ${p.stock <= 0 ? 'Épuisé' : (lowStock ? '🔥 Plus que ' + p.stock + ' en stock !' : 'En stock (' + p.stock + ')')}
-        </p>
-      </div>
-    </div>`;
+  const liveTag = p.en_live ? '<span class="badge-live">● VU EN LIVE</span>' : '';
+  const stockTxt = p.stock <= 0 ? 'Épuisé' : (lowStock ? '🔥 Plus que ' + p.stock + ' en stock !' : 'En stock (' + p.stock + ')');
+  const stockColor = lowStock ? 'var(--rose)' : '#555';
+  const stockWeight = lowStock ? '700' : '400';
+  return '<div class="card" onclick="openProduct(\'' + p.id + '\')">' +
+    liveTag +
+    '<div class="card-img"><img src="' + (p.image || DEFAULT_HERO) + '" alt="' + p.nom + '"></div>' +
+    '<div style="padding:14px 12px 0">' +
+      '<span class="tag">' + p.id + '</span>' +
+      '<h3 style="font-size:18px;margin:8px 0 4px">' + p.nom + '</h3>' +
+      '<p style="font-weight:700;color:var(--rose);font-size:16px">' + Number(p.prix).toFixed(2) + ' €</p>' +
+      '<p style="font-size:12px;color:' + stockColor + ';font-weight:' + stockWeight + ';margin-top:4px">' + stockTxt + '</p>' +
+    '</div></div>';
 }
 
 function selectSize(size, btn) {
@@ -142,27 +143,25 @@ function openProduct(id) {
   if (!p) return;
   const sizes = (p.tailles || 'S,M,L').split(',').map(s => s.trim());
   state.selectedSize = sizes[0] || 'M';
-  document.getElementById('prod-detail-box').innerHTML = `
-    <div class="prod-detail">
-      <img src="${p.image || DEFAULT_HERO}" alt="${p.nom}">
-      <div>
-        <span class="tag">${p.id}</span>
-        <h2 style="font-size:30px;margin:10px 0">${p.nom}</h2>
-        <p style="font-size:24px;font-weight:700;color:var(--rose);margin-bottom:14px">${Number(p.prix).toFixed(2)} €</p>
-        <p style="color:#333;margin-bottom:20px">${p.description || 'Pièce exclusive Maison Élégance.'}</p>
-        <label style="font-weight:700;font-size:13px">Choisir votre taille :</label>
-        <div class="size-group">
-          ${sizes.map((s, idx) => `<button type="button" class="size-btn ${idx === 0 ? 'active' : ''}" onclick="selectSize('${s}', this)">${s}</button>`).join('')}
-        </div>
-        <button class="btn" style="width:100%;padding:14px" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}')">
-          ${p.stock > 0 ? 'Ajouter au panier' : 'Article épuisé'}
-        </button>
-      </div>
-    </div>`;
+  const sizeButtons = sizes.map((s, idx) => '<button type="button" class="size-btn ' + (idx === 0 ? 'active' : '') + '" onclick="selectSize(\'' + s + '\', this)">' + s + '</button>').join('');
+  document.getElementById('prod-detail-box').innerHTML =
+    '<div class="prod-detail">' +
+      '<img src="' + (p.image || DEFAULT_HERO) + '" alt="' + p.nom + '">' +
+      '<div>' +
+        '<span class="tag">' + p.id + '</span>' +
+        '<h2 style="font-size:30px;margin:10px 0">' + p.nom + '</h2>' +
+        '<p style="font-size:24px;font-weight:700;color:var(--rose);margin-bottom:14px">' + Number(p.prix).toFixed(2) + ' €</p>' +
+        '<p style="color:#333;margin-bottom:20px">' + (p.description || 'Pièce exclusive Maison Élégance.') + '</p>' +
+        '<label style="font-weight:700;font-size:13px">Choisir votre taille :</label>' +
+        '<div class="size-group">' + sizeButtons + '</div>' +
+        '<button class="btn" style="width:100%;padding:14px" ' + (p.stock <= 0 ? 'disabled' : '') + ' onclick="addToCart(\'' + p.id + '\')">' +
+          (p.stock > 0 ? 'Ajouter au panier' : 'Article épuisé') +
+        '</button>' +
+      '</div></div>';
   showPage('p-detail');
 }
 
-function addToCart(id, customItem = null) {
+function addToCart(id, customItem) {
   if (customItem) {
     if (!state.cart.some(x => x.codeRef && x.codeRef === customItem.codeRef)) {
       state.cart.push(customItem);
@@ -190,7 +189,7 @@ function applyPromo() {
   if (!found) return alert('Code promo invalide ou expiré.');
   state.activePromo = found;
   updateCartUI();
-  alert(`Code ${found.code} appliqué (-${found.pct}%) !`);
+  alert('Code ' + found.code + ' appliqué (-' + found.pct + '%) !');
 }
 
 function updateCartUI() {
@@ -211,10 +210,10 @@ function updateCartUI() {
   let sub = 0;
   list.innerHTML = state.cart.map((item, i) => {
     sub += Number(item.prix);
-    return `<div class="row">
-      <div><strong>${item.nom}</strong> <span class="tag">Taille ${item.taille}</span></div>
-      <div><strong>${Number(item.prix).toFixed(2)} €</strong> <button class="btn" style="padding:4px 8px;margin-left:8px" onclick="removeFromCart(${i})">✕</button></div>
-    </div>`;
+    return '<div class="row">' +
+      '<div><strong>' + item.nom + '</strong> <span class="tag">Taille ' + item.taille + '</span></div>' +
+      '<div><strong>' + Number(item.prix).toFixed(2) + ' €</strong> <button class="btn" style="padding:4px 8px;margin-left:8px" onclick="removeFromCart(' + i + ')">✕</button></div>' +
+    '</div>';
   }).join('');
 
   let discount = state.activePromo ? (sub * state.activePromo.pct) / 100 : 0;
@@ -227,17 +226,6 @@ function updateCartUI() {
   }
 
   const afterDisc = sub - discount;
-  const baseShip = parseFloat(document.getElementById('ship-mode')?.value || '4.90');
+  const shipSel = document.getElementById('ship-mode');
+  const baseShip = parseFloat(shipSel ? shipSel.value : '4.90');
   const ship = afterDisc >= 100 ? 0 : baseShip;
-  const total = afterDisc + ship;
-
-  document.getElementById('cart-sub').textContent = sub.toFixed(2);
-  document.getElementById('cart-ship').textContent = ship === 0 ? '0.00 (Offert)' : ship.toFixed(2);
-  totEl.textContent = total.toFixed(2);
-}
-
-function searchCode() {
-  const raw = document.getElementById('q-code').value.trim().toUpperCase();
-  if (!raw) return alert('Veuillez saisir votre pseudo TikTok, un code privé ou un suivi.');
-
-  const prod = state.products.find(p => p.id.toUpperCase() === raw);
