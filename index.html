@@ -5,39 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maison Élégance</title>
     <style>
-        :root { --bg: #F5F1EA; --text: #231F20; --accent: #C59B6D; --red: #E11D48; }
+        :root {
+            --bg: #F5F1EA;
+            --text: #231F20;
+            --muted: #78716C;
+            --accent: #C59B6D;
+            --red: #E11D48;
+        }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body { background: var(--bg); color: var(--text); }
-        .app { max-width: 480px; margin: 0 auto; background: white; min-height: 100vh; }
+        .app { max-width: 480px; margin: 0 auto; background: white; min-height: 100vh; position: relative; }
 
+        /* HEADER : Boutons bien alignés */
         header { display: flex; justify-content: space-between; padding: 1.5rem; border-bottom: 1px solid #eee; align-items: center; }
-        .logo { font-weight: 900; font-size: 1.2rem; cursor: pointer; }
-        .nav-links { display: flex; gap: 0.5rem; font-size: 0.6rem; font-weight: 600; }
-        .nav-item { border: 1px solid #ddd; padding: 0.4rem 0.8rem; border-radius: 50px; cursor: pointer; background: white; }
-        .nav-item.live { color: var(--red); border-color: #FDD5DD; }
+        .logo { font-weight: 900; font-size: 1.4rem; cursor: pointer; }
+        .nav-links { display: flex; gap: 0.5rem; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; }
+        .nav-item { border: 1px solid #ddd; padding: 0.5rem 1rem; border-radius: 50px; cursor: pointer; background: white; }
+        .nav-item.live { color: var(--red); border-color: #FDD5DD; background: #FFF5F6; }
 
+        /* HERO : Le grand rectangle beige avec cadre doré */
         .hero { padding: 1.5rem; }
-        .hero-frame { border: 2px solid gold; padding: 5px; background: #EAE2D8; }
-        .hero-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; }
+        .hero-frame { border: 2px solid #D4AF37; padding: 5px; background: #EAE2D8; }
+        .hero-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
 
+        /* FILTERS : Les catégories (Tous, Robe, etc...) */
         .filters { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0 1.5rem 1rem; scrollbar-width: none; }
         .filter-pill { padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.8rem; border: 1px solid #ddd; cursor: pointer; white-space: nowrap; }
         .filter-pill.active { background: var(--accent); color: white; border-color: var(--accent); }
 
-        .shop-controls { display: flex; justify-content: space-between; align-items: center; padding: 0 1.5rem 1rem; font-size: 0.9rem; font-weight: 700; }
-        .view-toggle { font-size: 1.2rem; cursor: pointer; }
-
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0 1.5rem; }
-        .list-view { padding: 0 1.5rem; }
-        .p-card { min-width: 140px; }
+        /* CAROUSEL : Le défilement horizontal */
+        .shop-title { display: flex; justify-content: space-between; padding: 0 1.5rem 1rem; font-weight: bold; }
+        .live-badge { background: var(--red); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; }
+        .carousel { display: flex; overflow-x: auto; gap: 1rem; padding: 0 1.5rem 1rem; scrollbar-width: none; }
+        .p-card { min-width: 140px; flex-shrink: 0; }
         .p-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border: 1px solid #eee; }
         .p-name { font-size: 0.8rem; font-weight: 600; margin: 0.5rem 0 0.2rem; }
-        .p-price { color: var(--accent); font-weight: bold; font-size: 0.9rem; }
+        .p-price { color: var(--accent); font-weight: bold; }
         .p-btn { width: 100%; padding: 0.5rem; border: 1px solid #ddd; background: white; border-radius: 4px; font-size: 0.7rem; cursor: pointer; margin-top: 0.5rem; font-weight: bold; }
-        .p-card.list-item { display: flex; gap: 1rem; }
-        .p-card.list-item .p-img { width: 80px; aspect-ratio: 1/1; }
-        .list-content { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 
+        /* ADMIN */
         .admin { background: var(--bg); padding: 1.5rem; border-top: 1px solid #eee; display: none; }
         .admin.active { display: block; }
         .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
@@ -46,10 +52,13 @@
         .input { width: 100%; padding: 0.8rem; margin-bottom: 0.5rem; border: 1px solid #ddd; border-radius: 8px; }
         .btn { width: 100%; padding: 0.8rem; background: var(--red); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
-        footer { background: #222; color: white; padding: 2rem; text-align: center; font-size: 0.8rem; }
-        .footer-links { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; }
-        .footer-links span { cursor: pointer; color: #aaa; }
+        /* FOOTER */
+        footer { background: #222; color: white; padding: 2rem; text-align: center; }
+        .footer-logo { font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; }
+        .footer-links { display: flex; justify-content: center; gap: 1.5rem; font-size: 0.8rem; }
+        .footer-links span { color: #aaa; cursor: pointer; }
 
+        /* MODALES */
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
         .modal.active { display: flex; }
         .m-content { background: white; width: 100%; max-width: 400px; padding: 1.5rem; border-radius: 12px; position: relative; max-height: 90vh; overflow-y: auto; }
@@ -72,7 +81,7 @@
         </div>
     </section>
 
-    <section class="filters" id="filters">
+    <section class="filters">
         <div class="filter-pill active" onclick="filter('Tous', this)">Tous</div>
         <div class="filter-pill" onclick="filter('Robe', this)">Robe</div>
         <div class="filter-pill" onclick="filter('Manteau', this)">Manteau</div>
@@ -80,14 +89,11 @@
     </section>
 
     <section id="shop">
-        <div class="shop-controls">
+        <div class="shop-title">
             <span>Nos créations</span>
-            <div style="display:flex; gap:0.5rem; font-size:0.8rem;">
-                <span class="view-toggle" onclick="toggleView('grid')">⊞</span>
-                <span class="view-toggle" onclick="toggleView('list')">☰</span>
-            </div>
+            <div class="live-badge">Live Shopping</div>
         </div>
-        <div class="grid" id="grid"></div>
+        <div class="carousel" id="grid"></div>
     </section>
 
     <section class="admin" id="adminSection">
@@ -97,7 +103,7 @@
             <div class="tab" onclick="switchTab('orders', this)">Commandes</div>
         </div>
         <div id="tab-products" class="admin-form active">
-            <input type="text" id="p-cat" class="input" placeholder="Catégorie (Robe, Manteau...)">
+            <input type="text" id="p-cat" class="input" placeholder="Catégorie">
             <input type="text" id="p-name" class="input" placeholder="Nom">
             <input type="number" id="p-price" class="input" placeholder="Prix">
             <input type="text" id="p-img" class="input" placeholder="Lien Image">
@@ -109,19 +115,19 @@
             <input type="number" id="c-qty" class="input" placeholder="Qté">
             <input type="text" id="c-detail" class="input" placeholder="Détail">
             <input type="number" id="c-price" class="input" placeholder="Prix">
-            <button class="btn" onclick="genCode()">Générer Code</button>
+            <button class="btn" onclick="genCode()">Générer</button>
             <div id="clist" style="margin-top:1rem;"></div>
         </div>
         <div id="tab-orders" class="admin-form"><div id="olist"></div></div>
     </section>
 
     <footer>
-        <div style="font-weight:900; font-size:1.2rem;">Maison Élégance</div>
+        <div class="footer-logo">Maison Élégance</div>
         <div class="footer-links">
             <span onclick="openModal('legal')">Mentions légales</span>
-            <span onclick="openModal('returns')">Retours (14 jours)</span>
+            <span onclick="openModal('returns')">Retours 14 jours</span>
         </div>
-        <p style="font-size:0.6rem; color:#666;">© 2026 Maison Élégance</p>
+        <p style="font-size:0.6rem; margin-top:1rem; color:#666;">© 2026 Maison Élégance</p>
     </footer>
 </div>
 <div id="liveModal" class="modal">
@@ -139,12 +145,9 @@
         <div id="cart-items" style="margin-bottom:1rem;"></div>
         <input type="text" id="ord-name" class="input" placeholder="Nom">
         <input type="text" id="ord-addr" class="input" placeholder="Adresse">
-        <input type="email" id="ord-email" class="input" placeholder="Email">
-        <input type="text" id="ord-card" class="input" placeholder="Numéro de carte (Simulateur)">
-        <div style="display:flex; gap:10px;">
-            <button class="btn" style="background:#222" onclick="pay()">Payer</button>
-            <button class="btn" onclick="checkout()">Commander</button>
-        </div>
+        <input type="text" id="ord-card" class="input" placeholder="Carte (Simulateur)">
+        <button class="btn" style="background:#222" onclick="pay()">Payer</button>
+        <button class="btn" onclick="checkout()">Commander</button>
     </div>
 </div>
 <div id="legal" class="modal"><div class="m-content"><span class="close" onclick="closeModal('legal')">×</span><h3>Mentions</h3><p style="font-size:0.9rem;">Maison Élégance SARL.</p></div></div>
@@ -160,20 +163,21 @@
     let orders = JSON.parse(localStorage.getItem('me-orders')) || [];
     let liveCodes = JSON.parse(localStorage.getItem('me-livecodes')) || [];
     let activeCode = false;
-    let currentView = "grid";
     let currentFilter = "Tous";
 
     function render() {
         let filtered = currentFilter === "Tous" ? products : products.filter(p => p.cat === currentFilter);
-        let html = filtered.map(p => currentView === "grid" ? 
-            `<div class="p-card"><img src="${p.image}" class="p-img"><div class="p-name">${p.name}</div><div class="p-price">${p.price} €</div><button class="p-btn" onclick="addCart(${p.id})">Ajouter</button></div>` :
-            `<div class="p-card list-item"><img src="${p.image}" class="p-img"><div class="list-content"><div><div class="p-name">${p.name}</div><div class="p-price">${p.price} €</div></div><button class="p-btn" onclick="addCart(${p.id})">Ajouter</button></div></div>`
-        ).join('');
-        document.getElementById('grid').className = currentView === "grid" ? "grid" : "list-view";
-        document.getElementById('grid').innerHTML = html || "<p>Aucun produit</p>";
+        document.getElementById('grid').innerHTML = filtered.map(p => `
+            <div class="p-card">
+                <img src="${p.image}" class="p-img">
+                <div class="p-name">${p.name}</div>
+                <div class="p-price">${p.price} €</div>
+                <button class="p-btn" onclick="addCart(${p.id})">Ajouter</button>
+            </div>
+        `).join('') || "<p>Produit introuvable</p>";
         document.getElementById('plist').innerHTML = products.map(p => `<div style="display:flex; justify-content:space-between; font-size:0.8rem; border-bottom:1px solid #ddd;">${p.name} <button onclick="delProd(${p.id})" style="color:red; background:none; border:none;">Suppr</button></div>`).join('');
-        document.getElementById('clist').innerHTML = liveCodes.map((c,i) => `<div style="font-size:0.8rem; background:white; padding:0.5rem; border-radius:4px;">${c.code} - ${c.pseudo} <button onclick="toggleCode(${i})" style="float:right; border:none; background:#eee; border-radius:4px;">${c.active ? 'On' : 'Off'}</button></div>`).join('');
-        document.getElementById('olist').innerHTML = orders.map((o, i) => `<div style="background:white; padding:0.5rem; border-radius:4px; margin:0.5rem 0;">${o.id} - ${o.name} (${o.total}€)</div>`).join('');
+        document.getElementById('clist').innerHTML = liveCodes.map((c,i) => `<div style="font-size:0.8rem; background:white; padding:0.5rem; border-radius:4px; margin:0.5rem 0;">${c.code} - ${c.pseudo}</div>`).join('');
+        document.getElementById('olist').innerHTML = orders.map(o => `<div style="font-size:0.8rem; background:white; padding:0.5rem; border-radius:4px; margin:0.5rem 0;">${o.id} - ${o.name} (${o.total}€)</div>`).join('');
         document.getElementById('cart-items').innerHTML = cart.map(i => `<div style="display:flex; justify-content:space-between"><span>${i.name}</span><span>${i.price} € x ${i.qty}</span></div>`).join('') || "Panier vide";
         const total = cart.reduce((s,i)=>s+i.price*i.qty, 0);
         if(total > 0) document.getElementById('cart-items').innerHTML += `<div style="font-weight:bold; margin-top:5px;">Total : ${activeCode ? total*0.9 : total} €</div>`;
@@ -185,7 +189,6 @@
         el.classList.add('active');
         render();
     }
-    function toggleView(v) { currentView = v; render(); }
     function addCart(id) { let i = cart.find(x=>x.id===id); if(i) i.qty++; else cart.push({...products.find(p=>p.id===id), qty:1}); localStorage.setItem('me-cart', JSON.stringify(cart)); render(); }
     function addProduct() {
         const cat = document.getElementById('p-cat').value;
@@ -202,15 +205,14 @@
         render();
         alert("Code : " + code);
     }
-    function toggleCode(i) { liveCodes[i].active = !liveCodes[i].active; localStorage.setItem('me-livecodes', JSON.stringify(liveCodes)); render(); }
     function checkLive() { if(liveCodes.find(c => c.code === document.getElementById('live-in').value.toUpperCase() && c.active)) { activeCode = true; alert("Validé (-10%)"); closeModal('liveModal'); } else alert("Invalide"); }
-    function pay() { alert("Paiement simulé par carte validé !"); }
+    function pay() { alert("Paiement simulé validé !"); }
     function checkout() {
         const name = document.getElementById('ord-name').value;
         const addr = document.getElementById('ord-addr').value;
         if(!name || !addr) return alert("Champs obligatoires.");
         const total = cart.reduce((s,i)=>s+i.price*i.qty, 0) * (activeCode ? 0.9 : 1);
-        orders.push({ id: "ORD-"+Date.now(), name, addr, items: cart.map(i=>i.name).join(", "), total: total, proof: "Simulé", status: "Payé" });
+        orders.push({ id: "ORD-"+Date.now(), name, addr, items: cart.map(i=>i.name).join(", "), total: total, status: "Payé" });
         localStorage.setItem('me-orders', JSON.stringify(orders));
         cart = []; activeCode = false;
         localStorage.setItem('me-cart', "[]");
