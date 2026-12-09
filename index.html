@@ -1,87 +1,111 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Boutique — Maison Élégance</title>
-<link rel="stylesheet" href="css/style.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maison Élégance — Mode Femme & Live Shopping</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-<nav class="navbar">
-  <div class="container nav-inner">
-    <div class="logo" id="logo">Maison&nbsp;<span>Élégance</span></div>
+  <!-- NAV -->
+  <nav class="nav">
+    <span class="nav-logo" id="nav-logo">Maison <span>Élégance</span></span>
     <div class="nav-links">
-      <a href="index.html" class="active">Boutique</a>
-      <a href="lives.html">Nos Lives</a>
-      <a href="admin.html">Admin</a>
+      <a href="#produits">Shop</a>
+      <a href="#avantages">Avantages</a>
+      <a href="lives.html" class="btn btn-accent">💎 Entrer mon code Live</a>
     </div>
-    <button class="btn btn-ghost btn-sm" onclick="toast('Panier ('+cartCount()+' items)')">🛒 <span id="cart-badge">0</span></button>
-  </div>
-</nav>
+    <div class="nav-right">
+      <button class="cart-icon" id="cart-btn" onclick="showCart()"><span style="font-size:1.2rem">🛍</span><span id="cart-count" class="cart-count">0</span></button>
+    </div>
+  </nav>
 
-<header class="section" style="text-align:center;background:linear-gradient(180deg,var(--accent-light),#fff)">
-  <div class="container">
-    <h1 class="section-title">Maison Élégance — Mode Femme</h1>
-    <p class="section-sub">Habilles-toi en direct : achète en live, paye sécurisé, suis ton colis.</p>
-    <a href="#produits" class="btn btn-accent">Voir la boutique ↓</a>
-  </div>
-</header>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">✦ Mode femme premium</div>
+    <h1 class="hero-title">L'élégance qui te ressemble</h1>
+    <p class="hero-sub">Boutique live shopping — entre ton code <b>LIVE</b> pour -10% sur ton panier.</p>
+    <a href="#produits" class="btn btn-accent">Découvrir la collection</a>
+  </section>
 
-<main class="section" id="produits">
-  <div class="container">
+  <!-- PRODUITS -->
+  <section class="section" id="produits">
     <h2 class="section-title">Nos créations</h2>
-    <p class="section-sub">Vêtements sélectionnés, prêts à l'envoi.</p>
-    <div class="grid" id="grid"></div>
-  </div>
-</main>
+    <div class="prod-grid" id="prod-grid"></div>
+  </section>
 
-<footer class="footer">
-  <div class="container footer-inner">
-    <div>
-      <div class="logo" style="color:#fff">Maison&nbsp;<span style="color:var(--accent)">Élégance</span></div>
-      <p>Mode femme — vente en live shopping.</p>
+  <!-- AVANTAGES -->
+  <section class="section" id="avantages">
+    <h2 class="section-title">Pourquoi nous</h2>
+    <div class="adv-grid">
+      <div class="adv-card"><div class="adv-icon">🚚</div><h3>Livraison 24/48h</h3><p class="adv-sub">Partout en France.</p></div>
+      <div class="adv-card"><div class="adv-icon">↩️</div><h3>Retours 14 jours</h3><p class="adv-sub">Gratuit et sans condition.</p></div>
+      <div class="adv-card"><div class="adv-icon">💎</div><h3>Prix Live</h3><p class="adv-sub">-10% avec ton code LIVE.</p></div>
     </div>
-    <small>© 2026 Maison Élégance. Tous droits réservés.</small>
-  </div>
-</footer>
+  </section>
 
-<div id="toast"></div>
-<script src="js/app.js"></script>
-<script>
-function cartCount(){ return JSON.parse(localStorage.getItem("lm_cart")||"[]").reduce((s,c)=>s+c.qty,0); }
-function renderProducts(){
-  const products = LS.getProducts();
-  $("#grid").innerHTML = products.length ? products.map(p=>`
-    <div class="card">
-      <img class="card-img" src="${p.img||'https://picsum.photos/seed/'+p.id+'/400/400'}" alt="${p.name}" onerror="this.src='https://picsum.photos/seed/placeholder/400/400'">
-      <div class="card-body">
-        <div class="card-cat">${p.cat}</div>
-        <div class="card-title">${p.name}</div>
-        <div class="card-price">${money(p.price)}</div>
-        <div class="card-actions">
-          <button class="btn btn-accent btn-sm" onclick="addCart('${p.id}','${p.name.replace(/'/g,"\\'")}')">🛒 Ajouter</button>
-        </div>
+  <!-- FOOTER / MENTIONS LÉGALES -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="nav-logo">Maison <span>Élégance</span></div>
+        <p class="footer-sub">Mode femme premium &amp; live shopping — livraison 24/48h partout en France.</p>
       </div>
-    </div>`).join("") : `<p class="section-sub">Aucun produit pour le moment.</p>`;
-  $("#cart-badge").textContent = cartCount();
-}
-function addCart(id,name){
-  let cart = JSON.parse(localStorage.getItem("lm_cart")||"[]");
-  const item = cart.find(c=>c.id===id);
-  if(item) item.qty++; else cart.push({id,name,qty:1});
-  localStorage.setItem("lm_cart",JSON.stringify(cart));
-  renderProducts();
-  toast(name+" ajouté au panier 🛒");
-}
-let clicks=0, timer=null;
-$("#logo").addEventListener("click",()=>{
-  clicks++; clearTimeout(timer);
-  timer=setTimeout(()=>clicks=0,1500);
-  if(clicks>=5) location.href="admin.html";
-});
-renderProducts();
-</script>
+      <div class="footer-col">
+        <div class="footer-title">Boutique</div>
+        <ul class="footer-list">
+          <li><a href="#produits">Nos créations</a></li>
+          <li><a href="lives.html">Code Live</a></li>
+          <li><a href="#avantages">Livraison &amp; retours</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-title">Mentions légales</div>
+        <ul class="footer-list">
+          <li><a href="#" onclick="alert('CGV à compléter');return false">Conditions générales de vente</a></li>
+          <li><a href="#" onclick="alert('Mentions légales à compléter');return false">Mentions légales</a></li>
+          <li><a href="#" onclick="alert('Confidentialité (RGPD) à compléter');return false">Politique de confidentialité</a></li>
+          <li><a href="#" onclick="alert('Retours à compléter');return false">Livraison &amp; retours</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Maison Élégance — Tous droits réservés</div>
+  </footer>
+
+  <!-- PANIER -->
+  <div class="cart-overlay" id="cart-overlay" onclick="hideCart()"></div>
+  <div class="cart-panel" id="cart-panel">
+    <div class="cart-head"><h3>Ton panier</h3><button class="btn-ghost" onclick="hideCart()">✕</button></div>
+    <div id="cart-items"><p class="empty-msg">Panier vide</p></div>
+    <div class="cart-foot">
+      <div class="cart-line"><span>Sous-total</span><b id="cart-subtotal">0,00 €</b></div>
+      <div class="cart-line"><span>Remise Live</span><b id="cart-disc" style="color:var(--accent-dark)">−0,00 €</b></div>
+      <div class="cart-line total"><span>Total</span><b id="cart-total">0,00 €</b></div>
+      <button class="btn btn-accent" style="width:100%" onclick="checkout()">🛒 Commander</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal" id="checkout-modal">
+      <h2>Finaliser la commande</h2>
+      <p class="section-sub">Remplis tes infos, ton statut passera <b>Impayée → Validée → Préparation → Expédiée → Livrée</b>.</p>
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <input id="co-name" placeholder="Nom complet">
+        <input id="co-phone" placeholder="Téléphone">
+        <input id="co-addr" placeholder="Adresse complète">
+      </div>
+      <button class="btn btn-accent" style="width:100%;margin-top:16px" onclick="finishOrder()">💳 Payer maintenant</button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="saveOrder();hideModal()">Plus tard</button>
+      <button class="btn-ghost" style="margin:8px auto 0;display:block" onclick="hideModal()">Annuler</button>
+    </div>
+  </div>
+  <div class="modal-overlay hidden" id="label-modal"><div class="modal" style="max-width:480px;text-align:center">
+    <h2>🏷️ Étiquette</h2><div id="label-body" style="font-family:var(--mono);white-space:pre-wrap"></div>
+    <button class="btn btn-accent" style="width:100%;margin-top:16px" onclick="window.print()">🖨️ Imprimer</button>
+  </div></div>
+  <div id="toast"></div>
+  <script src="js/app.js"></script>
 </body>
 </html>
