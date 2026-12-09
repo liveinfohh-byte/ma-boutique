@@ -538,10 +538,9 @@ function sendWhatsApp(id) {
   let tel = o.client_tel.replace(/[^0-9]/g, '');
   if (tel.startsWith('0')) tel = '33' + tel.slice(1);
   const msg = encodeURIComponent(`Bonjour ${o.client_nom}, merci pour votre commande ${o.id} chez Maison Élégance ! Statut : ${o.statut}.${o.suivi_colis ? ' Votre numéro de suivi colis : ' + o.suivi_colis : ''}`);
-  window.open(`https://wa.me{tel}?text=${msg}`, '_blank');
+  window.open('https://wa.me' + tel + '?text=' + msg, '_blank');
 }
 
 function printLiveLabel(codeStr) {
   const c = state.codes.find(x => x.code === codeStr);
   if (!c) return;
-  const w = window.open('', '_blank', 'width=420,height=420');
