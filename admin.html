@@ -11,11 +11,14 @@
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
     .login-card { width: 100%; max-width: 380px; padding: 40px; background: var(--bg-card);
       border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.08); text-align: center; }
-    .login-card h2 { font-size: 1.3rem; margin-bottom: 4px; }
-    .login-card input { width: 100%; padding: 12px; margin: 16px 0; border: 1px solid var(--line);
+    .login-card h2 { font-size: 1.3rem; margin-bottom: 8px; }
+    .login-card .hint { font-size: .85rem; color: var(--text-muted); margin-bottom: 12px; }
+    .login-card .field { text-align: left; margin-bottom: 12px; }
+    .login-card .field label { display: block; font-size: .8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .login-card input { width: 100%; padding: 12px; margin: 0; border: 1px solid var(--border);
       border-radius: 10px; font-size: 1rem; font-family: var(--mono); }
     .admin-layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
-    .admin-side { background: var(--bg-card); border-right: 1px solid var(--line); padding: 24px 0; }
+    .admin-side { background: var(--bg-card); border-right: 1px solid var(--border); padding: 24px 0; }
     .admin-side .side-logo { padding: 0 20px 16px; font-weight: 800; font-size: 1.1rem; }
     .admin-side a { display: block; padding: 10px 20px; color: var(--text-muted); font-size: .9rem; text-decoration: none; }
     .admin-side a.active, .admin-side a:hover { color: var(--accent-dark); background: var(--accent-light); border-left: 3px solid var(--accent); }
@@ -28,7 +31,7 @@
       padding: 12px; border-radius: 10px; }
     .prod-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
     .admin-table { width: 100%; border-collapse: collapse; }
-    .admin-table th, .admin-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--line); font-size: .85rem; }
+    .admin-table th, .admin-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); font-size: .85rem; }
     .admin-table th { color: var(--text-muted); font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 16px; }
     .stat { background: var(--bg-card); padding: 20px; border-radius: 12px; text-align: center; }
@@ -36,7 +39,7 @@
     .stat-label { font-size: .8rem; color: var(--text-muted); }
     .prod-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .prod-form label { font-size: .8rem; color: var(--text-muted); }
-    .prod-form input, .prod-form select { padding: 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; font-size: .9rem; }
+    .prod-form input, .prod-form select, .prod-form textarea { padding: 10px; border: 1px solid var(--border); border-radius: 8px; width: 100%; font-size: .9rem; }
     .prod-form .full { grid-column: 1 / -1; }
     .live-code { display: inline-block; padding: 16px 24px; background: var(--accent-light);
       border: 2px dashed var(--accent); border-radius: 12px; font-family: var(--mono);
@@ -44,7 +47,7 @@
     .live-code .code-label { font-size: .7rem; color: var(--text-muted); letter-spacing: 2px; margin-bottom: 4px; }
     .quick-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 12px; margin-bottom: 16px; }
     .tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tabs-bar .tab { padding: 8px 14px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--line);
+    .tabs-bar .tab { padding: 8px 14px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border);
       font-size: .85rem; cursor: pointer; }
     .tabs-bar .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     @media (max-width: 768px) { .admin-layout { grid-template-columns: 1fr; } .admin-side { display: none; } }
@@ -55,9 +58,16 @@
   <div class="login-wrap hidden" id="login-screen">
     <div class="login-card">
       <h2>🔐 Espace Admin</h2>
-      <p class="section-sub" style="font-size:.85rem">Mot de passe par défaut : <b>admin123</b></p>
-      <input id="admin-pass" type="password" placeholder="Mot de passe">
-      <button class="btn btn-accent" style="width:100%" id="btn-login">Se connecter</button>
+      <p class="hint">Accès réservé. Connectez-vous pour gérer produits, codes Live et commandes.</p>
+      <div class="field">
+        <label>Identifiant admin</label>
+        <input id="admin-login" type="text" placeholder="admin" value="admin">
+      </div>
+      <div class="field">
+        <label>Mot de passe</label>
+        <input id="admin-pass" type="password" placeholder="Mot de passe">
+      </div>
+      <button class="btn btn-accent" style="width:100%" id="btn-login">Accéder à l'admin</button>
     </div>
   </div>
 
@@ -70,7 +80,7 @@
       <a data-tab="lives">💎 Codes Live</a>
       <a data-tab="stats">📊 Statistiques</a>
       <a data-tab="param">⚙️ Paramètres</a>
-      <hr style="margin:16px 20px;border:none;border-top:1px solid var(--line)">
+      <hr style="margin:16px 20px;border:none;border-top:1px solid var(--border)">
       <a id="btn-logout">🚪 Déconnexion</a>
     </aside>
     <main class="admin-main">
@@ -109,7 +119,7 @@
         </div>
         <div style="overflow-x:auto">
           <table class="admin-table">
-            <thead><tr><th>Code</th><th>Client</th><th>Produits</th><th>Total</th><th>Statut</th><th>Paiement</th><th>Étiquette</th><th>Statut</th></tr></thead>
+            <thead><tr><th>Code</th><th>Client</th><th>Produits</th><th>Total</th><th>Statut</th><th>Paiement</th><th>Étiquette</th><th>Avancer</th></tr></thead>
             <tbody id="order-tbody"></tbody>
           </table>
         </div>
@@ -154,18 +164,34 @@
   <div id="toast"></div>
   <script src="js/app.js"></script>
   <script>
+    const ADMIN_ID = "admin";
+    const ADMIN_PASS = "admin123";
     let liveCodes = JSON.parse(localStorage.getItem("lm_lives")||"[]");
 
-    function checkAuth(){ isAdmin() ? (show("dash-screen"), fillAll()) : show("login-screen"); }
-    $("#btn-login").onclick = async ()=>{
-      const ok = await loginAdmin($("#admin-pass").value.trim());
-      if(ok){ toast("✅ Connecté"); show("dash-screen"); fillAll(); } else toast("❌ Mot de passe incorrect");
+    function checkAuth(){
+      const session = JSON.parse(localStorage.getItem("lm_admin") || "null");
+      if (session && session.ok) { show("dash-screen"); fillAll(); }
+      else { show("login-screen"); }
+    }
+
+    $("#btn-login").onclick = async () => {
+      const user = $("#admin-login").value.trim();
+      const pass = $("#admin-pass").value.trim();
+      if (user === ADMIN_ID && pass === ADMIN_PASS) {
+        localStorage.setItem("lm_admin", JSON.stringify({ ok: true, at: Date.now() }));
+        toast("✅ Connecté");
+        show("dash-screen");
+        fillAll();
+      } else {
+        toast("❌ Identifiant ou mot de passe incorrect");
+      }
     };
-    $("#btn-logout").onclick = ()=>{ localStorage.removeItem("lm_admin"); location.reload(); };
+
+    $("#btn-logout").onclick = () => { localStorage.removeItem("lm_admin"); location.reload(); };
     $("#btn-refresh").onclick = fillAll;
     $("#set-name").value = localStorage.getItem("lm_name")||"Maison Élégance";
-    $("#btn-save-set").onclick = ()=>{ localStorage.setItem("lm_name",$("#set-name").value); toast("Enregistré"); };
-    $("#btn-reset").onclick = ()=>{ if(confirm("Réinitialiser toutes les données ?")){ localStorage.clear(); location.reload(); } };
+    $("#btn-save-set").onclick = () => { localStorage.setItem("lm_name",$("#set-name").value); toast("Enregistré"); };
+    $("#btn-reset").onclick = () => { if(confirm("Réinitialiser toutes les données ?")){ localStorage.clear(); location.reload(); } };
 
     $$(".admin-side a[data-tab]").forEach(a=>a.onclick=e=>{ e.preventDefault(); switchTab(a.dataset.tab); });
     function switchTab(tab){
