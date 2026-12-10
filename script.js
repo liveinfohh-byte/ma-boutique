@@ -342,7 +342,7 @@ function printLiveLabel() {
     '<p><strong>Article :</strong> ' + c.produit_nom + '</p>' +
     '<p><strong>Taille :</strong> ' + c.taille + ' • <strong>Prix :</strong> ' + Number(c.prix).toFixed(2) + ' €</p>' +
     '<p style="font-size:11px;margin-top:12px">Préparé par Khaly</p>' +
-    '<script>window.print();<\/script></body></html>'
+       '<scr' + 'ipt>window.print();</scr' + 'ipt></body></html>'
   );
   w.document.close();
 }
@@ -364,3 +364,81 @@ function printShipLabel(id) {
     '<p><strong>COMMANDE :</strong> ' + o.id + ' (' + o.date + ')</p>' +
     '<div class="box"><strong>CONTENU DU COLIS :</strong><br>' + itemsTxt + '</div>' +
     '<p style="text-align:center;margin-top:15px;font-weight:bold">✔ COMMANDE PAYÉE (' + o.total + ' €)</p>' +
+    '<scr' + 'ipt>window.print();</scr' + 'ipt></body></html>'
+  );
+  w.document.close();
+}
+
+function addPromoCode() {
+  const code = document.getElementById('pr-code').value.trim().toUpperCase();
+  const pct = parseInt(document.getElementById('pr-pct').value, 10);
+  if (!code || !pct) return alert('Entrez un code et un pourcentage.');
+  st.promos.push({ code, pct });
+  save(); renderAdmin();
+}
+
+function editProduct(id) {
+  const p = st.prods.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('np-id').value = p.id;
+  document.getElementById('np-name').value = p.nom;
+  document.getElementById('np-price').value = p.prix;
+  document.getElementById('np-img').value = p.image || '';
+  document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
+  document.getElementById('np-stock').value = p.stock || 0;
+  document.getElementById('np-live').checked = !!p.en_live;
+  window.scrollTo(0, 0);
+}
+
+function saveProduct() {
+  const id = document.getElementById('np-id').value.trim() || 'PRD-' + Math.floor(100 + Math.random() * 900);
+  const nom = document.getElementById('np-name').value.trim();
+  const prix = parseFloat(document.getElementById('np-price').value);
+  const image = document.getElementById('np-img').value.trim() || HERO_DEF;
+  const tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
+  const stock = parseInt(document.getElementById('np-stock').value || '10', 10);
+  const en_live = document.getElementById('np-live').checked;
+  if (!nom || !prix) return alert('Nom et prix obligatoires.');
+  const idx = st.prods.findIndex(p => p.id === id);
+  const item = { id, nom, prix, image, tailles, stock, en_live };
+  if (idx >= 0) st.prods[idx] = item; else st.prods.push(item);
+  save(); renderAll(); alert('Produit enregistré !');
+}
+
+function deleteProduct(id) {
+  st.prods = st.prods.filter(p => p.id !== id);
+  save(); renderAll();
+}
+
+function renderAdmin(filter) {
+  if (filter) st.filter = filter;
+  const ca = st.orders.reduce((s, o) => s + parseFloat(o.total || 0), 0);
+  document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
+  document.getElementById('k-ord').textContent = st.orders.length;
+  document.getElementById('k-cod').textContent = st.codes.filter(c => !c.utilise).length;
+  document.getElementById('k-cli').textContent = new Set(st.orders.map(o => o.mail)).size;
+  document.getElementById('a-prods').innerHTML = st.prods.map(p =>
+    '<div class="row"><div><strong>' + p.nom + '</strong> (' + p.id + ') — ' + p.prix + ' €</div>' +
+    '<div style="display:flex;gap:6px"><button class="btn" onclick="editProduct(\'' + p.id + '\')">Modifier</button>' +
+    '<button class="btn" onclick="deleteProduct(\'' + p.id + '\')">Supprimer</button></div></div>'
+  ).join('');
+  const list = st.filter === 'ALL' ? st.orders : st.orders.filter(o => o.statut === st.filter);
+  document.getElementById('a-orders').innerHTML = list.map(o =>
+    '<div class="row" style="flex-wrap:wrap"><div><strong>' + o.id + '</strong> — ' + o.nom + ' (' + o.total + ' €)<br><small>' + o.addr + ' • ' + o.tel + '</small></div>' +
+    '<div style="display:flex;gap:6px;align-items:center"><span class="tag">' + o.statut + '</span>' +
+    (o.statut === 'Payée' ? '<button class="btn" onclick="printShipLabel(\'' + o.id + '\')">🖨️ Étiquette Expédition</button>' : '') +
+    '</div></div>'
+  ).join('') || '<p>Aucune commande.</p>';
+}
+
+function openLegal(type) {
+  const txt = {
+    mentions: '<h3>Mentions Légales</h3><p>Maison Élégance — Boutique en ligne.</p>',
+    cgv: '<h3>Conditions Générales de Vente</h3><p>Livraison sous 48/72h. Retours acceptés sous 14 jours.</p>',
+    rgpd: '<h3>Confidentialité (RGPD)</h3><p>Vos données sont utilisées uniquement pour le traitement de vos commandes.</p>'
+  };
+  document.getElementById('legal-content').innerHTML = txt[type] || '';
+  document.getElementById('legal-modal').style.display = 'block';
+}
+
+renderAll();
