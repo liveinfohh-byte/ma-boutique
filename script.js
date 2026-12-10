@@ -31,10 +31,10 @@ let st = {
   banner: localStorage.getItem('me_b') || 'Ce soir à 20h30',
   hero: localStorage.getItem('me_h') || HERO_DEF,
   prods: safeLoad('me_p', DEFAULT_PRODS),
-  codes: safeLoad('me_c', []),
+  codes: safeLoad('me_c', new Array()),
   promos: safeLoad('me_pr', [{ code: 'LIVE10', pct: 10 }]),
-  orders: safeLoad('me_o', []),
-  cart: safeLoad('me_ca', []),
+  orders: safeLoad('me_o', new Array()),
+  cart: safeLoad('me_ca', new Array()),
   size: 'M',
   promo: null,
   hist: ['p-live'],
@@ -60,7 +60,7 @@ function save() {
     localStorage.setItem('me_o', JSON.stringify(st.orders));
     localStorage.setItem('me_ca', JSON.stringify(st.cart));
   } catch (e) {
-    alert('Mémoire pleine : utilisez un lien URL pour vos photos plutôt qu’un fichier lourd.');
+    alert('Mémoire pleine : utilisez un lien URL pour vos photos.');
   }
 }
 
@@ -143,75 +143,20 @@ function openProduct(id) {
     (p.stock > 0 ? 'Ajouter au panier' : 'Épuisé') + '</button></div></div>';
   showPage('p-detail');
 }
-
 function addToCart(id, custom) {
   if (custom) {
-    if (!st.cart.some(x => x.codeRef === custom.codeRef)) st.cart.push(custom);
+    st.cart.push(custom);
   } else {
-    const p = st.prods.find(x => x.id === id);
-    if (!p || p.stock <= 0) return alert('Indisponible');
-    st.cart.push({ id: p.id, nom: p.nom, prix: Number(p.prix), taille: st.size });
+    const prod = st.prods.find(item => item.id === id);
+    if (prod) st.cart.push({ id: prod.id, nom: prod.nom, prix: Number(prod.prix), taille: st.size });
   }
-  save(); updateCartUI(); showPage('p-cart');
+  save();
+  updateCartUI();
+  showPage('p-cart');
 }
-
-function removeFromCart(i) { st.cart.splice(i, 1); save(); updateCartUI(); }
-
-function applyPromo() {
-  const c = document.getElementById('promo-inp').value.trim().toUpperCase();
-  const f = st.promos.find(p => p.code === c);
-  if (!f) return alert('Code invalide.');
-  st.promo = f; updateCartUI(); alert('Code ' + f.code + ' appliqué (-' + f.pct + '%)');
+function removeItem(idx) {
+  st.cart.splice(idx, 1);
+  save();
+  updateCartUI();
 }
-
-function updateCartUI() {
-  const cnt = document.getElementById('c-cnt');
-  if (cnt) cnt.textContent = st.cart.length;
-  const list = document.getElementById('cart-items');
-  if (!list) return;
-  if (!st.cart.length) {
-    list.innerHTML = '<p>Votre panier est vide.</p>';
-    document.getElementById('cart-sub').textContent = '0.00';
-    document.getElementById('cart-ship').textContent = '0.00';
-    document.getElementById('cart-tot').textContent = '0.00';
-    return;
-  }
-  let sub = 0;
-  list.innerHTML = st.cart.map((it, i) => {
-    sub += Number(it.prix);
-    return '<div class="row"><div><strong>' + it.nom + '</strong> <span class="tag">' + it.taille + '</span></div><div><strong>' + Number(it.prix).toFixed(2) + ' €</strong> <button class="btn" style="padding:4px 8px" onclick="removeFromCart(' + i + ')">✕</button></div></div>';
-  }).join('');
-  const disc = st.promo ? (sub * st.promo.pct) / 100 : 0;
-  document.getElementById('cart-disc-row').style.display = disc > 0 ? 'block' : 'none';
-  if (disc > 0) document.getElementById('cart-disc').textContent = disc.toFixed(2);
-  const after = sub - disc;
-  const ship = after >= 100 ? 0 : parseFloat(document.getElementById('ship-mode').value || '4.90');
-  document.getElementById('cart-sub').textContent = sub.toFixed(2);
-  document.getElementById('cart-ship').textContent = ship === 0 ? '0.00 (Offert)' : ship.toFixed(2);
-  document.getElementById('cart-tot').textContent = (after + ship).toFixed(2);
-}
-
-function searchCode() {
-  const q = document.getElementById('q-code').value.trim().toUpperCase();
-  if (!q) return alert('Entrez un pseudo, un code ou un suivi.');
-  const pr = st.prods.find(p => p.id.toUpperCase() === q);
-  if (pr) return openProduct(pr.id);
-  const ps = q.startsWith('@') ? q : '@' + q;
-  const uc = st.codes.filter(c => !c.utilise && (c.pseudo.toUpperCase() === q || c.pseudo.toUpperCase() === ps));
-  if (uc.length) {
-    uc.forEach(c => addToCart(null, { id: c.code, nom: '[LIVE ' + c.pseudo + '] ' + c.produit_nom, prix: Number(c.prix), taille: c.taille, codeRef: c.code }));
-    document.getElementById('o-name').value = uc[0].pseudo;
-    return alert(uc.length + ' article(s) regroupé(s) pour ' + uc[0].pseudo);
-  }
-  const lc = st.codes.find(c => c.code.toUpperCase() === q && !c.utilise);
-  if (lc) {
-    addToCart(null, { id: lc.code, nom: '[LIVE ' + lc.pseudo + '] ' + lc.produit_nom, prix: Number(lc.prix), taille: lc.taille, codeRef: lc.code });
-    return alert('Code ' + lc.code + ' ajouté !');
-  }
-  const ord = st.orders.find(o => o.id.toUpperCase() === q);
-  if (ord) return alert('Commande ' + ord.id + ' : ' + ord.statut + (ord.suivi_colis ? ' | Colis : ' + ord.suivi_colis : ''));
-  alert('Aucun résultat pour : ' + q);
-}
-
-function checkout() {
-  if (!st.cart.length) return alert('Panier vide.');
+renderAll();
