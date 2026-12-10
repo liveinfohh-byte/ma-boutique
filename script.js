@@ -370,3 +370,14 @@ function renderAdmin(filter) {
   ).join('') || '<p>Aucune commande.</p>';
 }
 
+function openLegal(type) {
+  const txt = {
+    mentions: '<h3>Mentions Légales</h3><p>Maison Élégance — Boutique en ligne.</p>',
+    cgv: '<h3>Conditions Générales de Vente</h3><p>Livraison sous 48/72h. Retours acceptés sous 14 jours.</p>',
+    rgpd: '<h3>Confidentialité (RGPD)</h3><p>Vos données sont utilisées uniquement pour le traitement de vos commandes.</p>'
+  };
+  document.getElementById('legal-content').innerHTML = txt[type] || '';
+  document.getElementById('legal-modal').style.display = 'block';
+}
+
+renderAll();
