@@ -234,7 +234,7 @@ function checkout() {
     nom, tel, mail, addr,
     items: [...st.cart],
     total: tot.toFixed(2),
-    statut: 'En attente'
+    statut: 'Payée'
   };
   st.orders.push(ord);
   st.cart.forEach(it => {
@@ -247,6 +247,7 @@ function checkout() {
   st.promo = null;
   save();
   updateCartUI();
+  renderAdmin();
   document.getElementById('pay-id').textContent = ord.id;
   document.getElementById('pay-amt').textContent = ord.total + ' €';
   document.getElementById('btn-pp').href = PAYPAL_URL;
@@ -313,6 +314,7 @@ function generateLiveCode() {
   st.codes.push({ code, pseudo: pseudo.startsWith('@') ? pseudo : '@' + pseudo, produit_nom: prod, taille, prix, utilise: false });
   save(); renderAdmin();
   document.getElementById('lc-result').textContent = code;
+  printLiveLabel();
 }
 
 function copyLiveCode() {
@@ -322,73 +324,43 @@ function copyLiveCode() {
   alert('Code copié : ' + c);
 }
 
-function addPromoCode() {
-  const code = document.getElementById('pr-code').value.trim().toUpperCase();
-  const pct = parseInt(document.getElementById('pr-pct').value, 10);
-  if (!code || !pct) return alert('Entrez un code et un pourcentage.');
-  st.promos.push({ code, pct });
-  save(); renderAdmin();
+function printLiveLabel() {
+  const code = document.getElementById('lc-result').textContent.trim();
+  if (!code) return alert('Générez d’abord un code Live.');
+  const c = st.codes.find(x => x.code === code);
+  if (!c) return;
+  const w = window.open('', '_blank', 'width=400,height=450');
+  w.document.write(
+    '<html><head><title>Étiquette Live ' + c.code + '</title><style>' +
+    'body{font-family:Arial,sans-serif;padding:18px;border:2px solid #000;max-width:340px;margin:15px auto;text-align:center}' +
+    'h2{margin:0 0 8px;letter-spacing:2px;font-size:18px}' +
+    '.code{font-size:22px;font-weight:bold;border:2px dashed #000;padding:8px;margin:10px 0}' +
+    '</style></head><body>' +
+    '<h2>MAISON ÉLÉGANCE • LIVE</h2>' +
+    '<p style="font-size:18px;margin:6px 0"><strong>' + c.pseudo + '</strong></p>' +
+    '<div class="code">' + c.code + '</div>' +
+    '<p><strong>Article :</strong> ' + c.produit_nom + '</p>' +
+    '<p><strong>Taille :</strong> ' + c.taille + ' • <strong>Prix :</strong> ' + Number(c.prix).toFixed(2) + ' €</p>' +
+    '<p style="font-size:11px;margin-top:12px">Préparé par Khaly</p>' +
+    '<script>window.print();<\/script></body></html>'
+  );
+  w.document.close();
 }
 
-function editProduct(id) {
-  const p = st.prods.find(x => x.id === id);
-  if (!p) return;
-  document.getElementById('np-id').value = p.id;
-  document.getElementById('np-name').value = p.nom;
-  document.getElementById('np-price').value = p.prix;
-  document.getElementById('np-img').value = p.image || '';
-  document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
-  document.getElementById('np-stock').value = p.stock || 0;
-  document.getElementById('np-live').checked = !!p.en_live;
-  window.scrollTo(0, 0);
-}
-
-function saveProduct() {
-  const id = document.getElementById('np-id').value.trim() || 'PRD-' + Math.floor(100 + Math.random() * 900);
-  const nom = document.getElementById('np-name').value.trim();
-  const prix = parseFloat(document.getElementById('np-price').value);
-  const image = document.getElementById('np-img').value.trim() || HERO_DEF;
-  const tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
-  const stock = parseInt(document.getElementById('np-stock').value || '10', 10);
-  const en_live = document.getElementById('np-live').checked;
-  if (!nom || !prix) return alert('Nom et prix obligatoires.');
-  const idx = st.prods.findIndex(p => p.id === id);
-  const item = { id, nom, prix, image, tailles, stock, en_live };
-  if (idx >= 0) st.prods[idx] = item; else st.prods.push(item);
-  save(); renderAll(); alert('Produit enregistré !');
-}
-
-function deleteProduct(id) {
-  st.prods = st.prods.filter(p => p.id !== id);
-  save(); renderAll();
-}
-
-function renderAdmin(filter) {
-  if (filter) st.filter = filter;
-  const ca = st.orders.reduce((s, o) => s + parseFloat(o.total || 0), 0);
-  document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
-  document.getElementById('k-ord').textContent = st.orders.length;
-  document.getElementById('k-cod').textContent = st.codes.filter(c => !c.utilise).length;
-  document.getElementById('k-cli').textContent = new Set(st.orders.map(o => o.mail)).size;
-  document.getElementById('a-prods').innerHTML = st.prods.map(p =>
-    '<div class="row"><div><strong>' + p.nom + '</strong> (' + p.id + ') — ' + p.prix + ' €</div>' +
-    '<div style="display:flex;gap:6px"><button class="btn" onclick="editProduct(\'' + p.id + '\')">Modifier</button>' +
-    '<button class="btn" onclick="deleteProduct(\'' + p.id + '\')">Supprimer</button></div></div>'
-  ).join('');
-  const list = st.filter === 'ALL' ? st.orders : st.orders.filter(o => o.statut === st.filter);
-  document.getElementById('a-orders').innerHTML = list.map(o =>
-    '<div class="row"><div><strong>' + o.id + '</strong> — ' + o.nom + ' (' + o.total + ' €)</div><span class="tag">' + o.statut + '</span></div>'
-  ).join('') || '<p>Aucune commande.</p>';
-}
-
-function openLegal(type) {
-  const txt = {
-    mentions: '<h3>Mentions Légales</h3><p>Maison Élégance — Boutique en ligne.</p>',
-    cgv: '<h3>Conditions Générales de Vente</h3><p>Livraison sous 48/72h. Retours acceptés sous 14 jours.</p>',
-    rgpd: '<h3>Confidentialité (RGPD)</h3><p>Vos données sont utilisées uniquement pour le traitement de vos commandes.</p>'
-  };
-  document.getElementById('legal-content').innerHTML = txt[type] || '';
-  document.getElementById('legal-modal').style.display = 'block';
-}
-
-renderAll();
+function printShipLabel(id) {
+  const o = st.orders.find(x => x.id === id);
+  if (!o) return;
+  const w = window.open('', '_blank', 'width=450,height=600');
+  const itemsTxt = o.items.map(i => i.nom + ' (' + i.taille + ')').join('<br>');
+  w.document.write(
+    '<html><head><title>Expédition ' + o.id + '</title><style>' +
+    'body{font-family:Arial,sans-serif;padding:20px;border:2px solid #000;max-width:380px;margin:20px auto}' +
+    'h2{margin:0 0 10px;border-bottom:2px solid #000;padding-bottom:6px;letter-spacing:2px}' +
+    '.box{border:1px solid #000;padding:10px;margin:10px 0}' +
+    '</style></head><body>' +
+    '<h2>MAISON ÉLÉGANCE</h2>' +
+    '<p><strong>EXPÉDITEUR :</strong> Maison Élégance — Khaly</p>' +
+    '<div class="box"><strong>DESTINATAIRE :</strong><br>' + o.nom + '<br>' + o.addr + '<br>Tél : ' + o.tel + '</div>' +
+    '<p><strong>COMMANDE :</strong> ' + o.id + ' (' + o.date + ')</p>' +
+    '<div class="box"><strong>CONTENU DU COLIS :</strong><br>' + itemsTxt + '</div>' +
+    '<p style="text-align:center;margin-top:15px;font-weight:bold">✔ COMMANDE PAYÉE (' + o.total + ' €)</p>' +
