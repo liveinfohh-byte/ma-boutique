@@ -162,3 +162,28 @@
       </div>
       <div id="t-orders" class="adm-pane box">
         <h3>📦 Commandes Clients</h3>
+        <div id="a-orders" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p style="font-family:'Playfair Display',serif;font-size:18px;color:var(--dark);letter-spacing:3px;margin-bottom:10px">MAISON ÉLÉGANCE</p>
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+      <a href="javascript:void(0)" onclick="openLegal('mentions')" style="color:var(--dark);text-decoration:underline">Mentions Légales</a>
+      <a href="javascript:void(0)" onclick="openLegal('cgv')" style="color:var(--dark);text-decoration:underline">CGV</a>
+      <a href="javascript:void(0)" onclick="openLegal('rgpd')" style="color:var(--dark);text-decoration:underline">Confidentialité</a>
+    </div>
+    <p style="color:#555">© 2026 Maison Élégance — Tous droits réservés.</p>
+  </footer>
+
+  <div id="legal-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;padding:20px;overflow-y:auto">
+    <div class="box" style="max-width:650px;margin:30px auto;position:relative">
+      <button class="btn" style="float:right" onclick="document.getElementById('legal-modal').style.display='none'">Fermer ✕</button>
+      <div id="legal-content" style="margin-top:10px;font-size:14px;line-height:1.7"></div>
+    </div>
+  </div>
+
+  <script src="script.js?v=20"></script>
+</body>
+</html>
