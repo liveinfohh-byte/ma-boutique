@@ -1,7 +1,3 @@
-  window.onerror = function(msg, url, line) {
-  alert('ERREUR JS L.' + line + ' : ' + msg);
-};
-
 const PIN_ADMIN = '1234';
 const PAYPAL_URL = 'https://paypal.com';
 const STRIPE_URL = 'https://stripe.com';
@@ -334,6 +330,19 @@ function addPromoCode() {
   save(); renderAdmin();
 }
 
+function editProduct(id) {
+  const p = st.prods.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('np-id').value = p.id;
+  document.getElementById('np-name').value = p.nom;
+  document.getElementById('np-price').value = p.prix;
+  document.getElementById('np-img').value = p.image || '';
+  document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
+  document.getElementById('np-stock').value = p.stock || 0;
+  document.getElementById('np-live').checked = !!p.en_live;
+  window.scrollTo(0, 0);
+}
+
 function saveProduct() {
   const id = document.getElementById('np-id').value.trim() || 'PRD-' + Math.floor(100 + Math.random() * 900);
   const nom = document.getElementById('np-name').value.trim();
@@ -362,7 +371,9 @@ function renderAdmin(filter) {
   document.getElementById('k-cod').textContent = st.codes.filter(c => !c.utilise).length;
   document.getElementById('k-cli').textContent = new Set(st.orders.map(o => o.mail)).size;
   document.getElementById('a-prods').innerHTML = st.prods.map(p =>
-    '<div class="row"><div><strong>' + p.nom + '</strong> (' + p.id + ') — ' + p.prix + ' €</div><button class="btn" onclick="deleteProduct(\'' + p.id + '\')">Supprimer</button></div>'
+    '<div class="row"><div><strong>' + p.nom + '</strong> (' + p.id + ') — ' + p.prix + ' €</div>' +
+    '<div style="display:flex;gap:6px"><button class="btn" onclick="editProduct(\'' + p.id + '\')">Modifier</button>' +
+    '<button class="btn" onclick="deleteProduct(\'' + p.id + '\')">Supprimer</button></div></div>'
   ).join('');
   const list = st.filter === 'ALL' ? st.orders : st.orders.filter(o => o.statut === st.filter);
   document.getElementById('a-orders').innerHTML = list.map(o =>
