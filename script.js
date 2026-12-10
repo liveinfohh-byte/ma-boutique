@@ -1,4 +1,8 @@
-  const PIN_ADMIN = '1234';
+  window.onerror = function(msg, url, line) {
+  alert('ERREUR JS L.' + line + ' : ' + msg);
+};
+
+const PIN_ADMIN = '1234';
 const PAYPAL_URL = 'https://paypal.com';
 const STRIPE_URL = 'https://stripe.com';
 
