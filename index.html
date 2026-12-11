@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DISCOUNT LIVE — Live TikTok</title>
-  <link rel="stylesheet" href="style.css?v=400">
+  <title>DISCOUNT LIVE — Boutique & Live TikTok</title>
+  <link rel="stylesheet" href="style.css?v=300">
 </head>
 <body>
   <div class="banner">✦ PROCHAIN LIVE : <span id="b-date">Ce soir à 20h30</span> • LIVRAISON OFFERTE DÈS 100€ ✦</div>
   <header>
     <div class="logo" onclick="handleLogoTap()">DISCOUNT LIVE</div>
     <nav>
-      <button class="btn" onclick="showPage('p-live')">Live TikTok</button>
+      <button class="btn" onclick="goToLiveCode()">Code Live</button>
       <button class="btn" onclick="showPage('p-shop')">Collection</button>
       <a href="https://tiktok.com" target="_blank" class="btn">Rejoindre le Live</a>
       <button class="btn" onclick="showPage('p-client')">Mon Compte</button>
@@ -24,8 +24,19 @@
       <h1 id="hero-title-display">L'Élégance en Direct</h1>
       <p style="color:var(--beige-txt);font-size:15px">Découvrez nos pièces exclusives présentées en direct sur TikTok</p>
     </div>
+
     <h2 style="text-align:center;margin-bottom:10px">Pièces Présentées en Live</h2>
     <div class="grid" id="live-list"></div>
+
+    <div id="live-search-box" class="box" style="margin-top:34px;text-align:center">
+      <h3>⚡ Récupérer mon panier Live ou suivre mon colis</h3>
+      <p style="font-size:13px;color:#555;margin-top:4px">Saisissez votre <strong>pseudo TikTok</strong>, votre <strong>code privé</strong> ou votre <strong>n° de commande / Colissimo</strong> :</p>
+      <div class="search-bar-bottom">
+        <input type="text" id="q-code" class="inp" style="margin:0" placeholder="Ex: @sarah, HH-389 ou TIK-1234">
+        <button class="btn" onclick="searchCode()">Valider</button>
+      </div>
+      <div id="search-result-box" style="margin-top:12px;display:none"></div>
+    </div>
   </section>
 
   <section id="p-shop" class="page">
@@ -61,14 +72,16 @@
       <input type="text" id="o-name" class="inp" placeholder="Nom & Pseudo TikTok *">
       <input type="tel" id="o-phone" class="inp" placeholder="Téléphone *">
       <input type="email" id="o-mail" class="inp" placeholder="E-mail *">
-      <input type="text" id="o-addr" class="inp" placeholder="Adresse ou Point Relais *">
+      <input type="text" id="o-addr" class="inp" placeholder="Adresse complète ou Point Relais *">
       <button class="btn" style="width:100%;margin-top:14px" onclick="checkout()">Confirmer et Payer</button>
     </div>
     <div id="pay-box" class="box" style="display:none;text-align:center">
-      <h3>Commande payée : <span id="pay-id" class="tag"></span></h3>
-      <p>Montant réglé : <strong id="pay-amt" style="color:var(--rose)"></strong></p>
-      <a id="btn-pp" href="#" target="_blank" class="btn">PayPal</a>
-      <a id="btn-cb" href="#" target="_blank" class="btn">Carte Bancaire</a>
+      <h3>Commande enregistrée : <span id="pay-id" class="tag"></span></h3>
+      <p style="margin:8px 0">Montant à régler : <strong id="pay-amt" style="color:var(--rose)"></strong></p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:10px">
+        <a id="btn-pp" href="#" target="_blank" class="btn">Payer via PayPal</a>
+        <a id="btn-cb" href="#" target="_blank" class="btn">Payer par Carte</a>
+      </div>
     </div>
   </section>
 
@@ -76,13 +89,16 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div id="c-login" class="box">
       <h2>Espace Client</h2>
-      <input type="email" id="c-mail" class="inp" placeholder="Votre e-mail">
-      <button class="btn" style="width:100%;margin-top:10px" onclick="loginClient()">Accéder</button>
+      <p style="font-size:13px;color:#555;margin-top:4px">Suivez vos commandes et vos colis Colissimo :</p>
+      <input type="email" id="c-mail" class="inp" placeholder="Votre e-mail de commande">
+      <button class="btn" style="width:100%;margin-top:10px" onclick="loginClient()">Accéder à mes commandes</button>
     </div>
     <div id="c-dash" class="box" style="display:none">
-      <h2 id="c-user-mail"></h2>
-      <button class="btn" onclick="logoutClient()">Déconnexion</button>
-      <div id="c-orders" style="margin-top:12px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3 id="c-user-mail"></h3>
+        <button class="btn" onclick="logoutClient()">Déconnexion</button>
+      </div>
+      <div id="c-orders" style="margin-top:14px"></div>
     </div>
   </section>
 
@@ -90,12 +106,12 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div id="a-login" class="box">
       <h2>Back-Office Sécurisé</h2>
-      <input type="password" id="a-pass" class="inp" placeholder="Code PIN (1234)">
+      <input type="password" id="a-pass" class="inp" placeholder="Code PIN Admin">
       <button class="btn" style="width:100%;margin-top:10px" onclick="loginAdmin()">Connexion</button>
     </div>
     <div id="a-dash" class="box" style="display:none">
       <div class="kpi-grid">
-        <div class="kpi">CA<strong id="k-ca">0.00 €</strong></div>
+        <div class="kpi">CA Total<strong id="k-ca">0.00 €</strong></div>
         <div class="kpi">Commandes<strong id="k-ord">0</strong></div>
         <div class="kpi">Codes Live<strong id="k-cod">0</strong></div>
         <div class="kpi">Clientes<strong id="k-cli">0</strong></div>
@@ -103,8 +119,8 @@
       <div class="adm-tabs">
         <button class="adm-tab active" onclick="switchTab('t-codes', this)">⚡ Codes Live</button>
         <button class="adm-tab" onclick="switchTab('t-prods', this)">➕ Produits</button>
-        <button class="adm-tab" onclick="switchTab('t-orders', this)">📦 Expéditions Khaly</button>
-        <button class="adm-tab" onclick="switchTab('t-apparence', this)">⚙️ Apparence</button>
+        <button class="adm-tab" onclick="switchTab('t-orders', this)">📦 Expéditions & Colissimo</button>
+        <button class="adm-tab" onclick="switchTab('t-apparence', this)">⚙️ Apparence & Sécurité</button>
       </div>
       <div id="t-codes" class="adm-pane active box">
         <input type="text" id="lc-pseudo" class="inp" placeholder="Pseudo (@sarah)">
@@ -143,19 +159,27 @@
         <h3>Bannière tout en haut</h3>
         <label style="font-size:12px;color:#555">Texte des heures de live :</label>
         <input type="text" id="adm-banner-txt" class="inp" placeholder="Ex: Ce soir à 20h30">
+
         <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
-        <h3>Rectangle « L'Élégance en Direct »</h3>
+        <h3>Rectangle Bannière d'accueil</h3>
         <label style="font-size:12px;color:#555">Titre affiché :</label>
         <input type="text" id="adm-hero-title" class="inp" placeholder="L'Élégance en Direct">
-        <label style="display:block;font-size:12px;color:#555;margin-top:12px">Photo de fond (importer ou coller un lien) :</label>
+
+        <label style="display:block;font-size:12px;color:#555;margin-top:12px">Photo de fond :</label>
         <input type="file" accept="image/*" class="inp" onchange="compressPhoto(this, 'adm-hero-img')">
         <input type="text" id="adm-hero-img" class="inp" placeholder="Lien URL de la photo de fond">
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
+        <h3>Sécurité Admin</h3>
+        <label style="font-size:12px;color:#555">Modifier le code PIN d'accès (défaut : 1234) :</label>
+        <input type="text" id="adm-new-pin" class="inp" placeholder="Nouveau code PIN">
+
         <button class="btn" style="width:100%;margin-top:14px" onclick="saveAppearance()">Enregistrer les modifications</button>
       </div>
     </div>
   </section>
 
-  <footer><p>DISCOUNT LIVE — © 2026</p></footer>
-  <script src="script.js?v=400"></script>
+  <footer><p><strong>DISCOUNT LIVE</strong> — © 2026</p></footer>
+  <script src="script.js?v=300"></script>
 </body>
 </html>
