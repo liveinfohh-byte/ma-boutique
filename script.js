@@ -480,17 +480,31 @@ function saveAppearance() {
 }
 
 function openLegal(type) {
-  const texts = {
-    mentions: `<h2>Mentions Légales</h2><br>
-      <p><strong>Éditeur du site :</strong> DISCOUNT LIVE — Entreprise Individuelle / Société [VOTRE NOM OU RAISON SOCIALE]</p>
-      <p><strong>Adresse du siège :</strong> [VOTRE ADRESSE COMPLÈTE]</p>
-      <p><strong>Immatriculation :</strong> RCS / RM [VOTRE NUMÉRO SIRET] — N° TVA : [VOTRE N° TVA OU "TVA non applicable, art. 293 B du CGI"]</p>
-      <p><strong>Contact :</strong> [VOTRE E-MAIL PRO] — Tél : [VOTRE TÉLÉPHONE]</p>
-      <p><strong>Hébergeur :</strong> GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis.</p>`,
-    cgv: `<h2>Conditions Générales de Vente (CGV)</h2><br>
-      <p><strong>1. Prix et Paiement :</strong> Les prix sont indiqués en euros (€) TTC hors frais de livraison. Le paiement est exigible immédiatement à la commande via PayPal ou carte bancaire sécurisée.</p>
-      <p><strong>2. Commandes Live TikTok :</strong> Les articles réservés en direct via code privé sont conservés pendant 24 heures avant remise en stock.</p>
-      <p><strong>3. Garantie légale :</strong> Tous les articles bénéficient de la garantie légale de conformité (articles L.217-3 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil).</p>
-      <p><strong>4. Médiation :</strong> En cas de litige, le client peut recourir gratuitement à un médiateur de la consommation conformément à l'article L.612-1 du Code de la consommation.</p>`,
-    rgpd: `<h2>Politique de Confidentialité & Cookies (RGPD)</h2><br>
-      <p><strong>Données collectées :</strong> Les informations recueillies (nom, pseudo TikTok, adresse postale, téléphone, e-mail) sont strictement nécessaires au traitement et à l'expédition de vos commandes.</p>
+  let html = '';
+  if (type === 'mentions') {
+    html = '<h2>Mentions Légales</h2><br>' +
+      '<p><b>Éditeur du site :</b> DISCOUNT LIVE — [VOTRE NOM OU SOCIÉTÉ]</p>' +
+      '<p><b>Adresse :</b> [VOTRE ADRESSE COMPLÈTE]</p>' +
+      '<p><b>SIRET :</b> [VOTRE NUMÉRO SIRET] — TVA non applicable (art. 293 B du CGI)</p>' +
+      '<p><b>Contact :</b> [VOTRE E-MAIL PRO] — Tél : [VOTRE TÉLÉPHONE]</p>' +
+      '<p><b>Hébergeur :</b> GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA.</p>';
+  } else if (type === 'cgv') {
+    html = '<h2>Conditions Générales de Vente (CGV)</h2><br>' +
+      '<p><b>1. Prix :</b> Les prix sont affichés en euros (€) TTC hors frais de livraison.</p>' +
+      '<p><b>2. Réservation Live :</b> Les articles réservés par code privé en direct sont conservés 24h.</p>' +
+      '<p><b>3. Garanties :</b> Garantie légale de conformité (art. L.217-3 Code de la consommation) et vices cachés (art. 1641 Code civil).</p>';
+  } else if (type === 'rgpd') {
+    html = '<h2>Confidentialité & Cookies (RGPD)</h2><br>' +
+      '<p><b>Données :</b> Vos coordonnées servent uniquement au traitement et à la livraison de vos commandes.</p>' +
+      '<p><b>Droits :</b> Accès, rectification ou suppression sur simple demande à [VOTRE E-MAIL PRO].</p>' +
+      '<p><b>Cookies :</b> Aucun traceur publicitaire tiers n est utilisé sur ce site.</p>';
+  } else if (type === 'retours') {
+    html = '<h2>Livraison & Retours (14 jours)</h2><br>' +
+      '<p><b>Expédition :</b> Sous 48h ouvrées via Mondial Relay ou Colissimo (offerte dès 100 €).</p>' +
+      '<p><b>Rétractation :</b> Délai légal de 14 jours après réception pour retourner tout article neuf non porté avec étiquettes (frais de retour à la charge de l acheteur).</p>';
+  }
+  document.getElementById('legal-content').innerHTML = html;
+  showPage('p-legal');
+}
+document.addEventListener('DOMContentLoaded', renderAll);
+
