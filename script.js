@@ -2,17 +2,12 @@ const PIN_ADMIN = '1234';
 const PAYPAL_URL = 'https://paypal.com';
 const STRIPE_URL = 'https://stripe.com';
 
-function imgCard(bg, c, txt) {
-  const s = '<svg xmlns="http://w3.org" width="600" height="750" viewBox="0 0 600 750"><rect width="600" height="750" fill="' + bg + '"/><circle cx="300" cy="340" r="130" fill="' + c + '" opacity="0.25"/><text x="300" y="375" font-family="Georgia,serif" font-size="28" fill="#161616" text-anchor="middle" letter-spacing="3">' + txt + '</text></svg>';
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
-}
-
-const HERO_DEF = imgCard('#2e221e', '#c8a96e', 'SHOWROOM LIVE');
+const HERO_DEF = 'https://unsplash.com';
 
 const DEFAULT_PRODS = [
-  { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89, image: imgCard('#e8d5ce', '#9e4758', 'ROBE SATINÉE'), tailles: 'S,M,L', stock: 12, en_live: true, desc: 'Coupe fluide en satin de soie.' },
-  { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129, image: imgCard('#d8e2dc', '#2d6a4f', 'TAILLEUR COUTURE'), tailles: 'S,M,L', stock: 2, en_live: true, desc: 'Ensemble veste cintrée et pantalon.' },
-  { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65, image: imgCard('#efe2d5', '#c8a96e', 'BLOUSE DENTELLE'), tailles: 'S,M,L,XL', stock: 15, en_live: false, desc: 'Finitions brodées main.' }
+  { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 12, en_live: true, desc: 'Coupe fluide en satin de soie.' },
+  { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 2, en_live: true, desc: 'Ensemble veste cintrée et pantalon.' },
+  { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65, image: 'https://unsplash.com', tailles: 'S,M,L,XL', stock: 15, en_live: false, desc: 'Finitions brodées main.' }
 ];
 
 function safeLoad(key, fallback) {
