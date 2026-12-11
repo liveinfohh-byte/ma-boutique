@@ -96,3 +96,119 @@
       </div>
     </div>
   </section>
+  <section id="p-client" class="page">
+    <button class="btn btn-back" onclick="goBack()">← Retour</button>
+    <div id="c-login" class="box">
+      <h2>Espace Client</h2>
+      <p style="font-size:13px;color:#555;margin-top:4px">Suivez vos commandes et vos colis Colissimo :</p>
+      <input type="email" id="c-mail" class="inp" placeholder="Votre e-mail de commande">
+      <button class="btn" style="width:100%;margin-top:10px" onclick="loginClient()">Accéder à mes commandes</button>
+    </div>
+    <div id="c-dash" class="box" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3 id="c-user-mail"></h3>
+        <button class="btn" onclick="logoutClient()">Déconnexion</button>
+      </div>
+      <div id="c-orders" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section id="p-admin" class="page">
+    <button class="btn btn-back" onclick="goBack()">← Retour</button>
+    <div id="a-login" class="box">
+      <h2>Back-Office Sécurisé</h2>
+      <input type="password" id="a-pass" class="inp" placeholder="Code PIN Admin">
+      <button class="btn" style="width:100%;margin-top:10px" onclick="loginAdmin()">Connexion</button>
+    </div>
+    <div id="a-dash" class="box" style="display:none">
+      <div class="kpi-grid">
+        <div class="kpi">CA Total<strong id="k-ca">0.00 €</strong></div>
+        <div class="kpi">Commandes<strong id="k-ord">0</strong></div>
+        <div class="kpi">Codes Live<strong id="k-cod">0</strong></div>
+        <div class="kpi">Clientes<strong id="k-cli">0</strong></div>
+      </div>
+      <div class="adm-tabs">
+        <button class="adm-tab active" onclick="switchTab('t-codes', this)">⚡ Codes Live</button>
+        <button class="adm-tab" onclick="switchTab('t-prods', this)">➕ Produits</button>
+        <button class="adm-tab" onclick="switchTab('t-orders', this)">📦 Expéditions & Colissimo</button>
+        <button class="adm-tab" onclick="switchTab('t-apparence', this)">⚙️ Apparence & Sécurité</button>
+      </div>
+      <div id="t-codes" class="adm-pane active box">
+        <input type="text" id="lc-pseudo" class="inp" placeholder="Pseudo (@sarah)">
+        <input type="text" id="lc-prod" class="inp" placeholder="Nom article">
+        <input type="text" id="lc-size" class="inp" placeholder="Taille (S,M,L)">
+        <input type="number" id="lc-price" class="inp" placeholder="Prix (€)">
+        <button class="btn" style="width:100%;margin-top:10px" onclick="generateLiveCode()">Générer & Imprimer Étiquette Live</button>
+        <div class="code-actions-wrap">
+          <div class="code-display">Code : <span id="lc-result" class="tag">—</span></div>
+          <div class="code-btns">
+            <button class="btn" onclick="copyLiveCode()">Copier</button>
+            <button class="btn" onclick="printLiveLabel()">🖨️ Réimprimer</button>
+          </div>
+        </div>
+        <hr style="margin:15px 0;border:none;border-top:1px solid var(--border)">
+        <input type="text" id="pr-code" class="inp" placeholder="Code promo">
+        <input type="number" id="pr-pct" class="inp" placeholder="Remise %">
+        <button class="btn" style="width:100%;margin-top:8px" onclick="addPromoCode()">Créer promo</button>
+      </div>
+      <div id="t-prods" class="adm-pane box">
+        <input type="text" id="np-id" class="inp" placeholder="Référence">
+        <input type="text" id="np-name" class="inp" placeholder="Nom *">
+        <input type="number" id="np-price" class="inp" placeholder="Prix (€) *">
+        <input type="file" id="np-file" accept="image/*" class="inp" onchange="compressPhoto(this, 'np-img')">
+        <input type="text" id="np-img" class="inp" placeholder="Lien URL photo">
+        <input type="text" id="np-sizes" class="inp" placeholder="Tailles (S,M,L)">
+        <input type="number" id="np-stock" class="inp" placeholder="Stock">
+        <label style="display:block;margin-top:8px"><input type="checkbox" id="np-live"> En vedette Live</label>
+        <button class="btn" style="width:100%;margin-top:10px" onclick="saveProduct()">Enregistrer</button>
+        <div id="a-prods" style="margin-top:15px"></div>
+      </div>
+      <div id="t-orders" class="adm-pane box">
+        <div id="a-orders"></div>
+      </div>
+      <div id="t-apparence" class="adm-pane box">
+        <h3>Bannière tout en haut</h3>
+        <label style="font-size:12px;color:#555">Texte des heures de live :</label>
+        <input type="text" id="adm-banner-txt" class="inp" placeholder="Ex: Ce soir à 20h30">
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
+        <h3>Rectangle Bannière d'accueil</h3>
+        <label style="font-size:12px;color:#555">Titre affiché :</label>
+        <input type="text" id="adm-hero-title" class="inp" placeholder="L'Élégance en Direct">
+
+        <label style="display:block;font-size:12px;color:#555;margin-top:12px">Photo de fond :</label>
+        <input type="file" accept="image/*" class="inp" onchange="compressPhoto(this, 'adm-hero-img')">
+        <input type="text" id="adm-hero-img" class="inp" placeholder="Lien URL de la photo de fond">
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
+        <h3>Sécurité Admin</h3>
+        <label style="font-size:12px;color:#555">Modifier le code PIN d'accès (défaut : 1234) :</label>
+        <input type="text" id="adm-new-pin" class="inp" placeholder="Nouveau code PIN">
+
+        <button class="btn" style="width:100%;margin-top:14px" onclick="saveAppearance()">Enregistrer les modifications</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="p-legal" class="page">
+    <button class="btn btn-back" onclick="goBack()">← Retour</button>
+    <div class="box" id="legal-content" style="line-height:1.7;font-size:14px"></div>
+  </section>
+
+  <footer>
+    <p><strong>DISCOUNT LIVE</strong> — © 2026 • Tous droits réservés</p>
+    <p style="margin-top:6px;font-size:11px;color:#555">Paiement sécurisé • Droit de rétractation légal de 14 jours • Expédition sous 48h</p>
+    <div class="legal-links">
+      <a href="javascript:void(0)" onclick="openLegal('mentions')">Mentions Légales</a>
+      <span>•</span>
+      <a href="javascript:void(0)" onclick="openLegal('cgv')">CGV</a>
+      <span>•</span>
+      <a href="javascript:void(0)" onclick="openLegal('rgpd')">Confidentialité & Cookies</a>
+      <span>•</span>
+      <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
+    </div>
+  </footer>
+
+  <script src="script.js?v=600"></script>
+</body>
+</html>
