@@ -32,10 +32,10 @@ let st = {
   heroTitle: localStorage.getItem('me_ht') || "L'Élégance en Direct",
   hero: localStorage.getItem('me_h') || HERO_DEF,
   prods: safeLoad('me_p', DEFAULT_PRODS),
-  codes: safeLoad('me_c', []),
+  codes: safeLoad('me_c', new Array()),
   promos: safeLoad('me_pr', [{ code: 'LIVE10', pct: 10 }]),
-  orders: safeLoad('me_o', []),
-  cart: safeLoad('me_ca', []),
+  orders: safeLoad('me_o', new Array()),
+  cart: safeLoad('me_ca', new Array()),
   size: 'M',
   promo: null,
   hist: ['p-live'],
@@ -237,7 +237,7 @@ function checkout() {
       if (c) c.utilise = true;
     }
   });
-  st.cart = [];
+  st.cart = new Array();
   st.promo = null;
   save();
   updateCartUI();
@@ -339,7 +339,7 @@ function printLiveLabel() {
   if (!st.lastLabel) return alert('Aucune étiquette à imprimer.');
   const l = st.lastLabel;
   const w = window.open('', '_blank', 'width=350,height=300');
-  w.document.write('<div style="font-family:sans-serif;text-align:center;padding:20px;border:2px solid #000"><h2>MAISON ÉLÉGANCE</h2><p style="font-size:18px;font-weight:bold">' + l.pseudo + '</p><p>' + l.produit_nom + ' (' + l.taille + ')</p><h1 style="letter-spacing:2px">' + l.code + '</h1><p>' + l.prix.toFixed(2) + ' €</p></div>');
+  w.document.write('<div style="font-family:sans-serif;text-align:center;padding:20px;border:2px solid #000"><h2>MAISON ÉLÉGANCE</h2><p style="font-size:18px;font-weight:bold">' + l.pseudo + '</p><p>' + l.produit_nom + ' (' + l.taille + ')</p><h1 style="letter-spacing:2px">' + l.code + '</h1><p style="font-size:18px;font-weight:bold">' + l.prix.toFixed(2) + ' €</p></div>');
   w.print();
 }
 
