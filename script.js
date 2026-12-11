@@ -692,3 +692,43 @@ function renderAdmin() {
         const top = document.createElement('div');
         const bId = document.createElement('strong');
         bId.textContent = o.id;
+        const bId = document.createElement('strong');
+        bId.textContent = o.id + ' — ' + o.nom + ' (' + o.total + ' €)';
+        const smInfo = document.createElement('small');
+        smInfo.style.display = 'block';
+        smInfo.textContent = o.date + ' • ' + o.tel + ' • ' + o.mail + ' • ' + o.addr;
+        top.append(bId, smInfo);
+
+        const ctrl = document.createElement('div');
+        ctrl.style.cssText = 'display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';
+
+        const inpTrack = document.createElement('input');
+        inpTrack.placeholder = 'N° suivi Colissimo';
+        inpTrack.value = o.suivi_colis || '';
+        inpTrack.style.flex = '1';
+
+        const selStat = document.createElement('select');
+        ['Payée', 'En préparation', 'Expédiée', 'Livrée'].forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s;
+          opt.textContent = s;
+          if (o.statut === s) opt.selected = true;
+          selStat.appendChild(opt);
+        });
+
+        const btnUpd = document.createElement('button');
+        btnUpd.className = 'btn';
+        btnUpd.textContent = 'OK';
+        btnUpd.onclick = () => updateOrderShipping(o.id, inpTrack.value, selStat.value);
+
+        ctrl.append(inpTrack, selStat, btnUpd);
+        card.append(top, ctrl);
+        ao.appendChild(card);
+      });
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+});
