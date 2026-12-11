@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DISCOUNT LIVE — Boutique & Live TikTok</title>
-  <link rel="stylesheet" href="style.css?v=600">
+  <link rel="stylesheet" href="style.css?v=700">
 </head>
 <body>
   <div class="banner">✦ PROCHAIN LIVE : <span id="b-date">Ce soir à 20h30</span> • LIVRAISON OFFERTE DÈS 100€ ✦</div>
@@ -30,9 +30,9 @@
 
     <div id="live-search-box" class="box" style="margin-top:34px;text-align:center">
       <h3>⚡ Récupérer mon panier Live ou suivre mon colis</h3>
-      <p style="font-size:13px;color:#555;margin-top:4px">Saisissez votre <strong>pseudo TikTok</strong>, votre <strong>code privé</strong> ou votre <strong>n° de commande / Colissimo</strong> :</p>
+      <p style="font-size:13px;color:#555;margin-top:4px">Saisissez votre <strong>pseudo TikTok</strong>, votre <strong>code Live</strong> ou votre <strong>n° de commande / suivi</strong> :</p>
       <div class="search-bar-bottom">
-        <input type="text" id="q-code" class="inp" style="margin:0" placeholder="Ex: @sarah, HH-389 ou TIK-1234">
+        <input type="text" id="q-code" class="inp" style="margin:0" placeholder="Ex: @sarah, LIVE-001 ou TIK-1234">
         <button class="btn" onclick="searchCode()">Valider</button>
       </div>
       <div id="search-result-box" style="margin-top:12px;display:none"></div>
@@ -43,9 +43,9 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" style="text-align:center">
       <h2>⚡ Récupérer mon article Live</h2>
-      <p style="font-size:14px;color:#555;margin:8px 0 14px">Saisissez votre <strong>pseudo TikTok</strong> (ex: @sarah) ou le <strong>code privé</strong> donné en direct :</p>
+      <p style="font-size:14px;color:#555;margin:8px 0 14px">Saisissez votre <strong>pseudo TikTok</strong> (ex: @sarah) ou le <strong>code séquentiel</strong> donné en direct :</p>
       <div class="search-bar-bottom">
-        <input type="text" id="q-code-page" class="inp" style="margin:0" placeholder="Ex: @sarah ou HH-389">
+        <input type="text" id="q-code-page" class="inp" style="margin:0" placeholder="Ex: @sarah ou LIVE-001">
         <button class="btn" onclick="searchCodeFromPage()">Valider</button>
       </div>
     </div>
@@ -63,6 +63,21 @@
 
   <section id="p-cart" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
+
+    <div class="box">
+      <h3>⚡ Paiement Express Live (Saisie libre)</h3>
+      <p style="font-size:12px;color:#555;margin:4px 0 8px">Annoncé en direct ? Ajoutez directement votre montant et votre référence :</p>
+      <div class="form-row-2">
+        <input type="number" id="exp-amount" class="inp" placeholder="Montant (€) *">
+        <input type="text" id="exp-ref" class="inp" placeholder="Référence (ex: LIVE-004)">
+      </div>
+      <div class="form-row-2">
+        <input type="text" id="exp-item" class="inp" placeholder="Article (facultatif)">
+        <input type="text" id="exp-pseudo" class="inp" placeholder="Pseudo TikTok (@...)">
+      </div>
+      <button class="btn" style="width:100%;margin-top:10px" onclick="addExpressItem()">+ Ajouter au récapitulatif</button>
+    </div>
+
     <div class="box">
       <h2>Votre Sélection</h2>
       <div id="cart-items" style="margin:15px 0"></div>
@@ -70,29 +85,66 @@
         <input type="text" id="promo-inp" class="inp" style="margin:0" placeholder="Code promo (LIVE10)">
         <button class="btn" onclick="applyPromo()">Appliquer</button>
       </div>
+
+      <h3 style="margin-top:18px;font-size:17px">1. Mode de livraison</h3>
       <select id="ship-mode" class="inp" onchange="updateCartUI()">
-        <option value="4.90">Mondial Relay — Point Relais (4.90 €)</option>
-        <option value="7.90">Colissimo — Domicile (7.90 €)</option>
-        <option value="0">Remise en main propre (Gratuit)</option>
+        <option value="4.90" data-label="Mondial Relay — Point Relais">Mondial Relay — Point Relais (4.90 €)</option>
+        <option value="6.00" data-label="Chronopost — Relais Standard">Chronopost — Relais Standard (6.00 €)</option>
+        <option value="6.90" data-label="Chronopost — Relais Express">Chronopost — Relais Express (6.90 €)</option>
+        <option value="7.90" data-label="Colissimo — Domicile">Colissimo — Domicile (7.90 €)</option>
+        <option value="0" data-label="Commande suivante du même Live (Port offert)">🚚 Commande suivante du même Live (0.00 € — Port offert)</option>
+        <option value="0" data-label="Remise en main propre">Remise en main propre (0.00 €)</option>
       </select>
-      <div style="margin-top:12px">
-        <p>Sous-total : <strong id="cart-sub">0.00</strong> €</p>
+      <div id="relay-helper" style="margin-top:8px;padding:10px;background:#fdf9f8;border:1px solid var(--border);border-radius:6px;font-size:12px">
+        <p style="margin-bottom:6px">Pour une livraison en Point Relais, indiquez le nom/n° du relais ci-dessous :</p>
+        <a href="https://mondialrelay.fr" target="_blank" class="btn" style="padding:6px 10px;font-size:11px;margin-bottom:6px">📍 Trouver mon Point Relais</a>
+        <input type="text" id="o-relay" class="inp" style="margin-top:4px" placeholder="Nom et ville du Point Relais choisi">
+      </div>
+
+      <h3 style="margin-top:18px;font-size:17px">2. Adresse de livraison</h3>
+      <div class="form-row-2">
+        <input type="text" id="o-fname" class="inp" placeholder="Prénom *">
+        <input type="text" id="o-lname" class="inp" placeholder="Nom *">
+      </div>
+      <div class="form-row-2">
+        <input type="text" id="o-pseudo" class="inp" placeholder="Pseudo TikTok (@...) *">
+        <input type="tel" id="o-phone" class="inp" placeholder="Téléphone *">
+      </div>
+      <input type="email" id="o-mail" class="inp" placeholder="Adresse e-mail *">
+      <input type="text" id="o-addr" class="inp" placeholder="Adresse postale (Rue, n°) *">
+      <div class="form-row-2">
+        <input type="text" id="o-zip" class="inp" placeholder="Code postal *">
+        <input type="text" id="o-city" class="inp" placeholder="Ville *">
+      </div>
+      <select id="o-country" class="inp">
+        <option value="France">France</option>
+        <option value="Belgique">Belgique</option>
+        <option value="Suisse">Suisse</option>
+        <option value="Luxembourg">Luxembourg</option>
+      </select>
+
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+        <p>Sous-total articles : <strong id="cart-sub">0.00</strong> €</p>
         <p id="cart-disc-row" style="color:var(--rose);display:none">Remise : -<strong id="cart-disc">0.00</strong> €</p>
         <p>Livraison : <strong id="cart-ship">4.90</strong> €</p>
-        <h3>Total : <span id="cart-tot">0.00</span> €</h3>
+        <h3 style="margin-top:6px">Total à régler : <span id="cart-tot">0.00</span> €</h3>
       </div>
-      <input type="text" id="o-name" class="inp" placeholder="Nom & Pseudo TikTok *">
-      <input type="tel" id="o-phone" class="inp" placeholder="Téléphone *">
-      <input type="email" id="o-mail" class="inp" placeholder="E-mail *">
-      <input type="text" id="o-addr" class="inp" placeholder="Adresse complète ou Point Relais *">
-      <button class="btn" style="width:100%;margin-top:14px" onclick="checkout()">Confirmer et Payer</button>
+
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:12px;cursor:pointer">
+        <input type="checkbox" id="o-cgv" style="margin-top:3px">
+        <span>J'accepte les <a href="javascript:void(0)" onclick="openLegal('cgv')" style="color:var(--dark);font-weight:700">Conditions Générales de Vente</a> et la <a href="javascript:void(0)" onclick="openLegal('rgpd')" style="color:var(--dark);font-weight:700">Politique de Confidentialité</a> *</span>
+      </label>
+
+      <button class="btn" style="width:100%;margin-top:14px;padding:12px" onclick="checkout()">Confirmer la commande</button>
     </div>
+
     <div id="pay-box" class="box" style="display:none;text-align:center">
       <h3>Commande enregistrée : <span id="pay-id" class="tag"></span></h3>
-      <p style="margin:8px 0">Montant à régler : <strong id="pay-amt" style="color:var(--rose)"></strong></p>
-      <div style="display:flex;gap:10px;justify-content:center;margin-top:10px">
-        <a id="btn-pp" href="#" target="_blank" class="btn">Payer via PayPal</a>
-        <a id="btn-cb" href="#" target="_blank" class="btn">Payer par Carte</a>
+      <p style="margin:8px 0">Montant total : <strong id="pay-amt" style="color:var(--rose)"></strong></p>
+      <p style="font-size:12px;color:#555;margin-bottom:10px">Votre commande est enregistrée dans notre système. Les liens de paiement direct seront activés prochainement.</p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <a id="btn-pp" href="#" target="_blank" class="btn">PayPal</a>
+        <a id="btn-cb" href="#" target="_blank" class="btn">Carte Bancaire</a>
       </div>
     </div>
   </section>
@@ -100,7 +152,7 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div id="c-login" class="box">
       <h2>Espace Client</h2>
-      <p style="font-size:13px;color:#555;margin-top:4px">Suivez vos commandes et vos colis Colissimo :</p>
+      <p style="font-size:13px;color:#555;margin-top:4px">Suivez vos commandes et vos numéros de suivi :</p>
       <input type="email" id="c-mail" class="inp" placeholder="Votre e-mail de commande">
       <button class="btn" style="width:100%;margin-top:10px" onclick="loginClient()">Accéder à mes commandes</button>
     </div>
@@ -130,27 +182,42 @@
       <div class="adm-tabs">
         <button class="adm-tab active" onclick="switchTab('t-codes', this)">⚡ Codes Live</button>
         <button class="adm-tab" onclick="switchTab('t-prods', this)">➕ Produits</button>
-        <button class="adm-tab" onclick="switchTab('t-orders', this)">📦 Expéditions & Colissimo</button>
+        <button class="adm-tab" onclick="switchTab('t-orders', this)">📦 Commandes & Suivi</button>
         <button class="adm-tab" onclick="switchTab('t-apparence', this)">⚙️ Apparence & Sécurité</button>
       </div>
+
       <div id="t-codes" class="adm-pane active box">
-        <input type="text" id="lc-pseudo" class="inp" placeholder="Pseudo (@sarah)">
-        <input type="text" id="lc-prod" class="inp" placeholder="Nom article">
-        <input type="text" id="lc-size" class="inp" placeholder="Taille (S,M,L)">
-        <input type="number" id="lc-price" class="inp" placeholder="Prix (€)">
-        <button class="btn" style="width:100%;margin-top:10px" onclick="generateLiveCode()">Générer & Imprimer Étiquette Live</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:13px;font-weight:700">Prochain code séquentiel :</span>
+          <span id="next-code-preview" class="tag">LIVE-001</span>
+        </div>
+        <input type="text" id="lc-pseudo" class="inp" placeholder="Pseudo TikTok (@sarah) *">
+        <input type="text" id="lc-prod" class="inp" placeholder="Nom article *">
+        <div class="form-row-2">
+          <input type="text" id="lc-size" class="inp" placeholder="Taille (S,M,L)">
+          <input type="number" id="lc-price" class="inp" placeholder="Prix (€) *">
+        </div>
+        <button class="btn" style="width:100%;margin-top:10px" onclick="generateLiveCode()">Générer Code à la suite</button>
         <div class="code-actions-wrap">
-          <div class="code-display">Code : <span id="lc-result" class="tag">—</span></div>
+          <div class="code-display">Dernier code : <span id="lc-result" class="tag">—</span></div>
           <div class="code-btns">
             <button class="btn" onclick="copyLiveCode()">Copier</button>
-            <button class="btn" onclick="printLiveLabel()">🖨️ Réimprimer</button>
+            <button class="btn" onclick="printLiveLabel()">🖨️ Étiquette</button>
           </div>
         </div>
-        <hr style="margin:15px 0;border:none;border-top:1px solid var(--border)">
-        <input type="text" id="pr-code" class="inp" placeholder="Code promo">
-        <input type="number" id="pr-pct" class="inp" placeholder="Remise %">
+
+        <h3 style="margin-top:20px;font-size:16px">Liste des Codes Live générés</h3>
+        <div id="a-codes-list" style="margin-top:10px"></div>
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
+        <h3 style="font-size:16px">Codes Promo</h3>
+        <div class="form-row-2">
+          <input type="text" id="pr-code" class="inp" placeholder="Code (ex: VIP15)">
+          <input type="number" id="pr-pct" class="inp" placeholder="Remise %">
+        </div>
         <button class="btn" style="width:100%;margin-top:8px" onclick="addPromoCode()">Créer promo</button>
       </div>
+
       <div id="t-prods" class="adm-pane box">
         <input type="text" id="np-id" class="inp" placeholder="Référence">
         <input type="text" id="np-name" class="inp" placeholder="Nom *">
@@ -163,9 +230,12 @@
         <button class="btn" style="width:100%;margin-top:10px" onclick="saveProduct()">Enregistrer</button>
         <div id="a-prods" style="margin-top:15px"></div>
       </div>
+
       <div id="t-orders" class="adm-pane box">
+        <input type="text" id="adm-order-search" class="inp" style="margin-top:0;margin-bottom:14px" placeholder="🔍 Rechercher par pseudo, nom ou n° commande..." oninput="refreshAdmin()">
         <div id="a-orders"></div>
       </div>
+
       <div id="t-apparence" class="adm-pane box">
         <h3>Bannière tout en haut</h3>
         <label style="font-size:12px;color:#555">Texte des heures de live :</label>
@@ -209,6 +279,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=600"></script>
+  <script src="script.js?v=700"></script>
 </body>
 </html>
