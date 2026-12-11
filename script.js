@@ -1,11 +1,12 @@
 const PAYPAL_URL = 'https://paypal.me';
 const STRIPE_URL = 'https://stripe.com';
-const HERO_DEF = 'https://unsplash.com';
+const HERO_DEF = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='1200' height='600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%232c221e'/><stop offset='50%' stop-color='%235c3a3e'/><stop offset='100%' stop-color='%23161616'/></linearGradient></defs><rect width='1200' height='600' fill='url(%23g)'/></svg>";
+const PROD_DEF = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='600' height='600'><rect width='600' height='600' fill='%23e8d5cf'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%239e4758'>DISCOUNT LIVE</text></svg>";
 
 const DEFAULT_PRODS = [
-  { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 12, en_live: true, desc: 'Coupe fluide en satin de soie.' },
-  { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 2, en_live: true, desc: 'Ensemble veste cintrée et pantalon.' },
-  { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65, image: 'https://unsplash.com', tailles: 'S,M,L,XL', stock: 15, en_live: false, desc: 'Finitions brodées main.' }
+  { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89, image: PROD_DEF, tailles: 'S,M,L', stock: 12, en_live: true, desc: 'Coupe fluide en satin de soie.' },
+  { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129, image: PROD_DEF, tailles: 'S,M,L', stock: 2, en_live: true, desc: 'Ensemble veste cintrée et pantalon.' },
+  { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65, image: PROD_DEF, tailles: 'S,M,L,XL', stock: 15, en_live: false, desc: 'Finitions brodées main.' }
 ];
 
 const getDB = (k, def) => {
@@ -32,6 +33,7 @@ let promos = getDB('dl_promos', { 'LIVE10': 10 });
 let cart = getDB('dl_cart', []);
 let activePromo = null;
 let selectedSize = '';
+let editProdIndex = -1;
 let pageHistory = ['p-live'];
 let tapCount = 0;
 let tapTimer = null;
@@ -84,6 +86,11 @@ function handleLogoTap() {
   }
 }
 
+function validImg(url, fallback) {
+  if (!url || url === 'https://unsplash.com' || url.length < 15) return fallback;
+  return url;
+}
+
 function renderAll() {
   const cfg = getDB('dl_cfg', { banner: 'Ce soir à 20h30', heroTitle: "L'Élégance en Direct", heroImg: HERO_DEF });
   const bDate = document.getElementById('b-date');
@@ -93,8 +100,8 @@ function renderAll() {
   if (bDate) bDate.textContent = cfg.banner;
   if (hTitle) hTitle.textContent = cfg.heroTitle;
   if (hb) {
-    const imgUrl = (cfg.heroImg && cfg.heroImg !== 'https://unsplash.com') ? cfg.heroImg : HERO_DEF;
-    hb.style.backgroundImage = `linear-gradient(rgba(22, 22, 22, 0.42), rgba(22, 22, 22, 0.72)), url('${imgUrl}')`;
+    const bgUrl = validImg(cfg.heroImg, HERO_DEF);
+    hb.style.backgroundImage = `linear-gradient(rgba(22, 22, 22, 0.35), rgba(22, 22, 22, 0.65)), url("${bgUrl}")`;
   }
 
   const liveGrid = document.getElementById('live-list');
@@ -105,7 +112,7 @@ function renderAll() {
 }
 
 function cardHTML(p) {
-  const imgUrl = (p.image && p.image !== 'https://unsplash.com') ? p.image : HERO_DEF;
+  const imgUrl = validImg(p.image, PROD_DEF);
   return `<div class="card" onclick="openDetail('${p.id}')">
     ${p.en_live ? '<span class="badge-live">EN LIVE</span>' : ''}
     <div class="card-img"><img src="${imgUrl}" alt="${p.nom}"></div>
@@ -119,7 +126,7 @@ function cardHTML(p) {
 function openDetail(id) {
   const p = prods.find(x => x.id === id);
   if (!p) return;
-  const imgUrl = (p.image && p.image !== 'https://unsplash.com') ? p.image : HERO_DEF;
+  const imgUrl = validImg(p.image, PROD_DEF);
   const sizeArr = (p.tailles || 'Unique').split(',').map(s => s.trim()).filter(Boolean);
   selectedSize = sizeArr[0] || 'Unique';
 
@@ -321,12 +328,15 @@ function refreshAdmin() {
   const cfg = getDB('dl_cfg', { banner: 'Ce soir à 20h30', heroTitle: "L'Élégance en Direct", heroImg: HERO_DEF });
   document.getElementById('adm-banner-txt').value = cfg.banner;
   document.getElementById('adm-hero-title').value = cfg.heroTitle;
-  document.getElementById('adm-hero-img').value = cfg.heroImg;
+  document.getElementById('adm-hero-img').value = cfg.heroImg.startsWith('data:') ? '' : cfg.heroImg;
 
   document.getElementById('a-prods').innerHTML = prods.map((p, i) => `
     <div class="row">
-      <span><strong>${p.nom}</strong> (${p.prix} €)</span>
-      <button class="btn" onclick="deleteProd(${i})">Supprimer</button>
+      <span style="flex:1"><strong>${p.nom}</strong> (${p.prix} €)</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn" style="padding:6px 10px" onclick="editProd(${i})">Modifier</button>
+        <button class="btn" style="padding:6px 10px;background:var(--rose);border-color:var(--rose)" onclick="deleteProd(${i})">Supprimer</button>
+      </div>
     </div>`).join('');
 
   document.getElementById('a-orders').innerHTML = orders.length ? orders.map((o, i) => `
@@ -335,6 +345,21 @@ function refreshAdmin() {
       <p style="font-size:12px;color:#555">${o.addr} | Tél: ${o.phone}</p>
       <input type="text" class="inp" placeholder="N° Colissimo" value="${o.tracking || ''}" onchange="setTracking(${i}, this.value)">
     </div>`).join('') : '<p style="color:#666">Aucune commande pour le moment.</p>';
+}
+
+function editProd(i) {
+  const p = prods[i];
+  if (!p) return;
+  editProdIndex = i;
+  document.getElementById('np-id').value = p.id || '';
+  document.getElementById('np-name').value = p.nom || '';
+  document.getElementById('np-price').value = p.prix || '';
+  document.getElementById('np-img').value = p.image.startsWith('data:') ? '' : p.image;
+  document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
+  document.getElementById('np-stock').value = p.stock || 10;
+  document.getElementById('np-live').checked = !!p.en_live;
+  document.getElementById('t-prods').scrollIntoView({ behavior: 'smooth' });
+  toast('Modifiez les champs puis cliquez sur Enregistrer');
 }
 
 function generateLiveCode() {
@@ -359,9 +384,7 @@ function copyLiveCode() {
   }
 }
 
-function printLiveLabel() {
-  window.print();
-}
+function printLiveLabel() { window.print(); }
 
 function addPromoCode() {
   const c = document.getElementById('pr-code').value.trim().toUpperCase();
@@ -397,24 +420,39 @@ function saveProduct() {
   const nom = document.getElementById('np-name').value.trim();
   const prix = Number(document.getElementById('np-price').value);
   if (!nom || !prix) return toast('Nom et prix obligatoires');
-  prods.unshift({
+
+  const existingImg = editProdIndex >= 0 ? prods[editProdIndex].image : PROD_DEF;
+  const prodObj = {
     id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(),
     nom,
     prix,
-    image: document.getElementById('np-img').value.trim() || HERO_DEF,
+    image: document.getElementById('np-img').value.trim() || existingImg,
     tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L',
     stock: Number(document.getElementById('np-stock').value) || 10,
     en_live: document.getElementById('np-live').checked,
-    desc: ''
-  });
+    desc: editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : ''
+  };
+
+  if (editProdIndex >= 0) {
+    prods[editProdIndex] = prodObj;
+    editProdIndex = -1;
+    toast('Produit mis à jour ✓');
+  } else {
+    prods.unshift(prodObj);
+    toast('Produit enregistré ✓');
+  }
+
+  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('np-live').checked = false;
+
   setDB('dl_prods', prods);
   renderAll();
   refreshAdmin();
-  toast('Produit enregistré ✓');
 }
 
 function deleteProd(i) {
   prods.splice(i, 1);
+  editProdIndex = -1;
   setDB('dl_prods', prods);
   renderAll();
   refreshAdmin();
@@ -441,4 +479,18 @@ function saveAppearance() {
   toast('Modifications enregistrées ✓');
 }
 
-document.addEventListener('DOMContentLoaded', renderAll);
+function openLegal(type) {
+  const texts = {
+    mentions: `<h2>Mentions Légales</h2><br>
+      <p><strong>Éditeur du site :</strong> DISCOUNT LIVE — Entreprise Individuelle / Société [VOTRE NOM OU RAISON SOCIALE]</p>
+      <p><strong>Adresse du siège :</strong> [VOTRE ADRESSE COMPLÈTE]</p>
+      <p><strong>Immatriculation :</strong> RCS / RM [VOTRE NUMÉRO SIRET] — N° TVA : [VOTRE N° TVA OU "TVA non applicable, art. 293 B du CGI"]</p>
+      <p><strong>Contact :</strong> [VOTRE E-MAIL PRO] — Tél : [VOTRE TÉLÉPHONE]</p>
+      <p><strong>Hébergeur :</strong> GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis.</p>`,
+    cgv: `<h2>Conditions Générales de Vente (CGV)</h2><br>
+      <p><strong>1. Prix et Paiement :</strong> Les prix sont indiqués en euros (€) TTC hors frais de livraison. Le paiement est exigible immédiatement à la commande via PayPal ou carte bancaire sécurisée.</p>
+      <p><strong>2. Commandes Live TikTok :</strong> Les articles réservés en direct via code privé sont conservés pendant 24 heures avant remise en stock.</p>
+      <p><strong>3. Garantie légale :</strong> Tous les articles bénéficient de la garantie légale de conformité (articles L.217-3 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil).</p>
+      <p><strong>4. Médiation :</strong> En cas de litige, le client peut recourir gratuitement à un médiateur de la consommation conformément à l'article L.612-1 du Code de la consommation.</p>`,
+    rgpd: `<h2>Politique de Confidentialité & Cookies (RGPD)</h2><br>
+      <p><strong>Données collectées :</strong> Les informations recueillies (nom, pseudo TikTok, adresse postale, téléphone, e-mail) sont strictement nécessaires au traitement et à l'expédition de vos commandes.</p>
