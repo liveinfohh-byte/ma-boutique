@@ -165,13 +165,36 @@ function addToCart(id) {
   toast('Article ajoute au panier');
 }
 
+function addExpressItem() {
+  const amt = Number(document.getElementById('exp-amount').value);
+  if (!amt || amt <= 0) return toast('Indiquez un montant valide');
+  const ref = document.getElementById('exp-ref').value.trim() || 'LIVE-EXPRESS';
+  const item = document.getElementById('exp-item').value.trim() || 'Article Live';
+  const pseudo = document.getElementById('exp-pseudo').value.trim();
+  const label = item + ' [' + ref + (pseudo ? ' - ' + pseudo : '') + ']';
+
+  cart.push({ id: ref, nom: label, prix: amt, size: 'Live' });
+  if (pseudo && !document.getElementById('o-pseudo').value) {
+    document.getElementById('o-pseudo').value = pseudo;
+  }
+  ['exp-amount', 'exp-ref', 'exp-item', 'exp-pseudo'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  setDB('dl_cart', cart);
+  updateCartUI();
+  toast('Montant ajoute au panier');
+}
+
 function recoverLiveItem(idx) {
   const c = liveCodes[idx];
   if (!c) return;
-  cart.push({ id: c.code, nom: c.prod + ' (Live ' + c.pseudo + ')', prix: Number(c.price), size: c.size });
+  cart.push({ id: c.code, nom: c.prod + ' [' + c.code + ' - ' + c.pseudo + ']', prix: Number(c.price), size: c.size });
   setDB('dl_cart', cart);
   updateCartUI();
-  toast('Panier Live recupere');
+  if (!document.getElementById('o-pseudo').value) {
+    document.getElementById('o-pseudo').value = c.pseudo;
+  }
+  toast('Article Live recupere');
   showPage('p-cart');
 }
 
@@ -193,6 +216,12 @@ function updateCartUI() {
   const shipEl = document.getElementById('ship-mode');
   const shipVal = shipEl ? Number(shipEl.value) : 4.90;
   const ship = (sub - disc) >= 100 ? 0 : shipVal;
+
+  const relayHelper = document.getElementById('relay-helper');
+  if (relayHelper && shipEl) {
+    const optTxt = shipEl.options[shipEl.selectedIndex].text;
+    relayHelper.style.display = optTxt.indexOf('Relais') >= 0 ? 'block' : 'none';
+  }
 
   document.getElementById('cart-sub').textContent = sub.toFixed(2);
   document.getElementById('cart-disc-row').style.display = disc > 0 ? 'block' : 'none';
@@ -221,15 +250,42 @@ function applyPromo() {
 
 function checkout() {
   if (!cart.length) return toast('Votre panier est vide');
-  const name = document.getElementById('o-name').value.trim();
+  const fname = document.getElementById('o-fname').value.trim();
+  const lname = document.getElementById('o-lname').value.trim();
+  const pseudo = document.getElementById('o-pseudo').value.trim();
   const phone = document.getElementById('o-phone').value.trim();
   const mail = document.getElementById('o-mail').value.trim();
   const addr = document.getElementById('o-addr').value.trim();
-  if (!name || !phone || !mail || !addr) return toast('Remplissez tous les champs (*)');
+  const zip = document.getElementById('o-zip').value.trim();
+  const city = document.getElementById('o-city').value.trim();
+  const country = document.getElementById('o-country').value;
+  const relay = document.getElementById('o-relay').value.trim();
+  const cgv = document.getElementById('o-cgv').checked;
 
+  if (!fname || !lname || !pseudo || !phone || !mail || !addr || !zip || !city) {
+    return toast('Remplissez tous les champs obligatoires (*)');
+  }
+  if (!cgv) return toast('Veuillez accepter les CGV');
+
+  const shipEl = document.getElementById('ship-mode');
+  const shipLabel = shipEl.options[shipEl.selectedIndex].getAttribute('data-label') || 'Standard';
+  const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')' + (relay ? ' | Relais : ' + relay : '');
   const tot = document.getElementById('cart-tot').textContent;
   const oid = 'TIK-' + Math.floor(1000 + Math.random() * 9000);
-  orders.unshift({ id: oid, date: new Date().toLocaleDateString('fr-FR'), name: name, phone: phone, mail: mail, addr: addr, items: cart.slice(), total: tot, status: 'En preparation', tracking: '' });
+
+  orders.unshift({
+    id: oid,
+    date: new Date().toLocaleDateString('fr-FR'),
+    name: fname + ' ' + lname + ' (' + pseudo + ')',
+    phone: phone,
+    mail: mail,
+    addr: fullAddr,
+    shipping: shipLabel,
+    items: cart.slice(),
+    total: tot,
+    status: 'En attente de paiement',
+    tracking: ''
+  });
   setDB('dl_orders', orders);
   cart = [];
   setDB('dl_cart', cart);
@@ -271,8 +327,8 @@ function runSearch(q, container) {
   if (codeIdx >= 0) {
     const fc = liveCodes[codeIdx];
     container.innerHTML = '<div class="box" style="margin-top:10px">' +
-      '<p><strong>Article reserve pour ' + fc.pseudo + ' :</strong> ' + fc.prod + ' (Taille ' + fc.size + ') — <strong>' + fc.price + ' €</strong></p>' +
-      '<button class="btn" style="margin-top:10px" onclick="recoverLiveItem(' + codeIdx + ')">Recuperer et payer</button>' +
+      '<p><strong>' + fc.code + ' (' + fc.pseudo + ') :</strong> ' + fc.prod + ' (Taille ' + fc.size + ') — <strong>' + fc.price + ' €</strong></p>' +
+      '<button class="btn" style="margin-top:10px" onclick="recoverLiveItem(' + codeIdx + ')">Recuperer dans mon panier</button>' +
     '</div>';
     return;
   }
@@ -280,7 +336,7 @@ function runSearch(q, container) {
   if (fo) {
     container.innerHTML = '<div class="box" style="margin-top:10px">' +
       '<p><strong>Commande ' + fo.id + '</strong> — Statut : <span class="tag">' + fo.status + '</span></p>' +
-      (fo.tracking ? '<p style="margin-top:6px">Suivi Colissimo : <strong>' + fo.tracking + '</strong></p>' : '') +
+      (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') +
     '</div>';
     return;
   }
@@ -296,7 +352,7 @@ function loginClient() {
   document.getElementById('c-orders').innerHTML = myOrders.length ? myOrders.map(function(o) {
     return '<div class="box" style="margin-bottom:10px">' +
       '<strong>' + o.id + '</strong> (' + o.date + ') — ' + o.total + ' € — Statut : <span class="tag">' + o.status + '</span>' +
-      (o.tracking ? '<p style="margin-top:6px">N° Colissimo : <strong>' + o.tracking + '</strong></p>' : '') +
+      (o.tracking ? '<p style="margin-top:6px">N° Suivi : <strong>' + o.tracking + '</strong></p>' : '') +
     '</div>';
   }).join('') : '<p style="color:#666">Aucune commande associee a cet e-mail.</p>';
 }
@@ -323,6 +379,12 @@ function switchTab(id, btn) {
   btn.classList.add('active');
 }
 
+function getNextSequentialCode() {
+  const seq = Number(localStorage.getItem('dl_seq') || 0) + 1;
+  const padded = String(seq).padStart(3, '0');
+  return 'LIVE-' + padded;
+}
+
 function refreshAdmin() {
   const ca = orders.reduce(function(s, o) { return s + Number(o.total); }, 0);
   document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
@@ -330,10 +392,23 @@ function refreshAdmin() {
   document.getElementById('k-cod').textContent = liveCodes.length;
   document.getElementById('k-cli').textContent = new Set(orders.map(function(o) { return o.mail; })).size;
 
+  const nextPreview = document.getElementById('next-code-preview');
+  if (nextPreview) nextPreview.textContent = getNextSequentialCode();
+
   const cfg = getDB('dl_cfg', { banner: 'Ce soir a 20h30', heroTitle: "L'Elegance en Direct", heroImg: HERO_DEF });
   document.getElementById('adm-banner-txt').value = cfg.banner;
   document.getElementById('adm-hero-title').value = cfg.heroTitle;
   document.getElementById('adm-hero-img').value = cfg.heroImg.indexOf('data:') === 0 ? '' : cfg.heroImg;
+
+  const codesList = document.getElementById('a-codes-list');
+  if (codesList) {
+    codesList.innerHTML = liveCodes.length ? liveCodes.map(function(c, idx) {
+      return '<div class="row">' +
+        '<span style="font-size:13px"><span class="tag">' + c.code + '</span> <strong>' + c.pseudo + '</strong> — ' + c.prod + ' (' + c.size + ') • ' + c.price + ' €</span>' +
+        '<button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="deleteLiveCode(' + idx + ')">✕</button>' +
+      '</div>';
+    }).join('') : '<p style="font-size:12px;color:#666">Aucun code Live genere.</p>';
+  }
 
   document.getElementById('a-prods').innerHTML = prods.map(function(p, i) {
     return '<div class="row">' +
@@ -345,13 +420,33 @@ function refreshAdmin() {
     '</div>';
   }).join('');
 
-  document.getElementById('a-orders').innerHTML = orders.length ? orders.map(function(o, i) {
+  const qSearch = (document.getElementById('adm-order-search')?.value || '').trim().toLowerCase();
+  const filteredOrders = orders.filter(function(o) {
+    if (!qSearch) return true;
+    return o.id.toLowerCase().indexOf(qSearch) >= 0 || o.name.toLowerCase().indexOf(qSearch) >= 0 || o.mail.toLowerCase().indexOf(qSearch) >= 0;
+  });
+
+  document.getElementById('a-orders').innerHTML = filteredOrders.length ? filteredOrders.map(function(o) {
+    const realIdx = orders.indexOf(o);
+    const itemsTxt = (o.items || []).map(function(it) { return it.nom + ' (' + it.size + ')'; }).join(', ');
     return '<div class="box" style="margin-bottom:10px">' +
-      '<p><strong>' + o.id + '</strong> — ' + o.name + ' (' + o.total + ' €)</p>' +
-      '<p style="font-size:12px;color:#555">' + o.addr + ' | Tel: ' + o.phone + '</p>' +
-      '<input type="text" class="inp" placeholder="N° Colissimo" value="' + (o.tracking || '') + '" onchange="setTracking(' + i + ', this.value)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<strong>' + o.id + ' — ' + o.name + '</strong>' +
+        '<strong style="color:var(--rose)">' + o.total + ' €</strong>' +
+      '</div>' +
+      '<p style="font-size:12px;color:#555;margin:4px 0">Articles : ' + itemsTxt + '</p>' +
+      '<p style="font-size:12px;color:#555">Livraison : ' + (o.shipping || 'Standard') + ' | ' + o.addr + ' | Tel: ' + o.phone + '</p>' +
+      '<div class="form-row-2" style="margin-top:6px">' +
+        '<select class="inp" style="margin:0" onchange="setOrderStatus(' + realIdx + ', this.value)">' +
+          '<option value="En attente de paiement" ' + (o.status === 'En attente de paiement' ? 'selected' : '') + '>En attente paiement</option>' +
+          '<option value="Payee" ' + (o.status === 'Payee' ? 'selected' : '') + '>Payee</option>' +
+          '<option value="En preparation" ' + (o.status === 'En preparation' ? 'selected' : '') + '>En preparation</option>' +
+          '<option value="Expediee" ' + (o.status === 'Expediee' ? 'selected' : '') + '>Expediee</option>' +
+        '</select>' +
+        '<input type="text" class="inp" style="margin:0" placeholder="N° Suivi colis" value="' + (o.tracking || '') + '" onchange="setTracking(' + realIdx + ', this.value)">' +
+      '</div>' +
     '</div>';
-  }).join('') : '<p style="color:#666">Aucune commande pour le moment.</p>';
+  }).join('') : '<p style="color:#666">Aucune commande trouvee.</p>';
 }
 
 function editProd(i) {
@@ -374,12 +469,26 @@ function generateLiveCode() {
   const size = document.getElementById('lc-size').value.trim() || 'Unique';
   const price = document.getElementById('lc-price').value.trim();
   if (!pseudo || !prod || !price) return toast('Remplissez pseudo, article et prix');
-  const code = 'HH-' + Math.floor(100 + Math.random() * 900);
+
+  const nextNum = Number(localStorage.getItem('dl_seq') || 0) + 1;
+  localStorage.setItem('dl_seq', nextNum);
+  const code = 'LIVE-' + String(nextNum).padStart(3, '0');
+
   liveCodes.unshift({ code: code, pseudo: pseudo, prod: prod, size: size, price: price });
   setDB('dl_codes', liveCodes);
   document.getElementById('lc-result').textContent = code;
+  ['lc-pseudo', 'lc-prod', 'lc-size', 'lc-price'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
   refreshAdmin();
-  toast('Code Live genere : ' + code);
+  toast('Code genere : ' + code);
+}
+
+function deleteLiveCode(idx) {
+  liveCodes.splice(idx, 1);
+  setDB('dl_codes', liveCodes);
+  refreshAdmin();
+  toast('Code Live supprime');
 }
 
 function copyLiveCode() {
@@ -467,11 +576,18 @@ function deleteProd(i) {
   toast('Produit supprime');
 }
 
+function setOrderStatus(i, val) {
+  orders[i].status = val;
+  setDB('dl_orders', orders);
+  toast('Statut mis a jour');
+}
+
 function setTracking(i, val) {
   orders[i].tracking = val.trim();
   if (val.trim()) orders[i].status = 'Expediee';
   setDB('dl_orders', orders);
-  toast('Suivi Colissimo enregistre');
+  refreshAdmin();
+  toast('Numero de suivi enregistre');
 }
 
 function saveAppearance() {
@@ -497,17 +613,17 @@ function openLegal(type) {
       '<p><b>Contact :</b> [VOTRE E-MAIL] — Tel : [VOTRE TELEPHONE]</p>' +
       '<p><b>Hebergeur :</b> GitHub Inc., San Francisco, USA.</p>';
   } else if (type === 'cgv') {
-    html = '<h2>Conditions Generales de Vente</h2><br>' +
-      '<p><b>1. Prix :</b> Prix en euros (€) TTC hors livraison.</p>' +
-      '<p><b>2. Reservation Live :</b> Articles reserves 24h via code prive.</p>' +
+    html = '<h2>Conditions Generales de Vente (CGV)</h2><br>' +
+      '<p><b>1. Prix :</b> Prix en euros (€) TTC hors frais de livraison.</p>' +
+      '<p><b>2. Reservation Live :</b> Les articles reserves par code sequentiel en direct sont conserves 24h.</p>' +
       '<p><b>3. Garanties :</b> Garantie legale de conformite et vices caches.</p>';
   } else if (type === 'rgpd') {
     html = '<h2>Confidentialite & Cookies (RGPD)</h2><br>' +
-      '<p><b>Donnees :</b> Utilisees uniquement pour le traitement de vos commandes.</p>' +
-      '<p><b>Droits :</b> Modification ou suppression sur demande a [VOTRE E-MAIL].</p>';
+      '<p><b>Donnees :</b> Utilisees uniquement pour le traitement et la livraison de vos commandes.</p>' +
+      '<p><b>Droits :</b> Modification ou suppression sur simple demande a [VOTRE E-MAIL].</p>';
   } else if (type === 'retours') {
     html = '<h2>Livraison & Retours (14 jours)</h2><br>' +
-      '<p><b>Expedition :</b> Sous 48h via Mondial Relay ou Colissimo (offerte des 100 €).</p>' +
+      '<p><b>Expedition :</b> Sous 48h via Mondial Relay, Chronopost ou Colissimo (offerte des 100 €).</p>' +
       '<p><b>Retractation :</b> Delai legal de 14 jours apres reception (articles neufs avec etiquettes).</p>';
   }
   document.getElementById('legal-content').innerHTML = html;
