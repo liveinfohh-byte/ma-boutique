@@ -135,9 +135,8 @@ function openProduct(id) {
   showPage('p-detail');
 }
 function addToCart(id, custom) {
-  if (custom) {
-    if (!st.cart.some(x => x.codeRef === custom.codeRef)) st.cart.push(custom);
-  } else {
+  if (custom) { if (!st.cart.some(x => x.codeRef === custom.codeRef)) st.cart.push(custom); }
+  else {
     const p = st.prods.find(x => x.id === id);
     if (!p || p.stock <= 0) return alert('Indisponible');
     st.cart.push({ id: p.id, nom: p.nom, prix: Number(p.prix), taille: st.size });
