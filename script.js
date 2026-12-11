@@ -148,7 +148,7 @@ function openProduct(id) {
     '<div class="prod-detail">' + imgTag + '<div>' +
     '<span class="tag">' + p.id + '</span><h2 style="font-size:28px;margin:10px 0">' + p.nom + '</h2>' +
     '<p style="font-size:22px;font-weight:700;color:var(--rose);margin-bottom:12px">' + Number(p.prix).toFixed(2) + ' €</p>' +
-    '<p style="margin-bottom:18px">' + (p.desc || 'Création Maison Élégance.') + '</p>' +
+    '<p style="margin-bottom:18px">' + (p.desc || 'Création DISCOUNT LIVE.') + '</p>' +
     '<label style="font-weight:700;font-size:13px">Taille :</label><div class="size-group">' + btns + '</div>' +
     '<button class="btn" style="width:100%;padding:14px" ' + (p.stock <= 0 ? 'disabled' : '') + ' onclick="addToCart(\'' + p.id + '\')">' +
     (p.stock > 0 ? 'Ajouter au panier' : 'Épuisé') + '</button></div></div>';
@@ -331,7 +331,7 @@ function printLiveLabel() {
   if (!st.lastLabel) return alert('Aucune étiquette à imprimer.');
   const l = st.lastLabel;
   const w = window.open('', '_blank', 'width=350,height=300');
-  w.document.write('<div style="font-family:sans-serif;text-align:center;padding:20px;border:2px solid #000"><h2>MAISON ÉLÉGANCE</h2><p style="font-size:18px;font-weight:bold">' + l.pseudo + '</p><p>' + l.produit_nom + ' (' + l.taille + ')</p><h1 style="letter-spacing:2px">' + l.code + '</h1><p style="font-size:18px;font-weight:bold">' + l.prix.toFixed(2) + ' €</p></div>');
+  w.document.write('<div style="font-family:sans-serif;text-align:center;padding:20px;border:2px solid #000"><h2>DISCOUNT LIVE</h2><p style="font-size:18px;font-weight:bold">' + l.pseudo + '</p><p>' + l.produit_nom + ' (' + l.taille + ')</p><h1 style="letter-spacing:2px">' + l.code + '</h1><p style="font-size:18px;font-weight:bold">' + l.prix.toFixed(2) + ' €</p></div>');
   w.print();
 }
 
