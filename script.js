@@ -45,16 +45,6 @@ function handleLogoTap() {
   tapT = setTimeout(() => { taps = 0; showPage('p-live'); }, 450);
 }
 
-function goToLiveCode() {
-  showPage('p-live');
-  setTimeout(() => {
-    const box = document.getElementById('live-search-box');
-    const inp = document.getElementById('q-code');
-    if (box) box.scrollIntoView({ behavior: 'smooth' });
-    if (inp) inp.focus();
-  }, 150);
-}
-
 function save() {
   try {
     localStorage.setItem('me_pin', st.pin);
@@ -84,8 +74,8 @@ function goBack() {
 }
 
 function compressPhoto(inp, targetId) {
-  const f = inp.files[0];
-  if (!f) return;
+  const f = inp.files;
+  if (!f || !f[0]) return;
   const r = new FileReader();
   r.onload = e => {
     const im = new Image();
@@ -100,7 +90,7 @@ function compressPhoto(inp, targetId) {
     };
     im.src = e.target.result;
   };
-  r.readAsDataURL(f);
+  r.readAsDataURL(f[0]);
 }
 function renderAll() {
   const bd = document.getElementById('b-date');
@@ -320,6 +310,13 @@ function updateCartUI() {
   document.getElementById('cart-ship').textContent = ship === 0 ? '0.00 (Offert)' : ship.toFixed(2);
   document.getElementById('cart-tot').textContent = (after + ship).toFixed(2);
 }
+function searchCodeFromPage() {
+  const val = document.getElementById('q-code-page').value.trim();
+  if (!val) return alert('Entrez votre pseudo TikTok ou votre code Live.');
+  document.getElementById('q-code').value = val;
+  searchCode();
+}
+
 function searchCode() {
   const q = document.getElementById('q-code').value.trim().toUpperCase();
   const resBox = document.getElementById('search-result-box');
@@ -346,10 +343,16 @@ function searchCode() {
 
   const ord = st.orders.find(o => o.id.toUpperCase() === q || (o.suivi_colis && o.suivi_colis.toUpperCase() === q));
   if (ord) {
+    showPage('p-live');
     resBox.style.display = 'block';
     resBox.innerHTML = '';
     const p = document.createElement('p');
-    p.innerHTML = '<strong>Commande ' + ord.id + '</strong> — Statut : <span class="tag">' + ord.statut + '</span>';
+    const b = document.createElement('strong');
+    b.textContent = 'Commande ' + ord.id;
+    const sp = document.createElement('span');
+    sp.className = 'tag';
+    sp.textContent = ord.statut;
+    p.append(b, ' — Statut : ', sp);
     resBox.appendChild(p);
     if (ord.suivi_colis) {
       const a = document.createElement('a');
@@ -568,10 +571,3 @@ function editProduct(id) {
   document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
   document.getElementById('np-stock').value = p.stock;
   document.getElementById('np-live').checked = !!p.en_live;
-  document.getElementById('t-prods').scrollIntoView({ behavior: 'smooth' });
-}
-
-function saveProduct() {
-  const id = document.getElementById('np-id').value.trim() || 'ART-' + Math.floor(100 + Math.random() * 900);
-  const nom = document.getElementById('np-name').value.trim();
-  const prix = parseFloat(document.getElementById('np-price').value);
