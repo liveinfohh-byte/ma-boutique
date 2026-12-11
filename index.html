@@ -21,12 +21,8 @@
 
   <section id="p-live" class="page active">
     <div class="hero-bg" id="hero-banner">
-      <h1>L'Élégance en Direct</h1>
-      <p style="color:var(--beige-txt);font-size:15px">Saisissez votre <strong>pseudo TikTok</strong> ou code privé :</p>
-      <div class="search-bar">
-        <input type="text" id="q-code" placeholder="Ex: @sarah ou SARAH-482">
-        <button class="btn" onclick="searchCode()">Valider</button>
-      </div>
+      <h1 id="hero-title-display">L'Élégance en Direct</h1>
+      <p style="color:var(--beige-txt);font-size:15px">Découvrez nos pièces exclusives présentées en direct sur TikTok</p>
     </div>
     <h2 style="text-align:center;margin-bottom:10px">Pièces Présentées en Live</h2>
     <div class="grid" id="live-list"></div>
@@ -108,38 +104,61 @@
         <button class="adm-tab active" onclick="switchTab('t-codes', this)">⚡ Codes Live</button>
         <button class="adm-tab" onclick="switchTab('t-prods', this)">➕ Produits</button>
         <button class="adm-tab" onclick="switchTab('t-orders', this)">📦 Expéditions Khaly</button>
+        <button class="adm-tab" onclick="switchTab('t-apparence', this)">⚙️ Apparence</button>
       </div>
       <div id="t-codes" class="adm-pane active box">
         <input type="text" id="lc-pseudo" class="inp" placeholder="Pseudo (@sarah)">
         <input type="text" id="lc-prod" class="inp" placeholder="Nom article">
         <input type="text" id="lc-size" class="inp" placeholder="Taille (S,M,L)">
         <input type="number" id="lc-price" class="inp" placeholder="Prix (€)">
-        <button class="btn" style="margin-top:10px" onclick="generateLiveCode()">Générer & Imprimer Étiquette Live</button>
-        <p style="margin-top:10px">Code : <span id="lc-result" class="tag"></span> <button class="btn" onclick="copyLiveCode()">Copier</button> <button class="btn" onclick="printLiveLabel()">🖨️ Réimprimer</button></p>
-        <hr style="margin:15px 0">
+        <button class="btn" style="width:100%;margin-top:10px" onclick="generateLiveCode()">Générer & Imprimer Étiquette Live</button>
+        <div class="code-actions-wrap">
+          <div class="code-display">Code : <span id="lc-result" class="tag">—</span></div>
+          <div class="code-btns">
+            <button class="btn" onclick="copyLiveCode()">Copier</button>
+            <button class="btn" onclick="printLiveLabel()">🖨️ Réimprimer</button>
+          </div>
+        </div>
+        <hr style="margin:15px 0;border:none;border-top:1px solid var(--border)">
         <input type="text" id="pr-code" class="inp" placeholder="Code promo">
         <input type="number" id="pr-pct" class="inp" placeholder="Remise %">
-        <button class="btn" style="margin-top:8px" onclick="addPromoCode()">Créer promo</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="addPromoCode()">Créer promo</button>
       </div>
       <div id="t-prods" class="adm-pane box">
         <input type="text" id="np-id" class="inp" placeholder="Référence">
         <input type="text" id="np-name" class="inp" placeholder="Nom *">
         <input type="number" id="np-price" class="inp" placeholder="Prix (€) *">
-        <input type="file" id="np-file" accept="image/*" class="inp" onchange="compressPhoto(this)">
+        <input type="file" id="np-file" accept="image/*" class="inp" onchange="compressPhoto(this, 'np-img')">
         <input type="text" id="np-img" class="inp" placeholder="Lien URL photo">
         <input type="text" id="np-sizes" class="inp" placeholder="Tailles (S,M,L)">
         <input type="number" id="np-stock" class="inp" placeholder="Stock">
         <label style="display:block;margin-top:8px"><input type="checkbox" id="np-live"> En vedette Live</label>
-        <button class="btn" style="margin-top:10px" onclick="saveProduct()">Enregistrer</button>
+        <button class="btn" style="width:100%;margin-top:10px" onclick="saveProduct()">Enregistrer</button>
         <div id="a-prods" style="margin-top:15px"></div>
       </div>
       <div id="t-orders" class="adm-pane box">
         <div id="a-orders"></div>
       </div>
+      <div id="t-apparence" class="adm-pane box">
+        <h3>Bannière tout en haut</h3>
+        <label style="font-size:12px;color:#555">Texte des heures de live :</label>
+        <input type="text" id="adm-banner-txt" class="inp" placeholder="Ex: Ce soir à 20h30">
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
+        <h3>Rectangle « L'Élégance en Direct »</h3>
+        <label style="font-size:12px;color:#555">Titre affiché :</label>
+        <input type="text" id="adm-hero-title" class="inp" placeholder="L'Élégance en Direct">
+
+        <label style="display:block;font-size:12px;color:#555;margin-top:12px">Photo de fond (importer depuis le téléphone ou coller un lien) :</label>
+        <input type="file" accept="image/*" class="inp" onchange="compressPhoto(this, 'adm-hero-img')">
+        <input type="text" id="adm-hero-img" class="inp" placeholder="Lien URL de la photo de fond">
+
+        <button class="btn" style="width:100%;margin-top:14px" onclick="saveAppearance()">Enregistrer les modifications</button>
+      </div>
     </div>
   </section>
 
   <footer><p>MAISON ÉLÉGANCE — © 2026</p></footer>
-  <script src="script.js?v=99"></script>
+  <script src="script.js?v=100"></script>
 </body>
 </html>
