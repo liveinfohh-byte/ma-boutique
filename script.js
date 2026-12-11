@@ -1,13 +1,12 @@
 const PIN_ADMIN = '1234';
 const PAYPAL_URL = 'https://paypal.com';
 const STRIPE_URL = 'https://stripe.com';
-
-const HERO_DEF = 'https://unsplash.com';
+const HERO_DEF = '';
 
 const DEFAULT_PRODS = [
-  { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 12, en_live: true, desc: 'Coupe fluide en satin de soie.' },
-  { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129, image: 'https://unsplash.com', tailles: 'S,M,L', stock: 2, en_live: true, desc: 'Ensemble veste cintrée et pantalon.' },
-  { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65, image: 'https://unsplash.com', tailles: 'S,M,L,XL', stock: 15, en_live: false, desc: 'Finitions brodées main.' }
+  { id: 'LIVE-101', nom: 'Robe de Soirée Satinée', prix: 89, image: '', tailles: 'S,M,L', stock: 12, en_live: true, desc: 'Coupe fluide en satin de soie.' },
+  { id: 'LIVE-102', nom: 'Tailleur Émeraude Couture', prix: 129, image: '', tailles: 'S,M,L', stock: 2, en_live: true, desc: 'Ensemble veste cintrée et pantalon.' },
+  { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65, image: '', tailles: 'S,M,L,XL', stock: 15, en_live: false, desc: 'Finitions brodées main.' }
 ];
 
 function safeLoad(key, fallback) {
@@ -25,7 +24,7 @@ function safeLoad(key, fallback) {
 let st = {
   banner: localStorage.getItem('me_b') || 'Ce soir à 20h30',
   heroTitle: localStorage.getItem('me_ht') || "L'Élégance en Direct",
-  hero: localStorage.getItem('me_h') || HERO_DEF,
+  hero: localStorage.getItem('me_h') || '',
   prods: safeLoad('me_p', DEFAULT_PRODS),
   codes: safeLoad('me_c', new Array()),
   promos: safeLoad('me_pr', [{ code: 'LIVE10', pct: 10 }]),
@@ -57,7 +56,7 @@ function save() {
     localStorage.setItem('me_o', JSON.stringify(st.orders));
     localStorage.setItem('me_ca', JSON.stringify(st.cart));
   } catch (e) {
-    alert('Mémoire pleine : utilisez un lien URL ou une image plus légère.');
+    alert('Mémoire pleine : utilisez un lien URL ou une photo plus légère.');
   }
 }
 
@@ -96,13 +95,12 @@ function compressPhoto(inp, targetId) {
 function renderAll() {
   const bd = document.getElementById('b-date');
   if (bd) bd.textContent = st.banner;
-
   const ht = document.getElementById('hero-title-display');
   if (ht) ht.textContent = st.heroTitle;
-
   const hb = document.getElementById('hero-banner');
-  if (hb) hb.style.backgroundImage = 'linear-gradient(rgba(22,22,22,0.45),rgba(22,22,22,0.75)),url("' + st.hero + '")';
-
+  if (hb && st.hero) {
+    hb.style.backgroundImage = 'linear-gradient(rgba(22,22,22,0.45),rgba(22,22,22,0.75)),url("' + st.hero + '")';
+  }
   const ll = document.getElementById('live-list');
   const sg = document.getElementById('shop-grid');
   if (ll) ll.innerHTML = st.prods.filter(p => p.en_live).map(cardHTML).join('');
@@ -122,9 +120,10 @@ function renderAll() {
 
 function cardHTML(p) {
   const low = p.stock > 0 && p.stock <= 3;
+  const imgTag = p.image ? '<img src="' + p.image + '">' : '<div style="height:240px;background:#e6d1cb;display:flex;align-items:center;justify-content:center;color:#555;font-size:12px">Photo à ajouter</div>';
   return '<div class="card" onclick="openProduct(\'' + p.id + '\')">' +
     (p.en_live ? '<span class="badge-live">● VU EN LIVE</span>' : '') +
-    '<div class="card-img"><img src="' + (p.image || HERO_DEF) + '" onerror="this.src=\'' + HERO_DEF + '\'"></div>' +
+    '<div class="card-img">' + imgTag + '</div>' +
     '<div style="padding:14px 12px 0"><span class="tag">' + p.id + '</span>' +
     '<h3 style="font-size:18px;margin:8px 0 4px">' + p.nom + '</h3>' +
     '<p style="font-weight:700;color:var(--rose);font-size:16px">' + Number(p.prix).toFixed(2) + ' €</p>' +
@@ -144,8 +143,9 @@ function openProduct(id) {
   const sz = (p.tailles || 'S,M,L').split(',').map(s => s.trim());
   st.size = sz[0] || 'M';
   const btns = sz.map((s, i) => '<button type="button" class="size-btn ' + (i === 0 ? 'active' : '') + '" onclick="selectSize(\'' + s + '\',this)">' + s + '</button>').join('');
+  const imgTag = p.image ? '<img src="' + p.image + '">' : '<div style="height:300px;background:#e6d1cb;border-radius:8px;display:flex;align-items:center;justify-content:center">Photo à ajouter</div>';
   document.getElementById('prod-detail-box').innerHTML =
-    '<div class="prod-detail"><img src="' + (p.image || HERO_DEF) + '" onerror="this.src=\'' + HERO_DEF + '\'"><div>' +
+    '<div class="prod-detail">' + imgTag + '<div>' +
     '<span class="tag">' + p.id + '</span><h2 style="font-size:28px;margin:10px 0">' + p.nom + '</h2>' +
     '<p style="font-size:22px;font-weight:700;color:var(--rose);margin-bottom:12px">' + Number(p.prix).toFixed(2) + ' €</p>' +
     '<p style="margin-bottom:18px">' + (p.desc || 'Création Maison Élégance.') + '</p>' +
@@ -295,11 +295,9 @@ function saveAppearance() {
   const bTxt = document.getElementById('adm-banner-txt').value.trim();
   const hTitle = document.getElementById('adm-hero-title').value.trim();
   const hImg = document.getElementById('adm-hero-img').value.trim();
-
   if (bTxt) st.banner = bTxt;
   if (hTitle) st.heroTitle = hTitle;
-  if (hImg) st.hero = hImg;
-
+  st.hero = hImg;
   save();
   renderAll();
   alert('Apparence mise à jour !');
@@ -314,7 +312,6 @@ function generateLiveCode() {
   if (!pseudo.startsWith('@')) pseudo = '@' + pseudo;
   const cleanName = pseudo.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'LIVE';
   const code = cleanName + '-' + Math.floor(100 + Math.random() * 900);
-
   const item = { code, pseudo, produit_nom: prod, taille: size, prix: price, utilise: false };
   st.codes.push(item);
   st.lastLabel = item;
@@ -347,22 +344,54 @@ function addPromoCode() {
   alert('Code promo ' + c + ' créé !');
 }
 
+function editProduct(id) {
+  const p = st.prods.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('np-id').value = p.id;
+  document.getElementById('np-name').value = p.nom;
+  document.getElementById('np-price').value = p.prix;
+  document.getElementById('np-img').value = p.image || '';
+  document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
+  document.getElementById('np-stock').value = p.stock;
+  document.getElementById('np-live').checked = !!p.en_live;
+  document.getElementById('t-prods').scrollIntoView({ behavior: 'smooth' });
+}
+
 function saveProduct() {
   const id = document.getElementById('np-id').value.trim() || 'ART-' + Math.floor(100 + Math.random() * 900);
   const nom = document.getElementById('np-name').value.trim();
   const prix = parseFloat(document.getElementById('np-price').value);
-  const image = document.getElementById('np-img').value.trim() || HERO_DEF;
+  const image = document.getElementById('np-img').value.trim();
   const tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
-  const stock = parseInt(document.getElementById('np-stock').value) || 5;
+  const stock = parseInt(document.getElementById('np-stock').value);
+  const finalStock = isNaN(stock) ? 5 : stock;
   const en_live = document.getElementById('np-live').checked;
+
   if (!nom || isNaN(prix)) return alert('Nom et prix obligatoires.');
-  st.prods.unshift({ id, nom, prix, image, tailles, stock, en_live });
+
+  const idx = st.prods.findIndex(p => p.id === id);
+  if (idx > -1) {
+    st.prods[idx] = { ...st.prods[idx], id, nom, prix, image, tailles, stock: finalStock, en_live };
+    alert('Article modifié !');
+  } else {
+    st.prods.unshift({ id, nom, prix, image, tailles, stock: finalStock, en_live });
+    alert('Produit ajouté !');
+  }
+
+  document.getElementById('np-id').value = '';
+  document.getElementById('np-name').value = '';
+  document.getElementById('np-price').value = '';
+  document.getElementById('np-img').value = '';
+  document.getElementById('np-sizes').value = '';
+  document.getElementById('np-stock').value = '';
+  document.getElementById('np-live').checked = false;
+
   save();
   renderAll();
-  alert('Produit ajouté !');
 }
 
 function deleteProduct(id) {
+  if (!confirm('Supprimer cet article ?')) return;
   st.prods = st.prods.filter(p => p.id !== id);
   save();
   renderAll();
@@ -374,20 +403,3 @@ function renderAdmin() {
   const ca = st.orders.reduce((s, o) => s + parseFloat(o.total || 0), 0);
   kCa.textContent = ca.toFixed(2) + ' €';
   document.getElementById('k-ord').textContent = st.orders.length;
-  document.getElementById('k-cod').textContent = st.codes.length;
-  document.getElementById('k-cli').textContent = new Set(st.orders.map(o => o.mail)).size;
-
-  const ap = document.getElementById('a-prods');
-  if (ap) {
-    ap.innerHTML = st.prods.map(p => '<div class="row"><div><strong>' + p.nom + '</strong> (' + p.prix + ' €)</div><button class="btn" style="padding:4px 8px" onclick="deleteProduct(\'' + p.id + '\')">Suppr</button></div>').join('');
-  }
-
-  const ao = document.getElementById('a-orders');
-  if (ao) {
-    ao.innerHTML = st.orders.length
-      ? st.orders.map(o => '<div class="row"><div><strong>' + o.id + '</strong> — ' + o.nom + '<br><small>' + o.addr + ' • ' + o.statut + '</small></div><strong>' + o.total + ' €</strong></div>').join('')
-      : '<p>Aucune commande pour le moment.</p>';
-  }
-}
-
-window.addEventListener('DOMContentLoaded', renderAll);
