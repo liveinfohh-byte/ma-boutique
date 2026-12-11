@@ -23,10 +23,10 @@ let st = {
   heroTitle: localStorage.getItem('me_ht') || "L'Élégance en Direct",
   hero: localStorage.getItem('me_h') || '',
   prods: safeLoad('me_p', DEFAULT_PRODS),
-  codes: safeLoad('me_c', new Array()),
+  codes: safeLoad('me_c', []),
   promos: safeLoad('me_pr', [{ code: 'LIVE10', pct: 10 }]),
-  orders: safeLoad('me_o', new Array()),
-  cart: safeLoad('me_ca', new Array()),
+  orders: safeLoad('me_o', []),
+  cart: safeLoad('me_ca', []),
   size: 'M', promo: null, hist: ['p-live'], mail: localStorage.getItem('me_m') || '', lastLabel: null
 };
 
@@ -72,7 +72,6 @@ function compressPhoto(inp, targetId) {
   };
   r.readAsDataURL(f);
 }
-
 function renderAll() {
   const bd = document.getElementById('b-date'); if (bd) bd.textContent = st.banner;
   const ht = document.getElementById('hero-title-display'); if (ht) ht.textContent = st.heroTitle;
@@ -135,8 +134,9 @@ function openProduct(id) {
   showPage('p-detail');
 }
 function addToCart(id, custom) {
-  if (custom) { if (!st.cart.some(x => x.codeRef === custom.codeRef)) st.cart.push(custom); }
-  else {
+  if (custom) {
+    if (!st.cart.some(x => x.codeRef === custom.codeRef)) st.cart.push(custom);
+  } else {
     const p = st.prods.find(x => x.id === id);
     if (!p || p.stock <= 0) return alert('Indisponible');
     st.cart.push({ id: p.id, nom: p.nom, prix: Number(p.prix), taille: st.size });
@@ -201,109 +201,241 @@ function checkout() {
   document.getElementById('btn-pp').href = PAYPAL_URL; document.getElementById('btn-cb').href = STRIPE_URL;
   document.getElementById('pay-box').style.display = 'block';
 }
-
 function loginClient() {
   const m = document.getElementById('c-mail').value.trim().toLowerCase();
   if (!m) return alert('Entrez votre e-mail.');
-  st.mail = m; localStorage.setItem('me_m', m); renderClientOrders();
+  st.mail = m;
+  localStorage.setItem('me_m', m);
+  renderClientOrders();
 }
 
-function logoutClient() { st.mail = ''; localStorage.removeItem('me_m'); renderClientOrders(); }
+function logoutClient() {
+  st.mail = '';
+  localStorage.removeItem('me_m');
+  renderClientOrders();
+}
 
 function renderClientOrders() {
-  const lb = document.getElementById('c-login'), db = document.getElementById('c-dash');
-  if (!lb || !db) return;
-  if (!st.mail) { lb.style.display = 'block'; db.style.display = 'none'; return; }
-  lb.style.display = 'none'; db.style.display = 'block';
+  const logBox = document.getElementById('c-login');
+  const dashBox = document.getElementById('c-dash');
+  if (!logBox || !dashBox) return;
+  if (!st.mail) {
+    logBox.style.display = 'block';
+    dashBox.style.display = 'none';
+    return;
+  }
+  logBox.style.display = 'none';
+  dashBox.style.display = 'block';
   document.getElementById('c-user-mail').textContent = st.mail;
-  const co = document.getElementById('c-orders'); co.innerHTML = '';
-  const my = st.orders.filter(o => o.mail.toLowerCase() === st.mail);
-  if (!my.length) { co.textContent = 'Aucune commande trouvée.'; return; }
-  my.forEach(o => {
-    const r = document.createElement('div'); r.className = 'row';
+  const myOrders = st.orders.filter(o => o.mail.toLowerCase() === st.mail);
+  const cList = document.getElementById('c-orders');
+  cList.innerHTML = '';
+  if (!myOrders.length) {
+    cList.textContent = 'Aucune commande trouvée.';
+    return;
+  }
+  myOrders.forEach(o => {
+    const r = document.createElement('div');
+    r.className = 'row';
     const d = document.createElement('div');
-    const b = document.createElement('strong'); b.textContent = o.id;
-    const sm = document.createElement('small'); sm.textContent = o.statut;
-    d.append(b, ' (' + o.date + ')', document.createElement('br'), sm);
-    const pr = document.createElement('strong'); pr.textContent = o.total + ' €';
-    r.append(d, pr); co.appendChild(r);
+    const b = document.createElement('strong');
+    b.textContent = o.id;
+    const sm = document.createElement('small');
+    sm.textContent = ' (' + o.date + ') — ' + o.statut;
+    d.append(b, sm);
+    const p = document.createElement('strong');
+    p.textContent = o.total + ' €';
+    r.append(d, p);
+    cList.appendChild(r);
   });
 }
 
 function loginAdmin() {
-  if (document.getElementById('a-pass').value.trim() !== PIN_ADMIN) return alert('Code PIN incorrect.');
-  document.getElementById('a-login').style.display = 'none'; document.getElementById('a-dash').style.display = 'block';
+  const p = document.getElementById('a-pass').value.trim();
+  if (p !== PIN_ADMIN) return alert('Code PIN incorrect.');
+  document.getElementById('a-login').style.display = 'none';
+  document.getElementById('a-dash').style.display = 'block';
   renderAdmin();
 }
 
-function switchTab(id, btn) {
+function switchTab(tabId, btn) {
   document.querySelectorAll('.adm-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.adm-tab').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active'); btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
 }
 
 function saveAppearance() {
-  const b = document.getElementById('adm-banner-txt').value.trim();
-  const t = document.getElementById('adm-hero-title').value.trim();
-  const i = document.getElementById('adm-hero-img').value.trim();
-  if (b) st.banner = b; if (t) st.heroTitle = t; st.hero = i;
-  save(); renderAll(); alert('Apparence mise à jour !');
+  const bTxt = document.getElementById('adm-banner-txt').value.trim();
+  const hTitle = document.getElementById('adm-hero-title').value.trim();
+  const hImg = document.getElementById('adm-hero-img').value.trim();
+  if (bTxt) st.banner = bTxt;
+  if (hTitle) st.heroTitle = hTitle;
+  if (hImg) st.hero = hImg;
+  save();
+  renderAll();
+  alert('Apparence mise à jour !');
 }
 
 function generateLiveCode() {
-  let ps = document.getElementById('lc-pseudo').value.trim();
-  const pr = document.getElementById('lc-prod').value.trim(), sz = document.getElementById('lc-size').value.trim() || 'Unique', px = parseFloat(document.getElementById('lc-price').value);
-  if (!ps || !pr || isNaN(px)) return alert('Remplissez pseudo, article et prix.');
-  if (!ps.startsWith('@')) ps = '@' + ps;
-  const cl = ps.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'LIVE';
-  const code = cl + '-' + Math.floor(100 + Math.random() * 900);
-  const it = { code, pseudo: ps, produit_nom: pr, taille: sz, prix: px, utilise: false };
-  st.codes.push(it); st.lastLabel = it; save();
+  let pseudo = document.getElementById('lc-pseudo').value.trim();
+  const prod = document.getElementById('lc-prod').value.trim();
+  const size = document.getElementById('lc-size').value.trim() || 'Unique';
+  const price = parseFloat(document.getElementById('lc-price').value);
+  if (!pseudo || !prod || isNaN(price)) return alert('Remplissez pseudo, article et prix.');
+  if (!pseudo.startsWith('@')) pseudo = '@' + pseudo;
+  const cleanName = pseudo.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'LIVE';
+  const code = cleanName + '-' + Math.floor(100 + Math.random() * 900);
+  const item = { code, pseudo, produit_nom: prod, taille: size, prix: price, utilise: false };
+  st.codes.push(item);
+  st.lastLabel = item;
+  save();
   document.getElementById('lc-result').textContent = code;
-  renderAdmin(); printLiveLabel();
+  renderAdmin();
+  printLiveLabel();
 }
 
 function copyLiveCode() {
-  const c = document.getElementById('lc-result').textContent;
-  if (!c || c === '—') return alert('Générez d’abord un code.');
-  navigator.clipboard.writeText(c).then(() => alert('Code copié : ' + c));
+  const code = document.getElementById('lc-result').textContent;
+  if (!code || code === '—') return alert('Générez d’abord un code.');
+  navigator.clipboard.writeText(code).then(() => alert('Code copié : ' + code));
 }
 
 function printLiveLabel() {
   if (!st.lastLabel) return alert('Aucune étiquette à imprimer.');
-  const l = st.lastLabel, w = window.open('', '_blank', 'width=350,height=300');
-  w.document.body.innerHTML = '';
-  const box = w.document.createElement('div'); box.style.cssText = 'font-family:sans-serif;text-align:center;padding:20px;border:2px solid #000';
-  const h2 = w.document.createElement('h2'); h2.textContent = 'DISCOUNT LIVE';
-  const p1 = w.document.createElement('p'); p1.style.cssText = 'font-size:18px;font-weight:bold'; p1.textContent = l.pseudo;
+  const l = st.lastLabel;
+  const w = window.open('', '_blank', 'width=350,height=300');
+  const box = w.document.createElement('div');
+  box.style.cssText = 'font-family:sans-serif;text-align:center;padding:20px;border:2px solid #000';
+  const h2 = w.document.createElement('h2'); h2.textContent = 'MAISON ÉLÉGANCE';
+  const p1 = w.document.createElement('p'); p1.style.fontWeight = 'bold'; p1.textContent = l.pseudo;
   const p2 = w.document.createElement('p'); p2.textContent = l.produit_nom + ' (' + l.taille + ')';
-  const h1 = w.document.createElement('h1'); h1.style.letterSpacing = '2px'; h1.textContent = l.code;
-  const p3 = w.document.createElement('p'); p3.style.cssText = 'font-size:18px;font-weight:bold'; p3.textContent = l.prix.toFixed(2) + ' €';
-  box.append(h2, p1, p2, h1, p3); w.document.body.appendChild(box); w.print();
+  const h1 = w.document.createElement('h1'); h1.textContent = l.code;
+  const p3 = w.document.createElement('p'); p3.style.fontWeight = 'bold'; p3.textContent = l.prix.toFixed(2) + ' €';
+  box.append(h2, p1, p2, h1, p3);
+  w.document.body.appendChild(box);
+  w.print();
 }
 
 function addPromoCode() {
-  const c = document.getElementById('pr-code').value.trim().toUpperCase(), pct = parseFloat(document.getElementById('pr-pct').value);
+  const c = document.getElementById('pr-code').value.trim().toUpperCase();
+  const pct = parseFloat(document.getElementById('pr-pct').value);
   if (!c || isNaN(pct)) return alert('Entrez un code et un pourcentage.');
-  st.promos.push({ code: c, pct }); save(); alert('Code promo ' + c + ' créé !');
+  st.promos.push({ code: c, pct });
+  save();
+  alert('Code promo ' + c + ' créé !');
 }
 
 function editProduct(id) {
-  const p = st.prods.find(x => x.id === id); if (!p) return;
-  document.getElementById('np-id').value = p.id; document.getElementById('np-name').value = p.nom;
-  document.getElementById('np-price').value = p.prix; document.getElementById('np-img').value = p.image || '';
-  document.getElementById('np-sizes').value = p.tailles || 'S,M,L'; document.getElementById('np-stock').value = p.stock;
+  const p = st.prods.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('np-id').value = p.id;
+  document.getElementById('np-name').value = p.nom;
+  document.getElementById('np-price').value = p.prix;
+  document.getElementById('np-img').value = p.image || '';
+  document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
+  document.getElementById('np-stock').value = p.stock;
   document.getElementById('np-live').checked = !!p.en_live;
   document.getElementById('t-prods').scrollIntoView({ behavior: 'smooth' });
 }
 
 function saveProduct() {
   const id = document.getElementById('np-id').value.trim() || 'ART-' + Math.floor(100 + Math.random() * 900);
-  const nom = document.getElementById('np-name').value.trim(), prix = parseFloat(document.getElementById('np-price').value);
-  const image = document.getElementById('np-img').value.trim(), tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
-  const stock = parseInt(document.getElementById('np-stock').value), finalStock = isNaN(stock) ? 5 : stock;
+  const nom = document.getElementById('np-name').value.trim();
+  const prix = parseFloat(document.getElementById('np-price').value);
+  const image = document.getElementById('np-img').value.trim() || HERO_DEF;
+  const tailles = document.getElementById('np-sizes').value.trim() || 'S,M,L';
+  const stock = parseInt(document.getElementById('np-stock').value);
+  const finalStock = isNaN(stock) ? 5 : stock;
   const en_live = document.getElementById('np-live').checked;
   if (!nom || isNaN(prix)) return alert('Nom et prix obligatoires.');
   const idx = st.prods.findIndex(p => p.id === id);
-  if (idx > -1) { st.prods[idx] = { ...st.prods[idx], id, nom, prix, image, tailles, stock: finalStock, en_live }; alert('Article modifié !'); }
-  else { st.prods.unshift({ id, nom, prix, image, tailles, stock: finalStock, en_live }); alert('Produit ajouté !'); }
+  if (idx > -1) {
+    st.prods[idx] = { ...st.prods[idx], id, nom, prix, image, tailles, stock: finalStock, en_live };
+    alert('Article modifié !');
+  } else {
+    st.prods.unshift({ id, nom, prix, image, tailles, stock: finalStock, en_live });
+    alert('Produit ajouté !');
+  }
+  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(k => document.getElementById(k).value = '');
+  document.getElementById('np-live').checked = false;
+  save();
+  renderAll();
+}
+
+function deleteProduct(id) {
+  if (!confirm('Supprimer cet article ?')) return;
+  st.prods = st.prods.filter(p => p.id !== id);
+  save();
+  renderAll();
+}
+
+function renderAdmin() {
+  const kCa = document.getElementById('k-ca');
+  if (!kCa) return;
+  const ca = st.orders.reduce((s, o) => s + parseFloat(o.total || 0), 0);
+  kCa.textContent = ca.toFixed(2) + ' €';
+  document.getElementById('k-ord').textContent = st.orders.length;
+  document.getElementById('k-cod').textContent = st.codes.length;
+  document.getElementById('k-cli').textContent = new Set(st.orders.map(o => o.mail)).size;
+
+  const ap = document.getElementById('a-prods');
+  if (ap) {
+    ap.innerHTML = '';
+    st.prods.forEach(p => {
+      const r = document.createElement('div');
+      r.className = 'row';
+      const info = document.createElement('div');
+      const b = document.createElement('strong');
+      b.textContent = p.nom;
+      const sm = document.createElement('small');
+      sm.style.display = 'block';
+      sm.textContent = Number(p.prix).toFixed(2) + ' € • Stock : ' + p.stock;
+      info.append(b, sm);
+
+      const btns = document.createElement('div');
+      btns.style.cssText = 'display:flex;gap:6px';
+      const bMod = document.createElement('button');
+      bMod.className = 'btn';
+      bMod.style.padding = '6px 10px';
+      bMod.textContent = 'Modif';
+      bMod.onclick = () => editProduct(p.id);
+
+      const bDel = document.createElement('button');
+      bDel.className = 'btn';
+      bDel.style.cssText = 'padding:6px 10px;background:var(--rose);border-color:var(--rose)';
+      bDel.textContent = 'Suppr';
+      bDel.onclick = () => deleteProduct(p.id);
+
+      btns.append(bMod, bDel);
+      r.append(info, btns);
+      ap.appendChild(r);
+    });
+  }
+
+  const ao = document.getElementById('a-orders');
+  if (ao) {
+    ao.innerHTML = '';
+    if (!st.orders.length) {
+      ao.textContent = 'Aucune commande pour le moment.';
+    } else {
+      st.orders.forEach(o => {
+        const r = document.createElement('div');
+        r.className = 'row';
+        const d = document.createElement('div');
+        const b = document.createElement('strong');
+        b.textContent = o.id + ' — ' + o.nom;
+        const sm = document.createElement('small');
+        sm.style.display = 'block';
+        sm.textContent = o.addr + ' • ' + o.statut;
+        d.append(b, sm);
+        const tot = document.createElement('strong');
+        tot.textContent = o.total + ' €';
+        r.append(d, tot);
+        ao.appendChild(r);
+      });
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', renderAll);
