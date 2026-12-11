@@ -8,8 +8,22 @@ const DEFAULT_PRODS = [
   { id: 'COL-201', nom: 'Blouse Dentelle Dorée', prix: 65, image: 'https://unsplash.com', tailles: 'S,M,L,XL', stock: 15, en_live: false, desc: 'Finitions brodées main.' }
 ];
 
-const getDB = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } };
-const setDB = (k, val) => { try { localStorage.setItem(k, JSON.stringify(val)); } catch(e) { toast('Mémoire pleine (image trop lourde)'); } };
+const getDB = (k, def) => {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? JSON.parse(v) : def;
+  } catch (e) {
+    return def;
+  }
+};
+
+const setDB = (k, val) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(val));
+  } catch (e) {
+    toast('Mémoire pleine (image trop lourde)');
+  }
+};
 
 let prods = getDB('dl_prods', DEFAULT_PRODS);
 let orders = getDB('dl_orders', []);
@@ -63,7 +77,10 @@ function handleLogoTap() {
     showPage('p-admin');
     toast('Accès Back-Office');
   } else {
-    tapTimer = setTimeout(() => { tapCount = 0; showPage('p-live'); }, 800);
+    tapTimer = setTimeout(() => {
+      tapCount = 0;
+      showPage('p-live');
+    }, 800);
   }
 }
 
@@ -75,8 +92,9 @@ function renderAll() {
 
   if (bDate) bDate.textContent = cfg.banner;
   if (hTitle) hTitle.textContent = cfg.heroTitle;
-  if (hb && cfg.heroImg) {
-    hb.style.backgroundImage = `linear-gradient(rgba(22, 22, 22, 0.42), rgba(22, 22, 22, 0.72)), url('${cfg.heroImg}')`;
+  if (hb) {
+    const imgUrl = (cfg.heroImg && cfg.heroImg !== 'https://unsplash.com') ? cfg.heroImg : HERO_DEF;
+    hb.style.backgroundImage = `linear-gradient(rgba(22, 22, 22, 0.42), rgba(22, 22, 22, 0.72)), url('${imgUrl}')`;
   }
 
   const liveGrid = document.getElementById('live-list');
@@ -87,9 +105,10 @@ function renderAll() {
 }
 
 function cardHTML(p) {
+  const imgUrl = (p.image && p.image !== 'https://unsplash.com') ? p.image : HERO_DEF;
   return `<div class="card" onclick="openDetail('${p.id}')">
     ${p.en_live ? '<span class="badge-live">EN LIVE</span>' : ''}
-    <div class="card-img"><img src="${p.image}" alt="${p.nom}"></div>
+    <div class="card-img"><img src="${imgUrl}" alt="${p.nom}"></div>
     <div style="padding:12px 12px 0">
       <h3 style="font-size:16px;margin-bottom:4px">${p.nom}</h3>
       <p style="font-weight:700;color:var(--rose)">${Number(p.prix).toFixed(2)} €</p>
@@ -100,6 +119,7 @@ function cardHTML(p) {
 function openDetail(id) {
   const p = prods.find(x => x.id === id);
   if (!p) return;
+  const imgUrl = (p.image && p.image !== 'https://unsplash.com') ? p.image : HERO_DEF;
   const sizeArr = (p.tailles || 'Unique').split(',').map(s => s.trim()).filter(Boolean);
   selectedSize = sizeArr[0] || 'Unique';
 
@@ -109,7 +129,7 @@ function openDetail(id) {
 
   document.getElementById('prod-detail-box').innerHTML = `
     <div class="prod-detail">
-      <img src="${p.image}" alt="${p.nom}">
+      <img src="${imgUrl}" alt="${p.nom}">
       <div>
         <span class="tag">${p.id}</span>
         <h2 style="margin-top:10px">${p.nom}</h2>
@@ -233,7 +253,10 @@ function searchCodeFromPage() {
 }
 
 function runSearch(q, container) {
-  if (!q) { container.innerHTML = '<p>Veuillez saisir un pseudo ou un code.</p>'; return; }
+  if (!q) {
+    container.innerHTML = '<p>Veuillez saisir un pseudo ou un code.</p>';
+    return;
+  }
   const foundCode = liveCodes.find(c => c.code.toLowerCase() === q || c.pseudo.toLowerCase() === q);
   if (foundCode) {
     container.innerHTML = `<div class="box" style="margin-top:10px">
@@ -336,7 +359,9 @@ function copyLiveCode() {
   }
 }
 
-function printLiveLabel() { window.print(); }
+function printLiveLabel() {
+  window.print();
+}
 
 function addPromoCode() {
   const c = document.getElementById('pr-code').value.trim().toUpperCase();
