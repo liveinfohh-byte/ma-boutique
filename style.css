@@ -154,6 +154,12 @@ nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
   box-shadow: 0 4px 14px rgba(22, 22, 22, 0.03);
 }
 
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .inp {
   width: 100%;
   padding: 11px 12px;
