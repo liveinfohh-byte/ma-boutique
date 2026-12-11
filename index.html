@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DISCOUNT LIVE — Boutique & Live TikTok</title>
-  <link rel="stylesheet" href="style.css?v=300">
+  <link rel="stylesheet" href="style.css?v=600">
 </head>
 <body>
   <div class="banner">✦ PROCHAIN LIVE : <span id="b-date">Ce soir à 20h30</span> • LIVRAISON OFFERTE DÈS 100€ ✦</div>
   <header>
     <div class="logo" onclick="handleLogoTap()">DISCOUNT LIVE</div>
     <nav>
-      <button class="btn" onclick="goToLiveCode()">Code Live</button>
+      <button class="btn" onclick="showPage('p-code-live')">Code Live</button>
       <button class="btn" onclick="showPage('p-shop')">Collection</button>
       <a href="https://tiktok.com" target="_blank" class="btn">Rejoindre le Live</a>
       <button class="btn" onclick="showPage('p-client')">Mon Compte</button>
@@ -39,6 +39,18 @@
     </div>
   </section>
 
+  <section id="p-code-live" class="page">
+    <button class="btn btn-back" onclick="goBack()">← Retour</button>
+    <div class="box" style="text-align:center">
+      <h2>⚡ Récupérer mon article Live</h2>
+      <p style="font-size:14px;color:#555;margin:8px 0 14px">Saisissez votre <strong>pseudo TikTok</strong> (ex: @sarah) ou le <strong>code privé</strong> donné en direct :</p>
+      <div class="search-bar-bottom">
+        <input type="text" id="q-code-page" class="inp" style="margin:0" placeholder="Ex: @sarah ou HH-389">
+        <button class="btn" onclick="searchCodeFromPage()">Valider</button>
+      </div>
+    </div>
+  </section>
+
   <section id="p-shop" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="grid" id="shop-grid"></div>
@@ -48,7 +60,6 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" id="prod-detail-box"></div>
   </section>
-
   <section id="p-cart" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box">
@@ -180,6 +191,6 @@
   </section>
 
   <footer><p><strong>DISCOUNT LIVE</strong> — © 2026</p></footer>
-  <script src="script.js?v=300"></script>
+  <script src="script.js?v=600"></script>
 </body>
 </html>
