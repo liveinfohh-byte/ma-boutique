@@ -546,60 +546,121 @@ async function generateLiveCode() {
   toast('Code enregistre en ligne : ' + code);
 }
 
-async function deleteLiveCode(idx) {
-  const target = liveCodes[idx];
-  if (sb && target && target.db_id) {
-    await sb.from('codes_live').delete().eq('id', target.db_id);
-  }
-  liveCodes.splice(idx, 1);
-  setDB('dl_codes', liveCodes);
-  refreshAdmin();
-  toast('Code Live supprime');
-}
-
-function copyLiveCode() {
-  const code = document.getElementById('lc-result').textContent;
-  if (code !== '—') {
-    navigator.clipboard.writeText(code);
-    toast('Code copie : ' + code);
-  }
-}
-
-function printLiveLabel() { window.print(); }
-
-function addPromoCode() {
-  const c = document.getElementById('pr-code').value.trim().toUpperCase();
-  const pct = Number(document.getElementById('pr-pct').value);
-  if (!c || !pct) return toast('Code et % obligatoires');
-  promos[c] = pct;
-  setDB('dl_promos', promos);
-  toast('Promo ' + c + ' (-' + pct + '%) creee');
-}
-
-function compressPhoto(input, targetId) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const maxW = 800;
-      const scale = Math.min(1, maxW / img.width);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      document.getElementById(targetId).value = canvas.toDataURL('image/jpeg', 0.75);
-      toast('Photo chargee');
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
 async function saveProduct() {
   const nom = document.getElementById('np-name').value.trim();
   const prix = Number(document.getElementById('np-price').value);
   if (!nom || !prix) return toast('Nom et prix obligatoires');
 
   const existingImg = editProdIndex >= 0 ? prods[editProdIndex].image : PROD_DEF;
+  const existingDbId = editProdIndex >= 0 ? prods[editProdIndex].db_id : null;
+  const prodObj = {
+    db_id: existingDbId,
+    id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(),
+    nom: nom,
+    prix: prix,
+    image: document.getElementById('np-img').value.trim() || existingImg,
+    tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L',
+    stock: Number(document.getElementById('np-stock').value) || 10,
+    en_live: document.getElementById('np-live').checked,
+    desc: editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : ''
+  };
+
+  if (sb) {
+    const payload = {
+      ref_code: prodObj.id, nom: prodObj.nom, prix: prodObj.prix,
+      image_url: prodObj.image, tailles: prodObj.tailles,
+      stock: prodObj.stock, en_vedette: prodObj.en_live, description: prodObj.desc
+    };
+    if (existingDbId) {
+      await sb.from('produits').update(payload).eq('id', existingDbId);
+    } else {
+      const { data, error } = await sb.from('produits').insert([payload]).select();
+      if (!error && data && data.length > 0) prodObj.db_id = data[0].id;
+    }
+  }
+
+  if (editProdIndex >= 0) {
+    prods[editProdIndex] = prodObj;
+    editProdIndex = -1;
+    toast('Produit mis a jour en ligne');
+  } else {
+    prods.unshift(prodObj);
+    toast('Produit enregistre en ligne');
+  }
+
+  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('np-live').checked = false;
+
+  setDB('dl_prods', prods);
+  renderAll();
+  refreshAdmin();
+}
+
+async function deleteProd(i) {
+  const target = prods[i];
+  if (sb && target && target.db_id) {
+    await sb.from('produits').delete().eq('id', target.db_id);
+  }
+  prods.splice(i, 1);
+  editProdIndex = -1;
+  setDB('dl_prods', prods);
+  renderAll();
+  refreshAdmin();
+  toast('Produit supprime');
+}
+
+async function setOrderStatus(i, val) {
+  orders[i].status = val;
+  if (sb && orders[i].db_id) {
+    await sb.from('commandes').update({ statut: val }).eq('id', orders[i].db_id);
+  }
+  setDB('dl_orders', orders);
+  toast('Statut mis a jour en ligne');
+}
+
+async function setTracking(i, val) {
+  const trk = val.trim();
+  orders[i].tracking = trk;
+  if (trk) orders[i].status = 'Expediee';
+  if (sb && orders[i].db_id) {
+    await sb.from('commandes').update({ tracking: trk, statut: orders[i].status }).eq('id', orders[i].db_id);
+  }
+  setDB('dl_orders', orders);
+  refreshAdmin();
+  toast('Numero de suivi enregistre');
+}
+
+function saveAppearance() {
+  const cfg = {
+    banner: document.getElementById('adm-banner-txt').value.trim() || 'Ce soir a 20h30',
+    heroTitle: document.getElementById('adm-hero-title').value.trim() || "L'Elegance en Direct",
+    heroImg: document.getElementById('adm-hero-img').value.trim() || HERO_DEF
+  };
+  setDB('dl_cfg', cfg);
+  const newPin = document.getElementById('adm-new-pin').value.trim();
+  if (newPin) localStorage.setItem('dl_pin', newPin);
+  renderAll();
+  toast('Modifications enregistrees');
+}
+
+function openLegal(type) {
+  var h = '';
+  if (type === 'mentions') {
+    h = '<h3>Mentions Legales</h3><p>Editeur : DISCOUNT LIVE — [VOTRE NOM]</p><p>Adresse : [VOTRE ADRESSE]</p><p>SIRET : [VOTRE SIRET] — TVA non applicable (art. 293 B CGI)</p><p>Contact : [VOTRE E-MAIL]</p>';
+  } else if (type === 'cgv') {
+    h = '<h3>Conditions Generales de Vente</h3><p>1. Prix en euros (€) TTC hors livraison.</p><p>2. Reservation Live conservee 24h.</p><p>3. Garantie legale de conformite.</p>';
+  } else if (type === 'rgpd') {
+    h = '<h3>Confidentialite (RGPD)</h3><p>Donnees utilisees uniquement pour le traitement de vos commandes.</p>';
+  } else if (type === 'retours') {
+    h = '<h3>Livraison & Retours</h3><p>Expedition sous 48h (offerte des 100 €). Retractation sous 14 jours.</p>';
+  }
+  document.getElementById('legal-content').innerHTML = h;
+  showPage('p-legal');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderAll();
+  syncFromSupabase();
+});
