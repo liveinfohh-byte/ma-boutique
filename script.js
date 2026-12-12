@@ -816,7 +816,8 @@ function exportPaidOrdersCSV() {
   toast('Fichier CSV téléchargé !');
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+(async () => {
+
   if (sb) {
     const { data: cfg } = await sb.from('parametres').select('*').eq('id', 1).single();
     if (cfg) {
@@ -829,7 +830,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   syncFromSupabase();
   initMondialRelayWidget();
 
-});
+})();
 /* === PACK LOGISTIQUE COMPLET & VERIFIE === */
 function openPickingList() {
   var cards = document.querySelectorAll("#t-orders > div > div");
