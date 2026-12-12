@@ -677,6 +677,74 @@ function openLegal(type) {
   showPage('p-legal');
 }
 
+function loadScriptAsync(url) {
+  return new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = resolve;
+    s.onerror = resolve;
+    document.head.appendChild(s);
+  });
+}
+
+async function initMondialRelayWidget() {
+  if (typeof window.jQuery === 'undefined') {
+    await loadScriptAsync('https://' + 'https://jquery.com' + '/jquery-3.7.1.min.js');
+  }
+  if (window.jQuery && !window.jQuery.fn.MR_ParcelShopPicker) {
+    await loadScriptAsync('https://' + 'https://mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
+  }
+  if (!window.jQuery || !window.jQuery.fn.MR_ParcelShopPicker) return;
+
+  const zipVal = (document.getElementById('o-zip')?.value || '').trim() || '75001';
+  const countryMap = { France: 'FR', Belgique: 'BE', Luxembourg: 'LU', Suisse: 'CH' };
+  const countryVal = countryMap[document.getElementById('o-country')?.value] || 'FR';
+
+  window.jQuery('#mr-widget-zone').MR_ParcelShopPicker({
+    Target: '#o-relay',
+    Brand: 'BDTEST  ',
+    Country: countryVal,
+    PostCode: zipVal,
+    ColLivMod: '24R',
+    NbResults: '7',
+    Responsive: true,
+    ShowResultsOnMap: true,
+    OnParcelShopSelected: function(data) {
+      document.getElementById('o-relay').value = data.ID + ' - ' + data.Nom + ' (' + data.Adresse1 + ', ' + data.CP + ' ' + data.Ville + ')';
+      toast('Relais sélectionné : ' + data.Nom);
+    }
+  });
+}
+
+async function checkSameLiveFreeShipping() {
+  const pseudo = (document.getElementById('o-pseudo')?.value || '').trim().toLowerCase();
+  const mail = (document.getElementById('o-mail')?.value || '').trim().toLowerCase();
+  if (!pseudo && !mail) return;
+
+  const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+  let found = false;
+
+  if (sb) {
+    let q = sb.from('commandes').select('id').gte('created_at', sixHoursAgo);
+    if (pseudo && mail) q = q.or(`pseudo_tiktok.ilike.${pseudo},email.ilike.${mail}`);
+    else if (pseudo) q = q.ilike('pseudo_tiktok', pseudo);
+    else q = q.ilike('email', mail);
+    const { data } = await q.limit(1);
+    if (data && data.length > 0) found = true;
+  }
+
+  const badge = document.getElementById('same-live-badge');
+  const shipSel = document.getElementById('ship-mode');
+  if (found) {
+    if (badge) badge.style.display = 'block';
+    if (shipSel) shipSel.value = '0';
+    toast('Port offert : commande regroupée avec votre achat du Live !');
+  } else if (badge) {
+    badge.style.display = 'none';
+  }
+  updateCartUI();
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   if (sb) {
     const { data: cfg } = await sb.from('parametres').select('*').eq('id', 1).single();
@@ -688,4 +756,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   renderAll();
   syncFromSupabase();
+  initMondialRelayWidget();
 });
