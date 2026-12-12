@@ -1053,3 +1053,54 @@ checkout = async function() {
     });
   }
 })();
+/* === SAISIE ULTRA-RAPIDE EN LIVE (SELECTEUR + MEMOIRE) === */
+(function() {
+  var lastProd = "";
+  var lastSize = "";
+  var lastPrice = "";
+
+  var origGen = window.generateLiveCode;
+  window.generateLiveCode = async function() {
+    var p = document.getElementById("lc-prod").value.trim();
+    var s = document.getElementById("lc-size").value.trim();
+    var pr = document.getElementById("lc-price").value.trim();
+    if (p && pr) { lastProd = p; lastSize = s; lastPrice = pr; }
+    await origGen();
+  };
+
+  window.fillLastLiveItem = function() {
+    if (!lastProd) return toast("Génère un premier code d'abord");
+    document.getElementById("lc-prod").value = lastProd;
+    document.getElementById("lc-size").value = lastSize;
+    document.getElementById("lc-price").value = lastPrice;
+    document.getElementById("lc-pseudo").focus();
+    toast("Article rechargé : " + lastProd);
+  };
+
+  window.pickCatalogForLive = function(sel) {
+    var idx = sel.value;
+    if (idx === "") return;
+    var item = prods[Number(idx)];
+    if (item) {
+      document.getElementById("lc-prod").value = item.nom;
+      document.getElementById("lc-price").value = item.prix;
+      document.getElementById("lc-pseudo").focus();
+    }
+    sel.value = "";
+  };
+
+  setInterval(function() {
+    var zone = document.getElementById("t-codes");
+    var pseudoInp = document.getElementById("lc-pseudo");
+    if (zone && pseudoInp && !document.getElementById("live-fast-tools")) {
+      var bar = document.createElement("div");
+      bar.id = "live-fast-tools";
+      bar.style.cssText = "display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;";
+      var opts = '<option value="">⚡ Remplir depuis le catalogue...</option>' +
+        prods.map(function(p, i) { return '<option value="' + i + '">' + p.nom + ' (' + p.prix + ' €)</option>'; }).join("");
+      bar.innerHTML = '<select class="inp" style="margin:0;flex:1;min-width:180px;font-size:12px" onchange="pickCatalogForLive(this)">' + opts + '</select>' +
+        '<button type="button" class="btn" style="padding:8px 10px;font-size:12px;background:#1e3a8a" onclick="fillLastLiveItem()">🔄 Même article</button>';
+      pseudoInp.parentNode.insertBefore(bar, pseudoInp);
+    }
+  }, 1500);
+})();
