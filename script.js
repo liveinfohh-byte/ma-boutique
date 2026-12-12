@@ -918,90 +918,37 @@ setInterval(() => {
     }
   });
 }, 1500);
-/* === PACK FINAL : SUIVI CLIENT + SAUVEGARDE AUTO + NETTOYAGE === */
-
-// 1. Sauvegarde automatique du N° de suivi dans la table 'commandes'
-document.addEventListener('change', async (e) => {
+/* === SAUVEGARDE SUIVI + SUPPRESSION TEST === */
+document.addEventListener('change', async function(e) {
   if (e.target && e.target.placeholder && e.target.placeholder.includes('Suivi')) {
-    const trackingVal = e.target.value.trim();
-    const card = e.target.closest('div[style*="border"]') || e.target.parentElement.parentElement;
-    const orderMatch = (card.innerText || '').match(/(TIK-[0-9]+)/i);
-    if (orderMatch && typeof sb !== 'undefined' && sb) {
-      const orderNum = orderMatch[1];
-      await sb.from('commandes').update({
-        suivi: trackingVal,
-        tracking: trackingVal,
-        statut: trackingVal ? 'Expédiée' : 'Payée'
-      }).ilike('numero', `%${orderNum}%`);
+    var val = e.target.value.trim();
+    var card = e.target.closest('div[style*="border"]') || e.target.parentElement.parentElement;
+    var match = (card.innerText || '').match(/(TIK-[0-9]+)/i);
+    if (match && typeof sb !== 'undefined' && sb) {
+      await sb.from('commandes').update({ suivi: val, tracking: val, statut: val ? 'Expédiée' : 'Payée' }).ilike('numero', '%' + match[1] + '%');
       e.target.style.borderColor = '#16a34a';
     }
   }
 });
 
-// 2. Espace "Suivre ma commande" pour les clientes sur la boutique
-async function openClientTracking() {
-  const query = prompt("Entre ton numéro de commande (ex: TIK-730703) ou ton téléphone :");
-  if (!query || !query.trim()) return;
-  const clean = query.trim();
-
-  if (typeof sb !== 'undefined' && sb) {
-    const { data, error } = await sb
-      .from('commandes')
-      .select('*')
-      .limit(50);
-
-    if (error || !data) {
-      alert("❌ Erreur de connexion. Réessaie dans un instant.");
-      return;
-    }
-    const found = data.find(o =>
-      JSON.stringify(o).toLowerCase().includes(clean.toLowerCase())
-    );
-    if (!found) {
-      alert("❌ Aucune commande trouvée avec ce numéro. Vérifie ta saisie.");
-      return;
-    }
-    alert(
-      `📦 SUIVI DE COMMANDE ${found.numero || found.id || clean}\n\n` +
-      `• Statut : ${found.statut || found.status || 'En attente de paiement'}\n` +
-      `• Articles : ${found.articles || found.items || '-'}\n` +
-      `• Montant : ${found.total || '-'} €\n` +
-      `• N° de suivi : ${found.suivi || found.tracking || 'Pas encore expédié'}`
-    );
-  }
-}
-
-// 3. Injection automatique du bouton Suivi Client et du bouton Supprimer Test
-setInterval(() => {
-  const header = document.querySelector('header, nav, .top-bar');
-  if (header && !document.getElementById('btn-client-track')) {
-    const tBtn = document.createElement('button');
-    tBtn.id = 'btn-client-track';
-    tBtn.innerHTML = '📦 Suivre ma commande';
-    tBtn.style.cssText = 'background:#111;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer;margin:6px auto;display:block;';
-    tBtn.onclick = openClientTracking;
-    header.appendChild(tBtn);
-  }
-
-  document.querySelectorAll('button').forEach(b => {
+setInterval(function() {
+  document.querySelectorAll('button').forEach(function(b) {
     if (b.textContent.includes('Annuler & Stock') && !b.parentNode.querySelector('.btn-del-test')) {
-      const delBtn = document.createElement('button');
-      delBtn.className = 'btn-del-test';
-      delBtn.innerHTML = '🗑️ Supprimer';
-      delBtn.style.cssText = 'background:#6b7280;color:#fff;margin-top:6px;width:100%;font-size:11px;padding:6px;border-radius:8px;border:none;';
-      delBtn.onclick = async () => {
-        const card = delBtn.closest('div[style*="border"]') || delBtn.parentElement.parentElement;
-        const orderMatch = (card.innerText || '').match(/(TIK-[0-9]+)/i);
-        if (orderMatch && confirm(`Supprimer définitivement la commande ${orderMatch[1]} ?`)) {
-          if (typeof sb !== 'undefined' && sb) {
-            const { data } = await sb.from('commandes').select('id, numero');
-            const target = (data || []).find(r => JSON.stringify(r).includes(orderMatch[1]));
-            if (target) await sb.from('commandes').delete().eq('id', target.id);
-            card.remove();
-          }
+      var del = document.createElement('button');
+      del.className = 'btn-del-test';
+      del.innerHTML = '🗑️ Supprimer';
+      del.style.cssText = 'background:#6b7280;color:#fff;margin-top:6px;width:100%;font-size:11px;padding:6px;border-radius:8px;border:none;';
+      del.onclick = async function() {
+        var card = del.closest('div[style*="border"]') || del.parentElement.parentElement;
+        var match = (card.innerText || '').match(/(TIK-[0-9]+)/i);
+        if (match && confirm('Supprimer définitivement ' + match[1] + ' ?') && typeof sb !== 'undefined' && sb) {
+          var res = await sb.from('commandes').select('id, numero');
+          var target = (res.data || []).find(function(r) { return JSON.stringify(r).includes(match[1]); });
+          if (target) await sb.from('commandes').delete().eq('id', target.id);
+          card.remove();
         }
       };
-      b.parentNode.appendChild(delBtn);
+      b.parentNode.appendChild(del);
     }
   });
 }, 1500);
