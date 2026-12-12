@@ -1104,3 +1104,33 @@ checkout = async function() {
     }
   }, 1500);
 })();
+/* === CONNEXION ADMIN SECURISEE SUPABASE AUTH === */
+(function() {
+  var pinInp = document.getElementById("a-pass");
+  if (pinInp && !document.getElementById("a-email")) {
+    pinInp.type = "password";
+    pinInp.placeholder = "Mot de passe Admin";
+    var mailInp = document.createElement("input");
+    mailInp.id = "a-email";
+    mailInp.type = "email";
+    mailInp.className = pinInp.className;
+    mailInp.placeholder = "E-mail Admin Supabase";
+    pinInp.parentNode.insertBefore(mailInp, pinInp);
+  }
+
+  window.loginAdmin = async function() {
+    var email = (document.getElementById("a-email") ? document.getElementById("a-email").value : "").trim();
+    var pass = document.getElementById("a-pass").value.trim();
+    if (!email || !pass) return toast("Saisis ton e-mail et ton mot de passe");
+    if (!sb) return toast("Erreur de connexion serveur");
+
+    const { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
+    if (error || !data.user) return toast("❌ Identifiants incorrects");
+
+    document.getElementById("a-login").style.display = "none";
+    document.getElementById("a-dash").style.display = "block";
+    await syncFromSupabase();
+    refreshAdmin();
+    toast("Connexion sécurisée réussie 🔒");
+  };
+})();
