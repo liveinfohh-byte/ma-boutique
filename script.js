@@ -692,7 +692,7 @@ async function initMondialRelayWidget() {
     await loadScriptAsync('https://' + 'jquery.com' + '/jquery-3.7.1.min.js');
   }
   if (window.jQuery && !window.jQuery.fn.MR_ParcelShopPicker) {
-    await loadScriptAsync('https://' + 'https://mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
+    await loadScriptAsync('https://' + 'mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
   }
   if (!window.jQuery || !window.jQuery.fn.MR_ParcelShopPicker) return;
 
