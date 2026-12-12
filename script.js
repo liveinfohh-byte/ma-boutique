@@ -1012,3 +1012,44 @@ checkout = async function() {
     renderAll();
   }
 };
+/* === AVIS CLIENTS + SAISIE RAPIDE LIVE === */
+(function() {
+  var home = document.getElementById("p-live");
+  if (home && !document.getElementById("reviews-box")) {
+    var box = document.createElement("div");
+    box.id = "reviews-box";
+    box.className = "box";
+    box.style.marginTop = "24px";
+    box.innerHTML = '<h3>⭐ Avis de nos clientes (4.9/5)</h3><div id="rev-list" style="margin:12px 0;font-size:13px"></div><input id="rev-name" class="inp" placeholder="Ton prénom ou @pseudo"><input id="rev-txt" class="inp" placeholder="Ton avis sur ta commande..."><button class="btn" style="width:100%;margin-top:8px" onclick="addReview()">Publier mon avis</button>';
+    home.appendChild(box);
+  }
+  window.renderReviews = function() {
+    var list = getDB("dl_reviews", [
+      { n: "@sarah_lyon", t: "Super qualité et envoi rapide après le live !" },
+      { n: "@ines.mode", t: "Taille parfaite, je recommande à 100%." }
+    ]);
+    var el = document.getElementById("rev-list");
+    if (el) el.innerHTML = list.map(function(r) { return '<p style="padding:6px 0;border-bottom:1px solid #eee"><strong>' + r.n + '</strong> ⭐⭐⭐⭐⭐ : ' + r.t + '</p>'; }).join("");
+  };
+  window.addReview = function() {
+    var n = document.getElementById("rev-name").value.trim();
+    var t = document.getElementById("rev-txt").value.trim();
+    if (!n || !t) return toast("Remplis ton pseudo et ton avis");
+    var list = getDB("dl_reviews", []);
+    list.unshift({ n: n, t: t });
+    setDB("dl_reviews", list);
+    document.getElementById("rev-name").value = "";
+    document.getElementById("rev-txt").value = "";
+    renderReviews();
+    toast("Merci pour ton avis !");
+  };
+  renderReviews();
+
+  // Saisie rapide dans le Back-Office : touche Entree pour generer le code Live
+  var pInp = document.getElementById("lc-price");
+  if (pInp) {
+    pInp.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") { e.preventDefault(); generateLiveCode(); }
+    });
+  }
+})();
