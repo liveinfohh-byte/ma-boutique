@@ -911,6 +911,7 @@ setInterval(function() {
 
   document.querySelectorAll("button").forEach(function(b) {
     if (b.textContent.indexOf("Annuler & Stock") !== -1 && !b.parentNode.querySelector(".btn-wa-log")) {
+      b.parentNode.style.flexWrap = "wrap";
       var waTrack = document.createElement("button");
       waTrack.className = b.className + " btn-wa-log";
       waTrack.style.cssText = "background:#25D366;color:#fff;margin-top:6px;width:48%;font-size:12px;padding:8px;border-radius:8px;border:none;font-weight:bold;";
