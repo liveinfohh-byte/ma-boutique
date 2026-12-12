@@ -95,22 +95,24 @@
         <option value="0" data-label="Commande suivante du même Live (Port offert)">🚚 Commande suivante du même Live (0.00 € — Port offert)</option>
         <option value="0" data-label="Remise en main propre">Remise en main propre (0.00 €)</option>
       </select>
-      <div id="relay-helper" style="margin-top:8px;padding:10px;background:#fdf9f8;border:1px solid var(--border);border-radius:6px;font-size:12px">
-        <p style="margin-bottom:6px">Pour une livraison en Point Relais, indiquez le nom/n° du relais ci-dessous :</p>
-        <a href="https://mondialrelay.fr" target="_blank" class="btn" style="padding:6px 10px;font-size:11px;margin-bottom:6px">📍 Trouver mon Point Relais</a>
-        <input type="text" id="o-relay" class="inp" style="margin-top:4px" placeholder="Nom et ville du Point Relais choisi">
+           <div id="relay-helper" style="margin-top:10px;padding:12px;background:#fdf9f8;border:1px solid var(--border);border-radius:8px">
+        <p style="font-size:12px;font-weight:700;margin-bottom:8px">📍 Choisissez votre Point Relais ou Locker sur la carte :</p>
+        <div id="mr-widget-zone" style="width:100%;min-height:420px;border-radius:6px;overflow:hidden"></div>
+        <input type="text" id="o-relay" class="inp" style="margin-top:8px;background:#fff;font-weight:700" placeholder="Aucun point relais sélectionné (cliquez sur la carte)" readonly>
       </div>
-
       <h3 style="margin-top:18px;font-size:17px">2. Adresse de livraison</h3>
       <div class="form-row-2">
         <input type="text" id="o-fname" class="inp" placeholder="Prénom *">
         <input type="text" id="o-lname" class="inp" placeholder="Nom *">
-      </div>
+          </div>
       <div class="form-row-2">
-        <input type="text" id="o-pseudo" class="inp" placeholder="Pseudo TikTok (@...) *">
+        <input type="text" id="o-pseudo" class="inp" placeholder="Pseudo TikTok (@...) *" onblur="checkSameLiveFreeShipping()">
         <input type="tel" id="o-phone" class="inp" placeholder="Téléphone *">
       </div>
-      <input type="email" id="o-mail" class="inp" placeholder="Adresse e-mail *">
+      <input type="email" id="o-mail" class="inp" placeholder="Adresse e-mail *" onblur="checkSameLiveFreeShipping()">
+      <div id="same-live-badge" style="display:none;background:#e8f5e9;color:#2e7d32;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:700;margin-top:6px">
+        🚚 Port offert détecté : cette commande sera regroupée avec votre achat précédent de ce Live !
+      </div>
       <input type="text" id="o-addr" class="inp" placeholder="Adresse postale (Rue, n°) *">
       <div class="form-row-2">
         <input type="text" id="o-zip" class="inp" placeholder="Code postal *">
@@ -279,11 +281,11 @@
     </div>
   </footer>
   
-  <script>document.write('<script src="https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2"><\/script>');</script>
-  <script src="script.js?v=800"></script>
-</body>
-</html>
-
-  <script src="script.js?v=708"></script>
+    <script>
+    document.write('<scr' + 'ipt src="https://' + 'https://googleapis.com' + '/ajax/libs/jquery/3.7.1/jquery.min.js"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="https://' + 'https://mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+  </script>
+  <script src="script.js?v=900"></script>
 </body>
 </html>
