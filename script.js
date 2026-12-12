@@ -945,3 +945,70 @@ setInterval(function() {
     }
   });
 }, 1500);
+/* === GESTION AVANCEE DES STOCKS EN DIRECT === */
+
+// 1. Affichage du badge stock restant et blocage si epuise
+const origCardHTML = cardHTML;
+cardHTML = function(p) {
+  let html = origCardHTML(p);
+  const st = Number(p.stock);
+  if (st <= 0) {
+    html = html.replace('Voir l article', '❌ Épuisé');
+  } else if (st <= 3) {
+    html = html.replace('</h3>', '</h3><p style="font-size:11px;color:#c62828;font-weight:700;margin-bottom:4px">🔥 Plus que ' + st + ' en stock !</p>');
+  }
+  return html;
+};
+
+const origAddToCart = addToCart;
+addToCart = function(id) {
+  const p = prods.find(function(x) { return x.id === id; });
+  if (p) {
+    const inCart = cart.filter(function(c) { return c.id === id; }).length;
+    if (Number(p.stock) <= 0 || inCart >= Number(p.stock)) {
+      return toast('❌ Stock épuisé pour cet article');
+    }
+  }
+  origAddToCart(id);
+};
+
+// 2. Verification stricte Supabase + deduction automatique lors de la commande
+const origCheckout = checkout;
+checkout = async function() {
+  if (!cart.length) return toast('Votre panier est vide');
+
+  // Verification en temps reel dans Supabase avant d encaisser
+  if (sb) {
+    const { data: freshProds } = await sb.from('produits').select('id, ref_code, nom, stock');
+    if (freshProds) {
+      const counts = {};
+      cart.forEach(function(it) { counts[it.id] = (counts[it.id] || 0) + 1; });
+      for (const ref in counts) {
+        const dbP = freshProds.find(function(fp) { return fp.ref_code === ref || ('PRD-' + fp.id) === ref; });
+        if (dbP && Number(dbP.stock) < counts[ref]) {
+          await syncFromSupabase();
+          return alert('⚠️ Désolé, un article de votre panier vient d être acheté en direct (stock restant : ' + Math.max(0, dbP.stock) + '). Votre panier a été mis à jour.');
+        }
+      }
+    }
+  }
+
+  const cartSnapshot = cart.slice();
+  await origCheckout();
+
+  // Si le panier a ete vide (commande validee), on deduit les stocks dans Supabase
+  if (cart.length === 0 && sb) {
+    const counts = {};
+    cartSnapshot.forEach(function(it) { counts[it.id] = (counts[it.id] || 0) + 1; });
+    for (const ref in counts) {
+      const localP = prods.find(function(p) { return p.id === ref; });
+      if (localP && localP.db_id) {
+        const newStock = Math.max(0, (Number(localP.stock) || 0) - counts[ref]);
+        localP.stock = newStock;
+        await sb.from('produits').update({ stock: newStock }).eq('id', localP.db_id);
+      }
+    }
+    setDB('dl_prods', prods);
+    renderAll();
+  }
+};
