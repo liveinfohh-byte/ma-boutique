@@ -689,10 +689,10 @@ function loadScriptAsync(url) {
 
 async function initMondialRelayWidget() {
   if (typeof window.jQuery === 'undefined') {
-    await loadScriptAsync('https://' + 'jquery.com' + '/jquery-3.7.1.min.js');
+    await loadScriptAsync('https://' + 'code.' + 'jquery.com' + '/jquery-3.7.1.min.js');
   }
   if (window.jQuery && !window.jQuery.fn.MR_ParcelShopPicker) {
-    await loadScriptAsync('https://' + 'mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
+    await loadScriptAsync('https://' + 'widget.' + 'mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
   }
   if (!window.jQuery || !window.jQuery.fn.MR_ParcelShopPicker) return;
 
@@ -757,4 +757,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderAll();
   syncFromSupabase();
   initMondialRelayWidget();
+    document.querySelectorAll('button').forEach(b => {
+    if (b.textContent.includes('Panier')) b.addEventListener('click', () => setTimeout(initMondialRelayWidget, 300));
+  });
+
 });
