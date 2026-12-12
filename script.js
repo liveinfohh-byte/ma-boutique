@@ -830,94 +830,62 @@ document.addEventListener('DOMContentLoaded', async () => {
   initMondialRelayWidget();
 
 });
-/* === LOGISTIQUE AUTOMATIQUE (PICKING + WHATSAPP) === */
+/* === PACK LOGISTIQUE COMPLET & VERIFIE === */
 function openPickingList() {
-  const cards = document.querySelectorAll('#t-orders > div > div');
-  let paidCount = 0;
-  const summary = {};
-  let details = '';
+  var cards = document.querySelectorAll('#t-orders > div > div');
+  var paidCount = 0;
+  var summary = {};
+  var details = '';
 
-  cards.forEach(card => {
-    const text = card.innerText || '';
-    if (text.includes('Payée') || text.includes('préparer') || text.includes('Expédiée')) {
+  cards.forEach(function(card) {
+    var text = card.innerText || '';
+    if (text.indexOf('Payée') !== -1 || text.indexOf('préparer') !== -1 || text.indexOf('Expédiée') !== -1) {
       paidCount++;
-      const title = (card.querySelector('strong, h3, div') || {}).innerText || 'Commande';
-      const artMatch = text.match(/Articles\s*:\s*([^\n]+)/i);
-      const articles = artMatch ? artMatch[1].trim() : '';
+      var title = (card.querySelector('strong, h3, div') || {}).innerText || 'Commande';
+      var artMatch = text.match(/Articles\s*:\s*([^\n]+)/i);
+      var articles = artMatch ? artMatch[1].trim() : '';
       if (articles) {
-        articles.split(',').forEach(a => {
-          const item = a.trim();
+        articles.split(',').forEach(function(a) {
+          var item = a.trim();
           if (item) summary[item] = (summary[item] || 0) + 1;
         });
       }
-      details += `\n• ${title.split('\n')[0]} -> ${articles}`;
+      details += '\n• ' + title.split('\n')[0] + ' -> ' + articles;
     }
   });
 
-  if (!paidCount) return alert("Aucune commande payée à préparer.");
+  if (!paidCount) return alert('Aucune commande payée à préparer.');
 
-  let msg = `📋 LISTE DE PRÉPARATION (${paidCount} colis)\n\n--- TOTAL À SORTIR ---\n`;
-  Object.entries(summary).forEach(([k, v]) => msg += `• ${v}x ${k}\n`);
-  msg += `\n--- DÉTAIL PAR CLIENT ---${details}`;
+  var msg = '📋 LISTE DE PRÉPARATION (' + paidCount + ' colis)\n\n--- TOTAL À SORTIR ---\n';
+  Object.keys(summary).forEach(function(k) { msg += '• ' + summary[k] + 'x ' + k + '\n'; });
+  msg += '\n--- DÉTAIL PAR CLIENT ---' + details;
   alert(msg);
 }
 
 function sendCardWhatsApp(btn, type) {
-  const card = btn.closest('div[style*="border"]') || btn.parentElement.parentElement;
-  const text = card.innerText || '';
-  const phoneMatch = text.match(/Tel\s*:\s*([0-9+\s]+)/i);
-  if (!phoneMatch) return alert("Numéro de téléphone introuvable sur cette commande.");
+  var card = btn.closest('div[style*="border"]') || btn.parentElement.parentElement;
+  var text = card.innerText || '';
+  var phoneMatch = text.match(/Tel\s*:\s*([0-9+\s]+)/i);
+  if (!phoneMatch) return alert('Numéro de téléphone introuvable.');
 
-  const phone = phoneMatch[1].replace(/\D/g, '').replace(/^0/, '33');
-  const orderMatch = text.match(/(TIK-[0-9]+)/i);
-  const orderNum = orderMatch ? orderMatch[1] : 'votre commande';
+  var phone = phoneMatch[1].replace(/\D/g, '').replace(/^0/, '33');
+  var orderMatch = text.match(/(TIK-[0-9]+)/i);
+  var orderNum = orderMatch ? orderMatch[1] : 'votre commande';
 
   if (type === 'track') {
-    const input = card.querySelector('input');
-    const tracking = input ? input.value.trim() : '';
-    if (!tracking) return alert("Saisis d'abord le N° de suivi colis dans la case !");
-    const msg = `Bonjour 👋, bonne nouvelle ! Ta commande *${orderNum}* vient d'être expédiée 📦✨.\nVoici ton numéro de suivi : *${tracking}*\nMerci pour ta confiance !`;
+    var input = card.querySelector('input');
+    var tracking = input ? input.value.trim() : '';
+    if (!tracking) return alert('Saisis d\'abord le N° de suivi colis dans la case !');
+    var msg = 'Bonjour 👋, bonne nouvelle ! Ta commande *' + orderNum + '* vient d\'être expédiée 📦✨.\nVoici ton numéro de suivi : *' + tracking + '*\nMerci pour ta confiance !';
     window.open('https://wa.me' + phone + '?text=' + encodeURIComponent(msg), '_blank');
   } else {
-    const msg = `Bonjour 👋, sauf erreur de notre part, ta commande *${orderNum}* est toujours en attente de règlement ⏳.\nPense à finaliser ton paiement afin que tes articles restent réservés ! Merci 😊`;
-    window.open('https://wa.me' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+    var msg2 = 'Bonjour 👋, sauf erreur de notre part, ta commande *' + orderNum + '* est toujours en attente de règlement ⏳.\nPense à finaliser ton paiement afin que tes articles restent réservés ! Merci 😊';
+    window.open('https://wa.me' + phone + '?text=' + encodeURIComponent(msg2), '_blank');
   }
 }
 
-setInterval(() => {
-  const exportBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Exporter les commandes'));
-  if (exportBtn && !document.getElementById('btn-picking-list')) {
-    const pBtn = document.createElement('button');
-    pBtn.id = 'btn-picking-list';
-    pBtn.className = exportBtn.className;
-    pBtn.style.cssText = exportBtn.style.cssText + ';margin-top:8px;background:#1e3a8a;';
-    pBtn.innerHTML = '📋 Liste de préparation (Picking)';
-    pBtn.onclick = openPickingList;
-    exportBtn.parentNode.insertBefore(pBtn, exportBtn.nextSibling);
-  }
-
-  document.querySelectorAll('button').forEach(b => {
-    if (b.textContent.includes('Annuler & Stock') && !b.parentNode.querySelector('.btn-wa-log')) {
-      const waTrack = document.createElement('button');
-      waTrack.className = b.className + ' btn-wa-log';
-      waTrack.style.cssText = 'background:#25D366;color:#fff;margin-top:6px;width:48%;font-size:12px;padding:8px;border-radius:8px;border:none;font-weight:bold;';
-      waTrack.innerHTML = '📲 Suivi WA';
-      waTrack.onclick = () => sendCardWhatsApp(waTrack, 'track');
-
-      const waRemind = document.createElement('button');
-      waRemind.className = b.className + ' btn-wa-log';
-      waRemind.style.cssText = 'background:#f59e0b;color:#fff;margin-top:6px;width:48%;font-size:12px;padding:8px;border-radius:8px;border:none;font-weight:bold;margin-left:4%;';
-      waRemind.innerHTML = '⏰ Relance WA';
-      waRemind.onclick = () => sendCardWhatsApp(waRemind, 'remind');
-
-      b.parentNode.appendChild(waTrack);
-      b.parentNode.appendChild(waRemind);
-    }
-  });
-}, 1500);
-/* === SAUVEGARDE SUIVI + SUPPRESSION TEST === */
 document.addEventListener('change', async function(e) {
-  if (e.target && e.target.placeholder && e.target.placeholder.includes('Suivi')) {
+  if (e.target && e.target.placeholder && e.target.placeholder.indexOf('Suivi') !== -1) {
     var val = e.target.value.trim();
     var card = e.target.closest('div[style*="border"]') || e.target.parentElement.parentElement;
     var match = (card.innerText || '').match(/(TIK-[0-9]+)/i);
@@ -929,8 +897,31 @@ document.addEventListener('change', async function(e) {
 });
 
 setInterval(function() {
+  var exportBtn = Array.from(document.querySelectorAll('button')).find(function(b) { return b.textContent.indexOf('Exporter les commandes') !== -1; });
+  if (exportBtn && !document.getElementById('btn-picking-list')) {
+    var pBtn = document.createElement('button');
+    pBtn.id = 'btn-picking-list';
+    pBtn.className = exportBtn.className;
+    pBtn.style.cssText = exportBtn.style.cssText + ';margin-top:8px;background:#1e3a8a;';
+    pBtn.innerHTML = '📋 Liste de préparation (Picking)';
+    pBtn.onclick = openPickingList;
+    exportBtn.parentNode.insertBefore(pBtn, exportBtn.nextSibling);
+  }
+
   document.querySelectorAll('button').forEach(function(b) {
-    if (b.textContent.includes('Annuler & Stock') && !b.parentNode.querySelector('.btn-del-test')) {
+    if (b.textContent.indexOf('Annuler & Stock') !== -1 && !b.parentNode.querySelector('.btn-wa-log')) {
+      var waTrack = document.createElement('button');
+      waTrack.className = b.className + ' btn-wa-log';
+      waTrack.style.cssText = 'background:#25D366;color:#fff;margin-top:6px;width:48%;font-size:12px;padding:8px;border-radius:8px;border:none;font-weight:bold;';
+      waTrack.innerHTML = '📲 Suivi WA';
+      waTrack.onclick = function() { sendCardWhatsApp(waTrack, 'track'); };
+
+      var waRemind = document.createElement('button');
+      waRemind.className = b.className + ' btn-wa-log';
+      waRemind.style.cssText = 'background:#f59e0b;color:#fff;margin-top:6px;width:48%;font-size:12px;padding:8px;border-radius:8px;border:none;font-weight:bold;margin-left:4%;';
+      waRemind.innerHTML = '⏰ Relance WA';
+      waRemind.onclick = function() { sendCardWhatsApp(waRemind, 'remind'); };
+
       var del = document.createElement('button');
       del.className = 'btn-del-test';
       del.innerHTML = '🗑️ Supprimer';
@@ -940,11 +931,14 @@ setInterval(function() {
         var match = (card.innerText || '').match(/(TIK-[0-9]+)/i);
         if (match && confirm('Supprimer définitivement ' + match[1] + ' ?') && typeof sb !== 'undefined' && sb) {
           var res = await sb.from('commandes').select('id, numero');
-          var target = (res.data || []).find(function(r) { return JSON.stringify(r).includes(match[1]); });
+          var target = (res.data || []).find(function(r) { return JSON.stringify(r).indexOf(match[1]) !== -1; });
           if (target) await sb.from('commandes').delete().eq('id', target.id);
           card.remove();
         }
       };
+
+      b.parentNode.appendChild(waTrack);
+      b.parentNode.appendChild(waRemind);
       b.parentNode.appendChild(del);
     }
   });
