@@ -280,14 +280,17 @@
       <a href="javascript:void(0)" onclick="openLegal('rgpd')">Confidentialité & Cookies</a>
       <span>•</span>
       <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
-    </div>
-  </footer>
-  
-    <script>
-    document.write('<scr' + 'ipt src="https://' + 'https://googleapis.com' + '/ajax/libs/jquery/3.7.1/jquery.min.js"></scr' + 'ipt>');
-    document.write('<scr' + 'ipt src="https://' + 'https://mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js"></scr' + 'ipt>');
-    document.write('<scr' + 'ipt src="https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+      </footer>
+
+  <script>
+    var s = document.createElement('script');
+    s.src = 'https://cdn.' + 'jsdelivr.net' + '/npm/@supabase/supabase-js@2';
+    s.onload = function() {
+      var app = document.createElement('script');
+      app.src = 'script.js?v=910';
+      document.body.appendChild(app);
+    };
+    document.body.appendChild(s);
   </script>
-  <script src="script.js?v=900"></script>
 </body>
 </html>
