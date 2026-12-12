@@ -878,10 +878,10 @@ function sendCardWhatsApp(btn, type) {
     var tracking = input ? input.value.trim() : "";
     if (!tracking) return alert("Saisis le numéro de suivi colis dans la case !");
     var msg = "Bonjour, bonne nouvelle ! Ta commande *" + orderNum + "* vient d être expédiée.\nVoici ton numéro de suivi : *" + tracking + "*\nMerci pour ta confiance !";
-    window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+    window.open("https://wa.me" + "/" +phone + "?text=" + encodeURIComponent(msg), "_blank");
   } else {
     var msg2 = "Bonjour, sauf erreur de notre part, ta commande *" + orderNum + "* est toujours en attente de règlement.\nPense à finaliser ton paiement afin que tes articles restent réservés ! Merci.";
-    window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(msg2), "_blank");
+    window.open("https://wa.me" + "/" + phone + "?text=" + encodeURIComponent(msg2), "_blank");
   }
 }
 
