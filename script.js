@@ -632,35 +632,7 @@ async function setTracking(i, val) {
   toast('Numero de suivi enregistre');
 }
 
-function saveAppearance() {
-  const cfg = {
-    banner: document.getElementById('adm-banner-txt').value.trim() || 'Ce soir a 20h30',
-    heroTitle: document.getElementById('adm-hero-title').value.trim() || "L'Elegance en Direct",
-    heroImg: document.getElementById('adm-hero-img').value.trim() || HERO_DEF
-  };
-  setDB('dl_cfg', cfg);
-  const newPin = document.getElementById('adm-new-pin').value.trim();
-  if (newPin) localStorage.setItem('dl_pin', newPin);
-  renderAll();
-  toast('Modifications enregistrees');
-}
-
-function openLegal(type) {
-  var h = '';
-  if (type === 'mentions') {
-    h = '<h3>Mentions Legales</h3><p>Editeur : DISCOUNT LIVE — [VOTRE NOM]</p><p>Adresse : [VOTRE ADRESSE]</p><p>SIRET : [VOTRE SIRET] — TVA non applicable (art. 293 B CGI)</p><p>Contact : [VOTRE E-MAIL]</p>';
-  } else if (type === 'cgv') {
-    h = '<h3>Conditions Generales de Vente</h3><p>1. Prix en euros (€) TTC hors livraison.</p><p>2. Reservation Live conservee 24h.</p><p>3. Garantie legale de conformite.</p>';
-  } else if (type === 'rgpd') {
-    h = '<h3>Confidentialite (RGPD)</h3><p>Donnees utilisees uniquement pour le traitement de vos commandes.</p>';
-  } else if (type === 'retours') {
-    h = '<h3>Livraison & Retours</h3><p>Expedition sous 48h (offerte des 100 €). Retractation sous 14 jours.</p>';
-  }
-  document.getElementById('legal-content').innerHTML = h;
-  showPage('p-legal');
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-  renderAll();
-  syncFromSupabase();
-});
+  <script>document.write('<script src="https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2"><\/script>');</script>
+  <script src="script.js?v=800"></script>
+</body>
+</html>
