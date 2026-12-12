@@ -632,7 +632,60 @@ async function setTracking(i, val) {
   toast('Numero de suivi enregistre');
 }
 
-  <script>document.write('<script src="https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2"><\/script>');</script>
-  <script src="script.js?v=800"></script>
-</body>
-</html>
+ function compressPhoto(inp, outId) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => { const im = new Image(); im.onload = () => {
+    const cv = document.createElement('canvas'), sc = 650 / im.width;
+    cv.width = 650; cv.height = im.height * sc; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    document.getElementById(outId).value = cv.toDataURL('image/jpeg', 0.7); toast('Photo prête');
+  }; im.src = e.target.result; }; r.readAsDataURL(f);
+}
+
+async function addPromoCode() {
+  const k = document.getElementById('pr-code').value.trim().toUpperCase(), v = Number(document.getElementById('pr-pct').value);
+  if (!k || !v) return toast('Champs requis');
+  promos[k] = v; setDB('dl_promos', promos);
+  if (sb) await sb.from('parametres').update({ promos }).eq('id', 1);
+  toast('Promo enregistrée');
+}
+
+async function saveAppearance() {
+  const b = document.getElementById('adm-banner-txt').value.trim() || 'Ce soir à 20h30';
+  const t = document.getElementById('adm-hero-title').value.trim() || "L'Élégance en Direct";
+  const im = document.getElementById('adm-hero-img').value.trim() || getDB('dl_cfg', {}).heroImg || HERO_DEF;
+  const p = document.getElementById('adm-new-pin').value.trim();
+  setDB('dl_cfg', { banner: b, heroTitle: t, heroImg: im });
+  if (p) localStorage.setItem('dl_pin', p);
+  if (sb) {
+    const u = { banner_txt: b, hero_title: t, hero_img: im };
+    if (p) u.admin_pin = p;
+    const { error } = await sb.from('parametres').update(u).eq('id', 1);
+    if (error) return alert('Erreur : ' + error.message);
+  }
+  renderAll(); toast('Réglages enregistrés en ligne');
+}
+
+function openLegal(type) {
+  const map = {
+    mentions: '<h3>Mentions Légales</h3><p>DISCOUNT LIVE — TVA non applicable (art. 293 B CGI)</p>',
+    cgv: '<h3>CGV</h3><p>Prix TTC hors livraison. Réservation Live 24h.</p>',
+    rgpd: '<h3>Confidentialité</h3><p>Données utilisées uniquement pour vos commandes.</p>',
+    retours: '<h3>Livraison & Retours</h3><p>Expédition 48h (offerte dès 100 €). Retour 14j.</p>'
+  };
+  document.getElementById('legal-content').innerHTML = map[type] || '';
+  showPage('p-legal');
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (sb) {
+    const { data: cfg } = await sb.from('parametres').select('*').eq('id', 1).single();
+    if (cfg) {
+      setDB('dl_cfg', { banner: cfg.banner_txt, heroTitle: cfg.hero_title, heroImg: cfg.hero_img || HERO_DEF });
+      if (cfg.admin_pin) localStorage.setItem('dl_pin', cfg.admin_pin);
+      if (cfg.promos) { promos = cfg.promos; setDB('dl_promos', promos); }
+    }
+  }
+  renderAll();
+  syncFromSupabase();
+});
