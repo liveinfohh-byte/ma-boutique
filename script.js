@@ -1134,3 +1134,30 @@ checkout = async function() {
     toast("Connexion sécurisée réussie 🔒");
   };
 })();
+/* === RECHERCHE SUIVI COLIS SECURISEE (SANS EXPOSER LES DONNEES PRIVEES) === */
+(function() {
+  var origRunSearch = window.runSearch;
+  window.runSearch = async function(q, container) {
+    if (!q) {
+      container.innerHTML = "<p>Veuillez saisir un pseudo ou un code.</p>";
+      return;
+    }
+    var codeIdx = liveCodes.findIndex(function(c) {
+      return c.code.toLowerCase() === q || c.pseudo.toLowerCase() === q;
+    });
+    if (codeIdx >= 0) return origRunSearch(q, container);
+
+    if (sb) {
+      const { data } = await sb.rpc("get_order_tracking", { p_query: q });
+      if (data && data.length > 0) {
+        var fo = data[0];
+        container.innerHTML = '<div class="box" style="margin-top:10px">' +
+          '<p><strong>Commande ' + fo.numero_commande + '</strong> — Statut : <span class="tag">' + (fo.statut || 'En cours') + '</span></p>' +
+          (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') +
+          '</div>';
+        return;
+      }
+    }
+    container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouvé pour cette recherche.</p>';
+  };
+})();
