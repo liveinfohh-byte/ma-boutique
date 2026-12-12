@@ -500,6 +500,8 @@ function refreshAdmin() {
         '</select>' +
         '<input type="text" class="inp" style="margin:0" placeholder="N° Suivi colis" value="' + (o.tracking || '') + '" onchange="setTracking(' + realIdx + ', this.value)">' +
       '</div>' +
+        '<div style="display:flex;gap:6px;margin-top:8px"><button class="btn" style="background:#2e7d32;color:#fff;padding:6px 10px;font-size:11px" onclick="markOrderPaid(\'' + o.id + '\')">✅ Marquer Payée</button><button class="btn" style="background:#c62828;color:#fff;padding:6px 10px;font-size:11px" onclick="cancelAndRestockOrder(\'' + o.id + '\')">❌ Annuler & Stock</button></div>' +
+
     '</div>';
   }).join('') : '<p style="color:#666">Aucune commande trouvee.</p>';
 }
@@ -743,6 +745,75 @@ async function checkSameLiveFreeShipping() {
     badge.style.display = 'none';
   }
   updateCartUI();
+}
+
+async function markOrderPaid(orderId) {
+  const orders = getDB('dl_orders', []);
+  const ord = orders.find(o => String(o.id) === String(orderId) || String(o.db_id) === String(orderId));
+  if (!ord) return;
+  ord.status = 'Payée';
+  setDB('dl_orders', orders);
+  if (sb && ord.db_id) {
+    await sb.from('commandes').update({ statut: 'Payée' }).eq('id', ord.db_id);
+  }
+  refreshAdmin();
+  toast('Commande marquée Payée ✅');
+}
+
+async function cancelAndRestockOrder(orderId) {
+  if (!confirm('Annuler cette commande et remettre les articles en stock ?')) return;
+  const orders = getDB('dl_orders', []);
+  const idx = orders.findIndex(o => String(o.id) === String(orderId) || String(o.db_id) === String(orderId));
+  if (idx === -1) return;
+  const ord = orders[idx];
+
+  // Remet en stock les produits catalogue
+  const prods = getDB('dl_prods', []);
+  (ord.items || []).forEach(it => {
+    const p = prods.find(x => x.id === it.id || x.name === it.name);
+    if (p) {
+      p.stock = (Number(p.stock) || 0) + (Number(it.qty) || 1);
+      if (sb && p.db_id) sb.from('produits').update({ stock: p.stock }).eq('id', p.db_id);
+    }
+  });
+  setDB('dl_prods', prods);
+
+  // Remet les codes Live en disponible
+  const codes = getDB('dl_codes', []);
+  (ord.items || []).forEach(it => {
+    const c = codes.find(x => x.code === it.id || x.code === it.ref);
+    if (c) {
+      c.used = false;
+      if (sb && c.db_id) sb.from('codes_live').update({ utilise: false }).eq('id', c.db_id);
+    }
+  });
+  setDB('dl_codes', codes);
+
+  ord.status = 'Annulée';
+  setDB('dl_orders', orders);
+  if (sb && ord.db_id) {
+    await sb.from('commandes').update({ statut: 'Annulée' }).eq('id', ord.db_id);
+  }
+  renderAll();
+  refreshAdmin();
+  toast('Commande annulée & stock remis à jour ❌');
+}
+
+function exportPaidOrdersCSV() {
+  const paid = getDB('dl_orders', []).filter(o => o.status === 'Payée');
+  if (!paid.length) return toast('Aucune commande marquée Payée à exporter');
+  const rows = [['Numero', 'Pseudo_TikTok', 'Client', 'Telephone', 'Email', 'Mode_Livraison', 'Point_Relais', 'Adresse', 'Total_EUR', 'Articles']];
+  paid.forEach(o => {
+    const arts = (o.items || []).map(i => `${i.qty || 1}x ${i.name}`).join(' | ');
+    rows.push([o.id, o.pseudo, o.name, o.phone, o.mail, o.shipMode, o.relay || '', o.addr, o.total, arts]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'commandes-payees-live.csv';
+  a.click();
+  toast('Fichier CSV téléchargé !');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
