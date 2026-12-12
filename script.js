@@ -828,9 +828,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderAll();
   syncFromSupabase();
   initMondialRelayWidget();
-    document.querySelectorAll('button').forEach(b => {
-    if (b.textContent.includes('Panier')) b.addEventListener('click', () => setTimeout(initMondialRelayWidget, 300));
-  });
 
 });
 /* === LOGISTIQUE AUTOMATIQUE (PICKING + WHATSAPP) === */
