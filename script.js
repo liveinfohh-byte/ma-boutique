@@ -1180,3 +1180,4 @@ checkout = async function() {
     container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouvé pour cette recherche.</p>';
   };
 })();
+setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
