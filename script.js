@@ -207,11 +207,12 @@ function removeFromCart(idx) {
   setDB('dl_cart', cart);
   updateCartUI();
 }
+
 function addExpressItem() {
-  const code = document.getElementById('exp-ref').value.trim().toLowerCase();
-  const idx = liveCodes.findIndex(c => c.code.toLowerCase() === code);
-  if (idx === -1) return toast('Code Live introuvable ou déjà utilisé');
-  recoverLiveItem(idx);
+  const ref = document.getElementById('exp-ref').value.trim().toLowerCase();
+  const pos = liveCodes.findIndex(item => item.code.toLowerCase() === ref);
+  if (pos === -1) return toast('Code Live introuvable ou déjà utilisé');
+  recoverLiveItem(pos);
 }
 
 function applyPromo() {
@@ -1007,36 +1008,61 @@ checkout = async function() {
 };
 /* === AVIS CLIENTS + SAISIE RAPIDE LIVE === */
 (function() {
-  var home = document.getElementById("p-live");
+    var home = document.getElementById("p-live");
   if (home && !document.getElementById("reviews-box")) {
     var box = document.createElement("div");
     box.id = "reviews-box";
     box.className = "box";
     box.style.marginTop = "24px";
-    box.innerHTML = '<h3>⭐ Avis de nos clientes (4.9/5)</h3><div id="rev-list" style="margin:12px 0;font-size:13px"></div><input id="rev-name" class="inp" placeholder="Ton prénom ou @pseudo"><input id="rev-txt" class="inp" placeholder="Ton avis sur ta commande..."><button class="btn" style="width:100%;margin-top:8px" onclick="addReview()">Publier mon avis</button>';
+    box.innerHTML = '<h3 id="rev-title">Avis de nos clientes (4.9/5 • 2 avis)</h3>' +
+      '<div id="rev-list" style="margin:12px 0;font-size:13px"></div>' +
+      '<input id="rev-name" class="inp" placeholder="Ton prénom ou @pseudo">' +
+      '<input id="rev-txt" class="inp" placeholder="Ton avis sur ta commande...">' +
+      '<label style="display:block;font-size:12px;margin-top:8px;color:#555">Ajouter une photo (optionnel) :</label>' +
+      '<input id="rev-photo" type="file" accept="image/*" class="inp" style="padding:6px;font-size:12px">' +
+      '<button class="btn" style="width:100%;margin-top:10px" onclick="addReview()">Publier mon avis</button>';
     home.appendChild(box);
   }
   window.renderReviews = function() {
     var list = getDB("dl_reviews", [
-      { n: "@sarah_lyon", t: "Super qualité et envoi rapide après le live !" },
-      { n: "@ines.mode", t: "Taille parfaite, je recommande à 100%." }
+      { n: "@sarah_lyon", t: "Super qualité et envoi rapide après le live !", d: "10/12/2026", img: "" },
+      { n: "@ines.mode", t: "Taille parfaite, je recommande à 100%.", d: "12/12/2026", img: "" }
     ]);
+    var titleEl = document.getElementById("rev-title");
+    if (titleEl) titleEl.textContent = "Avis de nos clientes (4.9/5 • " + list.length + " avis)";
     var el = document.getElementById("rev-list");
-    if (el) el.innerHTML = list.map(function(r) { return '<p style="padding:6px 0;border-bottom:1px solid #eee"><strong>' + r.n + '</strong> ⭐⭐⭐⭐⭐ : ' + r.t + '</p>'; }).join("");
+    if (el) el.innerHTML = list.map(function(r) {
+      var dateStr = r.d ? ' <span style="font-size:11px;color:#777">• ' + r.d + '</span>' : '';
+      var imgHtml = r.img ? '<img src="' + r.img + '" style="width:72px;height:72px;object-fit:cover;border-radius:6px;margin-top:6px;display:block">' : '';
+      return '<div style="padding:8px 0;border-bottom:1px solid #eee"><strong>' + r.n + '</strong> ★★★★★' + dateStr + '<p style="margin-top:4px">' + r.t + '</p>' + imgHtml + '</div>';
+    }).join("");
   };
   window.addReview = function() {
     var n = document.getElementById("rev-name").value.trim();
     var t = document.getElementById("rev-txt").value.trim();
     if (!n || !t) return toast("Remplis ton pseudo et ton avis");
-    var list = getDB("dl_reviews", []);
-    list.unshift({ n: n, t: t });
-    setDB("dl_reviews", list);
-    document.getElementById("rev-name").value = "";
-    document.getElementById("rev-txt").value = "";
-    renderReviews();
-    toast("Merci pour ton avis !");
+    var today = new Date().toLocaleDateString("fr-FR");
+    var fileInp = document.getElementById("rev-photo");
+    var save = function(imgData) {
+      var list = getDB("dl_reviews", []);
+      list.unshift({ n: n, t: t, d: today, img: imgData || "" });
+      setDB("dl_reviews", list);
+      document.getElementById("rev-name").value = "";
+      document.getElementById("rev-txt").value = "";
+      if (fileInp) fileInp.value = "";
+      renderReviews();
+      toast("Merci pour ton avis !");
+    };
+    if (fileInp && fileInp.files && fileInp.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function(e) { save(e.target.result); };
+      reader.readAsDataURL(fileInp.files[0]);
+    } else {
+      save("");
+    }
   };
   renderReviews();
+
 
   // Saisie rapide dans le Back-Office : touche Entree pour generer le code Live
   var pInp = document.getElementById("lc-price");
