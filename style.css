@@ -315,3 +315,4 @@ footer {
 .btn-icon-sq { background: var(--dark); color: var(--beige-txt); border: none; border-radius: 5px; width: 44px; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .btn-full { width: 100%; margin-top: 10px; gap: 6px; padding: 11px; }
 .link-track { background: none; border: none; color: var(--dark); font-size: 12px; font-weight: 700; text-decoration: underline; margin-top: 12px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.f-mails svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
