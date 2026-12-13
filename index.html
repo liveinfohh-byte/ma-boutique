@@ -286,16 +286,31 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
       <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
       </footer>
 
+<footer>
+  <p><strong>DISCOUNT LIVE</strong> — © 2026 • Tous droits réservés</p>
+  <p class="f-sub">Paiement sécurisé • Droit de rétractation légal de 14 jours • Expédition sous 48h</p>
+  <p class="f-mails">
+    <i data-lucide="mail"></i> Contact : <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a><br>
+    <i data-lucide="package"></i> Commandes : <a href="mailto:commandes@discount-live.fr">commandes@discount-live.fr</a><br>
+    <i data-lucide="wrench"></i> SAV : <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a>
+  </p>
+  <div class="legal-links">
+    <a href="javascript:void(0)" onclick="openLegal('mentions')">Mentions Légales</a>
+    <span>•</span>
+    <a href="javascript:void(0)" onclick="openLegal('cgv')">CGV</a>
+    <span>•</span>
+    <a href="javascript:void(0)" onclick="openLegal('rgpd')">Confidentialité & Cookies</a>
+    <span>•</span>
+    <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
+  </div>
+</footer>
+<script src="https://jsdelivr.net"></script>
+<script src="https://unpkg.com"></script>
+<script src="script.js?v=931"></script>
 <script>
-var s = document.createElement('script');
-s.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
-s.onload = function() {
-  var app = document.createElement('script');
-  app.src = 'script.js?v=930';
-  document.body.appendChild(app);
   if (window.lucide) lucide.createIcons();
-};
-document.body.appendChild(s);
+  var b = document.querySelector('.banner');
+  if (b) b.innerHTML = b.innerHTML.replace('PROCHAIN LIVE :', 'LIVE');
 </script>
 </body>
 </html>
