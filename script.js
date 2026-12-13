@@ -208,17 +208,10 @@ function removeFromCart(idx) {
   updateCartUI();
 }
 function addExpressItem() {
-  const amt = Number(document.getElementById('exp-amount').value);
-  const ref = document.getElementById('exp-ref').value.trim() || 'LIVE-EXP';
-  const item = document.getElementById('exp-item').value.trim() || 'Article Live';
-  const pseudo = document.getElementById('exp-pseudo').value.trim();
-  if (!amt || amt <= 0) return toast('Indiquez un montant valide');
-  cart.push({ id: ref, nom: item + (pseudo ? ' (' + pseudo + ')' : ''), prix: amt, size: 'Live' });
-  if (pseudo && !document.getElementById('o-pseudo').value) document.getElementById('o-pseudo').value = pseudo;
-  setDB('dl_cart', cart);
-  ['exp-amount', 'exp-ref', 'exp-item'].forEach(function(id) { document.getElementById(id).value = ''; });
-  updateCartUI();
-  toast('Article Live ajoute au panier !');
+  const code = document.getElementById('exp-ref').value.trim().toLowerCase();
+  const idx = liveCodes.findIndex(c => c.code.toLowerCase() === code);
+  if (idx === -1) return toast('Code Live introuvable ou déjà utilisé');
+  recoverLiveItem(idx);
 }
 
 function applyPromo() {
