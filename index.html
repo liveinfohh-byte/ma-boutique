@@ -292,17 +292,14 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
       <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
       </footer>
 
-  
   <script>
-if (window.lucide) lucide.createIcons();
 var s = document.createElement('script');
 s.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
 s.onload = function() {
   var app = document.createElement('script');
-  app.src = 'script.js?v=926';
+  app.src = 'script.js?v=928';
   document.body.appendChild(app);
+  if (window.lucide) lucide.createIcons();
 };
 document.body.appendChild(s);
 </script>
-</body>
-</html>
