@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DISCOUNT LIVE — Boutique & Live Shopping</title>
-<link rel="stylesheet" href="style.css?v=805">
+<link rel="stylesheet" href="style.css?v=806">
 <script>
 document.write('<link href="https://fonts.' + 'https://googleapis.com" rel="stylesheet">');
 document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
@@ -31,7 +31,7 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
   <div class="box quick-live-box">
     <label for="q-code" class="quick-label">Récupérer mon panier Live</label>
     <div class="search-bar-bottom">
-      <input type="text" id="q-code" class="inp" placeholder="Entrez votre code Live (ex: LIVE-001) ou @pseudo">
+      <input type="text" id="q-code" class="inp" placeholder="Code Live (LIVE-001) ou @pseudo">
       <button class="btn-icon-sq" onclick="searchCode()" aria-label="Rechercher"><i data-lucide="search"></i></button>
     </div>
     <button class="btn btn-full" onclick="searchCode()"><i data-lucide="shopping-bag"></i> Récupérer mon panier Live</button>
@@ -67,19 +67,12 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
   <section id="p-cart" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
 
-    <div class="box">
-      <h3>⚡ Paiement Express Live (Saisie libre)</h3>
-      <p style="font-size:12px;color:#555;margin:4px 0 8px">Annoncé en direct ? Ajoutez directement votre montant et votre référence :</p>
-      <div class="form-row-2">
-        <input type="number" id="exp-amount" class="inp" placeholder="Montant (€) *">
-        <input type="text" id="exp-ref" class="inp" placeholder="Référence (ex: LIVE-004)">
-      </div>
-      <div class="form-row-2">
-        <input type="text" id="exp-item" class="inp" placeholder="Article (facultatif)">
-        <input type="text" id="exp-pseudo" class="inp" placeholder="Pseudo TikTok (@...)">
-      </div>
-      <button class="btn" style="width:100%;margin-top:10px" onclick="addExpressItem()">+ Ajouter au récapitulatif</button>
-    </div>
+  <div class="box">
+<h3>Paiement Express Live</h3>
+<p style="font-size:12px;color:#555;margin:4px 0 8px">Entrez le code communiqué en direct pour charger votre montant certifié :</p>
+<input type="text" id="exp-ref" class="inp" placeholder="Code Live (ex: LIVE-004)">
+<button class="btn" style="width:100%;margin-top:10px" onclick="addExpressItem()">Charger mon article Live</button>
+</div>
 
     <div class="box">
       <h2>Votre Sélection</h2>
