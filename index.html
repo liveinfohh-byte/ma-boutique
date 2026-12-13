@@ -4,15 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DISCOUNT LIVE — Boutique & Live Shopping</title>
+<link rel="stylesheet" href="style.css?v=805">
 <script>
 document.write('<link href="https://fonts.' + 'https://googleapis.com" rel="stylesheet">');
 document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
 </script>
 </head>
-<body>
-<div class="banner">PROCHAIN LIVE : <span id="b-date">Ce soir à 20h30</span> • LIVRAISON OFFERTE DÈS 100€</div>
 
-<header>
   <div class="header-top">
     <button class="icon-btn" onclick="showPage('p-client')" aria-label="Compte"><i data-lucide="user"></i></button>
     <div class="logo" onclick="handleLogoTap()">DISCOUNT LIVE</div>
@@ -292,14 +290,16 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
       <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
       </footer>
 
-  <script>
+<script>
 var s = document.createElement('script');
 s.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
 s.onload = function() {
   var app = document.createElement('script');
-  app.src = 'script.js?v=928';
+  app.src = 'script.js?v=929';
   document.body.appendChild(app);
   if (window.lucide) lucide.createIcons();
 };
 document.body.appendChild(s);
 </script>
+</body>
+</html>
