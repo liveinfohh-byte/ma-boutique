@@ -1181,3 +1181,21 @@ checkout = async function() {
   };
 })();
 setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
+/* === COMPTEUR QUOTIDIEN LIVE-001 A LIVE-999 === */
+(function() {
+  function nextDailyCode() {
+    var today = new Date().toISOString().slice(0, 10);
+    var saved = JSON.parse(localStorage.getItem('dl_daily_seq') || '{}');
+    var num = (saved.date === today && saved.num < 999) ? saved.num + 1 : 1;
+    localStorage.setItem('dl_daily_seq', JSON.stringify({ date: today, num: num }));
+    return 'LIVE-' + String(num).padStart(3, '0');
+  }
+  var origGen = window.generateLiveCode;
+  if (typeof origGen === 'function') {
+    window.generateLiveCode = async function() {
+      var codeInp = document.getElementById('lc-code');
+      if (codeInp && !codeInp.value.trim()) codeInp.value = nextDailyCode();
+      await origGen();
+    };
+  }
+})();
