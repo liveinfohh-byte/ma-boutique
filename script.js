@@ -1233,3 +1233,24 @@ setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
     }
   }, 1500);
 })();
+/* === TAILLE OBLIGATOIRE & REASSURANCE CLIENT === */
+(function() {
+  var origAdd = window.addToCart;
+  if (typeof origAdd === 'function') {
+    window.addToCart = function(id) {
+      var sel = document.getElementById('sz-' + id) || document.querySelector('[data-size-for="' + id + '"]');
+      if (sel && !sel.value) return toast("Veuillez choisir une taille avant d'ajouter");
+      origAdd(id);
+    };
+  }
+
+  var home = document.getElementById("p-live");
+  if (home && !document.getElementById("trust-strip")) {
+    var strip = document.createElement("div");
+    strip.id = "trust-strip";
+    strip.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0;text-align:center;font-size:11px;background:#faf8f5;padding:12px 6px;border-radius:10px;border:1px solid #eee";
+    strip.innerHTML = "<div><strong>Expédition 48h</strong><br>Colis suivi</div><div><strong>Retours 14 jours</strong><br>Satisfait ou remboursé</div><div><strong>Paiement sécurisé</strong><br>Protection acheteur</div>";
+    var grid = document.getElementById("live-list");
+    if (grid) home.insertBefore(strip, grid);
+  }
+})();
