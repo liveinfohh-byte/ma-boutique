@@ -1199,3 +1199,37 @@ setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
     };
   }
 })();
+/* === EXPORT COMPTABLE CSV & FICHE CLIENTES === */
+(function() {
+  window.exportOrdersCSV = async function() {
+    if (!sb) return toast("Base non connectée");
+    var { data } = await sb.from('commandes').select('*').order('created_at', { ascending: false });
+    if (!data || !data.length) return toast("Aucune commande à exporter");
+    var csv = "Date;Client;Email;Articles;Total_EUR;Statut\n" + data.map(function(o) {
+      return [
+        (o.created_at || "").slice(0, 10),
+        (o.client_nom || "").replace(/;/g, ","),
+        (o.client_email || ""),
+        (o.details || "").replace(/;/g, ","),
+        o.total || 0,
+        o.statut || "Payée"
+      ].join(";");
+    }).join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "ventes-discount-live-" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.click();
+    toast("Export comptable téléchargé !");
+  };
+
+  setInterval(function() {
+    var dash = document.getElementById("a-dash");
+    if (dash && dash.style.display !== "none" && !document.getElementById("pro-crm-bar")) {
+      var bar = document.createElement("div");
+      bar.id = "pro-crm-bar";
+      bar.style.cssText = "margin:14px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px";
+      bar.innerHTML = '<button class="btn" style="width:100%;background:#0f766e" onclick="exportOrdersCSV()">Exporter mes ventes (CSV / Excel)</button>';
+      dash.insertBefore(bar, dash.firstChild.nextSibling);
+    }
+  }, 1500);
+})();
