@@ -1254,3 +1254,40 @@ setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
     if (grid) home.insertBefore(strip, grid);
   }
 })();
+window.deleteLiveCode = async function(idx) {
+  var item = liveCodes[idx];
+  if (!item || !confirm('Supprimer le code ' + item.code + ' ?')) return;
+  if (sb && item.db_id) {
+    var r = await sb.from('codes_live').delete().eq('id', item.db_id);
+    if (r.error) return alert('Erreur Supabase : ' + r.error.message);
+  }
+  liveCodes.splice(idx, 1);
+  setDB('dl_codes', liveCodes);
+  refreshAdmin();
+  toast('Code supprimé');
+};
+
+window.printLiveLabels = function() {
+  if (!liveCodes.length) return toast('Aucun code actif à imprimer');
+  var win = window.open('', '_blank');
+  var html = '<html><body style="font-family:sans-serif;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px">';
+  liveCodes.forEach(function(c) {
+    html += '<div style="border:2px dashed #111;padding:10px;text-align:center;border-radius:8px"><b style="font-size:18px">' + c.code + '</b><br>' + c.pseudo + '<br><small>' + c.prod + ' (' + c.size + ')</small><br><b>' + c.price + ' €</b></div>';
+  });
+  win.document.write(html + '</body></html>');
+  win.document.close();
+  win.print();
+};
+
+setInterval(function() {
+  var box = document.getElementById('a-codes-list');
+  if (box && liveCodes.length && !document.getElementById('btn-print-labels')) {
+    var b = document.createElement('button');
+    b.id = 'btn-print-labels';
+    b.className = 'btn';
+    b.style.cssText = 'width:100%;margin-top:10px;background:#111;color:#fff';
+    b.textContent = 'Imprimer les étiquettes Codes Live';
+    b.onclick = window.printLiveLabels;
+    box.parentNode.insertBefore(b, box.nextSibling);
+  }
+}, 1500);
