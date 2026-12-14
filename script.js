@@ -1288,11 +1288,68 @@ setInterval(function() {
     b.style.cssText = 'width:100%;margin-top:10px;background:#111;color:#fff';
     b.textContent = 'Imprimer les étiquettes Codes Live';
     b.onclick = window.printLiveLabels;
-    box.parentNode.insertBefore(b, box.nextSibling);
-  }
-https://github.com/liveinfohh-byte/ma-boutique/blob/main/script.js
+    box.parentNode.insertBefore  insertBefore(b, )box.nextSibling);
+      }
+}, 1500);
+
 window.printLiveLabel = function() {
   var first = document.querySelector('.btn-one-lbl');
   if (first) first.click();
   else toast('Aucun code actif à imprimer');
 };
+
+/* === IMPRESSION AUTO PETITE ETIQUETTE + BOUTON PAR LIGNE === */
+(function() {
+  var st = document.createElement('style');
+  st.textContent = '@media print { @page { size: 50mm 30mm; margin: 0; } body > *:not(#print-overlay) { display: none !important; } .no-print { display: none !important; } #print-overlay { position: static !important; width: 50mm !important; height: 30mm !important; padding: 1.5mm !important; margin: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; } #lbl-box { width: 47mm !important; height: 27mm !important; border: 1px solid #000 !important; padding: 1mm !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; justify-content: center !important; text-align: center !important; line-height: 1.15 !important; } }';
+  document.head.appendChild(st);
+
+  window.printTextLabel = function(rawText) {
+    var txt = (rawText || '').replace(/[×✕🖨️]/g, '').trim();
+    if (!txt) return;
+    var m = txt.match(/^(LIVE-\d+)\s+(.*)$/i);
+    var code = m ? m[1] : 'LIVE';
+    var rest = m ? m[2] : txt;
+    var old = document.getElementById('print-overlay');
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'print-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999;padding:24px;text-align:center';
+    ov.innerHTML = '<div class="no-print" style="display:flex;gap:8px;margin-bottom:20px">' +
+      '<button class="btn" style="flex:1;background:#111;color:#fff" onclick="window.print()">Imprimer</button>' +
+      '<button class="btn" style="background:#9e4758;color:#fff" onclick="document.getElementById(\'print-overlay\').remove()">Fermer</button></div>' +
+      '<div id="lbl-box" style="border:2px dashed #111;padding:12px;border-radius:6px;max-width:260px;margin:auto;font-family:sans-serif">' +
+      '<div style="font-size:8px;letter-spacing:1px">DISCOUNT LIVE</div>' +
+      '<b style="font-size:16px;display:block;margin:2px 0">' + code + '</b>' +
+      '<span style="font-size:10px">' + rest + '</span></div>';
+    document.body.appendChild(ov);
+    setTimeout(function() { window.print(); }, 250);
+  };
+
+  setInterval(function() {
+    document.querySelectorAll('button').forEach(function(delBtn) {
+      var t = delBtn.textContent.trim();
+      if (t !== '×' && t !== '✕') return;
+      var row = delBtn.parentElement;
+      if (!row || row.textContent.indexOf('LIVE-') === -1 || row.querySelector('.btn-one-lbl')) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn-one-lbl';
+      b.textContent = '🖨️';
+      b.style.cssText = 'margin-right:6px;padding:6px 9px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer';
+      b.onclick = function() { printTextLabel(row.textContent); };
+      row.insertBefore(b, delBtn);
+    });
+  }, 800);
+
+  var prevGen = window.generateLiveCode;
+  if (typeof prevGen === 'function') {
+    window.generateLiveCode = async function() {
+      await prevGen();
+      setTimeout(function() {
+        var first = document.querySelector('.btn-one-lbl');
+        if (first) first.click();
+      }, 600);
+    };
+  }
+})();
