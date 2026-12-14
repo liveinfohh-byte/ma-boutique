@@ -1291,3 +1291,8 @@ setInterval(function() {
     box.parentNode.insertBefore(b, box.nextSibling);
   }
 https://github.com/liveinfohh-byte/ma-boutique/blob/main/script.js
+window.printLiveLabel = function() {
+  var first = document.querySelector('.btn-one-lbl');
+  if (first) first.click();
+  else toast('Aucun code actif à imprimer');
+};
