@@ -1290,27 +1290,50 @@ setInterval(function() {
     b.onclick = window.printLiveLabels;
     box.parentNode.insertBefore(b, box.nextSibling);
   }
-}, 1500);
-/* === CORRECTIF BOUTON ETIQUETTE MOBILE === */
-document.addEventListener('click', function(e) {
-  var btn = e.target.closest('button');
-  if (!btn || btn.textContent.indexOf('Étiquette') === -1) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  var code = (document.querySelector('[id*="code"]') || {}).textContent || '';
-  var last = (window.liveCodes && window.liveCodes[0]) || { code: code.trim() || 'LIVE', pseudo: '', prod: '', size: '', price: '' };
-  var old = document.getElementById('print-overlay');
-  if (old) old.remove();
-  var ov = document.createElement('div');
-  ov.id = 'print-overlay';
-  ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999;padding:24px;text-align:center';
-  ov.innerHTML = '<div class="no-print" style="display:flex;gap:8px;margin-bottom:20px">' +
-    '<button class="btn" style="flex:1;background:#111;color:#fff" onclick="window.print()">Imprimer / PDF</button>' +
-    '<button class="btn" style="background:#9e4758;color:#fff" onclick="document.getElementById(\'print-overlay\').remove()">Fermer</button></div>' +
-    '<div style="border:2px dashed #111;padding:20px;border-radius:10px;max-width:320px;margin:auto">' +
-    '<div style="font-size:12px;letter-spacing:1px">DISCOUNT LIVE</div>' +
-    '<b style="font-size:26px;display:block;margin:8px 0">' + last.code + '</b>' +
-    '<strong>' + last.pseudo + '</strong><br><span>' + last.prod + ' (' + last.size + ')</span><br>' +
-    '<b style="font-size:18px">' + last.price + ' €</b></div>';
-  document.body.appendChild(ov);
-}, true);
+/* === IMPRESSION AUTO PETITE ETIQUETTE THERMIQUE (50x30mm) === */
+(function() {
+  var st = document.createElement('style');
+  st.textContent = '@media print { @page { size: 50mm 30mm; margin: 0; } body * { visibility: hidden !important; } #print-overlay, #print-overlay * { visibility: visible !important; } .no-print { display: none !important; } #print-overlay { position: fixed !important; inset: 0 !important; padding: 1.5mm !important; margin: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; } #lbl-box { width: 47mm !important; height: 27mm !important; border: 1px solid #000 !important; padding: 1mm !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; justify-content: center !important; line-height: 1.15 !important; } }';
+  document.head.appendChild(st);
+
+  window.printSingleLabel = function(item) {
+    if (!item) return;
+    var old = document.getElementById('print-overlay');
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'print-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999;padding:24px;text-align:center';
+    ov.innerHTML = '<div class="no-print" style="display:flex;gap:8px;margin-bottom:20px">' +
+      '<button class="btn" style="flex:1;background:#111;color:#fff" onclick="window.print()">Imprimer étiquette</button>' +
+      '<button class="btn" style="background:#9e4758;color:#fff" onclick="document.getElementById(\'print-overlay\').remove()">Fermer</button></div>' +
+      '<div id="lbl-box" style="border:2px dashed #111;padding:12px;border-radius:6px;max-width:260px;margin:auto;font-family:sans-serif">' +
+      '<div style="font-size:8px;letter-spacing:1px">DISCOUNT LIVE</div>' +
+      '<b style="font-size:16px;display:block;margin:2px 0">' + (item.code || '') + '</b>' +
+      '<strong style="font-size:11px">' + (item.pseudo || '') + '</strong>' +
+      '<span style="font-size:9px">' + (item.prod || '') + ' (' + (item.size || '') + ')</span>' +
+      '<b style="font-size:12px">' + (item.price || '') + ' €</b></div>';
+    document.body.appendChild(ov);
+    setTimeout(function() { window.print(); }, 250);
+  };
+
+  var prevGen = window.generateLiveCode;
+  if (typeof prevGen === 'function') {
+    window.generateLiveCode = async function() {
+      await prevGen();
+      if (window.liveCodes && window.liveCodes[0]) printSingleLabel(window.liveCodes[0]);
+    };
+  }
+
+  setInterval(function() {
+    if (!window.liveCodes) return;
+    document.querySelectorAll('#lc-list > div, #live-codes-list > div').forEach(function(row, idx) {
+      if (row.querySelector('.btn-one-lbl') || !window.liveCodes[idx]) return;
+      var b = document.createElement('button');
+      b.className = 'btn-one-lbl';
+      b.textContent = '🖨️';
+      b.style.cssText = 'margin-left:6px;padding:4px 8px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer';
+      b.onclick = function() { printSingleLabel(window.liveCodes[idx]); };
+      row.appendChild(b);
+    });
+  }, 1000);
+})();
