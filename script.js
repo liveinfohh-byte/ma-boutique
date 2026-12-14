@@ -1291,3 +1291,26 @@ setInterval(function() {
     box.parentNode.insertBefore(b, box.nextSibling);
   }
 }, 1500);
+/* === CORRECTIF BOUTON ETIQUETTE MOBILE === */
+document.addEventListener('click', function(e) {
+  var btn = e.target.closest('button');
+  if (!btn || btn.textContent.indexOf('Étiquette') === -1) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  var code = (document.querySelector('[id*="code"]') || {}).textContent || '';
+  var last = (window.liveCodes && window.liveCodes[0]) || { code: code.trim() || 'LIVE', pseudo: '', prod: '', size: '', price: '' };
+  var old = document.getElementById('print-overlay');
+  if (old) old.remove();
+  var ov = document.createElement('div');
+  ov.id = 'print-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999;padding:24px;text-align:center';
+  ov.innerHTML = '<div class="no-print" style="display:flex;gap:8px;margin-bottom:20px">' +
+    '<button class="btn" style="flex:1;background:#111;color:#fff" onclick="window.print()">Imprimer / PDF</button>' +
+    '<button class="btn" style="background:#9e4758;color:#fff" onclick="document.getElementById(\'print-overlay\').remove()">Fermer</button></div>' +
+    '<div style="border:2px dashed #111;padding:20px;border-radius:10px;max-width:320px;margin:auto">' +
+    '<div style="font-size:12px;letter-spacing:1px">DISCOUNT LIVE</div>' +
+    '<b style="font-size:26px;display:block;margin:8px 0">' + last.code + '</b>' +
+    '<strong>' + last.pseudo + '</strong><br><span>' + last.prod + ' (' + last.size + ')</span><br>' +
+    '<b style="font-size:18px">' + last.price + ' €</b></div>';
+  document.body.appendChild(ov);
+}, true);
