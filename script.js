@@ -754,14 +754,20 @@ async function checkSameLiveFreeShipping() {
 }
 
 async function markOrderPaid(orderId) {
-  const cmd = orders.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
+  const liste = getDB('dl_orders', []);
+  const cmd = liste.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
   if (!cmd) return;
   cmd.status = 'Payée';
-  setDB('dl_orders', orders);
+  setDB('dl_orders', liste);
+  if (typeof orders !== 'undefined') {
+    const m = orders.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
+    if (m) m.status = 'Payée';
+  }
   refreshAdmin();
   if (sb && cmd.db_id) await sb.from('commandes').update({ statut: 'Payée' }).eq('id', cmd.db_id);
   toast('Commande marquée Payée ✅');
 }
+
 
 async function cancelAndRestockOrder(orderId) {
   if (!confirm('Annuler cette commande et remettre les articles en stock ?')) return;
