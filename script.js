@@ -754,15 +754,12 @@ async function checkSameLiveFreeShipping() {
 }
 
 async function markOrderPaid(orderId) {
-  const orders = getDB('dl_orders', []);
-  const ord = orders.find(o => String(o.id) === String(orderId) || String(o.db_id) === String(orderId));
-  if (!ord) return;
-  ord.status = 'Payée';
+  const cmd = orders.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
+  if (!cmd) return;
+  cmd.status = 'Payée';
   setDB('dl_orders', orders);
-  if (sb && ord.db_id) {
-    await sb.from('commandes').update({ statut: 'Payée' }).eq('id', ord.db_id);
-  }
   refreshAdmin();
+  if (sb && cmd.db_id) await sb.from('commandes').update({ statut: 'Payée' }).eq('id', cmd.db_id);
   toast('Commande marquée Payée ✅');
 }
 
@@ -806,19 +803,18 @@ async function cancelAndRestockOrder(orderId) {
 }
 
 function exportPaidOrdersCSV() {
-  const paid = getDB('dl_orders', []).filter(o => o.status === 'Payée');
-  if (!paid.length) return toast('Aucune commande marquée Payée à exporter');
-  const rows = [['Numero', 'Pseudo_TikTok', 'Client', 'Telephone', 'Email', 'Mode_Livraison', 'Point_Relais', 'Adresse', 'Total_EUR', 'Articles']];
-  paid.forEach(o => {
-    const arts = (o.items || []).map(i => `${i.qty || 1}x ${i.name}`).join(' | ');
-    rows.push([o.id, o.pseudo, o.name, o.phone, o.mail, o.shipMode, o.relay || '', o.addr, o.total, arts]);
+  const ok = orders.filter(x => x.status === 'Payee' || x.status === 'Payée');
+  if (!ok.length) return toast('Aucune commande payée');
+  const lignes = [['Numero', 'Pseudo', 'Client', 'Telephone', 'Email', 'Livraison', 'Adresse', 'Total', 'Articles']];
+  ok.forEach(x => {
+    const prodTxt = (x.items || []).map(a => (a.qty || 1) + 'x ' + (a.nom || a.name || '')).join(' | ');
+    lignes.push([x.id, x.pseudo, x.name, x.phone, x.mail, x.shipping, x.addr, x.total, prodTxt]);
   });
-  const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';')).join('\n');
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'commandes-payees-live.csv';
-  a.click();
+  const csv = lignes.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';')).join('\n');
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+  lien.download = 'colis-payes.csv';
+  lien.click();
   toast('Fichier CSV téléchargé !');
 }
 
