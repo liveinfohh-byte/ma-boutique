@@ -333,6 +333,17 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
   s1.onload = function() {
     var sc = document.createElement('script');
 sc.src = 'script.js?v=1004';
+        s1.onload = function() {
+      var sc = document.createElement('script');
+      sc.src = 'script.js?v=1005';
+      sc.onload = function() {
+        var ap = document.createElement('script');
+        ap.src = 'auto-pro.js?v=1';
+        document.body.appendChild(ap);
+      };
+      document.body.appendChild(sc);
+    };
+
     document.body.appendChild(sc);
   };
   document.body.appendChild(s1);
