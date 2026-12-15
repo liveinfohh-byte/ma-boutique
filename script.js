@@ -865,11 +865,14 @@ function openPickingList() {
 
   if (!paidCount) return alert("Aucune commande payée à préparer.");
 
-  var msg = "LISTE DE PREPARATION (" + paidCount + " colis)\n\n--- TOTAL A SORTIR ---\n";
-  Object.keys(summary).forEach(function(k) { msg += "- " + summary[k] + "x " + k + "\n"; });
-  msg += "\n--- DETAIL PAR CLIENT ---" + details;
-  alert(msg);
+    let h = `<h2>LISTE DE PRÉPARATION (${paidCount} colis payés)</h2><ul>`;
+  Object.keys(summary).forEach(k => { h += `<li><strong>${summary[k]}x</strong> ${k}</li>`; });
+  h += `</ul><hr><h3>DÉTAIL PAR CLIENTE</h3><pre style="font-family:sans-serif;line-height:1.6">${details}</pre>`;
+  const w = window.open('', '_blank', 'width=600,height=700');
+  w.document.write(`<html><body style="font-family:sans-serif;padding:24px">${h}<script>window.print();<\/script></body></html>`);
+  w.document.close();
 }
+
 
 function sendCardWhatsApp(btn, type) {
   var card = btn.closest("div[style*='border']") || btn.parentElement.parentElement;
