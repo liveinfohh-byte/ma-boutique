@@ -331,12 +331,20 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
 <script>
   var s1 = document.createElement('script');
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
-  s1.onload = function() {
-    var sc = document.createElement('script');
-    sc.src = 'script.js?v=937';
-    document.body.appendChild(sc);
-  };
+      s1.onload = function() {
+      var sc = document.createElement('script');
+      sc.src = 'script.js?v=937';
+      sc.onload = function() {
+        var et = document.createElement('script');
+        et.src = 'etiquettes.js';
+        document.body.appendChild(et);
+      };
+      document.body.appendChild(sc);
+    };
+
   document.body.appendChild(s1);
+
+  
 
   var s2 = document.createElement('script');
   s2.src = 'https://' + 'unpkg.' + 'com/lucide@latest';
