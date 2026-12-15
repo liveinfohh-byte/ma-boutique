@@ -425,6 +425,7 @@ function switchTab(id, btn) {
   document.querySelectorAll('.adm-tab').forEach(function(b) { b.classList.remove('active'); });
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
+    if (typeof syncFromSupabase === 'function') syncFromSupabase();
 }
 
 function getNextSequentialCode() {
@@ -613,6 +614,7 @@ async function setOrderStatus(i, val) {
     await sb.from('commandes').update({ statut: val }).eq('id', orders[i].db_id);
   }
   setDB('dl_orders', orders);
+  refreshAdmin();
   toast('Statut mis a jour en ligne');
 }
 
