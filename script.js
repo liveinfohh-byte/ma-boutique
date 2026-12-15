@@ -1041,10 +1041,7 @@ checkout = async function() {
     home.appendChild(box);
   }
   window.renderReviews = function() {
-    var list = getDB("dl_reviews", [
-      { n: "@sarah_lyon", t: "Super qualité et envoi rapide après le live !", d: "10/12/2026", img: "" },
-      { n: "@ines.mode", t: "Taille parfaite, je recommande à 100%.", d: "12/12/2026", img: "" }
-    ]);
+      var list = getDB("dl_reviews", []);
     var titleEl = document.getElementById("rev-title");
     if (titleEl) titleEl.textContent = "Avis de nos clientes (4.9/5 • " + list.length + " avis)";
     var el = document.getElementById("rev-list");
@@ -1216,28 +1213,24 @@ setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
     };
   }
 })();
-/* === EXPORT COMPTABLE CSV & FICHE CLIENTES === */
+/* === EXPORT COMPTABLE CSV & FICHE CLIENTE === */
 (function() {
-  window.exportOrdersCSV = async function() {
-    if (!sb) return toast("Base non connectée");
-    var { data } = await sb.from('commandes').select('*').order('created_at', { ascending: false });
-    if (!data || !data.length) return toast("Aucune commande à exporter");
-    var csv = "Date;Client;Email;Articles;Total_EUR;Statut\n" + data.map(function(o) {
-      return [
-        (o.created_at || "").slice(0, 10),
-        (o.client_nom || "").replace(/;/g, ","),
-        (o.client_email || ""),
-        (o.details || "").replace(/;/g, ","),
-        o.total || 0,
-        o.statut || "Payée"
-      ].join(";");
-    }).join("\n");
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = "ventes-discount-live-" + new Date().toISOString().slice(0, 10) + ".csv";
+    window.exportOrdersCSV = function() {
+    const list = getDB('dl_orders', []);
+    if (!list.length) return toast('Aucune commande à exporter');
+    const esc = v => '"' + String(v || '').replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+    let csv = '\uFEFFDate;N_Commande;Client;Pseudo;Email;Telephone;Mode_Livraison;Adresse_Ou_Relais;Articles;Total_EUR;Statut\n';
+    list.forEach(o => {
+      const arts = (o.items || []).map(i => (i.qty || 1) + 'x ' + (i.name || i.nom || '') + (i.size ? ' (' + i.size + ')' : '')).join(' | ');
+      csv += [esc(o.date), esc(o.id), esc(o.customer), esc(o.pseudo), esc(o.email), esc(o.phone), esc(o.shipMode), esc(o.relay || o.shipping), esc(arts), Number(o.total || 0).toFixed(2).replace('.', ','), esc(o.status)].join(';') + '\n';
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'comptabilite-discount-live-' + new Date().toISOString().slice(0, 10) + '.csv';
     a.click();
-    toast("Export comptable téléchargé !");
+    toast('Export comptable téléchargé ✅');
   };
+
 
   setInterval(function() {
     var dash = document.getElementById("a-dash");
