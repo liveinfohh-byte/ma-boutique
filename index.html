@@ -328,28 +328,25 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
     <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
   </div>
 </footer>
-<script>
-  var s1 = document.createElement('script');
-  s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
-      s1.onload = function() {
+  <script>
+    var s1 = document.createElement('script');
+    s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
+    s1.onload = function() {
       var sc = document.createElement('script');
-      sc.src = 'script.js?v=937';
+      sc.src = 'script.js?v=942';
       sc.onload = function() {
         var et = document.createElement('script');
-        et.src = 'etiquettes.js';
+        et.src = 'etiquettes.js?v=2';
         document.body.appendChild(et);
       };
       document.body.appendChild(sc);
     };
+    document.body.appendChild(s1);
 
-  document.body.appendChild(s1);
-
-  
-
-  var s2 = document.createElement('script');
-  s2.src = 'https://' + 'unpkg.' + 'com/lucide@latest';
-  s2.onload = function() { if (window.lucide) lucide.createIcons(); };
-  document.body.appendChild(s2);
-</script>
+    var s2 = document.createElement('script');
+    s2.src = 'https://' + 'unpkg.' + 'com/lucide@latest';
+    s2.onload = function() { if (window.lucide) lucide.createIcons(); };
+    document.body.appendChild(s2);
+  </script>
 </body>
 </html>
