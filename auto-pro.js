@@ -1,5 +1,6 @@
-const fullSync = window.syncFromSupabase;
-window.syncFromSupabase = async function() {
-  const isAdm = document.getElementById('a-dash')?.style.display === 'block';
-  if (isAdm && typeof fullSync === 'function') return fullSync();
+const prevSync = syncFromSupabase;
+syncFromSupabase = async function() {
+  if (document.getElementById('a-dash')?.style.display === 'block') return prevSync();
+  const { data } = await sb.from('produits').select('*').order('created_at', { ascending: false });
+  if (data) { prods = data.map(p => ({ db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: p.stock || 0, en_live: !!p.en_vedette, desc: p.description || '' })); renderAll(); }
 };
