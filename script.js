@@ -496,9 +496,19 @@ function refreshAdmin() {
         '<input type="text" class="inp" style="margin:0" placeholder="N° Suivi colis" value="' + (o.tracking || '') + '" onchange="setTracking(' + realIdx + ', this.value)">' +
       '</div>' +
         '<div style="display:flex;gap:6px;margin-top:8px"><button class="btn" style="background:#2e7d32;color:#fff;padding:6px 10px;font-size:11px" onclick="markOrderPaid(\'' + o.id + '\')">✅ Marquer Payée</button><button class="btn" style="background:#c62828;color:#fff;padding:6px 10px;font-size:11px" onclick="cancelAndRestockOrder(\'' + o.id + '\')">❌ Annuler & Stock</button></div>' +
-
+        '<button class="btn" style="padding:5px 8px;font-size:11px;background:#111;color:#fff" onclick="printOrderSlip(' + realIdx + ')">🖨️ Bon Colis</button>' +
     '</div>';
   }).join('') : '<p style="color:#666">Aucune commande trouvee.</p>';
+}
+
+function printOrderSlip(i) {
+  const cmd = orders[i];
+  if (!cmd) return;
+  const popup = window.open('', '_blank', 'width=420,height=560');
+  if (!popup) return toast('Autorisez les pop-up pour imprimer');
+  const liste = (cmd.items || []).map(x => '<li>' + (x.qty || 1) + 'x ' + (x.nom || x.name || '') + ' (' + (x.size || 'Unique') + ')</li>').join('');
+  popup.document.write('<div style="font-family:sans-serif;padding:16px;border:2px solid #111"><h2>' + cmd.id + '</h2><p><strong>' + (cmd.name || '') + '</strong> (' + (cmd.pseudo || '') + ')<br>Tél : ' + (cmd.phone || '') + '</p><p>' + (cmd.shipping || cmd.addr || '') + '</p><ul>' + liste + '</ul><h3>Total : ' + Number(cmd.total || 0).toFixed(2) + ' €</h3></div><script>window.print();<\/script>');
+  popup.document.close();
 }
 
 function editProd(i) {
