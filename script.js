@@ -1290,6 +1290,7 @@ setInterval(function() {
     b.onclick = window.printLiveLabels;
     box.parentNode.insertBefore(b, box.nextSibling);
   }
+  }, 1500);
 /* === IMPRESSION ETIQUETTES LIVE (VERSION PROPRE & SECURISEE) === */
 function imprimerEtiquetteLive(item) {
   if (!item) return;
