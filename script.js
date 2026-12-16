@@ -1491,7 +1491,7 @@ setInterval(function() {
       }
     };
   }
-  function initProUI() {
+    function initProUI() {
     var dash = document.getElementById('a-dash'), adminSec = document.getElementById('p-admin');
     if (!dash || !adminSec) return;
 
@@ -1538,23 +1538,64 @@ setInterval(function() {
       });
     }
 
+    if (!document.getElementById('t-stats')) {
+      var stPane = document.createElement('div');
+      stPane.id = 't-stats';
+      stPane.className = 'adm-pane box';
+      stPane.style.display = 'none';
+      stPane.innerHTML = '<h3 style="margin-bottom:6px">📈 Pics horaires & Ventes</h3><p id="dl-peak-summary" style="font-size:0.84rem;color:#9E4758;font-weight:700;margin-bottom:14px">Analyse en cours...</p><div id="dl-hours-chart"></div>';
+      dash.appendChild(stPane);
+    }
+
     if (!document.getElementById('dl-bottom-bar')) {
       var bar = document.createElement('div');
       bar.id = 'dl-bottom-bar'; bar.className = 'dl-bottom-bar';
-      bar.innerHTML = '<button class="dl-nav-item" data-tab="t-orders">📦<span>Commandes</span></button><button class="dl-nav-item" data-tab="t-prods">👗<span>Produits</span></button><button class="dl-nav-plus">+</button><button class="dl-nav-item" data-tab="t-codes">⚡<span>Codes Live</span></button><button class="dl-nav-item" data-tab="t-apparence">⚙️<span>Réglages</span></button>';
+      bar.innerHTML = '<button class="dl-nav-item" data-tab="t-orders">📦<span>Commandes</span></button><button class="dl-nav-item" data-tab="t-prods">👗<span>Produits</span></button><button class="dl-nav-plus">+</button><button class="dl-nav-item" data-tab="t-stats">📈<span>Stats</span></button><button class="dl-nav-item" data-tab="t-apparence">⚙️<span>Réglages</span></button>';
       adminSec.appendChild(bar);
       bar.querySelectorAll('.dl-nav-item').forEach(function(b) {
         b.onclick = function() {
-          var t = document.querySelector('.adm-tab[onclick*="' + b.getAttribute('data-tab') + '"]');
-          if (t) t.click(); window.scrollTo({ top: 0, behavior: 'smooth' });
+          var target = b.getAttribute('data-tab');
+          document.querySelectorAll('.adm-pane').forEach(function(p) { p.style.display = 'none'; p.classList.remove('active'); });
+          var pane = document.getElementById(target);
+          if (pane) { pane.style.display = 'block'; pane.classList.add('active'); pane.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          if (target === 't-stats') renderHourlyStats();
         };
       });
       bar.querySelector('.dl-nav-plus').onclick = function() {
-        var t = document.querySelector('.adm-tab[onclick*="t-codes"]');
-        if (t) t.click(); window.scrollTo({ top: 0, behavior: 'smooth' });
-        setTimeout(function() { var i = document.getElementById('lc-pseudo'); if (i) i.focus(); }, 150);
+        document.querySelectorAll('.adm-pane').forEach(function(p) { p.style.display = 'none'; p.classList.remove('active'); });
+        var p = document.getElementById('t-codes');
+        if (p) { p.style.display = 'block'; p.classList.add('active'); p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        setTimeout(function() { var i = document.getElementById('lc-pseudo'); if (i) i.focus(); }, 250);
       };
     }
+  }
+
+  async function renderHourlyStats() {
+    var box = document.getElementById('dl-hours-chart');
+    var sum = document.getElementById('dl-peak-summary');
+    if (!box || typeof sb === 'undefined' || !sb) return;
+    var res = await sb.from('commandes').select('created_at, total, statut');
+    var list = (res.data || []).filter(function(o) { return (o.statut || '').toLowerCase().indexOf('annul') === -1; });
+    if (!list.length) { sum.textContent = 'Aucune vente enregistrée pour le moment.'; return; }
+
+    var hours = {};
+    list.forEach(function(o) {
+      var h = new Date(o.created_at).getHours();
+      if (!hours[h]) hours[h] = { count: 0, ca: 0 };
+      hours[h].count++;
+      hours[h].ca += Number(o.total || 0);
+    });
+
+    var maxCount = 1, bestH = null;
+    Object.keys(hours).forEach(function(h) {
+      if (hours[h].count >= maxCount) { maxCount = hours[h].count; bestH = h; }
+    });
+
+    sum.textContent = '🔥 Pic de ventes à ' + bestH + 'h (' + hours[bestH].count + ' cmd • ' + hours[bestH].ca.toFixed(2) + ' €)';
+    box.innerHTML = Object.keys(hours).sort(function(a, b) { return a - b; }).map(function(h) {
+      var pct = Math.round((hours[h].count / maxCount) * 100);
+      return '<div class="dl-bar-row"><div class="dl-bar-head"><span>' + h + 'h00 – ' + h + 'h59</span><span>' + hours[h].count + ' cmd (' + hours[h].ca.toFixed(0) + ' €)</span></div><div class="dl-bar-track"><div class="dl-bar-fill" style="width:' + pct + '%"></div></div></div>';
+    }).join('');
   }
 
   function applyFilter() {
