@@ -1346,3 +1346,86 @@ setInterval(function() {
     else row.appendChild(btn);
   });
 }, 1500);
+/* === CODES COURTS (001, 002...) & LIMITATION 3 ESSAIS / 1 MIN === */
+(function() {
+  var fails = 0;
+  var lockUntil = 0;
+
+  function checkRateLimit() {
+    var now = Date.now();
+    if (now < lockUntil) {
+      var sec = Math.ceil((lockUntil - now) / 1000);
+      toast('⏳ Trop d’essais. Réessayez dans ' + sec + 's');
+      return false;
+    }
+    return true;
+  }
+
+  function registerResult(found) {
+    if (found) {
+      fails = 0;
+    } else {
+      fails++;
+      if (fails >= 3) {
+        lockUntil = Date.now() + 60000;
+        fails = 0;
+        toast('🔒 3 essais atteints : recherche bloquée 1 minute');
+      }
+    }
+  }
+
+  // 1. Limitation 3 essais / 1 min sur les barres de recherche
+  var origRunSearch = window.runSearch;
+  if (typeof origRunSearch === 'function') {
+    window.runSearch = async function(q, container) {
+      if (!checkRateLimit()) return;
+      var query = (q || '').trim().toLowerCase();
+      if (!query) return origRunSearch(q, container);
+      var exists = liveCodes.some(function(c) {
+        return c.code.toLowerCase() === query || c.pseudo.toLowerCase() === query;
+      });
+      await origRunSearch(q, container);
+      var hasResult = exists || (container && container.innerHTML.indexOf('Commande ') !== -1);
+      registerResult(hasResult);
+    };
+  }
+
+  // 2. Limitation 3 essais / 1 min sur le paiement express du panier
+  var origExpress = window.addExpressItem;
+  if (typeof origExpress === 'function') {
+    window.addExpressItem = function() {
+      if (!checkRateLimit()) return;
+      var ref = (document.getElementById('exp-ref').value || '').trim().toLowerCase();
+      var exists = liveCodes.some(function(item) { return item.code.toLowerCase() === ref; });
+      registerResult(exists);
+      if (exists || Date.now() >= lockUntil) origExpress();
+    };
+  }
+
+  // 3. Codes courts sans "LIVE-" (ex: 001, 002, 003...)
+  var origGen = window.generateLiveCode;
+  if (typeof origGen === 'function') {
+    window.generateLiveCode = async function() {
+      await origGen();
+      if (liveCodes && liveCodes[0] && liveCodes[0].code && liveCodes[0].code.indexOf('LIVE-') === 0) {
+        var shortCode = liveCodes[0].code.replace('LIVE-', '');
+        liveCodes[0].code = shortCode;
+        setDB('dl_codes', liveCodes);
+        var resEl = document.getElementById('lc-result');
+        if (resEl) resEl.textContent = shortCode;
+        if (typeof sb !== 'undefined' && sb && liveCodes[0].db_id) {
+          await sb.from('codes_live').update({ code: shortCode }).eq('id', liveCodes[0].db_id);
+        }
+        refreshAdmin();
+      }
+    };
+  }
+
+  // Aperçu prochain code sans "LIVE-" dans le Back-Office
+  setInterval(function() {
+    var prev = document.getElementById('next-code-preview');
+    if (prev && prev.textContent.indexOf('LIVE-') === 0) {
+      prev.textContent = prev.textContent.replace('LIVE-', '');
+    }
+  }, 800);
+})();
