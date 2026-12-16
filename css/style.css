@@ -112,3 +112,129 @@ tr:hover td { background: #FCFAF7; }
   .section { padding: 44px 0; }
   .stats { grid-template-columns: repeat(2, 1fr); }
 }
+/* === RELOOKING BACK-OFFICE ÉPURÉ (DISCOUNT LIVE) === */
+#p-admin {
+  background-color: #faf8f5 !important;
+  min-height: 100vh;
+  padding: 16px !important;
+}
+
+#p-admin #a-login,
+#p-admin #a-dash {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Grille 2x2 des 4 compteurs KPI */
+#p-admin .kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 12px !important;
+  margin-bottom: 18px !important;
+}
+
+#p-admin .kpi {
+  background: #ffffff !important;
+  border: 1px solid #ede8e0 !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+  box-shadow: 0 4px 14px rgba(35, 31, 32, 0.04) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em;
+  color: #78716c !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#p-admin .kpi strong {
+  font-size: 1.45rem !important;
+  font-weight: 700 !important;
+  color: #231f20 !important;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+/* Onglets pilules (Codes Live, Produits, Commandes, Apparence) */
+#p-admin .adm-tabs {
+  display: flex !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  padding-bottom: 6px !important;
+  margin-bottom: 16px !important;
+  scrollbar-width: none;
+}
+
+#p-admin .adm-tab {
+  background: #ffffff !important;
+  color: #231f20 !important;
+  border: 1px solid #e5dfd5 !important;
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+#p-admin .adm-tab.active {
+  background: #231f20 !important;
+  color: #ffffff !important;
+  border-color: #231f20 !important;
+  box-shadow: 0 4px 12px rgba(35, 31, 32, 0.15) !important;
+}
+
+/* Panneaux blancs arrondis */
+#p-admin .adm-pane.box,
+#p-admin #a-login.box {
+  background: #ffffff !important;
+  border: 1px solid #ede8e0 !important;
+  border-radius: 18px !important;
+  padding: 18px !important;
+  box-shadow: 0 6px 20px rgba(35, 31, 32, 0.05) !important;
+}
+
+/* Champs de saisie & sélecteurs doux */
+#p-admin .inp,
+#p-admin select {
+  background-color: #faf8f5 !important;
+  border: 1px solid #e5dfd5 !important;
+  border-radius: 12px !important;
+  padding: 11px 14px !important;
+  font-size: 0.92rem !important;
+  color: #231f20 !important;
+  margin-top: 8px;
+}
+
+#p-admin .inp:focus,
+#p-admin select:focus {
+  outline: none !important;
+  border-color: #c59b6d !important;
+  background-color: #ffffff !important;
+}
+
+/* Boutons d'action pilules */
+#p-admin .btn {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  padding: 11px 18px !important;
+  justify-content: center;
+}
+
+/* Cartes individuelles dans les listes (commandes, codes, produits) */
+#p-admin #a-orders > div,
+#p-admin #a-codes-list > div,
+#p-admin #a-prods > div {
+  background: #faf8f5 !important;
+  border: 1px solid #eae3da !important;
+  border-radius: 14px !important;
+  padding: 14px !important;
+  margin-bottom: 12px !important;
+}
