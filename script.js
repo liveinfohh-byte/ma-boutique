@@ -1491,102 +1491,62 @@ setInterval(function() {
       }
     };
   }
-  function initProUI() {
-    var dash = document.getElementById('a-dash'), adminSec = document.getElementById('p-admin');
-    if (!dash || !adminSec) return;
-
-    if (!document.getElementById('dl-hero-cards')) {
-      var h = document.createElement('div');
-      h.id = 'dl-hero-cards'; h.className = 'dl-hero-cards';
-      h.innerHTML = '<div class="dl-hero-card rose"><span>Ventes du jour</span><strong id="dl-today-ca">0.00 €</strong></div><div class="dl-hero-card dark"><span>Panier moyen</span><strong id="dl-avg-cart">0.00 €</strong></div>';
-      dash.insertBefore(h, dash.firstChild);
-    }
-
-    if (!document.getElementById('dl-status-strip')) {
-      var s = document.createElement('div');
-      s.id = 'dl-status-strip'; s.className = 'dl-status-strip';
-      s.innerHTML = '<div class="dl-strip-row"><span>📦 Colis payés à expédier</span><span id="dl-to-ship" class="dl-pill-count" style="background:#E4F2E5;color:#2E7D32">0</span></div><div class="dl-strip-row"><span>⏳ En attente de paiement</span><span id="dl-to-pay" class="dl-pill-count" style="background:#FBF0DA;color:#B7791F">0</span></div><div class="dl-strip-row"><span>⚠️ Alertes stock faible (&lt; 2)</span><span id="dl-low-stock" class="dl-pill-count" style="background:#FBE3E0;color:#C0392B">0</span></div>';
-      var tabs = dash.querySelector('.adm-tabs');
-      if (tabs) dash.insertBefore(s, tabs);
-    }
-
-    var tOrd = document.getElementById('t-orders');
-    if (tOrd && !document.getElementById('dl-steps-grid')) {
-      var st = document.createElement('div');
-      st.id = 'dl-steps-grid'; st.className = 'dl-steps-grid';
-      st.innerHTML = '<div class="dl-step-card" id="dl-step-merge"><span class="dl-step-num">1</span><span class="dl-step-title">À fusionner</span><span class="dl-step-sub" id="dl-merge-cnt">0 multi-colis</span></div><div class="dl-step-card" onclick="exportPaidOrdersCSV()"><span class="dl-step-num">2</span><span class="dl-step-title">CSV Colis</span><span class="dl-step-sub">Bordereaux</span></div><div class="dl-step-card" id="dl-step-pick"><span class="dl-step-num">3</span><span class="dl-step-title">Préparer</span><span class="dl-step-sub">Liste Picking</span></div>';
-      tOrd.insertBefore(st, tOrd.firstChild);
-
-      document.getElementById('dl-step-merge').onclick = function() {
-        var inp = document.getElementById('adm-order-search');
-        if (inp) { inp.value = inp.value === 'même Live' ? '' : 'même Live'; refreshAdmin(); }
-      };
-      document.getElementById('dl-step-pick').onclick = function() {
-        if (typeof openPickingList === 'function') openPickingList(); else window.print();
-      };
-
-      var fBar = document.createElement('div');
-      fBar.id = 'dl-order-filters'; fBar.className = 'dl-order-filters';
-      fBar.innerHTML = '<button class="dl-filter-btn active" data-f="all">Toutes</button><button class="dl-filter-btn" data-f="to_ship">📦 PAYÉ</button><button class="dl-filter-btn" data-f="pending">⏳ EN ATTENTE</button><button class="dl-filter-btn" data-f="shipped">✅ EXPÉDIÉ</button>';
-      var sInp = document.getElementById('adm-order-search');
-      if (sInp) tOrd.insertBefore(fBar, sInp);
-      fBar.querySelectorAll('.dl-filter-btn').forEach(function(b) {
-        b.onclick = function() {
-          fBar.querySelectorAll('.dl-filter-btn').forEach(function(x) { x.classList.remove('active'); });
-          b.classList.add('active'); currentOrderFilter = b.getAttribute('data-f'); applyFilter();
-        };
-      });
+      // Création du panneau Stats & Pics horaires
+    if (!document.getElementById('t-stats')) {
+      var stPane = document.createElement('div');
+      stPane.id = 't-stats';
+      stPane.className = 'adm-pane box';
+      stPane.style.display = 'none';
+      stPane.innerHTML = '<h3 style="margin-bottom:6px">📈 Pics horaires & Ventes</h3><p id="dl-peak-summary" style="font-size:0.84rem;color:#9E4758;font-weight:700;margin-bottom:14px">Analyse en cours...</p><div id="dl-hours-chart"></div>';
+      dash.appendChild(stPane);
     }
 
     if (!document.getElementById('dl-bottom-bar')) {
       var bar = document.createElement('div');
       bar.id = 'dl-bottom-bar'; bar.className = 'dl-bottom-bar';
-      bar.innerHTML = '<button class="dl-nav-item" data-tab="t-orders">📦<span>Commandes</span></button><button class="dl-nav-item" data-tab="t-prods">👗<span>Produits</span></button><button class="dl-nav-plus">+</button><button class="dl-nav-item" data-tab="t-codes">⚡<span>Codes Live</span></button><button class="dl-nav-item" data-tab="t-apparence">⚙️<span>Réglages</span></button>';
+      bar.innerHTML = '<button class="dl-nav-item" data-tab="t-orders">📦<span>Commandes</span></button><button class="dl-nav-item" data-tab="t-prods">👗<span>Produits</span></button><button class="dl-nav-plus">+</button><button class="dl-nav-item" data-tab="t-stats">📈<span>Stats</span></button><button class="dl-nav-item" data-tab="t-apparence">⚙️<span>Réglages</span></button>';
       adminSec.appendChild(bar);
       bar.querySelectorAll('.dl-nav-item').forEach(function(b) {
         b.onclick = function() {
-          var t = document.querySelector('.adm-tab[onclick*="' + b.getAttribute('data-tab') + '"]');
-          if (t) t.click(); window.scrollTo({ top: 0, behavior: 'smooth' });
+          var target = b.getAttribute('data-tab');
+          document.querySelectorAll('.adm-pane').forEach(function(p) { p.style.display = 'none'; p.classList.remove('active'); });
+          var pane = document.getElementById(target);
+          if (pane) { pane.style.display = 'block'; pane.classList.add('active'); pane.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          if (target === 't-stats') renderHourlyStats();
         };
       });
       bar.querySelector('.dl-nav-plus').onclick = function() {
-        var t = document.querySelector('.adm-tab[onclick*="t-codes"]');
-        if (t) t.click(); window.scrollTo({ top: 0, behavior: 'smooth' });
-        setTimeout(function() { var i = document.getElementById('lc-pseudo'); if (i) i.focus(); }, 150);
+        document.querySelectorAll('.adm-pane').forEach(function(p) { p.style.display = 'none'; p.classList.remove('active'); });
+        var p = document.getElementById('t-codes');
+        if (p) { p.style.display = 'block'; p.classList.add('active'); p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        setTimeout(function() { var i = document.getElementById('lc-pseudo'); if (i) i.focus(); }, 250);
       };
     }
   }
 
-  function applyFilter() {
-    var box = document.getElementById('a-orders');
-    if (!box) return;
-    Array.from(box.children).forEach(function(c) {
-      var txt = c.textContent || '', p = txt.indexOf('Payée') !== -1, s = txt.indexOf('Expédiée') !== -1 || txt.indexOf('Livrée') !== -1, w = txt.indexOf('En attente') !== -1;
-      c.style.display = (currentOrderFilter === 'all' || (currentOrderFilter === 'to_ship' && p && !s) || (currentOrderFilter === 'pending' && w) || (currentOrderFilter === 'shipped' && s)) ? 'block' : 'none';
-    });
-  }
+  async function renderHourlyStats() {
+    var box = document.getElementById('dl-hours-chart');
+    var sum = document.getElementById('dl-peak-summary');
+    if (!box || typeof sb === 'undefined' || !sb) return;
+    var res = await sb.from('commandes').select('created_at, total, statut');
+    var list = (res.data || []).filter(function(o) { return (o.statut || '').toLowerCase().indexOf('annul') === -1; });
+    if (!list.length) { sum.textContent = 'Aucune vente enregistrée pour le moment.'; return; }
 
-  function updateKPIs() {
-    initProUI();
-    var today = new Date().toLocaleDateString('fr-FR'), tCA = 0, vOrd = 0, totCA = 0, ship = 0, pay = 0, mrg = 0;
-    (orders || []).forEach(function(o) {
-      var st = (o.status || '').toLowerCase(), a = Number(o.total || 0);
-      if (st.indexOf('annul') === -1) { vOrd++; totCA += a; if (o.date === today) tCA += a; }
-      if (st.indexOf('pay') !== -1 && !o.tracking) ship++;
-      if (st.indexOf('attente') !== -1) pay++;
-      if ((o.shipping || '').indexOf('même Live') !== -1) mrg++;
+    var hours = {};
+    list.forEach(function(o) {
+      var h = new Date(o.created_at).getHours();
+      if (!hours[h]) hours[h] = { count: 0, ca: 0 };
+      hours[h].count++;
+      hours[h].ca += Number(o.total || 0);
     });
-    var low = (prods || []).filter(function(p) { return Number(p.stock || 0) < 2; }).length;
-    var set = function(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
-    set('dl-today-ca', tCA.toFixed(2) + ' €');
-    set('dl-avg-cart', (vOrd > 0 ? totCA / vOrd : 0).toFixed(2) + ' €');
-    set('dl-to-ship', ship); set('dl-to-pay', pay); set('dl-low-stock', low); set('dl-merge-cnt', mrg + ' multi-colis');
-    var prev = document.getElementById('next-code-preview');
-    if (prev && prev.textContent.indexOf('LIVE-') === 0) prev.textContent = prev.textContent.replace('LIVE-', '');
-    applyFilter();
-  }
 
-  var origRef = window.refreshAdmin;
-  if (typeof origRef === 'function') window.refreshAdmin = function() { origRef(); updateKPIs(); };
-  setInterval(updateKPIs, 1000);
-})();
+    var maxCount = 1, bestH = null;
+    Object.keys(hours).forEach(function(h) {
+      if (hours[h].count >= maxCount) { maxCount = hours[h].count; bestH = h; }
+    });
+
+    sum.textContent = '🔥 Pic de ventes à ' + bestH + 'h (' + hours[bestH].count + ' cmd • ' + hours[bestH].ca.toFixed(2) + ' €)';
+    box.innerHTML = Object.keys(hours).sort(function(a, b) { return a - b; }).map(function(h) {
+      var pct = Math.round((hours[h].count / maxCount) * 100);
+      return '<div class="dl-bar-row"><div class="dl-bar-head"><span>' + h + 'h00 – ' + h + 'h59</span><span>' + hours[h].count + ' cmd (' + hours[h].ca.toFixed(0) + ' €)</span></div><div class="dl-bar-track"><div class="dl-bar-fill" style="width:' + pct + '%"></div></div></div>';
+    }).join('');
