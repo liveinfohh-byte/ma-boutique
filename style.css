@@ -5,7 +5,12 @@
   padding: 14px 14px 96px 14px !important;
   color: #231F20 !important;
 }
-#p-admin #a-login, #p-admin #a-dash {
+#p-admin .adm-tabs { display: none !important; }
+.dl-bar-row { margin-bottom: 10px; }
+.dl-bar-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; }
+.dl-bar-track { width: 100%; height: 10px; background: #F0EAE1; border-radius: 999px; overflow: hidden; }
+.dl-bar-fill { height: 100%; background: linear-gradient(90deg, #9E4758, #231F20); border-radius: 999px; }
+
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
