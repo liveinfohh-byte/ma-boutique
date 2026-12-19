@@ -676,7 +676,7 @@ async function saveAppearance() {
 
 function openLegal(type) {
   const map = {
-    mentions: '<h3>Mentions Légales</h3><p>DISCOUNT LIVE — TVA non applicable (art. 293 B CGI)</p>',
+        mentions: '<h3>Mentions Légales</h3><p>DISCOUNT LIVE — Prix TTC, TVA 20 % incluse.</p>',
     cgv: '<h3>CGV</h3><p>Prix TTC hors livraison. Réservation Live 24h.</p>',
     rgpd: '<h3>Confidentialité</h3><p>Données utilisées uniquement pour vos commandes.</p>',
     retours: '<h3>Livraison & Retours</h3><p>Expédition 48h (offerte dès 100 €). Retour 14j.</p>'
