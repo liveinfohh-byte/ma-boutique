@@ -1,5 +1,4 @@
-import os, json, urllib.request, urllib.parse
-from datetime import datetime, timezone
+import os, json, urllib.request, urllib.parse, traceback
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -52,32 +51,38 @@ def main():
     prods = sb_get("produits", "select=*") or []
     commandes = sb_get("commandes", "select=*&order=created_at.desc&limit=200") or []
 
-    # 1. Descriptions manquantes
-    sans_desc = [p for p in prods if not (p.get("description") or "").strip()]
+    # 1. Descriptions manquantes (description OU desc)
+    sans_desc = [
+        p for p in prods
+        if not (p.get("description") or p.get("desc") or "").strip()
+    ]
     propositions = []
+    erreurs = []
     for p in sans_desc[:3]:
         prompt = f"Écris une description produit courte (2 phrases max) pour : {p.get('nom')}, prix {p.get('prix')} €, tailles {p.get('tailles')}."
         try:
             desc = groq(prompt)
             propositions.append((p, desc))
-        except Exception:
-            pass
+        except Exception as e:
+            erreurs.append(f"Groq description : {e}")
 
     # 2. Script de live
     top = sorted(prods, key=lambda x: int(x.get("stock") or 0), reverse=True)[:1]
     nom_top = top[0].get("nom") if top else "nos pièces"
     try:
         script = groq(f"Propose un titre accrocheur pour un live TikTok, une phrase d'ouverture et 3 accroches courtes pour vendre '{nom_top}'.")
-    except Exception:
+    except Exception as e:
         script = ""
+        erreurs.append(f"Groq script : {e}")
 
-    # 3. Idées de vidéos TikTok
+    # 3. Idées TikTok
     try:
         idees = groq(f"Donne 3 idées de vidéos TikTok courtes (concept + texte à l'écran) pour promouvoir '{nom_top}'.")
-    except Exception:
+    except Exception as e:
         idees = ""
+        erreurs.append(f"Groq idées : {e}")
 
-    # 4. Analyse des ventes
+    # 4. Analyse ventes
     noms_vendus = set()
     for c in commandes:
         arts = c.get("articles") or []
@@ -112,6 +117,12 @@ def main():
 
     if jamais_vendus:
         msg.append(f"📊 Jamais vendu : <b>{jamais_vendus[0]}</b> → à mettre en avant")
+
+    if erreurs:
+        msg.append("")
+        msg.append("⚠️ <b>Erreurs Groq :</b>")
+        for e in erreurs[:5]:
+            msg.append(f"• {e}")
 
     send_tg("\n".join(msg))
     print("Marketing envoyé sur Telegram.")
