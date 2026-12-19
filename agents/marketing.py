@@ -1,4 +1,4 @@
-import os, json, urllib.request, urllib.parse, traceback
+import os, json, urllib.request, urllib.parse
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -7,7 +7,7 @@ TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
 GROQ_KEY = os.environ["GROQ_API_KEY"]
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
 
 def sb_get(table, query=""):
     url = f"{SUPABASE_URL}/rest/v1/{table}" + (f"?{query}" if query else "")
@@ -31,7 +31,8 @@ def groq(prompt):
     }
     req = urllib.request.Request(GROQ_URL, data=json.dumps(payload).encode(), headers={
         "Authorization": f"Bearer {GROQ_KEY}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "User-Agent": "DiscountLive-Agent/1.0"
     })
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.loads(r.read().decode())
@@ -51,13 +52,14 @@ def main():
     prods = sb_get("produits", "select=*") or []
     commandes = sb_get("commandes", "select=*&order=created_at.desc&limit=200") or []
 
-    # 1. Descriptions manquantes (description OU desc)
+    erreurs = []
+
+    # 1. Descriptions manquantes (description ou desc)
     sans_desc = [
         p for p in prods
         if not (p.get("description") or p.get("desc") or "").strip()
     ]
     propositions = []
-    erreurs = []
     for p in sans_desc[:3]:
         prompt = f"Écris une description produit courte (2 phrases max) pour : {p.get('nom')}, prix {p.get('prix')} €, tailles {p.get('tailles')}."
         try:
@@ -82,16 +84,21 @@ def main():
         idees = ""
         erreurs.append(f"Groq idées : {e}")
 
-    # 4. Analyse ventes
+    # 4. Analyse des ventes
     noms_vendus = set()
     for c in commandes:
         arts = c.get("articles") or []
         if isinstance(arts, str):
-            try: arts = json.loads(arts)
-            except Exception: arts = []
+            try:
+                arts = json.loads(arts)
+            except Exception:
+                arts = []
         for a in arts:
             noms_vendus.add((a.get("nom") or "").strip().lower())
-    jamais_vendus = [p.get("nom") for p in prods if (p.get("nom") or "").lower() not in noms_vendus]
+    jamais_vendus = [
+        p.get("nom") for p in prods
+        if (p.get("nom") or "").lower() not in noms_vendus
+    ]
 
     # 5. Message Telegram
     msg = ["🎨 <b>Marketing Discount Live</b>", ""]
