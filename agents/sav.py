@@ -1,7 +1,6 @@
 import os, json, imaplib, email, urllib.request, urllib.parse
 from email.header import decode_header
 
-# --- Config ---
 IMAP_HOST = os.environ.get("OVH_IMAP_HOST", "ssl0.ovh.net")
 IMAP_PORT = int(os.environ.get("OVH_IMAP_PORT", "993"))
 IMAP_USER = os.environ["OVH_IMAP_USER"]
@@ -35,11 +34,7 @@ def sb_request(method, path, data=None):
         return json.loads(raw) if raw else None
 
 def send_tg(text, reply_markup=None):
-    # Pas de parse_mode HTML -> évite les 400 Bad Request sur caractères spéciaux
-    payload = {
-        "chat_id": TG_CHAT,
-        "text": text[:4000]
-    }
+    payload = {"chat_id": TG_CHAT, "text": text[:4000]}
     if reply_markup:
         payload["reply_markup"] = json.dumps(reply_markup)
     data = urllib.parse.urlencode(payload).encode()
@@ -90,15 +85,12 @@ def classer(objet, contenu):
 def brouillon_simple(categorie):
     if categorie == "commande":
         return ("Bonjour,\n\nMerci pour votre message concernant votre commande. "
-                "Nous vérifions cela et revenons vers vous très rapidement."
-                + SIGNATURE)
+                "Nous vérifions cela et revenons vers vous très rapidement." + SIGNATURE)
     if categorie == "facture":
         return ("Bonjour,\n\nVous trouverez les éléments de facturation demandés. "
-                "N'hésitez pas à revenir vers nous si besoin."
-                + SIGNATURE)
+                "N'hésitez pas à revenir vers nous si besoin." + SIGNATURE)
     if categorie == "question":
-        return ("Bonjour,\n\nMerci pour votre intérêt. Nous vous répondons dès que possible."
-                + SIGNATURE)
+        return ("Bonjour,\n\nMerci pour votre intérêt. Nous vous répondons dès que possible." + SIGNATURE)
     return "Bonjour,\n\nMerci pour votre message, nous revenons vers vous rapidement." + SIGNATURE
 
 def envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon):
@@ -120,27 +112,6 @@ def envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon):
     send_tg(texte, boutons)
 
 def main():
-    # 1) Renvoyer les notifications pour les mails déjà en base en attente
-    try:
-        en_attente = sb_request("GET", f"{TABLE}?statut=eq.en_attente&select=*") or []
-    except Exception as e:
-        print("Erreur lecture en_attente:", e)
-        en_attente = []
-
-    for row in en_attente:
-        try:
-            envoyer_notification(
-                row.get("id"),
-                row.get("de") or "",
-                row.get("objet") or "",
-                row.get("categorie") or "autre",
-                bool(row.get("urgent")),
-                row.get("brouillon") or ""
-            )
-        except Exception as e:
-            print("Erreur envoi TG en_attente", row.get("id"), e)
-
-    # 2) Lire les nouveaux mails OVH non lus
     mail = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT)
     mail.login(IMAP_USER, IMAP_PASS)
     mail.select("INBOX")
@@ -148,7 +119,6 @@ def main():
     typ, data = mail.search(None, "UNSEEN")
     ids = data[0].split()
 
-    traites = 0
     for num in ids[:10]:
         typ, msg_data = mail.fetch(num, "(RFC822)")
         raw = msg_data[0][1]
@@ -180,18 +150,14 @@ def main():
             })
             row = rec[0] if isinstance(rec, list) and rec else rec
             mail_id = row.get("id") if row else None
-
             if mail_id:
                 envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon)
-                traites += 1
-
-            # Marquer lu seulement si tout s'est bien passé
             mail.store(num, "+FLAGS", "\\Seen")
         except Exception as e:
-            print("Erreur traitement mail:", e)
+            print("Erreur:", e)
 
     mail.logout()
-    print(f"{traites} nouveau(x) mail(s) notifié(s).")
+    print("Agent SAV terminé.")
 
 if __name__ == "__main__":
     main()
