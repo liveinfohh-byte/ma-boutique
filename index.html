@@ -10,17 +10,17 @@
 document.write('<link href="https://fonts.' + 'https://googleapis.com" rel="stylesheet">');
 document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
 </script>
-  <meta name="description" content="DISCOUNT LIVE — Boutique de prêt-à-porter et pièces exclusives présentées en direct sur TikTok. Récupérez votre panier Live et commandez en quelques clics.">
-<meta property="og:title" content="DISCOUNT LIVE — L'Élégance en Direct">
-  <meta property="og:image" content="https://discount-live.fr/og-image.jpg">
+<meta name="description" content="DISCOUNT LIVE — Boutique de prêt-à-porter et pièces exclusives présentées en direct sur TikTok. Récupérez votre panier Live et commandez en quelques clics.">
 <link rel="canonical" href="https://discount-live.fr/">
+<meta property="og:title" content="DISCOUNT LIVE — L'Élégance en Direct">
 <meta property="og:description" content="Découvrez nos pièces exclusives présentées en direct sur TikTok et récupérez votre panier Live.">
 <meta property="og:url" content="https://discount-live.fr">
+<meta property="og:image" content="https://discount-live.fr/og-image.jpg">
 <meta property="og:type" content="website">
 <style>
   .f-mails svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
 </style>
-  <meta name="google-site-verification" content="T-sQWUHnKPYasRZ7_YF9lZHdNIgXkPDNbexcaj8Sm9w" />
+<meta name="google-site-verification" content="T-sQWUHnKPYasRZ7_YF9lZHdNIgXkPDNbexcaj8Sm9w" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -33,7 +33,21 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
   "priceRange": "€€"
 }
 </script>
-
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Discount Live — Prêt-à-porter féminin en live",
+  "description": "Boutique de mode féminine en live shopping TikTok : robes, tailleurs, blouses.",
+  "brand": { "@type": "Brand", "name": "DISCOUNT LIVE" },
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "EUR",
+    "availability": "https://schema.org/InStock",
+    "url": "https://discount-live.fr/"
+  }
+}
+</script>
 </head>
 <body>
 <div class="banner"><span id="b-date">CE SOIR LIVE À 22H</span> • LIVRAISON OFFERTE DÈS 100€</div>
@@ -76,7 +90,7 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
       <h2>⚡ Récupérer mon article Live</h2>
       <p style="font-size:14px;color:#555;margin:8px 0 14px">Saisissez votre <strong>pseudo TikTok</strong> (ex: @sarah) ou le <strong>code séquentiel</strong> donné en direct :</p>
       <div class="search-bar-bottom">
-        <input type="text" id="q-code-page" class="inp" style="margin:0" placeholder="Ex: @sarah ou ex. 001>
+        <input type="text" id="q-code-page" class="inp" style="margin:0" placeholder="Ex: @sarah ou ex. 001">
         <button class="btn" onclick="searchCodeFromPage()">Valider</button>
       </div>
     </div>
