@@ -196,7 +196,7 @@ function selectSize(btn, s) {
 function addToCart(id) {
   const p = prods.find(function(x) { return x.id === id; });
   if (!p) return;
-  cart.push({ id: p.id, nom: p.nom, prix: Number(p.prix), size: selectedSize || 'Unique' });
+    cart.push({ id: p.id, nom: p.nom, prix: Number(p.prix), size: selectedSize || 'Unique', qty: 1 });
   setDB('dl_cart', cart);
   updateCartUI();
   toast('Ajoute au panier !');
@@ -376,7 +376,7 @@ function runSearch(q, container) {
 async function recoverLiveItem(idx) {
   const fc = liveCodes[idx];
   if (!fc) return;
-  cart.push({ id: fc.code, nom: fc.prod + ' (' + fc.code + ')', prix: Number(fc.price), size: fc.size || 'Unique' });
+  cart.push({ id: fc.code, nom: fc.prod + ' (' + fc.code + ')', prix: Number(fc.price), size: fc.size || 'Unique', qty: 1 });
   setDB('dl_cart', cart);
   if (!document.getElementById('o-pseudo').value) document.getElementById('o-pseudo').value = fc.pseudo;
 
