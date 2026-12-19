@@ -1,10 +1,17 @@
-import os, json, urllib.request, urllib.parse
+import os, json, smtplib, urllib.request, urllib.parse
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from datetime import datetime, timezone
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
+
+SMTP_HOST = os.environ.get("OVH_SMTP_HOST", "ssl0.ovh.net")
+SMTP_PORT = int(os.environ.get("OVH_SMTP_PORT", "465"))
+SMTP_USER = os.environ.get("OVH_SMTP_USER") or os.environ.get("OVH_IMAP_USER", "")
+SMTP_PASS = os.environ.get("OVH_SMTP_PASS") or os.environ.get("OVH_IMAP_PASS", "")
 
 TABLE = "mails_a_valider"
 
@@ -26,13 +33,31 @@ def sb_request(method, path, data=None):
 def tg(method, payload):
     data = urllib.parse.urlencode(payload).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/{method}", data=data)
-    with urllib.request.urlopen(req) as r:
-        return json.loads(r.read().decode())
+    try:
+        with urllib.request.urlopen(req) as r:
+            return json.loads(r.read().decode())
+    except Exception:
+        return None
+
+def envoyer_mail(destinataire, sujet, texte):
+    if not SMTP_USER or not SMTP_PASS:
+        raise RuntimeError("SMTP non configuré")
+    msg = MIMEMultipart()
+    msg["From"] = SMTP_USER
+    msg["To"] = destinataire
+    msg["Subject"] = sujet
+    msg.attach(MIMEText(texte, "plain", "utf-8"))
+    with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT) as server:
+        server.login(SMTP_USER, SMTP_PASS)
+        server.sendmail(SMTP_USER, destinataire, msg.as_string())
+
+def extraire_email(de):
+    if "<" in de and ">" in de:
+        return de.split("<")[1].split(">")[0].strip()
+    return de.strip()
 
 def main():
-    # Récupère les mises à jour Telegram
-    updates = tg("getUpdates", {"offset": -1, "limit": 100})
-
+    updates = tg("getUpdates", {"offset": -1, "limit": 100}) or {}
     for upd in updates.get("result", []):
         cb = upd.get("callback_query")
         if not cb:
@@ -46,22 +71,49 @@ def main():
 
         if ":" not in data:
             continue
-
         action, mail_id = data.split(":", 1)
 
         if action == "send":
-            sb_request("PATCH", f"{TABLE}?id=eq.{mail_id}",
-                       {"statut": "valide", "traite_le": datetime.now(timezone.utc).isoformat()})
-            tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "✅ Marqué à envoyer"})
-            tg("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id,
-                                          "reply_markup": json.dumps({"inline_keyboard": []})})
+            rows = sb_request("GET", f"{TABLE}?id=eq.{mail_id}&select=*") or []
+            if not rows:
+                tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Mail introuvable"})
+                continue
+            row = rows[0]
+            if row.get("statut") == "valide":
+                tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Déjà envoyé ✅"})
+                continue
+
+            destinataire = extraire_email(row.get("de") or "")
+            sujet = "Re: " + (row.get("objet") or "")
+            brouillon = row.get("brouillon") or ""
+
+            try:
+                envoyer_mail(destinataire, sujet, brouillon)
+                sb_request("PATCH", f"{TABLE}?id=eq.{mail_id}", {
+                    "statut": "valide",
+                    "traite_le": datetime.now(timezone.utc).isoformat()
+                })
+                tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "✅ Mail envoyé au client"})
+            except Exception as e:
+                tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": f"Erreur SMTP : {e}"})
+
+            tg("editMessageReplyMarkup", {
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "reply_markup": json.dumps({"inline_keyboard": []})
+            })
 
         elif action == "ignore":
-            sb_request("PATCH", f"{TABLE}?id=eq.{mail_id}",
-                       {"statut": "ignore", "traite_le": datetime.now(timezone.utc).isoformat()})
+            sb_request("PATCH", f"{TABLE}?id=eq.{mail_id}", {
+                "statut": "ignore",
+                "traite_le": datetime.now(timezone.utc).isoformat()
+            })
             tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "❌ Ignoré"})
-            tg("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id,
-                                          "reply_markup": json.dumps({"inline_keyboard": []})})
+            tg("editMessageReplyMarkup", {
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "reply_markup": json.dumps({"inline_keyboard": []})
+            })
 
         elif action == "edit":
             sb_request("PATCH", f"{TABLE}?id=eq.{mail_id}", {"statut": "a_modifier"})
