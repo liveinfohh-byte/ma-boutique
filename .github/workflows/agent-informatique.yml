@@ -2,9 +2,14 @@ name: Agent Informatique & Audit
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mode (full ou urgent)"
+        required: false
+        default: "full"
   schedule:
-    - cron: "0 7 * * *"
-    - cron: "*/30 * * * *"
+    - cron: "0 7 * * *"      # 8h Paris : audit complet
+    - cron: "*/30 * * * *"   # toutes les 30 min : surveillance urgente
 
 jobs:
   run:
@@ -14,15 +19,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Lancer l'audit technique
+      - name: Lancer l'agent
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_URL: https://discount-live.fr
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          AGENT_MODE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.mode || (github.event.schedule == '0 7 * * *' && 'full' || 'urgent') }}
         run: python agents/informatique.py
       - name: Upload sauvegarde
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sauvegarde-quotidienne
