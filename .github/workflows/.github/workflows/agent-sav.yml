@@ -1,0 +1,26 @@
+name: Agent SAV OVH
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Lire les mails OVH
+        env:
+          OVH_IMAP_HOST: ssl0.ovh.net
+          OVH_IMAP_PORT: "993"
+          OVH_IMAP_USER: ${{ secrets.OVH_IMAP_USER }}
+          OVH_IMAP_PASS: ${{ secrets.OVH_IMAP_PASS }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python agents/sav.py
