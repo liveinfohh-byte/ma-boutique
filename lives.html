@@ -1,53 +1,71 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Code Live — Maison Élégance</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <style>
-    body { background: var(--bg-soft); }
-    .live-container { max-width: 600px; margin: 80px auto; padding: 40px; background: var(--bg-card);
-      border-radius: 16px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
-    .live-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
-    .live-sub { color: var(--text-muted); margin-bottom: 24px; }
-    .code-input { width: 100%; padding: 16px; font-size: 1.2rem; font-family: var(--mono);
-      letter-spacing: 4px; text-align: center; border: 2px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
-    .live-btn { width: 100%; padding: 14px; background: var(--accent); color: #fff; border: none;
-      border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer; }
-    .live-msg { margin-top: 16px; font-size: .9rem; }
-    .live-ok { color: var(--accent-dark); font-weight: 600; }
-    .live-err { color: var(--live-red); }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lives — DISCOUNT LIVE</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23231F20'/%3E%3Ccircle cx='50' cy='50' r='42' fill='none' stroke='%23E8D5CF' stroke-width='3'/%3E%3Ccircle cx='72' cy='28' r='5' fill='%23E11D2E'/%3E%3Ctext x='50' y='63' font-family='Georgia,serif' font-weight='bold' font-size='40' fill='%23E8D5CF' text-anchor='middle'%3EDL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=810">
+  <script>
+    document.write('<link href="https://fonts.' + 'https://googleapis.com" rel="stylesheet">');
+    document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
+  </script>
+  <meta name="description" content="Les lives Discount Live : retrouvez les pièces mode présentées en direct sur TikTok et récupérez votre panier en ligne.">
+  <link rel="canonical" href="https://discount-live.fr/lives.html">
+  <meta property="og:title" content="Lives — DISCOUNT LIVE">
+  <meta property="og:description" content="Les pièces mode présentées en live sur TikTok.">
+  <meta property="og:url" content="https://discount-live.fr/lives.html">
+  <meta property="og:image" content="https://discount-live.fr/og-image.jpg">
+  <meta property="og:type" content="website">
 </head>
 <body>
-  <div class="live-container">
-    <div class="live-title">💎 Code Live</div>
-    <div class="live-sub">Entre le code reçu (TikTok, Instagram, SMS) pour accéder à tes prix spéciaux.</div>
-    <input class="code-input" id="live-input" placeholder="LIVE-XXXX" maxlength="8">
-    <button class="live-btn" id="btn-validate">Valider mon code</button>
-    <div class="live-msg" id="live-msg"></div>
-    <a href="index.html" style="display:inline-block;margin-top:24px;color:var(--text-muted);font-size:.9rem">← Retour à la boutique</a>
+<div class="banner"><span id="b-date">CE SOIR LIVE À 22H</span> • LIVRAISON OFFERTE DÈS 100€</div>
+<header>
+  <div class="header-top">
+    <button class="icon-btn" onclick="showPage('p-client')" aria-label="Compte"><i data-lucide="user"></i></button>
+    <div class="logo" onclick="handleLogoTap()">DISCOUNT LIVE</div>
+    <button class="icon-btn cart-btn" onclick="showPage('p-cart')" aria-label="Panier"><i data-lucide="shopping-bag"></i><span id="c-cnt" class="cart-badge">0</span></button>
   </div>
-  <script src="js/app.js"></script>
-  <script>
-    $("#btn-validate").onclick = () => {
-      const code = $("#live-input").value.trim().toUpperCase();
-      const ok = checkLiveCode(code);
-      const msg = $("#live-msg");
-      if (ok) {
-        msg.innerHTML = `<div class="live-ok">✅ Code valide ! Remise <b>−${LIVE_DISCOUNT}%</b> appliquée au panier.</div>`;
-        localStorage.setItem("lm_valid_code", code);
-        setTimeout(() => location.href = "index.html", 1200);
-      } else {
-        msg.innerHTML = `<div class="live-err">❌ Code invalide ou expiré.</div>`;
-      }
-    };
-    if (localStorage.getItem("lm_valid_code")) {
-      $("#live-msg").innerHTML = `<div class="live-ok">✅ Code déjà validé</div>`;
-      $("#live-input").disabled = true;
-    }
-  </script>
+  <nav class="nav-row">
+    <button class="btn" onclick="showPage('p-code-live')">Code Live</button>
+    <button class="btn" onclick="showPage('p-shop')">Collection</button>
+    <a href="https://tiktok.com/@discountlive.fr" target="_blank" class="btn"><span class="live-dot"></span>Rejoindre le Live</a>
+  </nav>
+</header>
+
+<section class="page active">
+  <div class="box" style="text-align:center">
+    <h2>🎥 Nos Lives TikTok</h2>
+    <p style="font-size:14px;color:#555;margin:8px 0 14px">
+      Retrouvez toutes nos pièces présentées en direct sur TikTok.
+      Pendant le live, un code ou votre <strong>@pseudo</strong> vous permet de récupérer votre panier.
+    </p>
+    <a href="https://tiktok.com/@discountlive.fr" target="_blank" class="btn btn-full">
+      <span class="live-dot"></span> Rejoindre le Live
+    </a>
+    <div style="margin-top:14px">
+      <button class="btn" onclick="location.href='index.html'">← Retour à la boutique</button>
+    </div>
+  </div>
+
+  <h2 class="sec-title">Pièces présentées en Live</h2>
+  <div class="grid" id="live-list"></div>
+</section>
+
+<script>
+  var s1 = document.createElement('script');
+  s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
+  s1.onload = function() {
+    var sc = document.createElement('script');
+    sc.src = 'script.js?v=1014';
+    document.body.appendChild(sc);
+  };
+  document.body.appendChild(s1);
+
+  var s2 = document.createElement('script');
+  s2.src = 'https://' + 'unpkg.' + 'com/lucide@latest';
+  s2.onload = function() { if (window.lucide) lucide.createIcons(); };
+  document.body.appendChild(s2);
+</script>
 </body>
 </html>
