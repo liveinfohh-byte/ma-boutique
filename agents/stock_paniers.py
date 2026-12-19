@@ -69,12 +69,23 @@ def main():
             ref = it.get("id") or it.get("ref")
             if not ref:
                 continue
-            qty = int(it.get("qty") or 1)
+            qty = int(it.get("qty") or it.get("quantite") or 1)
+
+            # Recherche par ref_code (sans filtre or complexe)
             prods = sb_request(
                 "GET",
-                "produits?select=id,stock&or=(ref_code.eq." + urllib.parse.quote(ref) +
-                ",id.eq." + urllib.parse.quote(str(ref).replace("PRD-", "")) + ")"
+                "produits?select=id,stock&ref_code=eq." + urllib.parse.quote(str(ref))
             ) or []
+
+            # Si rien trouvé par ref_code, on essaie par id
+            if not prods:
+                id_clean = str(ref).replace("PRD-", "")
+                if id_clean.isdigit():
+                    prods = sb_request(
+                        "GET",
+                        "produits?select=id,stock&id=eq." + id_clean
+                    ) or []
+
             for p in prods:
                 new_stock = int(p.get("stock") or 0) + qty
                 sb_request("PATCH", f"produits?id=eq.{p['id']}", {"stock": new_stock})
