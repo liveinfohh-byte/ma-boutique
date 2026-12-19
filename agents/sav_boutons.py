@@ -39,6 +39,13 @@ def tg(method, payload):
     except Exception:
         return None
 
+def get_offset():
+    rows = sb_request("GET", "telegram_offset?id=eq.1&select=offset_value") or []
+    return int(rows[0]["offset_value"]) if rows else 0
+
+def set_offset(val):
+    sb_request("PATCH", "telegram_offset?id=eq.1", {"offset_value": val})
+
 def envoyer_mail(destinataire, sujet, texte):
     if not SMTP_USER or not SMTP_PASS:
         raise RuntimeError("SMTP non configuré")
@@ -57,8 +64,15 @@ def extraire_email(de):
     return de.strip()
 
 def main():
-    updates = tg("getUpdates", {"offset": -1, "limit": 100}) or {}
-    for upd in updates.get("result", []):
+    offset = get_offset()
+    updates = tg("getUpdates", {"offset": offset + 1, "limit": 100, "timeout": 0}) or {}
+    results = updates.get("result", [])
+
+    for upd in results:
+        upd_id = upd.get("update_id", 0)
+        if upd_id >= offset:
+            offset = upd_id
+
         cb = upd.get("callback_query")
         if not cb:
             continue
@@ -118,6 +132,8 @@ def main():
         elif action == "edit":
             sb_request("PATCH", f"{TABLE}?id=eq.{mail_id}", {"statut": "a_modifier"})
             tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "✏️ Répondez au message avec le nouveau texte"})
+
+    set_offset(offset)
 
 if __name__ == "__main__":
     main()
