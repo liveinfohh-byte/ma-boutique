@@ -1,4 +1,4 @@
-import os, json, urllib.request, urllib.parse, base64
+import os, json, urllib.request, urllib.parse, base64, re
 from datetime import datetime, timezone, timedelta
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
@@ -83,6 +83,66 @@ def has_img(p):
 def has_desc(p):
     return bool((p.get("description") or p.get("desc") or "").strip())
 
+def audit_seo(html, nom_fichier):
+    points = []
+    score = 0
+    total = 0
+
+    # Title
+    total += 20
+    m = re.search(r"<title>(.*?)</title>", html, re.I | re.S)
+    if m:
+        titre = m.group(1).strip()
+        if 20 <= len(titre) <= 70:
+            score += 20
+        elif len(titre) > 70:
+            points.append(f"{nom_fichier} : title trop long ({len(titre)} car.)")
+            score += 10
+        else:
+            points.append(f"{nom_fichier} : title trop court ({len(titre)} car.)")
+            score += 10
+    else:
+        points.append(f"{nom_fichier} : balise <title> absente")
+
+    # Meta description
+    total += 20
+    m = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']', html, re.I | re.S)
+    if m:
+        desc = m.group(1).strip()
+        if 100 <= len(desc) <= 170:
+            score += 20
+        else:
+            points.append(f"{nom_fichier} : meta description trop {'longue' if len(desc) > 170 else 'courte'} ({len(desc)} car.)")
+            score += 10
+    else:
+        points.append(f"{nom_fichier} : meta description absente")
+
+    # Canonical
+    total += 15
+    if re.search(r'<link[^>]+rel=["\']canonical["\']', html, re.I):
+        score += 15
+    else:
+        points.append(f"{nom_fichier} : balise canonical absente")
+
+    # Open Graph
+    total += 15
+    og_count = 0
+    for prop in ["og:title", "og:description", "og:image"]:
+        if re.search(rf'property=["\']{prop}["\']', html, re.I):
+            og_count += 1
+    score += og_count * 5
+    if og_count < 3:
+        points.append(f"{nom_fichier} : Open Graph incomplet ({og_count}/3)")
+
+    # JSON-LD Product
+    total += 30
+    if re.search(r'application/ld\+json', html, re.I) and re.search(r'"@type"\s*:\s*"Product"', html, re.I):
+        score += 30
+    else:
+        points.append(f"{nom_fichier} : pas de données structurées Product (JSON-LD)")
+
+    return score, total, points
+
 def main():
     now = datetime.now(timezone.utc)
     status = check_url(SITE_URL)
@@ -109,6 +169,7 @@ def main():
 
     script_js = gh_get_file("script.js")
     index_html = gh_get_file("index.html")
+    lives_html = gh_get_file("lives.html")
     style_css = gh_get_file("style.css")
     robots = gh_file_exists("robots.txt")
     sitemap = gh_file_exists("sitemap.xml")
@@ -166,10 +227,23 @@ def main():
         if "sb_secret_" in script_js or "service_role" in script_js: rouges.append("Clé secrète Supabase exposée dans script.js !")
         if "sb_publishable_" not in script_js: jaunes.append("Clé publique Supabase introuvable dans script.js")
 
-    if index_html:
-        if 'name="description"' not in index_html: jaunes.append("index.html sans meta description (SEO)")
-        if "og:title" not in index_html: jaunes.append("index.html sans balises Open Graph")
-        if "viewport" not in index_html: rouges.append("index.html sans meta viewport (mobile)")
+    # SEO
+    seo_score = 0
+    seo_total = 0
+    seo_details = []
+    for html, nom in [(index_html, "index.html"), (lives_html, "lives.html")]:
+        if html:
+            s, t, pts = audit_seo(html, nom)
+            seo_score += s
+            seo_total += t
+            seo_details.extend(pts)
+    if seo_total:
+        pourcentage = round(100 * seo_score / seo_total)
+        infos.append(f"🔍 SEO : {pourcentage}/100")
+        for p in seo_details[:6]:
+            jaunes.append(f"SEO — {p}")
+    else:
+        jaunes.append("SEO : impossible d'analyser (fichiers HTML non lus)")
 
     if robots is None:
         jaunes.append("robots.txt : non vérifié (GH_TOKEN manquant)")
