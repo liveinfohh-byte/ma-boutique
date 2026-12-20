@@ -67,6 +67,7 @@ def logo_image():
         except Exception:
             pass
     for p in ["assets/logo.png", "assets/logo.jpeg", "logo.png", "logo.jpeg"]:
+        if os.path.exists(p):
             return ImageReader(p)
     return None
 
