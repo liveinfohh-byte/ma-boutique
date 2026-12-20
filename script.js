@@ -89,6 +89,7 @@ function toast(msg) {
   el.classList.add('show');
   setTimeout(function() { el.classList.remove('show'); }, 2800);
 }
+
 function showPage(id) {
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
   const target = document.getElementById(id);
@@ -388,6 +389,7 @@ async function recoverLiveItem(idx) {
   showPage('p-cart');
   toast('Article Live recupere dans votre panier !');
 }
+
 function loginClient() {
   const mail = document.getElementById('c-mail').value.trim().toLowerCase();
   if (!mail) return toast('Entrez votre e-mail');
