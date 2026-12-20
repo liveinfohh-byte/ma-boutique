@@ -1,6 +1,3 @@
-/* ============================================================
-   DISCOUNT LIVE - SCRIPT.JS (partie 1/6)
-   ============================================================ */
 const SUPABASE_URL = 'https://' + 'gkubrzlkurovvrhjsbwt' + '.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_nhSAmYZw3Lq6yZRQ--OlGw_BBZhvQzG';
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -92,7 +89,6 @@ function toast(msg) {
   el.classList.add('show');
   setTimeout(function() { el.classList.remove('show'); }, 2800);
 }
-
 function showPage(id) {
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
   const target = document.getElementById(id);
@@ -392,7 +388,6 @@ async function recoverLiveItem(idx) {
   showPage('p-cart');
   toast('Article Live recupere dans votre panier !');
 }
-
 function loginClient() {
   const mail = document.getElementById('c-mail').value.trim().toLowerCase();
   if (!mail) return toast('Entrez votre e-mail');
@@ -419,6 +414,7 @@ function switchTab(id, btn) {
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
   if (typeof syncFromSupabase === 'function') syncFromSupabase();
+  if (id === 't-stats' && typeof renderHourlyStats === 'function') renderHourlyStats();
 }
 
 function getNextSequentialCode() {
@@ -832,4 +828,235 @@ function exportPaidOrdersCSV() {
   });
   const csv = lignes.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';')).join('\n');
   const lien = document.createElement('a');
-  lien.href = URL.createObjectURL(new
+  lien.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+  lien.download = 'colis-payes.csv';
+  lien.click();
+  toast('Fichier CSV téléchargé !');
+}
+
+function openPickingList() {
+  const paidOrders = (orders || []).filter(o => {
+    const s = (o.status || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return s.indexOf('pay') !== -1 || s.indexOf('prepar') !== -1 || s.indexOf('expedi') !== -1;
+  });
+  if (!paidOrders.length) return alert("Aucune commande payée à préparer.");
+
+  const summary = {};
+  let details = "";
+  paidOrders.forEach(o => {
+    const arts = (o.items || []).map(a => (a.nom || a.name || 'Article') + ' (' + (a.size || 'Unique') + ')');
+    arts.forEach(item => { summary[item] = (summary[item] || 0) + 1; });
+    details += '\n- ' + o.id + ' -> ' + arts.join(', ');
+  });
+
+  let h = '<h2>LISTE DE PRÉPARATION (' + paidOrders.length + ' colis payés)</h2><ul>';
+  Object.keys(summary).forEach(k => { h += '<li><strong>' + summary[k] + 'x</strong> ' + k + '</li>'; });
+  h += '</ul><hr><h3>DÉTAIL PAR CLIENTE</h3><pre style="font-family:sans-serif;line-height:1.6">' + details + '</pre>';
+
+  const w = window.open('', '_blank', 'width=600,height=700');
+  w.document.write('<html><body style="font-family:sans-serif;padding:24px">' + h + '<script>window.print();<\/script></body></html>');
+  w.document.close();
+}
+
+function sendCardWhatsApp(btn, type, realIdx) {
+  const o = orders[realIdx];
+  if (!o) return;
+  const phone = (o.phone || '').replace(/\D/g, '').replace(/^0/, '33');
+  if (!phone) return alert("Numéro de téléphone introuvable.");
+  if (type === "track") {
+    if (!o.tracking) return alert("Saisis le numéro de suivi colis dans la case !");
+    const msg = "Bonjour, bonne nouvelle ! Ta commande *" + o.id + "* vient d être expédiée.\nVoici ton numéro de suivi : *" + o.tracking + "*\nMerci pour ta confiance !";
+    window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+  } else {
+    const msg2 = "Bonjour, sauf erreur de notre part, ta commande *" + o.id + "* est toujours en attente de règlement.\nPense à finaliser ton paiement afin que tes articles restent réservés ! Merci.";
+    window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg2), "_blank");
+  }
+}
+
+function exportOrdersCSV() {
+  const list = getDB('dl_orders', []);
+  if (!list.length) return toast('Aucune commande à exporter');
+  const esc = v => '"' + String(v || '').replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+  let csv = '\uFEFFDate;N_Commande;Client;Pseudo;Email;Telephone;Mode_Livraison;Adresse_Ou_Relais;Articles;Total_EUR;Statut\n';
+  list.forEach(o => {
+    const arts = (o.items || []).map(i => (i.qty || 1) + 'x ' + (i.name || i.nom || '') + (i.size ? ' (' + i.size + ')' : '')).join(' | ');
+    csv += [esc(o.date), esc(o.id), esc(o.name), esc(o.pseudo), esc(o.mail), esc(o.phone), esc(o.shipping), esc(o.addr), esc(arts), Number(o.total || 0).toFixed(2).replace('.', ','), esc(o.status)].join(';') + '\n';
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'comptabilite-discount-live-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+  toast('Export comptable téléchargé ✅');
+}
+window.deleteLiveCode = async function(idx) {
+  var item = liveCodes[idx];
+  if (!item || !confirm('Supprimer le code ' + item.code + ' ?')) return;
+  if (sb && item.db_id) {
+    var r = await sb.from('codes_live').delete().eq('id', item.db_id);
+    if (r.error) return alert('Erreur Supabase : ' + r.error.message);
+  }
+  liveCodes.splice(idx, 1);
+  setDB('dl_codes', liveCodes);
+  refreshAdmin();
+  toast('Code supprimé');
+};
+
+function imprimerEtiquetteLive(item) {
+  if (!item) return;
+  const w = window.open('', '_blank', 'width=360,height=400');
+  if (!w) return toast('Autorisez les fenetres pop-up pour imprimer');
+  w.document.write(
+    '<div style="font-family:sans-serif;text-align:center;padding:16px;border:2px dashed #111">' +
+    '<h2 style="margin:0 0 8px">' + (item.code || '') + '</h2>' +
+    '<p style="font-size:16px;font-weight:bold;margin:4px 0">' + (item.pseudo || '') + '</p>' +
+    '<p style="margin:6px 0">' + (item.prod || '') + ' — Taille : <strong>' + (item.size || 'Unique') + '</strong></p>' +
+    '<h3 style="margin:10px 0 0">' + Number(item.price || 0).toFixed(2) + ' €</h3>' +
+    '</div><script>window.print();<\/script>'
+  );
+  w.document.close();
+}
+
+/* === CONNEXION ADMIN SUPABASE AUTH === */
+(function() {
+  var pinInp = document.getElementById("a-pass");
+  if (pinInp && !document.getElementById("a-email")) {
+    pinInp.type = "password";
+    pinInp.placeholder = "Mot de passe Admin";
+    var mailInp = document.createElement("input");
+    mailInp.id = "a-email";
+    mailInp.type = "email";
+    mailInp.className = pinInp.className;
+    mailInp.placeholder = "E-mail Admin Supabase";
+    pinInp.parentNode.insertBefore(mailInp, pinInp);
+  }
+
+  window.loginAdmin = async function() {
+    var email = (document.getElementById("a-email") ? document.getElementById("a-email").value : "").trim();
+    var pass = document.getElementById("a-pass").value.trim();
+    if (!email || !pass) return toast("Saisis ton e-mail et ton mot de passe");
+    if (!sb) return toast("Erreur de connexion serveur");
+
+    const { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
+    if (error || !data.user) return toast("❌ Identifiants incorrects");
+
+    document.getElementById("a-login").style.display = "none";
+    document.getElementById("a-dash").style.display = "block";
+    await syncFromSupabase();
+    refreshAdmin();
+    toast("Connexion sécurisée réussie 🔒");
+  };
+})();
+
+/* === RECHERCHE SUIVI COLIS SECURISEE === */
+(function() {
+  var origRunSearch = window.runSearch;
+  window.runSearch = async function(q, container) {
+    if (!q) {
+      container.innerHTML = "<p>Veuillez saisir un pseudo ou un code.</p>";
+      return;
+    }
+    var codeIdx = liveCodes.findIndex(function(c) {
+      return c.code.toLowerCase() === q || c.pseudo.toLowerCase() === q;
+    });
+    if (codeIdx >= 0) return origRunSearch(q, container);
+
+    if (sb) {
+      const { data } = await sb.rpc("get_order_tracking", { p_query: q });
+      if (data && data.length > 0) {
+        var fo = data[0];
+        container.innerHTML = '<div class="box" style="margin-top:10px">' +
+          '<p><strong>Commande ' + fo.numero_commande + '</strong> — Statut : <span class="tag">' + (fo.statut || 'En cours') + '</span></p>' +
+          (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') +
+          '</div>';
+        return;
+      }
+    }
+    container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouvé pour cette recherche.</p>';
+  };
+})();
+
+/* === PICS HORAIRES & VENTES === */
+async function renderHourlyStats() {
+  var box = document.getElementById('dl-hours-chart');
+  var sum = document.getElementById('dl-peak-summary');
+  if (!box || typeof sb === 'undefined' || !sb) return;
+
+  var [resO, resC] = await Promise.all([
+    sb.from('commandes').select('created_at, total, statut, articles'),
+    sb.from('codes_live').select('utilise')
+  ]);
+
+  var list = (resO.data || []).filter(function(o) { return (o.statut || '').toLowerCase().indexOf('annul') === -1; });
+  if (!list.length) { sum.textContent = 'Aucune vente enregistrée pour le moment.'; return; }
+
+  var paidList = list.filter(function(o) { return (o.statut || '').toLowerCase().indexOf('pay') !== -1 || (o.statut || '').toLowerCase().indexOf('exp') !== -1; });
+  var totalCodes = (resC.data || []).length;
+  var usedCodes = (resC.data || []).filter(function(c) { return c.utilise; }).length;
+  var convRate = totalCodes > 0 ? Math.round((usedCodes / totalCodes) * 100) : 100;
+
+  var itemsMap = {};
+  list.forEach(function(o) {
+    (o.articles || []).forEach(function(a) {
+      var name = a.nom || a.prod || 'Article';
+      var qty = Number(a.qty || a.qte || 1);
+      itemsMap[name] = (itemsMap[name] || 0) + qty;
+    });
+  });
+  var topItems = Object.keys(itemsMap).sort(function(a, b) { return itemsMap[b] - itemsMap[a]; }).slice(0, 3);
+
+  var slots = { '🌅 Matin (6h–12h)': { c: 0, ca: 0 }, '☀️ Après-midi (12h–19h)': { c: 0, ca: 0 }, '🌙 Soirée Live (19h–6h)': { c: 0, ca: 0 } };
+  var days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  var daysMap = {};
+
+  list.forEach(function(o) {
+    var d = new Date(o.created_at);
+    var h = d.getHours();
+    var amt = Number(o.total || 0);
+    var key = (h >= 6 && h < 12) ? '🌅 Matin (6h–12h)' : (h >= 12 && h < 19) ? '☀️ Après-midi (12h–19h)' : '🌙 Soirée Live (19h–6h)';
+    slots[key].c++; slots[key].ca += amt;
+    var dayName = days[d.getDay()];
+    if (!daysMap[dayName]) daysMap[dayName] = { c: 0, ca: 0 };
+    daysMap[dayName].c++; daysMap[dayName].ca += amt;
+  });
+
+  var bestDay = Object.keys(daysMap).sort(function(a, b) { return daysMap[b].ca - daysMap[a].ca; })[0] || '-';
+  sum.innerHTML = '🏆 Meilleur jour : <b>' + bestDay + '</b> • Taux codes payés : <b>' + convRate + '%</b>';
+
+  var html = '<div style="background:#FAF8F5;border:1px solid #EAE3DA;border-radius:14px;padding:12px;margin-bottom:12px">' +
+    '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#78716C;margin-bottom:8px">🔥 Top 3 meilleures ventes</div>' +
+    (topItems.length ? topItems.map(function(n, idx) {
+      return '<div style="display:flex;justify-content:space-between;font-size:0.84rem;padding:4px 0"><span>' + (idx + 1) + '. ' + n + '</span><strong>' + itemsMap[n] + ' vendu(s)</strong></div>';
+    }).join('') : '<div style="font-size:0.82rem;color:#78716C">Pas encore d’articles détaillés</div>') + '</div>';
+
+  html += '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#78716C;margin:10px 0 8px">⏰ Répartition par créneau</div>';
+  var maxSlot = Math.max(1, slots['🌅 Matin (6h–12h)'].c, slots['☀️ Après-midi (12h–19h)'].c, slots['🌙 Soirée Live (19h–6h)'].c);
+  Object.keys(slots).forEach(function(k) {
+    var pct = Math.round((slots[k].c / maxSlot) * 100);
+    html += '<div class="dl-bar-row"><div class="dl-bar-head"><span>' + k + '</span><span>' + slots[k].c + ' cmd (' + slots[k].ca.toFixed(0) + ' €)</span></div><div class="dl-bar-track"><div class="dl-bar-fill" style="width:' + pct + '%"></div></div></div>';
+  });
+
+  html += '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#78716C;margin:14px 0 8px">📅 Ventes par jour</div>';
+  var maxDay = Math.max.apply(null, Object.keys(daysMap).map(function(d) { return daysMap[d].ca; }).concat([1]));
+  Object.keys(daysMap).sort(function(a, b) { return daysMap[b].ca - daysMap[a].ca; }).forEach(function(d) {
+    var pct = Math.round((daysMap[d].ca / maxDay) * 100);
+    html += '<div class="dl-bar-row"><div class="dl-bar-head"><span>' + d + '</span><span>' + daysMap[d].c + ' cmd (' + daysMap[d].ca.toFixed(2) + ' €)</span></div><div class="dl-bar-track"><div class="dl-bar-fill" style="width:' + pct + '%"></div></div></div>';
+  });
+
+  box.innerHTML = html;
+}
+
+/* === INITIALISATION === */
+(async () => {
+  if (sb) {
+    const { data: cfg } = await sb.from('parametres').select('*').eq('id', 1).single();
+    if (cfg) {
+      setDB('dl_cfg', { banner: cfg.banner_txt, heroTitle: cfg.hero_title, heroImg: cfg.hero_img || HERO_DEF });
+      if (cfg.admin_pin) localStorage.setItem('dl_pin', cfg.admin_pin);
+      if (cfg.promos) { promos = cfg.promos; setDB('dl_promos', promos); }
+    }
+  }
+  renderAll();
+  syncFromSupabase();
+  initMondialRelayWidget();
+  setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
+})();
