@@ -66,8 +66,7 @@ def logo_image():
             return ImageReader(io.BytesIO(base64.b64decode(b64)))
         except Exception:
             pass
-    for p in ["assets/logo.png", "logo.png"]:
-        if os.path.exists(p):
+    for p in ["assets/logo.png", "assets/logo.jpeg", "logo.png", "logo.jpeg"]:
             return ImageReader(p)
     return None
 
