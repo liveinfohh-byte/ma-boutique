@@ -124,27 +124,10 @@ function openDetail(id) {
 }
 
 function selectSize(btn, s) { selectedSize = s; document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active'); }
-
-function addToCart(id) {
-  const p = prods.find(function(x) { return x.id === id; }); if (!p) return;
-  cart.push({ id: p.id, nom: p.nom, prix: Number(p.prix), size: selectedSize || 'Unique', qty: 1 });
-  setDB('dl_cart', cart); updateCartUI(); toast('Ajoute au panier !');
-}
-
+function addToCart(id) { const p = prods.find(function(x) { return x.id === id; }); if (!p) return; cart.push({ id: p.id, nom: p.nom, prix: Number(p.prix), size: selectedSize || 'Unique', qty: 1 }); setDB('dl_cart', cart); updateCartUI(); toast('Ajoute au panier !'); }
 function removeFromCart(idx) { cart.splice(idx, 1); setDB('dl_cart', cart); updateCartUI(); }
-
-function addExpressItem() {
-  const ref = document.getElementById('exp-ref').value.trim().toLowerCase();
-  const pos = liveCodes.findIndex(item => item.code.toLowerCase() === ref);
-  if (pos === -1) return toast('Code Live introuvable ou déjà utilisé');
-  recoverLiveItem(pos);
-}
-
-function applyPromo() {
-  const code = document.getElementById('promo-inp').value.trim().toUpperCase();
-  if (promos[code]) { activePromo = { code: code, pct: promos[code] }; updateCartUI(); toast('Code promo applique : -' + promos[code] + '%'); }
-  else { toast('Code promo invalide'); }
-}
+function addExpressItem() { const ref = document.getElementById('exp-ref').value.trim().toLowerCase(); const pos = liveCodes.findIndex(item => item.code.toLowerCase() === ref); if (pos === -1) return toast('Code Live introuvable ou déjà utilisé'); recoverLiveItem(pos); }
+function applyPromo() { const code = document.getElementById('promo-inp').value.trim().toUpperCase(); if (promos[code]) { activePromo = { code: code, pct: promos[code] }; updateCartUI(); toast('Code promo applique : -' + promos[code] + '%'); } else { toast('Code promo invalide'); } }
 function updateCartUI() {
   const cnt = document.getElementById('c-cnt'); if (cnt) cnt.textContent = cart.length;
   const box = document.getElementById('cart-items'); if (!box) return;
@@ -206,156 +189,8 @@ async function checkout() {
     if (!error && data && data[0]) newOrder.db_id = data[0].id;
   }
 
-  orders.unshift(newOrder);
-  setDB('dl_orders', orders);
-  cart = []; activePromo = null; setDB('dl_cart', cart);
-  updateCartUI();
-
-  document.getElementById('pay-id').textContent = cmdId;
-  document.getElementById('pay-amt').textContent = total.toFixed(2) + ' €';
-  document.getElementById('btn-pp').href = PAYPAL_URL;
-  document.getElementById('btn-cb').href = STRIPE_URL;
-  document.getElementById('pay-box').style.display = 'block';
-  document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' });
-  toast('Commande enregistree en ligne !');
-}
-
-function searchCode() {
-  const q = document.getElementById('q-code').value.trim().toLowerCase();
-  const box = document.getElementById('search-result-box');
-  box.style.display = 'block';
-  runSearch(q, box);
-}
-
-function searchCodeFromPage() {
-  const q = document.getElementById('q-code-page').value.trim().toLowerCase();
-  let box = document.getElementById('page-search-res');
-  if (!box) { box = document.createElement('div'); box.id = 'page-search-res'; box.style.marginTop = '14px'; document.querySelector('#p-code-live .box').appendChild(box); }
-  runSearch(q, box);
-}
-
-function runSearch(q, container) {
-  if (!q) { container.innerHTML = '<p>Veuillez saisir un pseudo ou un code.</p>'; return; }
-  const codeIdx = liveCodes.findIndex(function(c) { return c.code.toLowerCase() === q || c.pseudo.toLowerCase() === q; });
-  if (codeIdx >= 0) {
-    const fc = liveCodes[codeIdx];
-    container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>' + fc.code + ' (' + fc.pseudo + ') :</strong> ' + fc.prod + ' (Taille ' + fc.size + ') — <strong>' + fc.price + ' €</strong></p><button class="btn" style="margin-top:10px" onclick="recoverLiveItem(' + codeIdx + ')">Recuperer dans mon panier</button></div>';
-    return;
-  }
-  const fo = orders.find(function(o) { return o.id.toLowerCase() === q || o.name.toLowerCase().indexOf(q) >= 0 || (o.tracking && o.tracking.toLowerCase() === q); });
-  if (fo) {
-    container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>Commande ' + fo.id + '</strong> — Statut : <span class="tag">' + fo.status + '</span></p>' + (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') + '</div>';
-    return;
-  }
-  container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouve pour cette recherche.</p>';
-}
-
-async function recoverLiveItem(idx) {
-  const fc = liveCodes[idx]; if (!fc) return;
-  cart.push({ id: fc.code, nom: fc.prod + ' (' + fc.code + ')', prix: Number(fc.price), size: fc.size || 'Unique', qty: 1 });
-  setDB('dl_cart', cart);
-  if (!document.getElementById('o-pseudo').value) document.getElementById('o-pseudo').value = fc.pseudo;
-  if (sb && fc.db_id) { await sb.from('codes_live').update({ utilise: true }).eq('id', fc.db_id); }
-  liveCodes.splice(idx, 1); setDB('dl_codes', liveCodes);
-  updateCartUI(); showPage('p-cart');
-  toast('Article Live recupere dans votre panier !');
-}
-
-function loginClient() {
-  const mail = document.getElementById('c-mail').value.trim().toLowerCase();
-  if (!mail) return toast('Entrez votre e-mail');
-  const myOrders = orders.filter(function(o) { return o.mail.toLowerCase() === mail; });
-  document.getElementById('c-login').style.display = 'none';
-  document.getElementById('c-dash').style.display = 'block';
-  document.getElementById('c-user-mail').textContent = mail;
-  document.getElementById('c-orders').innerHTML = myOrders.length ? myOrders.map(function(o) {
-    return '<div class="box" style="margin-bottom:10px"><strong>' + o.id + '</strong> (' + o.date + ') — ' + o.total + ' € — Statut : <span class="tag">' + o.status + '</span>' + (o.tracking ? '<p style="margin-top:6px">N° Suivi : <strong>' + o.tracking + '</strong></p>' : '') + '</div>';
-  }).join('') : '<p style="color:#666">Aucune commande associee a cet e-mail.</p>';
-}
-
-function logoutClient() {
-  document.getElementById('c-login').style.display = 'block';
-  document.getElementById('c-dash').style.display = 'none';
-}
-
-function switchTab(id, btn) {
-  document.querySelectorAll('.adm-pane').forEach(function(p) { p.classList.remove('active'); });
-  document.querySelectorAll('.adm-tab').forEach(function(b) { b.classList.remove('active'); });
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-  if (typeof syncFromSupabase === 'function') syncFromSupabase();
-  if (id === 't-stats' && typeof renderHourlyStats === 'function') renderHourlyStats();
-}
-
-function getNextSequentialCode() {
-  const seq = Number(localStorage.getItem('dl_seq') || 0) + 1;
-  return 'LIVE-' + String(seq).padStart(3, '0');
-}
-function updateCartUI() {
-  const cnt = document.getElementById('c-cnt'); if (cnt) cnt.textContent = cart.length;
-  const box = document.getElementById('cart-items'); if (!box) return;
-  box.innerHTML = cart.length ? cart.map(function(it, idx) {
-    return '<div class="row"><span><strong>' + it.nom + '</strong> (' + it.size + ') — ' + Number(it.prix).toFixed(2) + ' €</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="removeFromCart(' + idx + ')">✕</button></div>';
-  }).join('') : '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
-
-  const sub = cart.reduce(function(s, it) { return s + Number(it.prix); }, 0);
-  const disc = activePromo ? (sub * activePromo.pct / 100) : 0;
-  const shipSel = document.getElementById('ship-mode');
-  let ship = shipSel ? Number(shipSel.value) : 4.90;
-  if (sub - disc >= 100 && ship > 0) ship = 0;
-
-  document.getElementById('cart-sub').textContent = sub.toFixed(2);
-  const discRow = document.getElementById('cart-disc-row');
-  if (disc > 0) { discRow.style.display = 'block'; document.getElementById('cart-disc').textContent = disc.toFixed(2); }
-  else { discRow.style.display = 'none'; }
-  document.getElementById('cart-ship').textContent = ship.toFixed(2);
-  document.getElementById('cart-tot').textContent = Math.max(0, sub - disc + ship).toFixed(2);
-}
-
-async function checkout() {
-  if (!cart.length) return toast('Votre panier est vide');
-  if (!document.getElementById('o-cgv').checked) return toast('Veuillez accepter les CGV');
-
-  const fname = document.getElementById('o-fname').value.trim();
-  const lname = document.getElementById('o-lname').value.trim();
-  const pseudo = document.getElementById('o-pseudo').value.trim();
-  const phone = document.getElementById('o-phone').value.trim();
-  const mail = document.getElementById('o-mail').value.trim();
-  const addr = document.getElementById('o-addr').value.trim();
-  const zip = document.getElementById('o-zip').value.trim();
-  const city = document.getElementById('o-city').value.trim();
-  const country = document.getElementById('o-country').value;
-  const relay = document.getElementById('o-relay').value.trim();
-
-  if (!fname || !lname || !pseudo || !phone || !mail || !addr || !zip || !city) return toast('Remplissez tous les champs obligatoires (*)');
-
-  const shipSel = document.getElementById('ship-mode');
-  const shipLabel = shipSel.options[shipSel.selectedIndex].getAttribute('data-label') || 'Livraison';
-  const total = Number(document.getElementById('cart-tot').textContent);
-  const cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
-  const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')';
-
-  const newOrder = {
-    id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname,
-    pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr,
-    shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''),
-    items: cart.slice(), total: total, status: 'En attente de paiement', tracking: ''
-  };
-
-  if (sb) {
-    const { data, error } = await sb.from('commandes').insert([{
-      numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo,
-      telephone: phone, email: mail, articles: newOrder.items,
-      livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr,
-      total: total, statut: 'En attente de paiement'
-    }]).select();
-    if (!error && data && data[0]) newOrder.db_id = data[0].id;
-  }
-
-  orders.unshift(newOrder);
-  setDB('dl_orders', orders);
-  cart = []; activePromo = null; setDB('dl_cart', cart);
-  updateCartUI();
+  orders.unshift(newOrder); setDB('dl_orders', orders);
+  cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
 
   document.getElementById('pay-id').textContent = cmdId;
   document.getElementById('pay-amt').textContent = total.toFixed(2) + ' €';
@@ -882,135 +717,215 @@ function exportOrdersCSV() {
   a.click();
   toast('Export comptable téléchargé ✅');
 }
-async function markOrderPaid(orderId) {
-  const liste = getDB('dl_orders', []);
-  const cmd = liste.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
-  if (!cmd) return;
-  cmd.status = 'Payée';
-  setDB('dl_orders', liste);
-  if (typeof orders !== 'undefined') {
-    const m = orders.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
-    if (m) m.status = 'Payée';
+window.deleteLiveCode = async function(idx) {
+  var item = liveCodes[idx];
+  if (!item || !confirm('Supprimer le code ' + item.code + ' ?')) return;
+  if (sb && item.db_id) {
+    var r = await sb.from('codes_live').delete().eq('id', item.db_id);
+    if (r.error) return alert('Erreur Supabase : ' + r.error.message);
   }
-  if (sb && cmd.db_id) {
-    try {
-      await sb.from('commandes').update({ statut: 'Payée' }).eq('id', cmd.db_id);
-    } catch (e) {
-      toast('Erreur Supabase : ' + e.message);
-      return;
-    }
-  }
+  liveCodes.splice(idx, 1);
+  setDB('dl_codes', liveCodes);
   refreshAdmin();
-  toast('Commande marquée Payée ✅');
-}
+  toast('Code supprimé');
+};
 
-async function cancelAndRestockOrder(orderId) {
-  if (!confirm('Annuler cette commande et remettre les articles en stock ?')) return;
-  const ordList = getDB('dl_orders', []);
-  const idx = ordList.findIndex(o => String(o.id) === String(orderId) || String(o.db_id) === String(orderId));
-  if (idx === -1) return;
-  const ord = ordList[idx];
-
-  const prodList = getDB('dl_prods', []);
-  (ord.items || []).forEach(it => {
-    const p = prodList.find(x => x.id === it.id || x.name === it.name);
-    if (p) {
-      p.stock = (Number(p.stock) || 0) + (Number(it.qty) || 1);
-      if (sb && p.db_id) sb.from('produits').update({ stock: p.stock }).eq('id', p.db_id);
-    }
-  });
-  setDB('dl_prods', prodList);
-
-  const codes = getDB('dl_codes', []);
-  (ord.items || []).forEach(it => {
-    const c = codes.find(x => x.code === it.id || x.code === it.ref);
-    if (c) {
-      c.used = false;
-      if (sb && c.db_id) sb.from('codes_live').update({ utilise: false }).eq('id', c.db_id);
-    }
-  });
-  setDB('dl_codes', codes);
-
-  ord.status = 'Annulée';
-  setDB('dl_orders', ordList);
-  if (sb && ord.db_id) {
-    await sb.from('commandes').update({ statut: 'Annulée' }).eq('id', ord.db_id);
-  }
-  renderAll();
-  refreshAdmin();
-  toast('Commande annulée & stock remis à jour ❌');
-}
-
-function exportPaidOrdersCSV() {
-  const ok = orders.filter(x => {
-    const s = (x.status || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return s.indexOf('pay') !== -1;
-  });
-  if (!ok.length) return toast('Aucune commande payée');
-  const lignes = [['Numero', 'Pseudo', 'Client', 'Telephone', 'Email', 'Livraison', 'Adresse', 'Total', 'Articles']];
-  ok.forEach(x => {
-    const prodTxt = (x.items || []).map(a => (a.qty || 1) + 'x ' + (a.nom || a.name || '')).join(' | ');
-    lignes.push([x.id, x.pseudo, x.name, x.phone, x.mail, x.shipping, x.addr, x.total, prodTxt]);
-  });
-  const csv = lignes.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';')).join('\n');
-  const lien = document.createElement('a');
-  lien.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-  lien.download = 'colis-payes.csv';
-  lien.click();
-  toast('Fichier CSV téléchargé !');
-}
-
-function openPickingList() {
-  const paidOrders = (orders || []).filter(o => {
-    const s = (o.status || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return s.indexOf('pay') !== -1 || s.indexOf('prepar') !== -1 || s.indexOf('expedi') !== -1;
-  });
-  if (!paidOrders.length) return alert("Aucune commande payée à préparer.");
-
-  const summary = {};
-  let details = "";
-  paidOrders.forEach(o => {
-    const arts = (o.items || []).map(a => (a.nom || a.name || 'Article') + ' (' + (a.size || 'Unique') + ')');
-    arts.forEach(item => { summary[item] = (summary[item] || 0) + 1; });
-    details += '\n- ' + o.id + ' -> ' + arts.join(', ');
-  });
-
-  let h = '<h2>LISTE DE PRÉPARATION (' + paidOrders.length + ' colis payés)</h2><ul>';
-  Object.keys(summary).forEach(k => { h += '<li><strong>' + summary[k] + 'x</strong> ' + k + '</li>'; });
-  h += '</ul><hr><h3>DÉTAIL PAR CLIENTE</h3><pre style="font-family:sans-serif;line-height:1.6">' + details + '</pre>';
-
-  const w = window.open('', '_blank', 'width=600,height=700');
-  w.document.write('<html><body style="font-family:sans-serif;padding:24px">' + h + '<script>window.print();<\/script></body></html>');
+function imprimerEtiquetteLive(item) {
+  if (!item) return;
+  const w = window.open('', '_blank', 'width=360,height=400');
+  if (!w) return toast('Autorisez les fenetres pop-up pour imprimer');
+  w.document.write(
+    '<div style="font-family:sans-serif;text-align:center;padding:16px;border:2px dashed #111">' +
+    '<h2 style="margin:0 0 8px">' + (item.code || '') + '</h2>' +
+    '<p style="font-size:16px;font-weight:bold;margin:4px 0">' + (item.pseudo || '') + '</p>' +
+    '<p style="margin:6px 0">' + (item.prod || '') + ' — Taille : <strong>' + (item.size || 'Unique') + '</strong></p>' +
+    '<h3 style="margin:10px 0 0">' + Number(item.price || 0).toFixed(2) + ' €</h3>' +
+    '</div><script>window.print();<\/script>'
+  );
   w.document.close();
 }
 
-function sendCardWhatsApp(btn, type, realIdx) {
-  const o = orders[realIdx];
-  if (!o) return;
-  const phone = (o.phone || '').replace(/\D/g, '').replace(/^0/, '33');
-  if (!phone) return alert("Numéro de téléphone introuvable.");
-  if (type === "track") {
-    if (!o.tracking) return alert("Saisis le numéro de suivi colis dans la case !");
-    const msg = "Bonjour, bonne nouvelle ! Ta commande *" + o.id + "* vient d être expédiée.\nVoici ton numéro de suivi : *" + o.tracking + "*\nMerci pour ta confiance !";
-    window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
-  } else {
-    const msg2 = "Bonjour, sauf erreur de notre part, ta commande *" + o.id + "* est toujours en attente de règlement.\nPense à finaliser ton paiement afin que tes articles restent réservés ! Merci.";
-    window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg2), "_blank");
+/* === CONNEXION ADMIN SUPABASE AUTH === */
+(function() {
+  var pinInp = document.getElementById("a-pass");
+  if (pinInp && !document.getElementById("a-email")) {
+    pinInp.type = "password";
+    pinInp.placeholder = "Mot de passe Admin";
+    var mailInp = document.createElement("input");
+    mailInp.id = "a-email";
+    mailInp.type = "email";
+    mailInp.className = pinInp.className;
+    mailInp.placeholder = "E-mail Admin Supabase";
+    pinInp.parentNode.insertBefore(mailInp, pinInp);
   }
-}
 
-function exportOrdersCSV() {
-  const list = getDB('dl_orders', []);
-  if (!list.length) return toast('Aucune commande à exporter');
-  const esc = v => '"' + String(v || '').replace(/"/g, '""').replace(/\n/g, ' ') + '"';
-  let csv = '\uFEFFDate;N_Commande;Client;Pseudo;Email;Telephone;Mode_Livraison;Adresse_Ou_Relais;Articles;Total_EUR;Statut\n';
-  list.forEach(o => {
-    const arts = (o.items || []).map(i => (i.qty || 1) + 'x ' + (i.name || i.nom || '') + (i.size ? ' (' + i.size + ')' : '')).join(' | ');
-    csv += [esc(o.date), esc(o.id), esc(o.name), esc(o.pseudo), esc(o.mail), esc(o.phone), esc(o.shipping), esc(o.addr), esc(arts), Number(o.total || 0).toFixed(2).replace('.', ','), esc(o.status)].join(';') + '\n';
-  });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = 'comptabilite-discount-live-' + new Date().toISOString().slice(0, 10) + '.csv';
-  a.click();
-  toast('Export comptable téléchargé ✅');
-}
+  window.loginAdmin = async function() {
+    var email = (document.getElementById("a-email") ? document.getElementById("a-email").value : "").trim();
+    var pass = document.getElementById("a-pass").value.trim();
+    if (!email || !pass) return toast("Saisis ton e-mail et ton mot de passe");
+    if (!sb) return toast("Erreur de connexion serveur");
+
+    const { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
+    if (error || !data.user) return toast("❌ Identifiants incorrects");
+
+    document.getElementById("a-login").style.display = "none";
+    document.getElementById("a-dash").style.display = "block";
+    await syncFromSupabase();
+    refreshAdmin();
+    if (typeof updateKPIs === 'function') updateKPIs();
+    toast("Connexion sécurisée réussie 🔒");
+  };
+})();
+
+/* === RECHERCHE SUIVI COLIS SECURISEE === */
+(function() {
+  var origRunSearch = window.runSearch;
+  window.runSearch = async function(q, container) {
+    if (!q) {
+      container.innerHTML = "<p>Veuillez saisir un pseudo ou un code.</p>";
+      return;
+    }
+    var codeIdx = liveCodes.findIndex(function(c) {
+      return c.code.toLowerCase() === q || c.pseudo.toLowerCase() === q;
+    });
+    if (codeIdx >= 0) return origRunSearch(q, container);
+
+    if (sb) {
+      const { data } = await sb.rpc("get_order_tracking", { p_query: q });
+      if (data && data.length > 0) {
+        var fo = data[0];
+        container.innerHTML = '<div class="box" style="margin-top:10px">' +
+          '<p><strong>Commande ' + fo.numero_commande + '</strong> — Statut : <span class="tag">' + (fo.statut || 'En cours') + '</span></p>' +
+          (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') +
+          '</div>';
+        return;
+      }
+    }
+    container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouvé pour cette recherche.</p>';
+  };
+})();
+
+/* === CARTES VENTES DU JOUR / PANIER MOYEN + STATS === */
+(function() {
+  function initProUI() {
+    var dash = document.getElementById('a-dash');
+    if (!dash) return;
+
+    // 1. Supprimer la barre du bas si elle existe (au cas où)
+    var bottom = document.getElementById('dl-bottom-bar');
+    if (bottom) bottom.remove();
+
+    // 2. Cartes Ventes du jour / Panier moyen
+    if (!document.getElementById('dl-hero-cards')) {
+      var h = document.createElement('div');
+      h.id = 'dl-hero-cards';
+      h.className = 'dl-hero-cards';
+      h.innerHTML =
+        '<div class="dl-hero-card rose"><span>Ventes du jour</span><strong id="dl-today-ca">0.00 €</strong></div>' +
+        '<div class="dl-hero-card dark"><span>Panier moyen</span><strong id="dl-avg-cart">0.00 €</strong></div>';
+      dash.insertBefore(h, dash.firstChild);
+    }
+  }
+
+  async function renderHourlyStats() {
+    var box = document.getElementById('dl-hours-chart');
+    var sum = document.getElementById('dl-peak-summary');
+    if (!box || typeof sb === 'undefined' || !sb) return;
+
+    var [resO, resC] = await Promise.all([
+      sb.from('commandes').select('created_at, total, statut, articles'),
+      sb.from('codes_live').select('utilise')
+    ]);
+
+    var list = (resO.data || []).filter(function(o) { return (o.statut || '').toLowerCase().indexOf('annul') === -1; });
+    if (!list.length) { sum.textContent = 'Aucune vente enregistrée pour le moment.'; return; }
+
+    var totalCodes = (resC.data || []).length;
+    var usedCodes = (resC.data || []).filter(function(c) { return c.utilise; }).length;
+    var convRate = totalCodes > 0 ? Math.round((usedCodes / totalCodes) * 100) : 100;
+
+    var itemsMap = {};
+    list.forEach(function(o) {
+      (o.articles || []).forEach(function(a) {
+        var name = a.nom || a.prod || 'Article';
+        var qty = Number(a.qty || a.qte || 1);
+        itemsMap[name] = (itemsMap[name] || 0) + qty;
+      });
+    });
+    var topItems = Object.keys(itemsMap).sort(function(a, b) { return itemsMap[b] - itemsMap[a]; }).slice(0, 3);
+
+    var slots = { '🌅 Matin (6h–12h)': { c: 0, ca: 0 }, '☀️ Après-midi (12h–19h)': { c: 0, ca: 0 }, '🌙 Soirée Live (19h–6h)': { c: 0, ca: 0 } };
+    var days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    var daysMap = {};
+
+    list.forEach(function(o) {
+      var d = new Date(o.created_at);
+      var h = d.getHours();
+      var amt = Number(o.total || 0);
+      var key = (h >= 6 && h < 12) ? '🌅 Matin (6h–12h)' : (h >= 12 && h < 19) ? '☀️ Après-midi (12h–19h)' : '🌙 Soirée Live (19h–6h)';
+      slots[key].c++; slots[key].ca += amt;
+      var dayName = days[d.getDay()];
+      if (!daysMap[dayName]) daysMap[dayName] = { c: 0, ca: 0 };
+      daysMap[dayName].c++; daysMap[dayName].ca += amt;
+    });
+
+    var bestDay = Object.keys(daysMap).sort(function(a, b) { return daysMap[b].ca - daysMap[a].ca; })[0] || '-';
+    sum.innerHTML = '🏆 Meilleur jour : <b>' + bestDay + '</b> • Taux codes payés : <b>' + convRate + '%</b>';
+
+    var html = '<div style="background:#FAF8F5;border:1px solid #EAE3DA;border-radius:14px;padding:12px;margin-bottom:12px">' +
+      '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#78716C;margin-bottom:8px">🔥 Top 3 meilleures ventes</div>' +
+      (topItems.length ? topItems.map(function(n, idx) {
+        return '<div style="display:flex;justify-content:space-between;font-size:0.84rem;padding:4px 0"><span>' + (idx + 1) + '. ' + n + '</span><strong>' + itemsMap[n] + ' vendu(s)</strong></div>';
+      }).join('') : '<div style="font-size:0.82rem;color:#78716C">Pas encore d’articles détaillés</div>') + '</div>';
+
+    html += '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#78716C;margin:10px 0 8px">⏰ Répartition par créneau</div>';
+    var maxSlot = Math.max(1, slots['🌅 Matin (6h–12h)'].c, slots['☀️ Après-midi (12h–19h)'].c, slots['🌙 Soirée Live (19h–6h)'].c);
+    Object.keys(slots).forEach(function(k) {
+      var pct = Math.round((slots[k].c / maxSlot) * 100);
+      html += '<div class="dl-bar-row"><div class="dl-bar-head"><span>' + k + '</span><span>' + slots[k].c + ' cmd (' + slots[k].ca.toFixed(0) + ' €)</span></div><div class="dl-bar-track"><div class="dl-bar-fill" style="width:' + pct + '%"></div></div></div>';
+    });
+
+    html += '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#78716C;margin:14px 0 8px">📅 Ventes par jour</div>';
+    var maxDay = Math.max.apply(null, Object.keys(daysMap).map(function(d) { return daysMap[d].ca; }).concat([1]));
+    Object.keys(daysMap).sort(function(a, b) { return daysMap[b].ca - daysMap[a].ca; }).forEach(function(d) {
+      var pct = Math.round((daysMap[d].ca / maxDay) * 100);
+      html += '<div class="dl-bar-row"><div class="dl-bar-head"><span>' + d + '</span><span>' + daysMap[d].c + ' cmd (' + daysMap[d].ca.toFixed(2) + ' €)</span></div><div class="dl-bar-track"><div class="dl-bar-fill" style="width:' + pct + '%"></div></div></div>';
+    });
+
+    box.innerHTML = html;
+  }
+
+  function updateKPIs() {
+    initProUI();
+    var today = new Date().toLocaleDateString('fr-FR'), tCA = 0, vOrd = 0, totCA = 0;
+    (orders || []).forEach(function(o) {
+      var st = (o.status || '').toLowerCase(), a = Number(o.total || 0);
+      if (st.indexOf('annul') === -1) { vOrd++; totCA += a; if (o.date === today) tCA += a; }
+    });
+    var set = function(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
+    set('dl-today-ca', tCA.toFixed(2) + ' €');
+    set('dl-avg-cart', (vOrd > 0 ? totCA / vOrd : 0).toFixed(2) + ' €');
+  }
+
+  window.initProUI = initProUI;
+  window.renderHourlyStats = renderHourlyStats;
+  window.updateKPIs = updateKPIs;
+
+  setInterval(updateKPIs, 1000);
+})();
+
+/* === INITIALISATION === */
+(async () => {
+  if (sb) {
+    const { data: cfg } = await sb.from('parametres').select('*').eq('id', 1).single();
+    if (cfg) {
+      setDB('dl_cfg', { banner: cfg.banner_txt, heroTitle: cfg.hero_title, heroImg: cfg.hero_img || HERO_DEF });
+      if (cfg.admin_pin) localStorage.setItem('dl_pin', cfg.admin_pin);
+      if (cfg.promos) { promos = cfg.promos; setDB('dl_promos', promos); }
+    }
+  }
+  renderAll();
+  syncFromSupabase();
+  initMondialRelayWidget();
+  setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
+})(); 
