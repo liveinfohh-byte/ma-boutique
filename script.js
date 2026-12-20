@@ -265,7 +265,7 @@ function switchTab(id, btn) {
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
   if (typeof syncFromSupabase === 'function') syncFromSupabase();
-  if (id === 't-stats' && typeof renderHourlyStats === 'function') renderHourlyStats();
+  if (id === 't-stats' && typeof window.renderHourlyStats === 'function') window.renderHourlyStats();
 }
 
 function getNextSequentialCode() {
@@ -772,7 +772,7 @@ function imprimerEtiquetteLive(item) {
     document.getElementById("a-dash").style.display = "block";
     await syncFromSupabase();
     refreshAdmin();
-    if (typeof updateKPIs === 'function') updateKPIs();
+    if (typeof window.updateKPIs === 'function') window.updateKPIs();
     toast("Connexion sécurisée réussie 🔒");
   };
 })();
