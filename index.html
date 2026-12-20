@@ -19,6 +19,25 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
 <meta property="og:type" content="website">
 <style>
   .f-mails svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+  /* Couleurs produits (nouveaux éléments uniquement) */
+  .color-group{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
+  .color-btn{width:34px;height:34px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px #cfc6bf;cursor:pointer;padding:0;position:relative}
+  .color-btn.active{box-shadow:0 0 0 2px #161616}
+  .color-btn.soldout{opacity:.35}
+  .color-btn.soldout::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent 46%,#161616 47%,#161616 53%,transparent 54%)}
+  .color-stock{font-size:12px;margin-bottom:12px;color:#555}
+  .color-stock.low{color:#c62828;font-weight:700}
+  .card-swatches{display:flex;gap:5px;margin-top:6px}
+  .card-swatches i{width:14px;height:14px;border-radius:4px;box-shadow:0 0 0 1px #cfc6bf;display:inline-block}
+  .card-swatches i.soldout{opacity:.3}
+  .colors-box{margin-top:12px;padding:12px;border:1px dashed #cfc6bf;border-radius:10px}
+  .color-row{border-bottom:1px solid #eee;padding:10px 0}
+  .color-row-top{display:grid;grid-template-columns:44px 1fr 80px 40px;gap:6px;align-items:center}
+  .color-row-top .inp{margin:0}
+  .cr-hex{width:44px;height:38px;padding:0;border:none;background:none}
+  .color-row-photo{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  .color-row-photo .inp{margin:0;flex:1;min-width:120px}
+  .cr-prev{width:44px;height:44px;object-fit:cover;border-radius:6px}
 </style>
 <meta name="google-site-verification" content="T-sQWUHnKPYasRZ7_YF9lZHdNIgXkPDNbexcaj8Sm9w" />
 <script type="application/ld+json">
@@ -265,7 +284,13 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
         <input type="file" id="np-file" accept="image/*" class="inp" onchange="compressPhoto(this, 'np-img')">
         <input type="text" id="np-img" class="inp" placeholder="Lien URL photo">
         <input type="text" id="np-sizes" class="inp" placeholder="Tailles (S,M,L)">
-        <input type="number" id="np-stock" class="inp" placeholder="Stock">
+        <div class="colors-box">
+          <p style="font-size:13px;font-weight:700">🎨 Couleurs (une ligne par couleur)</p>
+          <p style="font-size:12px;color:#555;margin:4px 0 6px">Chaque couleur a sa photo et son stock. Dès qu'il y a des couleurs, le stock total est calculé automatiquement.</p>
+          <div id="np-colors"></div>
+          <button type="button" class="btn" style="width:100%;margin-top:8px" onclick="addColorRow()">+ Ajouter une couleur</button>
+        </div>
+        <input type="number" id="np-stock" class="inp" placeholder="Stock total">
         <label style="display:block;margin-top:8px"><input type="checkbox" id="np-live"> En vedette Live</label>
         <button class="btn" style="width:100%;margin-top:10px" onclick="saveProduct()">Enregistrer</button>
         <div id="a-prods" style="margin-top:15px"></div>
@@ -277,7 +302,7 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
         <div id="a-orders"></div>
       </div>
 
-      <div id="t-stats" class="adm-pane box" style="display:none">
+      <div id="t-stats" class="adm-pane box">
         <h3 style="margin-bottom:6px">📈 Pics horaires & Ventes</h3>
         <p id="dl-peak-summary" style="font-size:0.84rem;color:#9E4758;font-weight:700;margin-bottom:14px">Analyse en cours...</p>
         <div id="dl-hours-chart"></div>
@@ -355,7 +380,7 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1014';
+    sc.src = 'script.js?v=1015';
     document.body.appendChild(sc);
   };
   document.body.appendChild(s1);
