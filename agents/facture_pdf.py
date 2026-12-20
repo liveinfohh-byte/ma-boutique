@@ -183,7 +183,7 @@ def envoyer_facture(email, cmd, pdf_bytes):
 def main():
     commandes = sb_request(
         "GET",
-        "commandes?select=*&statut=eq." + urllib.parse.quote("Payée") + "&limit=100"
+        "commandes?select=*&or=(statut.eq." + urllib.parse.quote("Payée") + ",statut.eq.Payee)&limit=100"
     ) or []
 
     factures = sb_request("GET", "factures?select=numero_commande") or []
