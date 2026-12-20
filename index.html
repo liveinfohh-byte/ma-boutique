@@ -223,6 +223,7 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
         <button class="adm-tab active" onclick="switchTab('t-codes', this)">⚡ Codes Live</button>
         <button class="adm-tab" onclick="switchTab('t-prods', this)">➕ Produits</button>
         <button class="adm-tab" onclick="switchTab('t-orders', this)">📦 Commandes & Suivi</button>
+        <button class="adm-tab" onclick="switchTab('t-stats', this)">📈 Stats</button>
         <button class="adm-tab" onclick="switchTab('t-apparence', this)">⚙️ Apparence & Sécurité</button>
       </div>
 
@@ -257,8 +258,7 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
         </div>
         <button class="btn" style="width:100%;margin-top:8px" onclick="addPromoCode()">Créer promo</button>
       </div>
-
-      <div id="t-prods" class="adm-pane box">
+<div id="t-prods" class="adm-pane box">
         <input type="text" id="np-id" class="inp" placeholder="Référence">
         <input type="text" id="np-name" class="inp" placeholder="Nom *">
         <input type="number" id="np-price" class="inp" placeholder="Prix (€) *">
@@ -272,10 +272,15 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
       </div>
 
       <div id="t-orders" class="adm-pane box">
-                <button class="btn" style="width:100%;margin-bottom:10px;background:#2e7d32;color:#fff" onclick="exportPaidOrdersCSV()">📥 Exporter les commandes payées (CSV Colis)</button>
-
+        <button class="btn" style="width:100%;margin-bottom:10px;background:#2e7d32;color:#fff" onclick="exportPaidOrdersCSV()">📥 Exporter les commandes payées (CSV Colis)</button>
         <input type="text" id="adm-order-search" class="inp" style="margin-top:0;margin-bottom:14px" placeholder="🔍 Rechercher par pseudo, nom ou n° commande..." oninput="refreshAdmin()">
         <div id="a-orders"></div>
+      </div>
+
+      <div id="t-stats" class="adm-pane box" style="display:none">
+        <h3 style="margin-bottom:6px">📈 Pics horaires & Ventes</h3>
+        <p id="dl-peak-summary" style="font-size:0.84rem;color:#9E4758;font-weight:700;margin-bottom:14px">Analyse en cours...</p>
+        <div id="dl-hours-chart"></div>
       </div>
 
       <div id="t-apparence" class="adm-pane box">
@@ -306,6 +311,7 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" id="legal-content" style="line-height:1.7;font-size:14px"></div>
   </section>
+
 <section class="seo-about" style="max-width:760px;margin:28px auto 12px;padding:16px;font-size:12px;line-height:1.6;color:#666;border-top:1px solid #eee;text-align:center">
   <h2 style="font-size:14px;color:#222;margin-bottom:6px">DISCOUNT LIVE — Votre boutique de prêt-à-porter en direct sur TikTok</h2>
   <p>Bienvenue sur <strong>discount-live.fr</strong>, votre boutique en ligne spécialisée dans le prêt-à-porter féminin, les robes de soirée, ensembles tendance et accessoires présentés en direct lors de nos lives TikTok. Récupérez facilement votre panier Live grâce à votre code attribué en direct ou commandez directement nos pièces en stock avec paiement sécurisé, expédition rapide sous 48h en France et droit de rétractation de 14 jours.</p>
