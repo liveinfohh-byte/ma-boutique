@@ -1,0 +1,26 @@
+name: Agent Relance Panier
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Lancer l'agent relance
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OVH_IMAP_USER: ${{ secrets.OVH_IMAP_USER }}
+          OVH_IMAP_PASS: ${{ secrets.OVH_IMAP_PASS }}
+          OVH_SMTP_HOST: ssl0.ovh.net
+          OVH_SMTP_PORT: "465"
+        run: python agents/relance.py
