@@ -1,10 +1,12 @@
-import os, json, smtplib, urllib.request, urllib.parse, io
+import os, json, smtplib, urllib.request, urllib.parse, io, base64
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.mime.application import MIMEApplication
 from datetime import datetime, timezone
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.utils import ImageReader
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -17,6 +19,15 @@ SMTP_USER = os.environ.get("OVH_SMTP_USER") or os.environ.get("OVH_IMAP_USER", "
 SMTP_PASS = os.environ.get("OVH_SMTP_PASS") or os.environ.get("OVH_IMAP_PASS", "")
 
 TVA_RATE = 0.20
+
+# À compléter plus tard (laisser vide = non affiché)
+SOCIETE = ""
+ADRESSE = ""
+SIRET = ""
+TVA_NUM = ""
+
+# Optionnel : logo en base64 (data:image/png;base64,...)
+LOGO_BASE64 = ""
 
 def sb_request(method, path, data=None):
     url = f"{SUPABASE_URL}/rest/v1/{path}"
@@ -48,28 +59,75 @@ def to_float(v):
     except Exception:
         return 0.0
 
+def logo_image():
+    if LOGO_BASE64:
+        b64 = LOGO_BASE64.split(",")[-1]
+        try:
+            return ImageReader(io.BytesIO(base64.b64decode(b64)))
+        except Exception:
+            pass
+    for p in ["assets/logo.png", "logo.png"]:
+        if os.path.exists(p):
+            return ImageReader(p)
+    return None
+
 def generer_pdf_facture(cmd):
     buffer = io.BytesIO()
     c = canvas.Canvas(buffer, pagesize=A4)
+    largeur, hauteur = A4
+
+    rose = colors.HexColor("#9E4758")
+    rose_clair = colors.HexColor("#F7E9EC")
+    noir = colors.HexColor("#231F20")
+    gris = colors.HexColor("#666666")
 
     total_ttc = to_float(cmd.get("total"))
     ht = round(total_ttc / (1 + TVA_RATE), 2)
     tva = round(total_ttc - ht, 2)
 
-    c.setFont("Helvetica-Bold", 18)
-    c.drawString(50, 800, "FACTURE — DISCOUNT LIVE")
-    c.setFont("Helvetica", 11)
-    c.drawString(50, 775, f"Facture n° : {cmd.get('facture_num') or cmd.get('numero_commande')}")
-    c.drawString(50, 755, f"Commande : {cmd.get('numero_commande')}")
-    c.drawString(50, 735, f"Date : {(cmd.get('created_at') or '')[:10]}")
-    c.drawString(50, 715, f"Client : {cmd.get('client_nom') or '-'}")
-    c.drawString(50, 695, f"Email : {cmd.get('email') or '-'}")
-    c.drawString(50, 675, f"Adresse : {cmd.get('adresse') or '-'}")
+    img = logo_image()
+    if img:
+        try:
+            c.drawImage(img, 50, hauteur - 145, width=110, height=110, mask='auto')
+        except Exception:
+            pass
 
-    y = 640
+    c.setFillColor(rose)
+    c.setFont("Helvetica-Bold", 24)
+    c.drawString(190, hauteur - 80, "FACTURE")
+
+    c.setFillColor(gris)
+    c.setFont("Helvetica", 9)
+    y_ent = hauteur - 160
+    if SOCIETE:
+        c.drawString(50, y_ent, SOCIETE); y_ent -= 12
+    if ADRESSE:
+        c.drawString(50, y_ent, ADRESSE); y_ent -= 12
+    if SIRET:
+        c.drawString(50, y_ent, f"SIRET : {SIRET}"); y_ent -= 12
+    if TVA_NUM:
+        c.drawString(50, y_ent, f"TVA : {TVA_NUM}"); y_ent -= 12
+
+    c.setFillColor(noir)
+    c.setFont("Helvetica", 11)
+    y = y_ent - 20
+    c.drawString(50, y, f"Facture n° : {cmd.get('facture_num') or cmd.get('numero_commande')}"); y -= 20
+    c.drawString(50, y, f"Commande : {cmd.get('numero_commande')}"); y -= 20
+    c.drawString(50, y, f"Date : {(cmd.get('created_at') or '')[:10]}"); y -= 30
+
+    c.setFillColor(rose)
     c.setFont("Helvetica-Bold", 12)
-    c.drawString(50, y, "Articles")
-    y -= 20
+    c.drawString(50, y, "CLIENT"); y -= 20
+    c.setFillColor(noir)
+    c.setFont("Helvetica", 11)
+    c.drawString(50, y, f"Nom : {cmd.get('client_nom') or '-'}"); y -= 18
+    c.drawString(50, y, f"Email : {cmd.get('email') or '-'}"); y -= 18
+    c.drawString(50, y, f"Adresse : {cmd.get('adresse') or '-'}"); y -= 30
+
+    c.setFillColor(rose)
+    c.setFont("Helvetica-Bold", 12)
+    c.drawString(50, y, "ARTICLES"); y -= 20
+    c.setFillColor(noir)
     c.setFont("Helvetica", 11)
     arts = cmd.get("articles") or []
     if isinstance(arts, str):
@@ -79,11 +137,21 @@ def generer_pdf_facture(cmd):
         c.drawString(60, y, f"- {a.get('nom')} ({a.get('size') or 'Unique'}) x{a.get('qty') or 1}")
         y -= 16
 
-    y -= 20
-    c.drawString(50, y, f"Total HT : {ht:.2f} €"); y -= 18
-    c.drawString(50, y, f"TVA 20 % : {tva:.2f} €"); y -= 18
-    c.setFont("Helvetica-Bold", 12)
-    c.drawString(50, y, f"Total TTC : {total_ttc:.2f} €")
+    y -= 10
+    c.setFillColor(rose_clair)
+    c.rect(50, y - 60, largeur - 100, 70, fill=1, stroke=0)
+    c.setFillColor(noir)
+    c.setFont("Helvetica", 11)
+    c.drawString(60, y - 10, f"Total HT : {ht:.2f} €")
+    c.drawString(60, y - 28, f"TVA 20 % : {tva:.2f} €")
+    c.setFont("Helvetica-Bold", 13)
+    c.setFillColor(rose)
+    c.drawString(60, y - 50, f"Total TTC : {total_ttc:.2f} €")
+
+    c.setFillColor(gris)
+    c.setFont("Helvetica", 9)
+    c.drawString(50, 40, "Paiement reçu — Merci pour votre confiance.")
+    c.drawString(50, 25, "Pour toute question : sav@discount-live.fr")
 
     c.showPage()
     c.save()
@@ -118,7 +186,6 @@ def main():
         "commandes?select=*&statut=eq." + urllib.parse.quote("Payée") + "&limit=100"
     ) or []
 
-    # On vérifie quelles factures ont déjà été envoyées
     factures = sb_request("GET", "factures?select=numero_commande") or []
     deja = {f.get("numero_commande") for f in factures if f.get("numero_commande")}
 
@@ -134,7 +201,6 @@ def main():
         pdf = generer_pdf_facture(cmd)
         try:
             envoyer_facture(email, cmd, pdf)
-            # Enregistrer dans factures si pas déjà
             total_ttc = to_float(cmd.get("total"))
             ht = round(total_ttc / (1 + TVA_RATE), 2)
             tva = round(total_ttc - ht, 2)
