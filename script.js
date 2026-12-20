@@ -128,23 +128,19 @@ function addToCart(id) { const p = prods.find(function(x) { return x.id === id; 
 function removeFromCart(idx) { cart.splice(idx, 1); setDB('dl_cart', cart); updateCartUI(); }
 function addExpressItem() { const ref = document.getElementById('exp-ref').value.trim().toLowerCase(); const pos = liveCodes.findIndex(item => item.code.toLowerCase() === ref); if (pos === -1) return toast('Code Live introuvable ou déjà utilisé'); recoverLiveItem(pos); }
 function applyPromo() { const code = document.getElementById('promo-inp').value.trim().toUpperCase(); if (promos[code]) { activePromo = { code: code, pct: promos[code] }; updateCartUI(); toast('Code promo applique : -' + promos[code] + '%'); } else { toast('Code promo invalide'); } }
+
 function updateCartUI() {
   const cnt = document.getElementById('c-cnt'); if (cnt) cnt.textContent = cart.length;
   const box = document.getElementById('cart-items'); if (!box) return;
-  box.innerHTML = cart.length ? cart.map(function(it, idx) {
-    return '<div class="row"><span><strong>' + it.nom + '</strong> (' + it.size + ') — ' + Number(it.prix).toFixed(2) + ' €</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="removeFromCart(' + idx + ')">✕</button></div>';
-  }).join('') : '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
-
+  box.innerHTML = cart.length ? cart.map(function(it, idx) { return '<div class="row"><span><strong>' + it.nom + '</strong> (' + it.size + ') — ' + Number(it.prix).toFixed(2) + ' €</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="removeFromCart(' + idx + ')">✕</button></div>'; }).join('') : '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
   const sub = cart.reduce(function(s, it) { return s + Number(it.prix); }, 0);
   const disc = activePromo ? (sub * activePromo.pct / 100) : 0;
   const shipSel = document.getElementById('ship-mode');
   let ship = shipSel ? Number(shipSel.value) : 4.90;
   if (sub - disc >= 100 && ship > 0) ship = 0;
-
   document.getElementById('cart-sub').textContent = sub.toFixed(2);
   const discRow = document.getElementById('cart-disc-row');
-  if (disc > 0) { discRow.style.display = 'block'; document.getElementById('cart-disc').textContent = disc.toFixed(2); }
-  else { discRow.style.display = 'none'; }
+  if (disc > 0) { discRow.style.display = 'block'; document.getElementById('cart-disc').textContent = disc.toFixed(2); } else { discRow.style.display = 'none'; }
   document.getElementById('cart-ship').textContent = ship.toFixed(2);
   document.getElementById('cart-tot').textContent = Math.max(0, sub - disc + ship).toFixed(2);
 }
@@ -152,112 +148,57 @@ function updateCartUI() {
 async function checkout() {
   if (!cart.length) return toast('Votre panier est vide');
   if (!document.getElementById('o-cgv').checked) return toast('Veuillez accepter les CGV');
-
-  const fname = document.getElementById('o-fname').value.trim();
-  const lname = document.getElementById('o-lname').value.trim();
-  const pseudo = document.getElementById('o-pseudo').value.trim();
-  const phone = document.getElementById('o-phone').value.trim();
-  const mail = document.getElementById('o-mail').value.trim();
-  const addr = document.getElementById('o-addr').value.trim();
-  const zip = document.getElementById('o-zip').value.trim();
-  const city = document.getElementById('o-city').value.trim();
-  const country = document.getElementById('o-country').value;
-  const relay = document.getElementById('o-relay').value.trim();
-
+  const fname = document.getElementById('o-fname').value.trim(); const lname = document.getElementById('o-lname').value.trim();
+  const pseudo = document.getElementById('o-pseudo').value.trim(); const phone = document.getElementById('o-phone').value.trim();
+  const mail = document.getElementById('o-mail').value.trim(); const addr = document.getElementById('o-addr').value.trim();
+  const zip = document.getElementById('o-zip').value.trim(); const city = document.getElementById('o-city').value.trim();
+  const country = document.getElementById('o-country').value; const relay = document.getElementById('o-relay').value.trim();
   if (!fname || !lname || !pseudo || !phone || !mail || !addr || !zip || !city) return toast('Remplissez tous les champs obligatoires (*)');
-
   const shipSel = document.getElementById('ship-mode');
   const shipLabel = shipSel.options[shipSel.selectedIndex].getAttribute('data-label') || 'Livraison';
   const total = Number(document.getElementById('cart-tot').textContent);
   const cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
   const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')';
-
-  const newOrder = {
-    id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname,
-    pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr,
-    shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''),
-    items: cart.slice(), total: total, status: 'En attente de paiement', tracking: ''
-  };
-
+  const newOrder = { id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname, pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr, shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''), items: cart.slice(), total: total, status: 'En attente de paiement', tracking: '' };
   if (sb) {
-    const { data, error } = await sb.from('commandes').insert([{
-      numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo,
-      telephone: phone, email: mail, articles: newOrder.items,
-      livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr,
-      total: total, statut: 'En attente de paiement'
-    }]).select();
+    const { data, error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement' }]).select();
     if (!error && data && data[0]) newOrder.db_id = data[0].id;
   }
-
   orders.unshift(newOrder); setDB('dl_orders', orders);
   cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
-
   document.getElementById('pay-id').textContent = cmdId;
   document.getElementById('pay-amt').textContent = total.toFixed(2) + ' €';
-  document.getElementById('btn-pp').href = PAYPAL_URL;
-  document.getElementById('btn-cb').href = STRIPE_URL;
-  document.getElementById('pay-box').style.display = 'block';
-  document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('btn-pp').href = PAYPAL_URL; document.getElementById('btn-cb').href = STRIPE_URL;
+  document.getElementById('pay-box').style.display = 'block'; document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' });
   toast('Commande enregistree en ligne !');
 }
 
-function searchCode() {
-  const q = document.getElementById('q-code').value.trim().toLowerCase();
-  const box = document.getElementById('search-result-box');
-  box.style.display = 'block';
-  runSearch(q, box);
-}
-
-function searchCodeFromPage() {
-  const q = document.getElementById('q-code-page').value.trim().toLowerCase();
-  let box = document.getElementById('page-search-res');
-  if (!box) { box = document.createElement('div'); box.id = 'page-search-res'; box.style.marginTop = '14px'; document.querySelector('#p-code-live .box').appendChild(box); }
-  runSearch(q, box);
-}
-
+function searchCode() { const q = document.getElementById('q-code').value.trim().toLowerCase(); const box = document.getElementById('search-result-box'); box.style.display = 'block'; runSearch(q, box); }
+function searchCodeFromPage() { const q = document.getElementById('q-code-page').value.trim().toLowerCase(); let box = document.getElementById('page-search-res'); if (!box) { box = document.createElement('div'); box.id = 'page-search-res'; box.style.marginTop = '14px'; document.querySelector('#p-code-live .box').appendChild(box); } runSearch(q, box); }
 function runSearch(q, container) {
   if (!q) { container.innerHTML = '<p>Veuillez saisir un pseudo ou un code.</p>'; return; }
   const codeIdx = liveCodes.findIndex(function(c) { return c.code.toLowerCase() === q || c.pseudo.toLowerCase() === q; });
-  if (codeIdx >= 0) {
-    const fc = liveCodes[codeIdx];
-    container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>' + fc.code + ' (' + fc.pseudo + ') :</strong> ' + fc.prod + ' (Taille ' + fc.size + ') — <strong>' + fc.price + ' €</strong></p><button class="btn" style="margin-top:10px" onclick="recoverLiveItem(' + codeIdx + ')">Recuperer dans mon panier</button></div>';
-    return;
-  }
+  if (codeIdx >= 0) { const fc = liveCodes[codeIdx]; container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>' + fc.code + ' (' + fc.pseudo + ') :</strong> ' + fc.prod + ' (Taille ' + fc.size + ') — <strong>' + fc.price + ' €</strong></p><button class="btn" style="margin-top:10px" onclick="recoverLiveItem(' + codeIdx + ')">Recuperer dans mon panier</button></div>'; return; }
   const fo = orders.find(function(o) { return o.id.toLowerCase() === q || o.name.toLowerCase().indexOf(q) >= 0 || (o.tracking && o.tracking.toLowerCase() === q); });
-  if (fo) {
-    container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>Commande ' + fo.id + '</strong> — Statut : <span class="tag">' + fo.status + '</span></p>' + (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') + '</div>';
-    return;
-  }
+  if (fo) { container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>Commande ' + fo.id + '</strong> — Statut : <span class="tag">' + fo.status + '</span></p>' + (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') + '</div>'; return; }
   container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouve pour cette recherche.</p>';
 }
-
 async function recoverLiveItem(idx) {
   const fc = liveCodes[idx]; if (!fc) return;
   cart.push({ id: fc.code, nom: fc.prod + ' (' + fc.code + ')', prix: Number(fc.price), size: fc.size || 'Unique', qty: 1 });
   setDB('dl_cart', cart);
   if (!document.getElementById('o-pseudo').value) document.getElementById('o-pseudo').value = fc.pseudo;
   if (sb && fc.db_id) { await sb.from('codes_live').update({ utilise: true }).eq('id', fc.db_id); }
-  liveCodes.splice(idx, 1); setDB('dl_codes', liveCodes);
-  updateCartUI(); showPage('p-cart');
-  toast('Article Live recupere dans votre panier !');
+  liveCodes.splice(idx, 1); setDB('dl_codes', liveCodes); updateCartUI(); showPage('p-cart'); toast('Article Live recupere dans votre panier !');
 }
-
 function loginClient() {
-  const mail = document.getElementById('c-mail').value.trim().toLowerCase();
-  if (!mail) return toast('Entrez votre e-mail');
+  const mail = document.getElementById('c-mail').value.trim().toLowerCase(); if (!mail) return toast('Entrez votre e-mail');
   const myOrders = orders.filter(function(o) { return o.mail.toLowerCase() === mail; });
-  document.getElementById('c-login').style.display = 'none';
-  document.getElementById('c-dash').style.display = 'block';
+  document.getElementById('c-login').style.display = 'none'; document.getElementById('c-dash').style.display = 'block';
   document.getElementById('c-user-mail').textContent = mail;
-  document.getElementById('c-orders').innerHTML = myOrders.length ? myOrders.map(function(o) {
-    return '<div class="box" style="margin-bottom:10px"><strong>' + o.id + '</strong> (' + o.date + ') — ' + o.total + ' € — Statut : <span class="tag">' + o.status + '</span>' + (o.tracking ? '<p style="margin-top:6px">N° Suivi : <strong>' + o.tracking + '</strong></p>' : '') + '</div>';
-  }).join('') : '<p style="color:#666">Aucune commande associee a cet e-mail.</p>';
+  document.getElementById('c-orders').innerHTML = myOrders.length ? myOrders.map(function(o) { return '<div class="box" style="margin-bottom:10px"><strong>' + o.id + '</strong> (' + o.date + ') — ' + o.total + ' € — Statut : <span class="tag">' + o.status + '</span>' + (o.tracking ? '<p style="margin-top:6px">N° Suivi : <strong>' + o.tracking + '</strong></p>' : '') + '</div>'; }).join('') : '<p style="color:#666">Aucune commande associee a cet e-mail.</p>';
 }
-
-function logoutClient() {
-  document.getElementById('c-login').style.display = 'block';
-  document.getElementById('c-dash').style.display = 'none';
-}
+function logoutClient() { document.getElementById('c-login').style.display = 'block'; document.getElementById('c-dash').style.display = 'none'; }
 
 function switchTab(id, btn) {
   document.querySelectorAll('.adm-pane').forEach(function(p) { p.classList.remove('active'); });
@@ -268,10 +209,7 @@ function switchTab(id, btn) {
   if (id === 't-stats' && typeof window.renderHourlyStats === 'function') window.renderHourlyStats();
 }
 
-function getNextSequentialCode() {
-  const seq = Number(localStorage.getItem('dl_seq') || 0) + 1;
-  return 'LIVE-' + String(seq).padStart(3, '0');
-}
+function getNextSequentialCode() { const seq = Number(localStorage.getItem('dl_seq') || 0) + 1; return 'LIVE-' + String(seq).padStart(3, '0'); }
 function refreshAdmin() {
   const ca = orders.reduce(function(s, o) { return s + Number(o.total); }, 0);
   document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
@@ -379,13 +317,12 @@ async function generateLiveCode() {
     if (!error && data && data[0]) newCodeObj.db_id = data[0].id;
   }
 
-  liveCodes.unshift(newCodeObj);
-  setDB('dl_codes', liveCodes);
+  liveCodes.unshift(newCodeObj); setDB('dl_codes', liveCodes);
   document.getElementById('lc-result').textContent = code;
   ['lc-pseudo', 'lc-prod', 'lc-size', 'lc-price'].forEach(function(id) { document.getElementById(id).value = ''; });
-  refreshAdmin();
-  toast('Code enregistre en ligne : ' + code);
+  refreshAdmin(); toast('Code enregistre en ligne : ' + code);
 }
+
 async function saveProduct() {
   const nom = document.getElementById('np-name').value.trim();
   const prix = Number(document.getElementById('np-price').value);
@@ -393,84 +330,42 @@ async function saveProduct() {
 
   const existingImg = editProdIndex >= 0 ? prods[editProdIndex].image : PROD_DEF;
   const existingDbId = editProdIndex >= 0 ? prods[editProdIndex].db_id : null;
-  const prodObj = {
-    db_id: existingDbId,
-    id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(),
-    nom: nom,
-    prix: prix,
-    image: document.getElementById('np-img').value.trim() || existingImg,
-    tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L',
-    stock: Number(document.getElementById('np-stock').value) || 10,
-    en_live: document.getElementById('np-live').checked,
-    desc: editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : ''
-  };
+  const prodObj = { db_id: existingDbId, id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(), nom: nom, prix: prix, image: document.getElementById('np-img').value.trim() || existingImg, tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L', stock: Number(document.getElementById('np-stock').value) || 10, en_live: document.getElementById('np-live').checked, desc: editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : '' };
 
   if (sb) {
-    const payload = {
-      ref_code: prodObj.id, nom: prodObj.nom, prix: prodObj.prix,
-      image_url: prodObj.image, tailles: prodObj.tailles,
-      stock: prodObj.stock, en_vedette: prodObj.en_live, description: prodObj.desc
-    };
-    if (existingDbId) {
-      await sb.from('produits').update(payload).eq('id', existingDbId);
-    } else {
-      const { data, error } = await sb.from('produits').insert([payload]).select();
-      if (!error && data && data.length > 0) prodObj.db_id = data[0].id;
-    }
+    const payload = { ref_code: prodObj.id, nom: prodObj.nom, prix: prodObj.prix, image_url: prodObj.image, tailles: prodObj.tailles, stock: prodObj.stock, en_vedette: prodObj.en_live, description: prodObj.desc };
+    if (existingDbId) { await sb.from('produits').update(payload).eq('id', existingDbId); }
+    else { const { data, error } = await sb.from('produits').insert([payload]).select(); if (!error && data && data.length > 0) prodObj.db_id = data[0].id; }
   }
 
-  if (editProdIndex >= 0) {
-    prods[editProdIndex] = prodObj;
-    editProdIndex = -1;
-    toast('Produit mis a jour en ligne');
-  } else {
-    prods.unshift(prodObj);
-    toast('Produit enregistre en ligne');
-  }
+  if (editProdIndex >= 0) { prods[editProdIndex] = prodObj; editProdIndex = -1; toast('Produit mis a jour en ligne'); }
+  else { prods.unshift(prodObj); toast('Produit enregistre en ligne'); }
 
-  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(function(id) {
-    document.getElementById(id).value = '';
-  });
+  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(function(id) { document.getElementById(id).value = ''; });
   document.getElementById('np-live').checked = false;
 
-  setDB('dl_prods', prods);
-  renderAll();
-  refreshAdmin();
+  setDB('dl_prods', prods); renderAll(); refreshAdmin();
 }
 
 async function deleteProd(i) {
   const target = prods[i];
-  if (sb && target && target.db_id) {
-    await sb.from('produits').delete().eq('id', target.db_id);
-  }
-  prods.splice(i, 1);
-  editProdIndex = -1;
-  setDB('dl_prods', prods);
-  renderAll();
-  refreshAdmin();
-  toast('Produit supprime');
+  if (sb && target && target.db_id) { await sb.from('produits').delete().eq('id', target.db_id); }
+  prods.splice(i, 1); editProdIndex = -1; setDB('dl_prods', prods);
+  renderAll(); refreshAdmin(); toast('Produit supprime');
 }
 
 async function setOrderStatus(i, val) {
   orders[i].status = val;
-  if (sb && orders[i].db_id) {
-    await sb.from('commandes').update({ statut: val }).eq('id', orders[i].db_id);
-  }
-  setDB('dl_orders', orders);
-  refreshAdmin();
-  toast('Statut mis a jour en ligne');
+  if (sb && orders[i].db_id) { await sb.from('commandes').update({ statut: val }).eq('id', orders[i].db_id); }
+  setDB('dl_orders', orders); refreshAdmin(); toast('Statut mis a jour en ligne');
 }
 
 async function setTracking(i, val) {
   const trk = val.trim();
   orders[i].tracking = trk;
   if (trk) orders[i].status = 'Expediee';
-  if (sb && orders[i].db_id) {
-    await sb.from('commandes').update({ tracking: trk, statut: orders[i].status }).eq('id', orders[i].db_id);
-  }
-  setDB('dl_orders', orders);
-  refreshAdmin();
-  toast('Numero de suivi enregistre');
+  if (sb && orders[i].db_id) { await sb.from('commandes').update({ tracking: trk, statut: orders[i].status }).eq('id', orders[i].db_id); }
+  setDB('dl_orders', orders); refreshAdmin(); toast('Numero de suivi enregistre');
 }
 
 function compressPhoto(inp, outId) {
@@ -498,12 +393,7 @@ async function saveAppearance() {
   const p = document.getElementById('adm-new-pin').value.trim();
   setDB('dl_cfg', { banner: b, heroTitle: t, heroImg: im });
   if (p) localStorage.setItem('dl_pin', p);
-  if (sb) {
-    const u = { banner_txt: b, hero_title: t, hero_img: im };
-    if (p) u.admin_pin = p;
-    const { error } = await sb.from('parametres').update(u).eq('id', 1);
-    if (error) return alert('Erreur : ' + error.message);
-  }
+  if (sb) { const u = { banner_txt: b, hero_title: t, hero_img: im }; if (p) u.admin_pin = p; const { error } = await sb.from('parametres').update(u).eq('id', 1); if (error) return alert('Erreur : ' + error.message); }
   renderAll(); toast('Réglages enregistrés en ligne');
 }
 
@@ -518,42 +408,18 @@ function openLegal(type) {
   showPage('p-legal');
 }
 
-function loadScriptAsync(url) {
-  return new Promise((resolve) => {
-    const s = document.createElement('script');
-    s.src = url;
-    s.onload = resolve;
-    s.onerror = resolve;
-    document.head.appendChild(s);
-  });
-}
+function loadScriptAsync(url) { return new Promise((resolve) => { const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = resolve; document.head.appendChild(s); }); }
 
 async function initMondialRelayWidget() {
-  if (typeof window.jQuery === 'undefined') {
-    await loadScriptAsync('https://' + 'code.' + 'jquery.com' + '/jquery-3.7.1.min.js');
-  }
-  if (window.jQuery && !window.jQuery.fn.MR_ParcelShopPicker) {
-    await loadScriptAsync('https://' + 'widget.' + 'mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
-  }
+  if (typeof window.jQuery === 'undefined') await loadScriptAsync('https://' + 'code.' + 'jquery.com' + '/jquery-3.7.1.min.js');
+  if (window.jQuery && !window.jQuery.fn.MR_ParcelShopPicker) await loadScriptAsync('https://' + 'widget.' + 'mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
   if (!window.jQuery || !window.jQuery.fn.MR_ParcelShopPicker) return;
-
   const zipVal = (document.getElementById('o-zip')?.value || '').trim() || '75001';
   const countryMap = { France: 'FR', Belgique: 'BE', Luxembourg: 'LU', Suisse: 'CH' };
   const countryVal = countryMap[document.getElementById('o-country')?.value] || 'FR';
-
   window.jQuery('#mr-widget-zone').MR_ParcelShopPicker({
-    Target: '#o-relay',
-    Brand: 'BDTEST  ',
-    Country: countryVal,
-    PostCode: zipVal,
-    ColLivMod: '24R',
-    NbResults: '7',
-    Responsive: true,
-    ShowResultsOnMap: true,
-    OnParcelShopSelected: function(data) {
-      document.getElementById('o-relay').value = data.ID + ' - ' + data.Nom + ' (' + data.Adresse1 + ', ' + data.CP + ' ' + data.Ville + ')';
-      toast('Relais sélectionné : ' + data.Nom);
-    }
+    Target: '#o-relay', Brand: 'BDTEST  ', Country: countryVal, PostCode: zipVal, ColLivMod: '24R', NbResults: '7', Responsive: true, ShowResultsOnMap: true,
+    OnParcelShopSelected: function(data) { document.getElementById('o-relay').value = data.ID + ' - ' + data.Nom + ' (' + data.Adresse1 + ', ' + data.CP + ' ' + data.Ville + ')'; toast('Relais sélectionné : ' + data.Nom); }
   });
 }
 
@@ -561,10 +427,8 @@ async function checkSameLiveFreeShipping() {
   const pseudo = (document.getElementById('o-pseudo')?.value || '').trim().toLowerCase();
   const mail = (document.getElementById('o-mail')?.value || '').trim().toLowerCase();
   if (!pseudo && !mail) return;
-
   const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
   let found = false;
-
   if (sb) {
     let q = sb.from('commandes').select('id').gte('created_at', sixHoursAgo);
     if (pseudo && mail) q = q.or(`pseudo_tiktok.ilike.${pseudo},email.ilike.${mail}`);
@@ -573,16 +437,10 @@ async function checkSameLiveFreeShipping() {
     const { data } = await q.limit(1);
     if (data && data.length > 0) found = true;
   }
-
   const badge = document.getElementById('same-live-badge');
   const shipSel = document.getElementById('ship-mode');
-  if (found) {
-    if (badge) badge.style.display = 'block';
-    if (shipSel) shipSel.value = '0';
-    toast('Port offert : commande regroupée avec votre achat du Live !');
-  } else if (badge) {
-    badge.style.display = 'none';
-  }
+  if (found) { if (badge) badge.style.display = 'block'; if (shipSel) shipSel.value = '0'; toast('Port offert : commande regroupée avec votre achat du Live !'); }
+  else if (badge) { badge.style.display = 'none'; }
   updateCartUI();
 }
 async function markOrderPaid(orderId) {
@@ -717,6 +575,7 @@ function exportOrdersCSV() {
   a.click();
   toast('Export comptable téléchargé ✅');
 }
+
 window.deleteLiveCode = async function(idx) {
   var item = liveCodes[idx];
   if (!item || !confirm('Supprimer le code ' + item.code + ' ?')) return;
@@ -804,7 +663,6 @@ function imprimerEtiquetteLive(item) {
     container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouvé pour cette recherche.</p>';
   };
 })();
-
 /* === CARTES VENTES DU JOUR / PANIER MOYEN + STATS === */
 window.initProUI = function() {
   var dash = document.getElementById('a-dash');
@@ -905,3 +763,122 @@ window.updateKPIs = function() {
 };
 
 setInterval(window.updateKPIs, 1000);
+
+/* === INITIALISATION === */
+(async () => {
+  if (sb) {
+    const { data: cfg } = await sb.from('parametres').select('*').eq('id', 1).single();
+    if (cfg) {
+      setDB('dl_cfg', { banner: cfg.banner_txt, heroTitle: cfg.hero_title, heroImg: cfg.hero_img || HERO_DEF });
+      if (cfg.admin_pin) localStorage.setItem('dl_pin', cfg.admin_pin);
+      if (cfg.promos) { promos = cfg.promos; setDB('dl_promos', promos); }
+    }
+  }
+  renderAll();
+  syncFromSupabase();
+  initMondialRelayWidget();
+  setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
+})();
+/* === FONCTIONS SECONDAIRES === */
+function formatPrice(v) {
+  const n = Number(String(v || 0).replace(',', '.'));
+  return isNaN(n) ? '0.00 €' : n.toFixed(2) + ' €';
+}
+
+function isPaidStatus(st) {
+  const s = String(st || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return s.indexOf('pay') !== -1 || s.indexOf('exp') !== -1 || s.indexOf('livr') !== -1;
+}
+
+function isPendingStatus(st) {
+  const s = String(st || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return s.indexOf('attente') !== -1 || s.indexOf('pending') !== -1;
+}
+
+function getOrderTotal(o) {
+  return Number(String(o && o.total || 0).replace(',', '.')) || 0;
+}
+
+function getOrderPseudo(o) {
+  return (o && (o.pseudo || o.pseudo_tiktok || '') || '').replace(/^@/, '');
+}
+
+function getOrderItemsList(o) {
+  const items = o && o.items ? o.items : (o && o.articles ? o.articles : []);
+  if (typeof items === 'string') {
+    try { return JSON.parse(items); } catch (e) { return []; }
+  }
+  return Array.isArray(items) ? items : [];
+}
+
+function getOrderItemsText(o) {
+  return getOrderItemsList(o).map(function(it) {
+    const nom = it.nom || it.name || it.prod || 'Article';
+    const size = it.size || it.taille || 'Unique';
+    const qty = it.qty || it.quantite || 1;
+    return qty + 'x ' + nom + ' (' + size + ')';
+  }).join(', ');
+}
+
+window.copyLiveCode = function() {
+  const el = document.getElementById('lc-result');
+  const code = el ? el.textContent.trim() : '';
+  if (!code || code === '—') return toast('Aucun code à copier');
+  if (navigator.clipboard) navigator.clipboard.writeText(code).then(function() { toast('Code copié : ' + code); });
+  else toast('Copie impossible');
+};
+
+window.printLiveLabel = function() {
+  if (!liveCodes.length) return toast('Aucun code à imprimer');
+  imprimerEtiquetteLive(liveCodes[0]);
+};
+
+window.printLiveLabels = function() {
+  if (!liveCodes.length) return toast('Aucun code actif à imprimer');
+  const win = window.open('', '_blank');
+  let html = '<html><body style="font-family:sans-serif;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px">';
+  liveCodes.forEach(function(c) {
+    html += '<div style="border:2px dashed #111;padding:10px;text-align:center;border-radius:8px"><b style="font-size:18px">' + c.code + '</b><br>' + c.pseudo + '<br><small>' + c.prod + ' (' + c.size + ')</small><br><b>' + c.price + ' €</b></div>';
+  });
+  win.document.write(html + '</body></html>');
+  win.document.close();
+  win.print();
+};
+
+window.toggleAdminPanel = function() {
+  const dash = document.getElementById('a-dash');
+  if (!dash) return;
+  dash.style.display = dash.style.display === 'none' ? 'block' : 'none';
+};
+
+window.refreshAll = function() {
+  syncFromSupabase().then(function() {
+    renderAll();
+    if (document.getElementById('a-dash') && document.getElementById('a-dash').style.display === 'block') refreshAdmin();
+    if (typeof window.updateKPIs === 'function') window.updateKPIs();
+  });
+};
+
+window.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') goBack();
+});
+
+window.addEventListener('online', function() { toast('Connexion rétablie'); });
+window.addEventListener('offline', function() { toast('Mode hors-ligne'); });
+/* === FIN DU FICHIER === */
+(function() {
+  function boot() {
+    if (typeof window.initProUI === 'function') window.initProUI();
+    if (typeof window.updateKPIs === 'function') window.updateKPIs();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+  setInterval(boot, 2000);
+})();
+
+window.addEventListener('error', function(e) {
+  console.error('Erreur JS:', e.message || e);
+});
