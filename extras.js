@@ -505,10 +505,15 @@
       .subscribe();
   }
   brancherDirect();
-  if (sb && sb.auth) sb.auth.onAuthStateChange(function () {
-    if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; }
-    setTimeout(brancherDirect, 300);
-  });
+  // Au chargement : on remplace tout de suite les données en cache par les vraies
+  setTimeout(rafraichirDirect, 1200);
+  // Filet de sécurité : si la connexion directe tombe, on revérifie toutes les 45 s (seulement onglet visible)
+  setInterval(function () {
+    if (document.hidden) return;
+    var ok = window._dlDirect && window._dlDirect.state === 'joined';
+    if (!ok) { if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } brancherDirect(); rafraichirDirect(); }
+  }, 45000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) rafraichirDirect(); });
 
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
