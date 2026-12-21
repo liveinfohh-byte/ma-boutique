@@ -398,6 +398,81 @@
     };
   }
 
+
+  /* ---------- 13. Double authentification (code à 6 chiffres) sur l'admin ---------- */
+  function afficherDashboard() {
+    document.getElementById('a-login').style.display = 'none';
+    document.getElementById('a-dash').style.display = 'block';
+    Promise.resolve(typeof syncFromSupabase === 'function' ? syncFromSupabase() : null).then(function () {
+      if (typeof refreshAdmin === 'function') refreshAdmin();
+      if (typeof window.updateKPIs === 'function') window.updateKPIs();
+      proposerA2F();
+    });
+  }
+  function zoneCode(titre, aide, valider) {
+    var box = document.getElementById('a-login');
+    var z = document.getElementById('a-2fa'); if (z) z.remove();
+    z = document.createElement('div'); z.id = 'a-2fa'; z.style.marginTop = '12px';
+    z.innerHTML = '<p style="font-weight:700">' + titre + '</p><p style="font-size:12px;color:#666;margin:4px 0 8px">' + aide + '</p>' +
+      '<input class="inp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code à 6 chiffres" placeholder="123456" style="font-size:22px;letter-spacing:6px;text-align:center">' +
+      '<button type="button" class="btn" style="width:100%;margin-top:8px">Valider</button><p class="a2f-err" style="color:#c62828;font-size:13px;margin-top:6px"></p>';
+    box.appendChild(z);
+    var inp = z.querySelector('input'); inp.focus();
+    var go = function () { valider(inp.value.replace(/\D/g, ''), z.querySelector('.a2f-err')); };
+    z.querySelector('button').onclick = go;
+    inp.onkeydown = function (ev) { if (ev.key === 'Enter') go(); };
+    return z;
+  }
+  window.loginAdmin = async function () {
+    var email = ((document.getElementById('a-email') || {}).value || '').trim();
+    var pass = (document.getElementById('a-pass').value || '').trim();
+    if (!email || !pass) return toast('Saisis ton e-mail et ton mot de passe');
+    var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+    if (r.error || !r.data.user) return toast('❌ Identifiants incorrects');
+    var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
+    if (aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+      var f = ((await sb.auth.mfa.listFactors()).data || {}).totp || [];
+      var facteur = f.find(function (x) { return x.status === 'verified'; });
+      if (!facteur) return afficherDashboard();
+      zoneCode('Code de sécurité', 'Ouvre ton application d\'authentification et tape le code à 6 chiffres « Discount Live ».', async function (code, err) {
+        var v = await sb.auth.mfa.challengeAndVerify({ factorId: facteur.id, code: code });
+        if (v.error) { err.textContent = 'Code incorrect ou expiré, réessaie.'; return; }
+        document.getElementById('a-2fa').remove();
+        toast('Connexion sécurisée réussie 🔒'); afficherDashboard();
+      });
+      return;
+    }
+    toast('Connexion réussie'); afficherDashboard();
+  };
+  async function proposerA2F() {
+    var dash = document.getElementById('a-dash');
+    if (!dash || document.getElementById('a-2fa-offre')) return;
+    var f = ((await sb.auth.mfa.listFactors()).data || {}).totp || [];
+    if (f.some(function (x) { return x.status === 'verified'; })) return;
+    var b = document.createElement('div'); b.id = 'a-2fa-offre'; b.className = 'box'; b.style.cssText = 'margin-bottom:14px;border:2px solid #9e4758';
+    b.innerHTML = '<p style="font-weight:700">🔐 Protège ton admin avec un code à 6 chiffres</p><p style="font-size:12px;color:#555;margin:4px 0 8px">Même si ton mot de passe fuite, personne ne pourra entrer sans ton téléphone. Il te faut une app comme « Authenticator » de Google ou Microsoft (gratuite).</p>' +
+      '<button type="button" class="btn" style="width:100%">Activer la double authentification</button><div class="a2f-zone"></div>';
+    dash.insertBefore(b, dash.firstChild);
+    b.querySelector('button').onclick = async function () {
+      (((await sb.auth.mfa.listFactors()).data || {}).all || []).forEach(function (x) { if (x.status !== 'verified') sb.auth.mfa.unenroll({ factorId: x.id }); });
+      var en = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Discount Live ' + Date.now() });
+      if (en.error) return toast(en.error.message);
+      var z = b.querySelector('.a2f-zone');
+      z.innerHTML = '<p style="font-size:13px;margin-top:10px"><strong>1.</strong> Dans ton app d\'authentification, ajoute un compte en scannant ce QR code' +
+        ' <em>(sur le même iPhone : copie plutôt la clé ci-dessous et colle-la dans l\'app)</em> :</p>' +
+        '<img alt="QR code de double authentification" src="' + en.data.totp.qr_code + '" style="width:190px;height:190px;display:block;margin:8px auto;background:#fff;padding:6px;border-radius:8px">' +
+        '<p style="font-size:12px;text-align:center;word-break:break-all">Clé : <strong>' + e(en.data.totp.secret) + '</strong></p>' +
+        '<p style="font-size:13px;margin-top:8px"><strong>2.</strong> Tape le code à 6 chiffres affiché par l\'app :</p>' +
+        '<input class="inp" inputmode="numeric" maxlength="6" aria-label="Code à 6 chiffres" placeholder="123456" style="font-size:22px;letter-spacing:6px;text-align:center">' +
+        '<button type="button" class="btn" style="width:100%;margin-top:8px">Confirmer</button><p class="a2f-err" style="color:#c62828;font-size:13px"></p>';
+      z.querySelector('button').onclick = async function () {
+        var v = await sb.auth.mfa.challengeAndVerify({ factorId: en.data.id, code: z.querySelector('input').value.replace(/\D/g, '') });
+        if (v.error) { z.querySelector('.a2f-err').textContent = 'Code incorrect, réessaie avec le code actuel.'; return; }
+        b.innerHTML = '<p style="font-weight:700;color:#2e7d32">✅ Double authentification activée. Le code te sera demandé à chaque connexion.</p>';
+      };
+    };
+  }
+
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
     var m = { '#mentions-legales': 'mentions', '#cgv': 'cgv', '#confidentialite': 'rgpd', '#livraison-retours': 'retours' };
