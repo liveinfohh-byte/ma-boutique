@@ -47,6 +47,11 @@
   .color-row-photo{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
   .color-row-photo .inp{margin:0;flex:1;min-width:120px}
   .cr-prev{width:44px;height:44px;object-fit:cover;border-radius:6px}
+  .cr-sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+  .cr-sizes .cr-sz{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700}
+  .cr-sizes .cr-sz input{width:58px;margin:0}
+  .cr-sizes-hint{font-size:11px;color:#777;width:100%}
+  .size-btn.soldout{opacity:.35;text-decoration:line-through}
 </style>
 <meta name="google-site-verification" content="T-sQWUHnKPYasRZ7_YF9lZHdNIgXkPDNbexcaj8Sm9w" />
 <script type="application/ld+json">
@@ -322,7 +327,7 @@
         <textarea id="np-desc" class="inp" rows="4" maxlength="1000" placeholder="Description du produit (matière, coupe, conseils d'entretien…) — affichée sur la fiche et sur Google" style="resize:vertical;font-family:inherit"></textarea>
         <input type="file" id="np-file" accept="image/*" class="inp" onchange="compressPhoto(this, 'np-img')">
         <input type="text" id="np-img" class="inp" placeholder="Lien URL photo">
-        <input type="text" id="np-sizes" class="inp" placeholder="Tailles (S,M,L)">
+        <input type="text" id="np-sizes" class="inp" placeholder="Tailles (S,M,L)" oninput="refreshColorSizes()">
         <div class="colors-box">
           <p style="font-size:13px;font-weight:700">🎨 Couleurs (une ligne par couleur)</p>
           <p style="font-size:12px;color:#555;margin:4px 0 6px">Chaque couleur a sa photo et son stock. Dès qu'il y a des couleurs, le stock total est calculé automatiquement.</p>
@@ -419,7 +424,7 @@
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1019';
+    sc.src = 'script.js?v=1020';
     sc.onload = function() {
       var rt = document.createElement('script');
       rt.src = 'retours.js?v=2';

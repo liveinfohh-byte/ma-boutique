@@ -165,14 +165,28 @@ function updateColorUI() {
   const nameEl = document.getElementById('color-name'); if (nameEl) nameEl.textContent = c.nom;
   const img = document.getElementById('detail-img');
   const u = validImg(c.image || p.image || '', PROD_DEF); if (img && u) img.src = u;
-  const st = Number(c.stock) || 0;
+  if (c.tailles) {
+    let premiere = null, choixOk = false;
+    document.querySelectorAll('#prod-detail-box .size-btn').forEach(function(b) {
+      const s = b.textContent.trim(); const q = stockTaille(c, s);
+      b.disabled = q <= 0; b.classList.toggle('soldout', q <= 0); b.title = q <= 0 ? 'Épuisé' : '';
+      if (q > 0 && premiere === null) premiere = b;
+      if (s === selectedSize && q > 0) choixOk = true;
+    });
+    if (!choixOk && premiere) { selectedSize = premiere.textContent.trim(); document.querySelectorAll('#prod-detail-box .size-btn').forEach(function(b) { b.classList.toggle('active', b === premiere); }); }
+  }
+  const st = c.tailles ? stockTaille(c, selectedSize) : (Number(c.stock) || 0);
   const stEl = document.getElementById('color-stock');
-  if (stEl) { stEl.textContent = st <= 0 ? 'Épuisé dans cette couleur' : (st <= 3 ? 'Plus que ' + st + ' en stock' : 'En stock'); stEl.classList.toggle('low', st <= 3); }
+  if (stEl) { stEl.textContent = st <= 0 ? (c.tailles && Number(c.stock) > 0 ? 'Épuisé dans cette taille' : 'Épuisé dans cette couleur') : (st <= 3 ? 'Plus que ' + st + ' en stock' : 'En stock'); stEl.classList.toggle('low', st <= 3); }
   const btn = document.getElementById('btn-add-cart');
   if (btn) { btn.disabled = st <= 0; btn.style.opacity = st <= 0 ? '.5' : ''; }
 }
 
-function selectSize(btn, s) { selectedSize = s; document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active'); }
+function selectSize(btn, s) { if (btn.disabled) return; selectedSize = s; document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active'); if (currentProd && (currentProd.couleurs || []).length) updateColorUI(); }
+function stockTaille(col, size) {
+  if (col && col.tailles && Object.prototype.hasOwnProperty.call(col.tailles, size)) return Number(col.tailles[size]) || 0;
+  return col ? (Number(col.stock) || 0) : 0;
+}
 function addToCart(id) {
   const p = prods.find(function(x) { return x.id === id; }); if (!p) return;
   const cols = p.couleurs || [];
@@ -180,8 +194,10 @@ function addToCart(id) {
   if (cols.length) {
     const col = cols[selectedColorIdx];
     if (!col || Number(col.stock) <= 0) return toast('Cette couleur est épuisée');
-    const already = cart.filter(function(x) { return x.id === p.id && x.color === col.nom; }).length;
-    if (already >= Number(col.stock)) return toast('Stock insuffisant pour cette couleur');
+    const dispo = stockTaille(col, item.size);
+    if (dispo <= 0) return toast('Cette taille est épuisée dans cette couleur');
+    const already = cart.filter(function(x) { return x.id === p.id && x.color === col.nom && (!col.tailles || x.size === item.size); }).length;
+    if (already >= dispo) return toast('Stock insuffisant pour cette taille');
     item.color = col.nom;
   }
   cart.push(item); setDB('dl_cart', cart); updateCartUI(); toast('Ajoute au panier !');
@@ -431,24 +447,50 @@ function addColorRow(c) {
       '<input type="number" min="0" class="inp cr-stock" placeholder="Stock" value="' + (c.stock != null ? Number(c.stock) : '') + '" oninput="syncStockField()">' +
       '<button type="button" class="btn cr-del" onclick="removeColorRow(this)" aria-label="Supprimer la couleur">✕</button>' +
     '</div>' +
+    '<div class="cr-sizes"></div>' +
     '<div class="color-row-photo">' +
       '<img class="cr-prev" alt="" src="' + esc(c.image || '') + '" style="' + (c.image ? '' : 'display:none') + '">' +
       '<input type="file" accept="image/*" class="inp" onchange="compressColorPhoto(this)">' +
       '<input type="text" class="inp cr-img" placeholder="ou lien URL photo" value="' + esc(urlVal) + '">' +
     '</div>';
   document.getElementById('np-colors').appendChild(row);
+  renderColorSizes(row, c.tailles || {});
+  syncStockField();
+}
+function adminSizes() {
+  const v = (document.getElementById('np-sizes') || {}).value || '';
+  return v.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+}
+function renderColorSizes(row, tailles) {
+  const box = row.querySelector('.cr-sizes'); if (!box) return;
+  const sizes = adminSizes();
+  if (!sizes.length) { box.innerHTML = ''; row.querySelector('.cr-stock').readOnly = false; return; }
+  box.innerHTML = '<span class="cr-sizes-hint">Quantité par taille :</span>' + sizes.map(function(s) {
+    const v = tailles && tailles[s] != null ? Number(tailles[s]) : '';
+    return '<label class="cr-sz">' + esc(s) + ' <input type="number" min="0" class="inp cr-sz-q" data-size="' + esc(s) + '" value="' + v + '" placeholder="0" oninput="syncStockField()"></label>';
+  }).join('');
+  const st = row.querySelector('.cr-stock'); st.readOnly = true; st.title = 'Total des tailles';
+}
+function refreshColorSizes() {
+  document.querySelectorAll('#np-colors .color-row').forEach(function(r) {
+    const cur = {};
+    r.querySelectorAll('.cr-sz-q').forEach(function(i) { if (i.value !== '') cur[i.dataset.size] = Number(i.value); });
+    renderColorSizes(r, cur);
+  });
   syncStockField();
 }
 function removeColorRow(btn) { btn.closest('.color-row').remove(); syncStockField(); }
 function readColorRows() {
   const out = [];
   document.querySelectorAll('#np-colors .color-row').forEach(function(r) {
-    out.push({
-      nom: r.querySelector('.cr-name').value.trim(),
-      hex: r.querySelector('.cr-hex').value,
-      image: r.querySelector('.cr-img').value.trim() || r.dataset.img || '',
-      stock: Math.max(0, parseInt(r.querySelector('.cr-stock').value, 10) || 0)
-    });
+    const tailles = {};
+    r.querySelectorAll('.cr-sz-q').forEach(function(i) { tailles[i.dataset.size] = Math.max(0, parseInt(i.value, 10) || 0); });
+    const aTailles = Object.keys(tailles).length > 0;
+    const stock = aTailles ? Object.keys(tailles).reduce(function(s, k) { return s + tailles[k]; }, 0) : Math.max(0, parseInt(r.querySelector('.cr-stock').value, 10) || 0);
+    if (aTailles) r.querySelector('.cr-stock').value = stock;
+    const col = { nom: r.querySelector('.cr-name').value.trim(), hex: r.querySelector('.cr-hex').value, image: r.querySelector('.cr-img').value.trim() || r.dataset.img || '', stock: stock };
+    if (aTailles) col.tailles = tailles;
+    out.push(col);
   });
   return out;
 }
@@ -604,7 +646,10 @@ async function cancelAndRestockOrder(orderId) {
     const q = Number(it.qty) || 1;
     if (it.color && p.couleurs && p.couleurs.length) {
       const col = p.couleurs.find(c => c.nom === it.color);
-      if (col) col.stock = (Number(col.stock) || 0) + q;
+      if (col) {
+        if (col.tailles && Object.prototype.hasOwnProperty.call(col.tailles, it.size)) col.tailles[it.size] = (Number(col.tailles[it.size]) || 0) + q;
+        col.stock = (Number(col.stock) || 0) + q;
+      }
       p.stock = totalStock(p);
     } else {
       p.stock = (Number(p.stock) || 0) + q;

@@ -275,6 +275,14 @@ def controles_renforces(now, prods, commandes, rouges, jaunes, infos):
             cols = json.loads(p.get("couleurs") or "[]") or []
         except Exception:
             cols = []
+        for c in cols:
+            t = c.get("tailles")
+            if isinstance(t, dict) and t and sum(int(v or 0) for v in t.values()) != int(c.get("stock") or 0):
+                rouges.append(f"Stock incohérent « {p.get('nom')} / {c.get('nom')} » : {c.get('stock')} pour la couleur, {sum(int(v or 0) for v in t.values())} dans les tailles")
+            elif isinstance(t, dict):
+                for taille, q in t.items():
+                    if int(q or 0) == 0 and int(c.get("stock") or 0) > 0:
+                        jaunes.append(f"Rupture : « {p.get('nom')} » {c.get('nom')} taille {taille}")
         if cols:
             somme = sum(int(c.get("stock") or 0) for c in cols)
             if somme != int(p.get("stock") or 0):

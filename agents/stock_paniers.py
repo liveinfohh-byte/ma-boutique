@@ -105,6 +105,9 @@ def main():
                     for col in cols:
                         if col.get("nom") == it.get("color"):
                             col["stock"] = int(col.get("stock") or 0) + qty
+                            t = col.get("tailles")
+                            if isinstance(t, dict) and str(it.get("size")) in t:
+                                t[str(it.get("size"))] = int(t.get(str(it.get("size"))) or 0) + qty
                     new_stock = sum(int(col.get("stock") or 0) for col in cols)
                     sb_request("PATCH", f"produits?id=eq.{p['id']}", {"stock": new_stock, "couleurs": json.dumps(cols, ensure_ascii=False)})
                 else:
