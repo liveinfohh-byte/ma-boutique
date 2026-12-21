@@ -268,6 +268,38 @@ def ecrire(chemin, contenu):
     return False
 
 
+
+def flux_google(items):
+    """Flux produits Google Merchant Center (fiches gratuites Google Shopping)."""
+    e = html.escape
+    lignes = []
+    for p, ref, s, img in items:
+        nom = p.get("nom") or "Article"
+        desc = (p.get("description") or "").strip() or f"{nom}, prêt-à-porter féminin présenté en live TikTok. Expédition 48 h, retours 14 jours."
+        dispo = "in_stock" if stock_total(p) > 0 else "out_of_stock"
+        cs = couleurs(p)
+        lignes.append(f"""<item>
+<g:id>{e(ref)}</g:id>
+<g:title>{e(nom)}</g:title>
+<g:description>{e(desc[:4900])}</g:description>
+<g:link>{SITE}/produit/{s}.html</g:link>
+<g:image_link>{e(img)}</g:image_link>
+<g:availability>{dispo}</g:availability>
+<g:price>{float(p.get("prix") or 0):.2f} EUR</g:price>
+<g:brand>DISCOUNT LIVE</g:brand>
+<g:condition>new</g:condition>
+<g:identifier_exists>no</g:identifier_exists>
+<g:google_product_category>1604</g:google_product_category>
+<g:gender>female</g:gender>
+<g:age_group>adult</g:age_group>
+<g:color>{e("/".join(c.get("nom", "") for c in cs[:3]) or "Multicolore")}</g:color>
+<g:size>{e((p.get("tailles") or "Unique").split(",")[0].strip())}</g:size>
+<g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+</item>""")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n<channel>\n'
+            f"<title>DISCOUNT LIVE</title>\n<link>{SITE}</link>\n<description>Prêt-à-porter féminin en live TikTok</description>\n"
+            + "\n".join(lignes) + "\n</channel>\n</rss>\n")
+
 def main():
     produits = charger_produits()
     items, vus = [], set()
@@ -291,6 +323,7 @@ def main():
 
     ecrire("collection.html", page_collection(items))
     ecrire("sitemap.xml", sitemap(items))
+    ecrire("google-shopping.xml", flux_google(items))
 
     idx_path = os.path.join(RACINE, "index.html")
     idx = open(idx_path, encoding="utf-8").read()

@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "agent-seo"
           git config user.email "agent-seo@users.noreply.github.com"
-          git add -A produit collection.html sitemap.xml index.html img
+          git add -A produit collection.html sitemap.xml google-shopping.xml index.html img
           if git diff --cached --quiet; then
             echo "Aucun changement."
           else
