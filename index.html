@@ -10,7 +10,11 @@
 <meta name="theme-color" content="#161616">
 <link rel="preconnect" href="https://gkubrzlkurovvrhjsbwt.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=810">
+<link rel="stylesheet" href="seo.css?v=1">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DISCOUNT LIVE — Prêt-à-Porter & Live Shopping TikTok">
 <meta name="twitter:image" content="https://discount-live.fr/og-image.jpg">
@@ -67,6 +71,38 @@
   "name": "DISCOUNT LIVE",
   "url": "https://discount-live.fr/",
   "inLanguage": "fr-FR"
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Comment récupérer et payer mon panier après un live TikTok ?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Entrez simplement le code Live attribué pendant le direct (ex. 1221-004) ou votre @pseudo TikTok dans la barre « Récupérer mon panier Live » en haut de la page d'accueil, puis validez votre commande en quelques secondes."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Quels sont les délais de livraison en France ?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Toutes les commandes validées sont préparées et expédiées sous 48h ouvrées avec numéro de suivi directement consultable depuis votre espace client."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Puis-je retourner un article s'il ne me convient pas ?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Oui, vous disposez du droit légal de rétractation de 14 jours après réception de votre colis. Faites votre demande en ligne depuis le lien « Demander un retour » en bas de page, ou écrivez à sav@discount-live.fr."
+   }
+  }
+ ]
 }
 </script>
 </head>
@@ -344,7 +380,7 @@
   <h2 style="font-size:14px;color:#111;margin-bottom:10px;text-align:center">Questions Fréquentes — Achats en Live & Livraison</h2>
   <details style="margin-bottom:8px;cursor:pointer">
     <summary style="font-weight:600;color:#111">Comment récupérer et payer mon panier après un live TikTok ?</summary>
-    <p style="margin-top:6px">Entrez simplement le code Live attribué pendant le direct (ex. ex. 001) ou votre @pseudo TikTok dans la barre « Récupérer mon panier Live » en haut de la page d'accueil, puis validez votre commande en quelques secondes.</p>
+    <p style="margin-top:6px">Entrez simplement le code Live attribué pendant le direct (ex. 1221-004) ou votre @pseudo TikTok dans la barre « Récupérer mon panier Live » en haut de la page d'accueil, puis validez votre commande en quelques secondes.</p>
   </details>
   <details style="margin-bottom:8px;cursor:pointer">
     <summary style="font-weight:600;color:#111">Quels sont les délais de livraison en France ?</summary>
@@ -352,7 +388,7 @@
   </details>
   <details style="cursor:pointer">
     <summary style="font-weight:600;color:#111">Puis-je retourner un article s'il ne me convient pas ?</summary>
-    <p style="margin-top:6px">Oui, vous disposez du droit légal de rétractation de 14 jours après réception de votre colis. Contactez simplement notre service client à sav@discount-live.fr.</p>
+    <p style="margin-top:6px">Oui, vous disposez du droit légal de rétractation de 14 jours après réception de votre colis. Faites votre demande en ligne depuis le lien « Demander un retour » en bas de page, ou écrivez à sav@discount-live.fr.</p>
   </details>
 </section>
 
@@ -373,13 +409,16 @@
     <span>•</span>
     <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
   </div>
+<!--SEO-PRODUITS-DEBUT-->
+<nav class="seo-liens" aria-label="Nos pièces"><a href="/collection.html"><strong>Toute la collection</strong></a> • <a href="/produit/robe-pull-perlee-noir-intense.html">Robe Pull Perlée Noir Intense</a> • <a href="/produit/robe-portefeuille-velours-bordeaux.html">Robe Portefeuille Velours Bordeaux</a> • <a href="/produit/blouse-dentelle-doree.html">Blouse Dentelle Doree</a> • <a href="/produit/robe-de-soiree-satinee.html">Robe de Soiree Satinee</a></nav>
+<!--SEO-PRODUITS-FIN-->
 </footer>
 <script>
   var s1 = document.createElement('script');
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1016';
+    sc.src = 'script.js?v=1017';
     sc.onload = function() {
       var rt = document.createElement('script');
       rt.src = 'retours.js?v=2';
@@ -387,6 +426,9 @@
       var ex = document.createElement('script');
       ex.src = 'extras.js?v=1';
       document.body.appendChild(ex);
+      var mk = document.createElement('script');
+      mk.src = 'marketing.js?v=1';
+      document.body.appendChild(mk);
     };
     document.body.appendChild(sc);
   };

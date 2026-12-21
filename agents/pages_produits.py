@@ -1,0 +1,303 @@
+"""Générateur SEO : une page par produit + page collection + sitemap.
+
+Lit les produits dans Supabase et écrit des pages HTML statiques que Google peut indexer.
+Lancé par GitHub Actions (toutes les 6 h et à la demande). Usage local :
+    python agents/pages_produits.py --json produits.json
+"""
+import os, re, sys, json, html, base64, unicodedata, urllib.request, urllib.parse
+from datetime import datetime, timezone
+
+SITE = "https://discount-live.fr"
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LIVRAISON_MIN = 4.90
+DEBUT, FIN = "<!--SEO-PRODUITS-DEBUT-->", "<!--SEO-PRODUITS-FIN-->"
+
+
+def charger_produits():
+    if "--json" in sys.argv:
+        return json.load(open(sys.argv[sys.argv.index("--json") + 1], encoding="utf-8"))
+    url = os.environ["SUPABASE_URL"].rstrip("/")
+    key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+    req = urllib.request.Request(
+        f"{url}/rest/v1/produits?select=*&order=created_at.desc",
+        headers={"apikey": key, "Authorization": f"Bearer {key}", "Accept": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode())
+
+
+def slugify(s):
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "produit"
+
+
+def couleurs(p):
+    try:
+        c = json.loads(p.get("couleurs") or "[]")
+        return c if isinstance(c, list) else []
+    except Exception:
+        return []
+
+
+def stock_total(p):
+    cs = couleurs(p)
+    if cs:
+        return sum(int(c.get("stock") or 0) for c in cs)
+    return int(p.get("stock") or 0)
+
+
+def image_publique(p, ref, slug):
+    """Renvoie une URL absolue d'image. Les anciennes images en base64 sont écrites dans /img."""
+    src = (p.get("image_url") or "").strip()
+    if not src:
+        cs = couleurs(p)
+        src = (cs[0].get("image") if cs else "") or ""
+    if src.startswith("data:image"):
+        m = re.match(r"data:image/(\w+);base64,(.*)", src, re.S)
+        if not m:
+            return f"{SITE}/og-image.jpg"
+        ext = {"jpeg": "jpg"}.get(m.group(1), m.group(1))
+        nom = f"p-{slug}.{ext}"
+        os.makedirs(os.path.join(RACINE, "img"), exist_ok=True)
+        with open(os.path.join(RACINE, "img", nom), "wb") as f:
+            f.write(base64.b64decode(m.group(2)))
+        return f"{SITE}/img/{nom}"
+    if src.startswith("/"):
+        return SITE + src
+    if src.startswith("http"):
+        return src
+    return f"{SITE}/og-image.jpg"
+
+
+def page_produit(p, ref, slug, img):
+    e = html.escape
+    nom = p.get("nom") or "Article"
+    prix = float(p.get("prix") or 0)
+    tailles = [t.strip() for t in (p.get("tailles") or "Unique").split(",") if t.strip()]
+    cs = couleurs(p)
+    stock = stock_total(p)
+    dispo = "https://schema.org/InStock" if stock > 0 else "https://schema.org/OutOfStock"
+    desc_brute = (p.get("description") or "").strip()
+    desc = desc_brute or (
+        f"{nom}, pièce de prêt-à-porter féminin présentée en live TikTok par Discount Live. "
+        f"Tailles : {', '.join(tailles)}. Expédition sous 48 h, retours sous 14 jours."
+    )
+    url = f"{SITE}/produit/{slug}.html"
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": nom,
+        "image": [img],
+        "description": desc[:500],
+        "sku": ref,
+        "brand": {"@type": "Brand", "name": "DISCOUNT LIVE"},
+        "offers": {
+            "@type": "Offer",
+            "url": url,
+            "priceCurrency": "EUR",
+            "price": f"{prix:.2f}",
+            "availability": dispo,
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {"@type": "Organization", "name": "DISCOUNT LIVE"},
+            "shippingDetails": {
+                "@type": "OfferShippingDetails",
+                "shippingRate": {"@type": "MonetaryAmount", "value": f"{LIVRAISON_MIN:.2f}", "currency": "EUR"},
+                "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "FR"},
+            },
+            "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "FR",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                "merchantReturnDays": 14,
+                "returnMethod": "https://schema.org/ReturnByMail",
+            },
+        },
+    }
+    if cs:
+        ld["color"] = ", ".join(c.get("nom", "") for c in cs if c.get("nom"))
+    fil = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Boutique", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Collection", "item": SITE + "/collection.html"},
+            {"@type": "ListItem", "position": 3, "name": nom, "item": url},
+        ],
+    }
+    pastilles = "".join(f'<span class="pp-size">{e(t)}</span>' for t in tailles)
+    teintes = "".join(
+        f'<span class="pp-col"><i style="background:{e(c.get("hex") or "#ccc")}"></i>{e(c.get("nom") or "")}</span>' for c in cs
+    )
+    etat = "En stock" if stock > 3 else (f"Plus que {stock} en stock" if stock > 0 else "Épuisé — revient bientôt en live")
+    commande = f"/?produit={urllib_quote(ref)}"
+    titre = f"{nom} — {prix:.2f} € | DISCOUNT LIVE".replace(".", ",", 1)
+    return f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{e(titre)}</title>
+<meta name="description" content="{e(desc[:155])}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="product">
+<meta property="og:title" content="{e(nom)} — DISCOUNT LIVE">
+<meta property="og:description" content="{e(desc[:155])}">
+<meta property="og:image" content="{e(img)}">
+<meta property="og:url" content="{url}">
+<meta property="product:price:amount" content="{prix:.2f}">
+<meta property="product:price:currency" content="EUR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#161616">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=810">
+<link rel="stylesheet" href="/seo.css?v=1">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(fil, ensure_ascii=False)}</script>
+</head>
+<body>
+<div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 48 H</div>
+<header><div class="header-top" style="justify-content:center"><a class="logo" href="/" style="text-decoration:none;color:inherit">DISCOUNT LIVE</a></div></header>
+<main class="pp">
+  <nav class="pp-fil" aria-label="Fil d'Ariane"><a href="/">Boutique</a> › <a href="/collection.html">Collection</a> › <span>{e(nom)}</span></nav>
+  <div class="pp-grid">
+    <div class="pp-img"><img src="{e(img)}" alt="{e(nom)}" width="650" height="650"></div>
+    <div class="pp-info">
+      <h1>{e(nom)}</h1>
+      <p class="pp-prix">{prix:.2f} €</p>
+      <p class="pp-etat">{e(etat)}</p>
+      <p class="pp-desc">{e(desc)}</p>
+      <p class="pp-lbl">Tailles</p><div class="pp-sizes">{pastilles}</div>
+      {('<p class="pp-lbl">Couleurs</p><div class="pp-cols">' + teintes + '</div>') if cs else ''}
+      <a class="btn btn-full pp-cta" href="{commande}">Commander sur la boutique</a>
+      <ul class="pp-trust"><li>Expédition sous 48 h</li><li>Retours sous 14 jours</li><li>Paiement sécurisé</li></ul>
+    </div>
+  </div>
+  <p class="pp-back"><a href="/collection.html">← Toute la collection</a> • <a href="https://www.tiktok.com/@discountlive.fr" rel="noopener" target="_blank">Nos lives TikTok</a></p>
+</main>
+<footer class="pp-foot">DISCOUNT LIVE • <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a></footer>
+</body>
+</html>
+"""
+
+
+def urllib_quote(s):
+    return urllib.parse.quote(s or "", safe="")
+
+
+def page_collection(items):
+    e = html.escape
+    cartes = "".join(
+        f'<a class="pc-card" href="/produit/{s}.html"><img src="{e(img)}" alt="{e(p.get("nom") or "")}" loading="lazy">'
+        f'<span class="pc-nom">{e(p.get("nom") or "")}</span><span class="pc-prix">{float(p.get("prix") or 0):.2f} €</span></a>'
+        for p, ref, s, img in items
+    )
+    liste = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/produit/{s}.html", "name": p.get("nom") or ""}
+            for i, (p, ref, s, img) in enumerate(items)
+        ],
+    }
+    return f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collection prêt-à-porter femme — robes, blouses, ensembles | DISCOUNT LIVE</title>
+<meta name="description" content="Toute la collection Discount Live : robes, blouses, ensembles et pièces présentées en live TikTok. Expédition 48 h, retours 14 jours.">
+<link rel="canonical" href="{SITE}/collection.html">
+<meta property="og:title" content="Collection — DISCOUNT LIVE">
+<meta property="og:image" content="{SITE}/og-image.jpg">
+<meta property="og:url" content="{SITE}/collection.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#161616">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=810">
+<link rel="stylesheet" href="/seo.css?v=1">
+<script type="application/ld+json">{json.dumps(liste, ensure_ascii=False)}</script>
+</head>
+<body>
+<div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 48 H</div>
+<header><div class="header-top" style="justify-content:center"><a class="logo" href="/" style="text-decoration:none;color:inherit">DISCOUNT LIVE</a></div></header>
+<main class="pp">
+  <nav class="pp-fil" aria-label="Fil d'Ariane"><a href="/">Boutique</a> › <span>Collection</span></nav>
+  <h1 class="pc-titre">La collection</h1>
+  <p class="pc-intro">Robes, blouses et ensembles présentés en direct sur TikTok. Pièces en quantité limitée.</p>
+  <div class="pc-grid">{cartes}</div>
+</main>
+<footer class="pp-foot">DISCOUNT LIVE • <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a></footer>
+</body>
+</html>
+"""
+
+
+def sitemap(items):
+    jour = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    urls = [(f"{SITE}/", "daily", "1.0"), (f"{SITE}/collection.html", "daily", "0.9"), (f"{SITE}/lives.html", "weekly", "0.6")]
+    urls += [(f"{SITE}/produit/{s}.html", "weekly", "0.8") for p, ref, s, img in items]
+    corps = "".join(
+        f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{jour}</lastmod>\n    <changefreq>{f}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n"
+        for u, f, pr in urls
+    )
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{corps}</urlset>\n'
+
+
+def bloc_accueil(items):
+    e = html.escape
+    liens = " • ".join(f'<a href="/produit/{s}.html">{e(p.get("nom") or "")}</a>' for p, ref, s, img in items)
+    return f'{DEBUT}\n<nav class="seo-liens" aria-label="Nos pièces"><a href="/collection.html"><strong>Toute la collection</strong></a> • {liens}</nav>\n{FIN}'
+
+
+def ecrire(chemin, contenu):
+    chemin = os.path.join(RACINE, chemin)
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    ancien = open(chemin, encoding="utf-8").read() if os.path.exists(chemin) else None
+    if ancien != contenu:
+        with open(chemin, "w", encoding="utf-8") as f:
+            f.write(contenu)
+        return True
+    return False
+
+
+def main():
+    produits = charger_produits()
+    items, vus = [], set()
+    for p in produits:
+        ref = p.get("ref_code") or f"PRD-{p.get('id')}"
+        s = slugify(p.get("nom"))
+        if s in vus:
+            s = f"{s}-{slugify(ref)}"
+        vus.add(s)
+        items.append((p, ref, s, image_publique(p, ref, s)))
+
+    gardes = set()
+    for p, ref, s, img in items:
+        ecrire(f"produit/{s}.html", page_produit(p, ref, s, img))
+        gardes.add(f"{s}.html")
+    dossier = os.path.join(RACINE, "produit")
+    os.makedirs(dossier, exist_ok=True)
+    for f in os.listdir(dossier):
+        if f.endswith(".html") and f not in gardes:
+            os.remove(os.path.join(dossier, f))  # produit supprimé de la boutique
+
+    ecrire("collection.html", page_collection(items))
+    ecrire("sitemap.xml", sitemap(items))
+
+    idx_path = os.path.join(RACINE, "index.html")
+    idx = open(idx_path, encoding="utf-8").read()
+    if DEBUT in idx and FIN in idx:
+        idx = idx[: idx.index(DEBUT)] + bloc_accueil(items) + idx[idx.index(FIN) + len(FIN):]
+        ecrire("index.html", idx)
+    print(f"{len(items)} page(s) produit générée(s).")
+
+
+if __name__ == "__main__":
+    main()

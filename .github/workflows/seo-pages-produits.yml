@@ -1,0 +1,38 @@
+name: SEO Pages Produits
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-pages-produits
+  cancel-in-progress: false
+
+jobs:
+  generer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Générer les pages produits, la collection et le sitemap
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python agents/pages_produits.py
+      - name: Publier si quelque chose a changé
+        run: |
+          git config user.name "agent-seo"
+          git config user.email "agent-seo@users.noreply.github.com"
+          git add -A produit collection.html sitemap.xml index.html img
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+          else
+            git commit -m "SEO : mise à jour des pages produits"
+            git push
+          fi

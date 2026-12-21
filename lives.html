@@ -10,6 +10,9 @@
 <meta name="theme-color" content="#161616">
 <link rel="preconnect" href="https://gkubrzlkurovvrhjsbwt.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=810">
   <meta name="description" content="Les lives Discount Live : retrouvez les pièces mode présentées en direct sur TikTok et récupérez votre panier en ligne.">
   <link rel="canonical" href="https://discount-live.fr/lives.html">
@@ -23,13 +26,13 @@
 <div class="banner"><span id="b-date">CE SOIR LIVE À 22H</span> • LIVRAISON OFFERTE DÈS 100€</div>
 <header>
   <div class="header-top">
-    <button class="icon-btn" onclick="showPage('p-client')" aria-label="Compte"><i data-lucide="user"></i></button>
-    <div class="logo" onclick="handleLogoTap()">DISCOUNT LIVE</div>
-    <button class="icon-btn cart-btn" onclick="showPage('p-cart')" aria-label="Panier"><i data-lucide="shopping-bag"></i><span id="c-cnt" class="cart-badge">0</span></button>
+    <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><i data-lucide="user"></i></button>
+    <div class="logo" onclick="location.href='/'">DISCOUNT LIVE</div>
+    <button class="icon-btn cart-btn" onclick="location.href='/#panier'" aria-label="Panier"><i data-lucide="shopping-bag"></i><span id="c-cnt" class="cart-badge">0</span></button>
   </div>
   <nav class="nav-row">
-    <button class="btn" onclick="showPage('p-code-live')">Code Live</button>
-    <button class="btn" onclick="showPage('p-shop')">Collection</button>
+    <button class="btn" onclick="location.href='/#code'">Code Live</button>
+    <button class="btn" onclick="location.href='/collection.html'">Collection</button>
     <a href="https://tiktok.com/@discountlive.fr" target="_blank" class="btn"><span class="live-dot"></span>Rejoindre le Live</a>
   </nav>
 </header>
@@ -45,7 +48,7 @@
       <span class="live-dot"></span> Rejoindre le Live
     </a>
     <div style="margin-top:14px">
-      <button class="btn" onclick="location.href='index.html'">← Retour à la boutique</button>
+      <button class="btn" onclick="location.href='/'">← Retour à la boutique</button>
     </div>
   </div>
 

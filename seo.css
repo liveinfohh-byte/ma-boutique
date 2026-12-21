@@ -1,0 +1,33 @@
+/* Pages produits / collection générées pour le référencement (n'affecte pas l'accueil) */
+.pp{max-width:1000px;margin:0 auto;padding:16px 14px 40px}
+.pp-fil{font-size:13px;color:#6b5a55;margin-bottom:14px}
+.pp-fil a{color:#161616}
+.pp-grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:768px){.pp-grid{grid-template-columns:1fr 1fr;gap:32px}}
+.pp-img img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:16px;border:1px solid var(--border);display:block}
+.pp-info h1{font-size:30px;line-height:1.15;margin-bottom:8px}
+.pp-prix{font-size:24px;font-weight:900;color:var(--rose)}
+.pp-etat{font-size:13px;font-weight:700;color:var(--rose);margin:4px 0 12px}
+.pp-desc{font-size:15px;line-height:1.6;color:#4a3d3a}
+.pp-lbl{font-weight:700;font-size:13px;margin:16px 0 8px}
+.pp-sizes,.pp-cols{display:flex;flex-wrap:wrap;gap:8px}
+.pp-size{min-width:44px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;text-align:center;font-weight:700}
+.pp-col{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.pp-col i{width:16px;height:16px;border-radius:50%;border:1px solid var(--border);display:inline-block}
+.pp-cta{display:flex;align-items:center;justify-content:center;margin-top:22px;text-decoration:none;min-height:50px}
+.pp-trust{list-style:none;display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:12px;font-weight:700;color:#5b4a46}
+.pp-trust li::before{content:"✓ ";color:var(--rose)}
+.pp-back{margin-top:30px;font-size:14px;text-align:center}
+.pp-back a,.pp-foot a{color:#161616}
+.pp-foot{text-align:center;font-size:12px;color:#6b5a55;padding:20px;border-top:1px solid var(--border)}
+.pc-titre{font-size:32px;margin:4px 0 6px}
+.pc-intro{color:#5b4a46;margin-bottom:18px}
+.pc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:768px){.pc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pc-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;text-decoration:none;color:#161616;display:flex;flex-direction:column}
+.pc-card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.pc-nom{font-family:'Playfair Display',serif;font-weight:700;font-size:15px;padding:10px 11px 0;line-height:1.25}
+.pc-prix{color:var(--rose);font-weight:900;padding:4px 11px 12px}
+/* Liens produits en pied de page de l'accueil */
+.seo-liens{max-width:900px;margin:14px auto 0;padding:0 14px;font-size:12px;line-height:1.9;text-align:center;color:#6b5a55}
+.seo-liens a{color:#6b5a55}
