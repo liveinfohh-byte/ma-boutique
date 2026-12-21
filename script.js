@@ -348,6 +348,7 @@ function editProd(i) {
   editProdIndex = i;
   document.getElementById('np-id').value = p.id || '';
   document.getElementById('np-name').value = p.nom || '';
+  if (document.getElementById('np-desc')) document.getElementById('np-desc').value = p.desc || '';
   document.getElementById('np-price').value = p.prix || '';
   document.getElementById('np-img').value = p.image.indexOf('data:') === 0 ? '' : p.image;
   document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
@@ -397,7 +398,7 @@ async function saveProduct() {
   if (new Set(colors.map(function(c) { return c.nom.toLowerCase(); })).size !== colors.length) return toast('Deux couleurs ont le même nom');
   const existingImg = editProdIndex >= 0 ? prods[editProdIndex].image : PROD_DEF;
   const existingDbId = editProdIndex >= 0 ? prods[editProdIndex].db_id : null;
-  const prodObj = { db_id: existingDbId, id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(), nom: nom, prix: prix, image: document.getElementById('np-img').value.trim() || (colors[0] && colors[0].image) || existingImg, tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L', stock: colors.length ? colors.reduce(function(s, c) { return s + c.stock; }, 0) : (Number(document.getElementById('np-stock').value) || 10), couleurs: colors, en_live: document.getElementById('np-live').checked, desc: editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : '' };
+  const prodObj = { db_id: existingDbId, id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(), nom: nom, prix: prix, image: document.getElementById('np-img').value.trim() || (colors[0] && colors[0].image) || existingImg, tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L', stock: colors.length ? colors.reduce(function(s, c) { return s + c.stock; }, 0) : (Number(document.getElementById('np-stock').value) || 10), couleurs: colors, en_live: document.getElementById('np-live').checked, desc: (document.getElementById('np-desc') ? document.getElementById('np-desc').value.trim() : (editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : '')) };
 
   if (sb) {
     const payload = { ref_code: prodObj.id, nom: prodObj.nom, prix: prodObj.prix, image_url: prodObj.image, tailles: prodObj.tailles, stock: prodObj.stock, en_vedette: prodObj.en_live, description: prodObj.desc, couleurs: JSON.stringify(prodObj.couleurs) };
@@ -408,7 +409,7 @@ async function saveProduct() {
   if (editProdIndex >= 0) { prods[editProdIndex] = prodObj; editProdIndex = -1; toast('Produit mis a jour en ligne'); }
   else { prods.unshift(prodObj); toast('Produit enregistre en ligne'); }
 
-  ['np-id', 'np-name', 'np-price', 'np-img', 'np-sizes', 'np-stock'].forEach(function(id) { document.getElementById(id).value = ''; });
+  ['np-id', 'np-name', 'np-price', 'np-desc', 'np-img', 'np-sizes', 'np-stock'].forEach(function(id) { document.getElementById(id).value = ''; });
   document.getElementById('np-live').checked = false;
   document.getElementById('np-colors').innerHTML = '';
   syncStockField();

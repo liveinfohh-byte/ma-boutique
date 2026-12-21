@@ -319,6 +319,7 @@
         <input type="text" id="np-id" class="inp" placeholder="Référence">
         <input type="text" id="np-name" class="inp" placeholder="Nom *">
         <input type="number" id="np-price" class="inp" placeholder="Prix (€) *">
+        <textarea id="np-desc" class="inp" rows="4" maxlength="1000" placeholder="Description du produit (matière, coupe, conseils d'entretien…) — affichée sur la fiche et sur Google" style="resize:vertical;font-family:inherit"></textarea>
         <input type="file" id="np-file" accept="image/*" class="inp" onchange="compressPhoto(this, 'np-img')">
         <input type="text" id="np-img" class="inp" placeholder="Lien URL photo">
         <input type="text" id="np-sizes" class="inp" placeholder="Tailles (S,M,L)">
@@ -418,7 +419,7 @@
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1018';
+    sc.src = 'script.js?v=1019';
     sc.onload = function() {
       var rt = document.createElement('script');
       rt.src = 'retours.js?v=2';
