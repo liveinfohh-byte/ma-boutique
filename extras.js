@@ -131,6 +131,13 @@
     };
   }
 
-  function init() { bannerCookies(); }
+  /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
+  function ouvrirLegalDepuisLien() {
+    var m = { '#mentions-legales': 'mentions', '#cgv': 'cgv', '#confidentialite': 'rgpd', '#livraison-retours': 'retours' };
+    if (m[location.hash] && typeof openLegal === 'function') openLegal(m[location.hash]);
+  }
+  window.addEventListener('hashchange', ouvrirLegalDepuisLien);
+
+  function init() { bannerCookies(); ouvrirLegalDepuisLien(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

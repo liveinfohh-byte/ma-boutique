@@ -229,7 +229,7 @@
 
       <label style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:12px;cursor:pointer">
         <input type="checkbox" id="o-cgv" style="margin-top:3px">
-        <span>J'accepte les <a href="javascript:void(0)" onclick="openLegal('cgv')" style="color:var(--dark);font-weight:700">Conditions Générales de Vente</a> et la <a href="javascript:void(0)" onclick="openLegal('rgpd')" style="color:var(--dark);font-weight:700">Politique de Confidentialité</a> *</span>
+        <span>J'accepte les <a href="#cgv" onclick="openLegal('cgv');return false;" style="color:var(--dark);font-weight:700">Conditions Générales de Vente</a> et la <a href="#confidentialite" onclick="openLegal('rgpd');return false;" style="color:var(--dark);font-weight:700">Politique de Confidentialité</a> *</span>
       </label>
 
       <button class="btn" style="width:100%;margin-top:14px;padding:12px" onclick="checkout()">Confirmer la commande</button>
@@ -401,13 +401,13 @@
     <i data-lucide="wrench"></i> SAV : <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a>
   </p>
   <div class="legal-links">
-    <a href="javascript:void(0)" onclick="openLegal('mentions')">Mentions Légales</a>
+    <a href="#mentions-legales" onclick="openLegal('mentions');return false;">Mentions Légales</a>
     <span>•</span>
-    <a href="javascript:void(0)" onclick="openLegal('cgv')">CGV</a>
+    <a href="#cgv" onclick="openLegal('cgv');return false;">CGV</a>
     <span>•</span>
-    <a href="javascript:void(0)" onclick="openLegal('rgpd')">Confidentialité & Cookies</a>
+    <a href="#confidentialite" onclick="openLegal('rgpd');return false;">Confidentialité & Cookies</a>
     <span>•</span>
-    <a href="javascript:void(0)" onclick="openLegal('retours')">Livraison & Retours (14j)</a>
+    <a href="#livraison-retours" onclick="openLegal('retours');return false;">Livraison & Retours (14j)</a>
   </div>
 <!--SEO-PRODUITS-DEBUT-->
 <nav class="seo-liens" aria-label="Nos pièces"><a href="/collection.html"><strong>Toute la collection</strong></a> • <a href="/produit/robe-pull-perlee-noir-intense.html">Robe Pull Perlée Noir Intense</a> • <a href="/produit/robe-portefeuille-velours-bordeaux.html">Robe Portefeuille Velours Bordeaux</a> • <a href="/produit/blouse-dentelle-doree.html">Blouse Dentelle Doree</a> • <a href="/produit/robe-de-soiree-satinee.html">Robe de Soiree Satinee</a></nav>
@@ -424,7 +424,7 @@
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=1';
+      ex.src = 'extras.js?v=2';
       document.body.appendChild(ex);
       var mk = document.createElement('script');
       mk.src = 'marketing.js?v=1';
