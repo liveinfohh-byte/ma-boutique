@@ -320,7 +320,12 @@
           <input type="text" id="pr-code" class="inp" placeholder="Code (ex: VIP15)">
           <input type="number" id="pr-pct" class="inp" placeholder="Remise %">
         </div>
+        <div class="form-row-2">
+          <input type="date" id="pr-fin" class="inp" aria-label="Date de fin (facultatif)" title="Date de fin (facultatif)">
+          <input type="number" id="pr-max" class="inp" min="1" placeholder="Nb d'utilisations max (facultatif)">
+        </div>
         <button class="btn" style="width:100%;margin-top:8px" onclick="addPromoCode()">Créer promo</button>
+        <div id="pr-liste" style="margin-top:10px"></div>
       </div>
 <div id="t-prods" class="adm-pane box">
         <input type="text" id="np-id" class="inp" placeholder="Référence">
@@ -426,13 +431,13 @@
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1020';
+    sc.src = 'script.js?v=1021';
     sc.onload = function() {
       var rt = document.createElement('script');
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=6';
+      ex.src = 'extras.js?v=8';
       document.body.appendChild(ex);
       var mk = document.createElement('script');
       mk.src = 'marketing.js?v=1';

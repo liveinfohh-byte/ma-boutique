@@ -204,7 +204,13 @@ function addToCart(id) {
 }
 function removeFromCart(idx) { cart.splice(idx, 1); setDB('dl_cart', cart); updateCartUI(); }
 function addExpressItem() { const ref = document.getElementById('exp-ref').value.trim().toLowerCase(); const pos = liveCodes.findIndex(item => item.code.toLowerCase() === ref); if (pos === -1) return toast('Code Live introuvable ou déjà utilisé'); recoverLiveItem(pos); }
-function applyPromo() { const code = document.getElementById('promo-inp').value.trim().toUpperCase(); if (promos[code]) { activePromo = { code: code, pct: promos[code] }; updateCartUI(); toast('Code promo applique : -' + promos[code] + '%'); } else { toast('Code promo invalide'); } }
+async function applyPromo() {
+  const code = document.getElementById('promo-inp').value.trim().toUpperCase(); if (!code || !sb) return;
+  const mailEl = document.getElementById('o-mail');
+  const r = await sb.rpc('verifier_promo', { p_code: code, p_email: mailEl ? mailEl.value.trim() : null });
+  if (r.error) { activePromo = null; updateCartUI(); return toast(r.error.message); }
+  activePromo = { code: code, pct: Number(r.data) }; updateCartUI(); toast('Code promo appliqué : -' + Number(r.data) + '%');
+}
 
 function updateCartUI() {
   const cnt = document.getElementById('c-cnt'); if (cnt) cnt.textContent = cart.length;
@@ -238,7 +244,7 @@ async function checkout() {
   const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')';
   const newOrder = { id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname, pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr, shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''), items: cart.slice(), total: total, status: 'En attente de paiement', tracking: '' };
   if (sb) {
-    const { data, error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement' }]).select();
+    const { data, error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement', code_promo: activePromo ? activePromo.code : null }]).select();
     if (!error && data && data[0]) newOrder.db_id = data[0].id;
   }
   orders.unshift(newOrder); setDB('dl_orders', orders);
@@ -547,11 +553,16 @@ function compressPhoto(inp, outId) {
 
 async function addPromoCode() {
   const k = document.getElementById('pr-code').value.trim().toUpperCase(), v = Number(document.getElementById('pr-pct').value);
-  if (!k || !v) return toast('Champs requis');
-  promos[k] = v; setDB('dl_promos', promos);
-  if (sb) await sb.from('parametres').update({ promos }).eq('id', 1);
-  toast('Promo enregistrée');
+  if (!k || !v) return toast('Code et remise obligatoires');
+  const fin = (document.getElementById('pr-fin') || {}).value || null;
+  const max = Number((document.getElementById('pr-max') || {}).value) || null;
+  const { error } = await sb.from('codes_promo').upsert({ code: k, pct: v, expire_le: fin ? new Date(fin + 'T23:59:59').toISOString() : null, usages_max: max, actif: true });
+  if (error) return toast('Erreur : ' + error.message);
+  ['pr-code', 'pr-pct', 'pr-fin', 'pr-max'].forEach(function(id) { const el = document.getElementById(id); if (el) el.value = ''; });
+  toast('Code promo ' + k + ' enregistré');
+  if (typeof window.dlListePromos === 'function') window.dlListePromos();
 }
+
 
 async function saveAppearance() {
   const b = document.getElementById('adm-banner-txt').value.trim() || 'Ce soir à 20h30';

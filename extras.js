@@ -351,10 +351,52 @@
         '<p style="font-size:13px;margin:6px 0">' + arts + '</p>' +
         (o.tracking ? '<p style="font-size:13px">📦 Suivi : <strong>' + e(o.tracking) + '</strong></p>' : '') +
         (o.facture_num ? '<p style="font-size:12px;color:#555">🧾 Facture ' + e(o.facture_num) + ' (envoyée par e-mail)</p>' : '') +
-        (o.retour ? '<p style="font-size:12px">↩️ Retour ' + e(o.retour) + '</p>' : (/pay|exp|livr/i.test((o.statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '<a href="#retour" style="font-size:12px;font-weight:700;color:inherit">Demander un retour</a>' : '')) +
+        (o.retour ? '<p style="font-size:12px">↩️ Retour ' + e(o.retour) + '</p>' : (/pay|exp|livr/i.test((o.statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '<a href="#retour" onclick="showPage(\'p-retour\');return false;" style="font-size:12px;font-weight:700;color:inherit">Demander un retour</a>' : '')) +
         '</div>';
     }).join('') : '<p style="color:#666">Aucune commande.</p>';
   };
+
+
+  /* ---------- 11. Admin : liste des codes promo ---------- */
+  window.dlListePromos = async function () {
+    var z = document.getElementById('pr-liste'); if (!z || !sb) return;
+    var r = await sb.from('codes_promo').select('*').order('cree_le', { ascending: false }).limit(50);
+    if (r.error) return;
+    z.innerHTML = (r.data || []).map(function (p) {
+      var etat = !p.actif ? 'désactivé' : (p.expire_le && new Date(p.expire_le) < new Date() ? 'expiré' : (p.usages_max && p.usages >= p.usages_max ? 'épuisé' : 'actif'));
+      return '<div class="row" style="font-size:12px"><span><strong>' + e(p.code) + '</strong> −' + e(p.pct) + ' % • ' + e(p.usages) + (p.usages_max ? '/' + e(p.usages_max) : '') + ' utilisation(s)' +
+        (p.expire_le ? ' • jusqu\'au ' + new Date(p.expire_le).toLocaleDateString('fr-FR') : '') + (p.email_reserve ? ' • réservé ' + e(p.email_reserve) : '') + ' • <em>' + etat + '</em></span>' +
+        (p.actif ? '<button type="button" class="btn" style="padding:4px 8px;font-size:11px" onclick="dlStopPromo(\'' + e(p.code) + '\')">Désactiver</button>' : '') + '</div>';
+    }).join('') || '<p style="font-size:12px;color:#666">Aucun code.</p>';
+  };
+  window.dlStopPromo = async function (code) { await sb.from('codes_promo').update({ actif: false }).eq('code', code); toast('Code ' + code + ' désactivé'); dlListePromos(); };
+  setInterval(function () { var z = document.getElementById('pr-liste'); if (z && adminOuvert() && !z.dataset.ok) { z.dataset.ok = '1'; dlListePromos(); } }, 2000);
+
+
+  /* ---------- 12. « Prévenez-moi » quand une couleur / taille revient ---------- */
+  var majCouleurOrig = window.updateColorUI;
+  if (typeof majCouleurOrig === 'function') {
+    window.updateColorUI = function () {
+      majCouleurOrig.apply(this, arguments);
+      var stEl = document.getElementById('color-stock'); if (!stEl || typeof currentProd === 'undefined' || !currentProd) return;
+      var zone = document.getElementById('dl-alerte'); if (zone) zone.remove();
+      if (!/puis/i.test(stEl.textContent)) return;
+      var col = (currentProd.couleurs || [])[selectedColorIdx] || {};
+      zone = document.createElement('div'); zone.id = 'dl-alerte'; zone.style.margin = '6px 0 10px';
+      zone.innerHTML = '<button type="button" class="btn" style="width:100%;background:#fff;color:#161616">🔔 Prévenez-moi quand elle revient</button>';
+      stEl.insertAdjacentElement('afterend', zone);
+      zone.querySelector('button').onclick = function () {
+        zone.innerHTML = '<div style="display:flex;gap:6px"><input type="email" class="inp" aria-label="Votre e-mail" placeholder="Votre e-mail" style="margin:0;flex:1">' +
+          '<button type="button" class="btn">OK</button></div><p style="font-size:11px;color:#777;margin-top:4px">Un seul e-mail, uniquement pour cette pièce.</p>';
+        var inp = zone.querySelector('input'); inp.focus();
+        zone.querySelector('button').onclick = async function () {
+          var r = await sb.rpc('demander_alerte_stock', { p_email: inp.value.trim(), p_ref: currentProd.id, p_couleur: col.nom || '', p_taille: selectedSize || '' });
+          if (r.error) return toast(r.error.message);
+          zone.innerHTML = '<p style="font-size:13px;font-weight:700;color:#2e7d32">✅ C\'est noté ! Vous recevrez un e-mail dès son retour.</p>';
+        };
+      };
+    };
+  }
 
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
