@@ -478,10 +478,27 @@
 
 
   /* ---------- 14. Temps réel : stock, codes live et commandes mis à jour instantanément ---------- */
-  var tDirect = null;
+  var tDirect = null, dernierGeste = 0;
+  // Coupure possible : lien avec ?direct=0 (ex. page utilisée par un agent) ou bouton dans l'admin
+  try { if (/[?&]direct=0/.test(location.search)) localStorage.setItem('dl_direct_off', '1'); if (/[?&]direct=1/.test(location.search)) localStorage.removeItem('dl_direct_off'); } catch (er) {}
+  function directCoupe() { try { return localStorage.getItem('dl_direct_off') === '1'; } catch (er) { return false; } }
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { dernierGeste = Date.now(); }, { passive: true, capture: true }); });
+  function occupe() {
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;      // en train de taper / choisir
+    if (Date.now() - dernierGeste < 2500) return true;                          // vient de cliquer / défiler
+    if (document.querySelector('.modal.active, .modal.show, dialog[open]')) return true;
+    if (document.querySelector('#p-admin [data-dl-modifie]')) return true;      // un champ admin modifié pas encore enregistré
+    return false;
+  }
+  document.addEventListener('input', function (ev) { var t = ev.target; if (t && t.closest && t.closest('#p-admin')) t.setAttribute('data-dl-modifie', '1'); }, true);
+  document.addEventListener('click', function (ev) { var t = ev.target; if (t && t.closest && t.closest('#p-admin button')) setTimeout(function () { document.querySelectorAll('#p-admin [data-dl-modifie]').forEach(function (x) { x.removeAttribute('data-dl-modifie'); }); }, 1500); }, true);
   function rafraichirDirect() {
+    if (directCoupe()) return;
     clearTimeout(tDirect);
     tDirect = setTimeout(async function () {
+      if (occupe()) { rafraichirDirect(); return; }                               // on attend que tu aies fini
+      var y = window.scrollY;
       if (typeof syncFromSupabase === 'function') await syncFromSupabase();
       if (typeof mlRendu === 'function' && document.getElementById('dl-mode-live')) mlRendu();
       var det = document.getElementById('p-detail');
@@ -489,10 +506,11 @@
         var np = prods.find(function (x) { return x.id === currentProd.id; });
         if (np) { currentProd = np; if ((np.couleurs || []).length && typeof updateColorUI === 'function') updateColorUI(); }
       }
+      if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);               // on ne bouge jamais la page
     }, 400);
   }
   function brancherDirect() {
-    if (typeof sb === 'undefined' || !sb || !sb.channel || window._dlDirect) return;
+    if (directCoupe() || typeof sb === 'undefined' || !sb || !sb.channel || window._dlDirect) return;
     window._dlDirect = sb.channel('dl-direct')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'produits' }, rafraichirDirect)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'codes_live' }, rafraichirDirect)
@@ -520,6 +538,14 @@
     if (!ok) { if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } brancherDirect(); rafraichirDirect(); }
   }, 45000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) rafraichirDirect(); });
+  setInterval(function () {
+    var dash = document.getElementById('a-dash'); if (!dash || dash.style.display !== 'block' || document.getElementById('dl-direct-btn')) return;
+    var b = document.createElement('button'); b.id = 'dl-direct-btn'; b.type = 'button'; b.className = 'btn';
+    b.style.cssText = 'width:100%;margin:0 0 10px;background:#fff;color:#161616;font-size:12px';
+    function maj() { b.textContent = directCoupe() ? '⏸️ Mise à jour automatique : coupée (toucher pour réactiver)' : '🔄 Mise à jour automatique : active (toucher pour couper)'; }
+    b.onclick = function () { try { directCoupe() ? localStorage.removeItem('dl_direct_off') : localStorage.setItem('dl_direct_off', '1'); } catch (er) {} maj(); if (!directCoupe()) { brancherDirect(); rafraichirDirect(); } else if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } };
+    maj(); dash.insertBefore(b, dash.firstChild);
+  }, 1500);
 
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
