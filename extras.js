@@ -321,8 +321,8 @@
       '<div style="display:flex;gap:6px"><input class="inp ml-pseudo" aria-label="Pseudo TikTok" placeholder="@pseudo TikTok *" style="flex:2;margin:0">' +
       '<input class="inp ml-prix" aria-label="Prix" inputmode="decimal" placeholder="Prix €" style="flex:1;margin:0"></div>' +
       '<button type="button" class="btn ml-go" style="width:100%;margin-top:8px;padding:14px;font-size:15px">Créer le code live</button><div class="ml-res"></div>';
-    var cible = document.getElementById('dl-hero-cards');
-    if (cible && cible.parentNode === dash) cible.insertAdjacentElement('afterend', box); else dash.insertBefore(box, dash.firstChild);
+    var zone = document.getElementById('dl-mode-live-zone');
+    if (zone) { box.className = ''; box.style.marginBottom = '6px'; zone.appendChild(box); } else dash.insertBefore(box, dash.firstChild);
     box.querySelector('.ml-prod').onchange = function () { ml = { ref: this.value, couleur: '', taille: '' }; box.querySelector('.ml-prix').dataset.touche = ''; mlRendu(); };
     box.querySelector('.ml-prix').oninput = function () { this.dataset.touche = '1'; };
     box.querySelector('.ml-pseudo').onkeydown = function (ev) { if (ev.key === 'Enter') mlCreer(); };

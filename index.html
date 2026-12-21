@@ -292,24 +292,7 @@
       </div>
 
       <div id="t-codes" class="adm-pane active box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span style="font-size:13px;font-weight:700">Prochain code séquentiel :</span>
-          <span id="next-code-preview" class="tag">LIVE-001</span>
-        </div>
-        <input type="text" id="lc-pseudo" class="inp" placeholder="Pseudo TikTok (@sarah) *">
-        <input type="text" id="lc-prod" class="inp" placeholder="Nom article *">
-        <div class="form-row-2">
-          <input type="text" id="lc-size" class="inp" placeholder="Taille (S,M,L)">
-          <input type="number" id="lc-price" class="inp" placeholder="Prix (€) *">
-        </div>
-        <button class="btn" style="width:100%;margin-top:10px" onclick="generateLiveCode()">Générer Code à la suite</button>
-        <div class="code-actions-wrap">
-          <div class="code-display">Dernier code : <span id="lc-result" class="tag">—</span></div>
-          <div class="code-btns">
-            <button class="btn" onclick="copyLiveCode()">Copier</button>
-            <button class="btn" onclick="printLiveLabel()">🖨️ Étiquette</button>
-          </div>
-        </div>
+        <div id="dl-mode-live-zone"></div>
 
         <h3 style="margin-top:20px;font-size:16px">Liste des Codes Live générés</h3>
         <div id="a-codes-list" style="margin-top:10px"></div>
@@ -431,13 +414,13 @@
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1021';
+    sc.src = 'script.js?v=1022';
     sc.onload = function() {
       var rt = document.createElement('script');
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=10';
+      ex.src = 'extras.js?v=11';
       document.body.appendChild(ex);
       var mk = document.createElement('script');
       mk.src = 'marketing.js?v=1';

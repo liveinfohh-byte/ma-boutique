@@ -311,7 +311,9 @@ function refreshAdmin() {
   const codesList = document.getElementById('a-codes-list');
   if (codesList) {
     codesList.innerHTML = liveCodes.length ? liveCodes.map(function(c, idx) {
-      return '<div class="row"><span style="font-size:13px"><span class="tag">' + c.code + '</span> <strong>' + c.pseudo + '</strong> — ' + c.prod + ' (' + c.size + ') • ' + c.price + ' €</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="deleteLiveCode(' + idx + ')">✕</button></div>';
+      return '<div class="row"><span style="font-size:13px"><span class="tag">' + esc(c.code) + '</span> <strong>' + esc(c.pseudo) + '</strong> — ' + esc(c.prod) + ' (' + esc(c.size) + ') • ' + esc(c.price) + ' €</span>' +
+        '<span style="display:flex;gap:6px;flex-shrink:0"><button class="btn" style="padding:4px 8px" title="Réimprimer l\'étiquette" aria-label="Réimprimer l\'étiquette" onclick="imprimerEtiquetteLive(liveCodes[' + idx + '])">🖨️</button>' +
+        '<button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" title="Supprimer (la pièce revient en stock)" aria-label="Supprimer le code" onclick="deleteLiveCode(' + idx + ')">✕</button></span></div>';
     }).join('') : '<p style="font-size:12px;color:#666">Aucun code Live genere.</p>';
   }
 
