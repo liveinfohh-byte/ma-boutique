@@ -502,7 +502,13 @@
             !/pay/i.test(String((ch.old || {}).statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) toast('💰 Paiement reçu : ' + (ch.new.numero_commande || ''));
         rafraichirDirect();
       })
-      .subscribe();
+      .subscribe(function (etat, err) {
+        window._dlDirectEtat = etat;
+        if (/debugdirect/.test(location.search)) {
+          var d = document.getElementById('dl-debug-direct') || document.body.appendChild(Object.assign(document.createElement('p'), { id: 'dl-debug-direct' }));
+          d.textContent = 'Direct : ' + etat + (err ? ' — ' + (err.message || err) : '');
+        }
+      });
   }
   brancherDirect();
   // Au chargement : on remplace tout de suite les données en cache par les vraies
