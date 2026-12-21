@@ -126,7 +126,8 @@ def main():
             f"📧 Email : {c.get('email') or '—'}\n"
             f"📞 Téléphone : {c.get('telephone') or '—'}"
         )
-        send_tg(msg)
+        # Notification instantanée faite par la fonction Supabase « notify-payment » : pas de doublon ici.
+        print(msg.replace("<b>", "").replace("</b>", ""))
 
         sb_request("POST", NOTIF_TABLE, {"numero_commande": num})
 

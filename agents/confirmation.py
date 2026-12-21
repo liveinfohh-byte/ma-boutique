@@ -86,7 +86,7 @@ def construire_mail(c):
         + "\n".join(f"- {l} : {p}" for l, p in arts)
         + f"\n\nTotal : {total}\nLivraison : {livraison}" + (f" — {relais}" if relais else "")
         + f"\nAdresse : {adresse}\n\n"
-        "Votre commande est réservée en attente de paiement. Dès réception du paiement, "
+        "Vos pièces sont réservées 2 heures en attente de paiement : sans paiement dans ce délai, la réservation est annulée. Dès réception du paiement, "
         "elle est préparée et expédiée sous 48 h ouvrées.\n\n"
         f"Suivre ma commande : {SITE}  (bouton « Suivre mon colis », avec le numéro {num})\n"
         f"Retours sous 14 jours : {SITE}/#retour\n\n"
@@ -105,7 +105,7 @@ def construire_mail(c):
 <tr><td style="background:#161616;color:#f3e7e3;text-align:center;padding:18px;font-family:Georgia,serif;font-size:22px;letter-spacing:4px;font-weight:bold">DISCOUNT LIVE</td></tr>
 <tr><td style="padding:26px 24px 8px">
 <h1 style="font-family:Georgia,serif;font-size:24px;margin:0 0 8px">Merci {e(prenom)} !</h1>
-<p style="margin:0 0 16px;font-size:15px;line-height:1.5">Votre commande <strong>{e(num)}</strong> est bien enregistrée et vos pièces sont réservées.</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.5">Votre commande <strong>{e(num)}</strong> est bien enregistrée et vos pièces sont <strong>réservées 2 heures</strong> en attente de paiement.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">{rows}
 <tr><td style="padding:12px 0 0;font-weight:bold">Total</td><td style="padding:12px 0 0;text-align:right;font-weight:bold;color:#9e4758;font-size:16px">{e(total)}</td></tr></table>
 <p style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#5b4a46"><strong>Livraison :</strong> {e(livraison)}{(' — ' + e(relais)) if relais else ''}<br><strong>Adresse :</strong> {e(adresse)}</p>

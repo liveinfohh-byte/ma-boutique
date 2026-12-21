@@ -32,6 +32,11 @@ def main():
     produits = sb_get("produits", "select=*&order=stock.asc")
     avis = sb_get("avis_clients", "select=*&order=created_at.desc&limit=20")
     codes = sb_get("codes_live", "select=*&utilise=eq.false&limit=50")
+    try:
+        retours = sb_get("retours", "select=statut&statut=in.(%22Demand%C3%A9%22,%22Re%C3%A7u%22)")
+        inscrites = sb_get("newsletter", "select=id&desinscrit=eq.false")
+    except Exception:
+        retours, inscrites = [], []
 
     aujourd_hui = datetime.now(timezone.utc).date()
     cmd_jour = [c for c in commandes if (c.get("created_at") or "")[:10] == str(aujourd_hui)]
@@ -82,6 +87,12 @@ def main():
 
     if codes:
         msg.append(f"🎟️ Codes live non utilisés : <b>{len(codes)}</b>")
+
+    if retours:
+        a_rembourser = sum(1 for r in retours if r.get("statut") == "Reçu")
+        msg.append(f"↩️ Retours en cours : <b>{len(retours)}</b>" + (f" (dont {a_rembourser} à rembourser)" if a_rembourser else ""))
+
+    msg.append(f"📩 Inscrites newsletter : <b>{len(inscrites)}</b>")
 
     send_tg("\n".join(msg))
     print("Résumé envoyé sur Telegram.")

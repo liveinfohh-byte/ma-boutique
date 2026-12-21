@@ -73,9 +73,28 @@ def main():
         if upd_id >= offset:
             offset = upd_id
 
+        # « Modifier » : le prochain message texte envoyé dans le chat devient le nouveau brouillon
+        m = upd.get("message")
+        if m and m.get("text") and str(m.get("chat", {}).get("id")) == str(TG_CHAT) and not m["text"].startswith("/"):
+            en_cours = sb_request("GET", f"{TABLE}?statut=eq.a_modifier&select=id,de,objet&order=id.desc&limit=1") or []
+            if en_cours:
+                row = en_cours[0]
+                sb_request("PATCH", f"{TABLE}?id=eq.{row['id']}", {"brouillon": m["text"], "statut": "en_attente"})
+                tg("sendMessage", {
+                    "chat_id": TG_CHAT,
+                    "text": f"✏️ Nouveau brouillon pour {row.get('de')} :\n\n{m['text']}"[:4000],
+                    "reply_markup": json.dumps({"inline_keyboard": [[
+                        {"text": "✅ Envoyer", "callback_data": f"send:{row['id']}"},
+                        {"text": "✏️ Modifier", "callback_data": f"edit:{row['id']}"},
+                        {"text": "❌ Ignorer", "callback_data": f"ignore:{row['id']}"}]]})
+                })
+            continue
+
         cb = upd.get("callback_query")
         if not cb:
             continue
+        if str(cb.get("message", {}).get("chat", {}).get("id")) != str(TG_CHAT):
+            continue  # boutons acceptés seulement depuis ton chat
 
         data = cb.get("data", "")
         cb_id = cb.get("id")
@@ -130,8 +149,27 @@ def main():
             })
 
         elif action == "edit":
+            sb_request("PATCH", f"{TABLE}?statut=eq.a_modifier", {"statut": "en_attente"})
             sb_request("PATCH", f"{TABLE}?id=eq.{mail_id}", {"statut": "a_modifier"})
-            tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "✏️ Répondez au message avec le nouveau texte"})
+            tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "✏️ Écris le nouveau texte dans ce chat"})
+            tg("sendMessage", {"chat_id": TG_CHAT, "text": "✏️ Écris maintenant ta réponse dans ce chat : elle remplacera le brouillon, puis tu pourras l'envoyer."})
+
+        # --- Tâches admin (agent taches_admin) ---
+        elif action in ("avis_ok", "avis_del", "ret_recu", "ret_rembourse", "ret_refus"):
+            if not mail_id.isdigit():
+                continue
+            if action == "avis_ok":
+                sb_request("PATCH", f"avis_clients?id=eq.{mail_id}", {"approuve": True}); txt = "✅ Avis publié sur le site"
+            elif action == "avis_del":
+                sb_request("DELETE", f"avis_clients?id=eq.{mail_id}"); txt = "🗑️ Avis supprimé"
+            else:
+                statut = {"ret_recu": "Reçu", "ret_rembourse": "Remboursé", "ret_refus": "Refusé"}[action]
+                sb_request("PATCH", f"retours?id=eq.{mail_id}", {"statut": statut}); txt = f"Retour : {statut}"
+            tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": txt})
+            if action in ("avis_ok", "avis_del", "ret_rembourse", "ret_refus"):
+                tg("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id,
+                                              "reply_markup": json.dumps({"inline_keyboard": []})})
+            tg("sendMessage", {"chat_id": TG_CHAT, "text": txt, "reply_to_message_id": message_id})
 
     set_offset(offset)
 

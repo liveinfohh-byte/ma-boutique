@@ -8,7 +8,7 @@ TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
 
 STATUT_ATTENTE = "En attente de paiement"
 STATUT_ANNULE = "Annulée"
-DELAI_MINUTES = 60
+DELAI_MINUTES = 120  # réservation : 2 h (CGV, e-mails, site)
 
 def sb_request(method, path, data=None):
     url = f"{SUPABASE_URL}/rest/v1/{path}"
@@ -55,7 +55,7 @@ def main():
     maintenant = datetime.now(timezone.utc)
     annulees = []
 
-    # 1. Annuler les commandes en attente > 1h et remettre le stock
+    # 1. Annuler les commandes en attente > 2 h et remettre le stock
     commandes = sb_request(
         "GET",
         "commandes?select=*&statut=eq." + urllib.parse.quote(STATUT_ATTENTE)
@@ -129,24 +129,24 @@ def main():
 
     if annulees:
         txt = "🧺 <b>Paniers annulés automatiquement</b>\n" + "\n".join(
-            f"• {n} (1h sans paiement, stock remis)" for n in annulees
+            f"• {n} (2 h sans paiement, stock remis)" for n in annulees
         )
         send_tg(txt)
 
-    # 2. Suppression des codes Live non utilisés > 1h
+    # 2. Suppression des codes Live non utilisés > 2 h
     codes = sb_request("GET", "codes_live?select=*&utilise=eq.false") or []
     supprimes = []
     for c in codes:
         cree = parse_date(c.get("created_at") or "")
         if not cree:
             continue
-        if maintenant - cree > timedelta(hours=1):
+        if maintenant - cree > timedelta(minutes=DELAI_MINUTES):
             sb_request("DELETE", f"codes_live?id=eq.{c['id']}")
             supprimes.append(c.get("code"))
 
     if supprimes:
         txt = "🧹 <b>Code(s) Live supprimé(s)</b>\n" + "\n".join(
-            f"• {code} (1h sans utilisation)" for code in supprimes
+            f"• {code} (2 h sans utilisation)" for code in supprimes
         )
         send_tg(txt)
 

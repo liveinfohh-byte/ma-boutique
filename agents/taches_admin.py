@@ -1,0 +1,88 @@
+"""Agent tâches admin : t'envoie sur Telegram ce qui demandait d'ouvrir le back-office.
+- nouvelle demande de retour  -> boutons « Colis reçu », « Remboursé », « Refuser »
+- nouvel avis cliente         -> boutons « Publier », « Supprimer »
+- nouvelle inscrite newsletter -> simple information
+Chaque élément n'est envoyé qu'une fois (mémorisé dans notifications_envoyees).
+Les boutons sont traités par l'agent sav_boutons.
+Tourne toutes les 10 minutes (GitHub Actions).
+"""
+import os, json, html, urllib.request, urllib.parse
+
+SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
+SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
+TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
+
+
+def sb(method, path, data=None):
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/{path}",
+        data=json.dumps(data).encode() if data is not None else None, method=method,
+        headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}",
+                 "Accept": "application/json", "Content-Type": "application/json",
+                 "Prefer": "return=representation"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        raw = r.read().decode()
+        return json.loads(raw) if raw else None
+
+
+def tg(text, boutons=None):
+    payload = {"chat_id": TG_CHAT, "text": text[:4000], "parse_mode": "HTML"}
+    if boutons:
+        payload["reply_markup"] = json.dumps({"inline_keyboard": boutons})
+    data = urllib.parse.urlencode(payload).encode()
+    urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data), timeout=20)
+
+
+def nouveau(cle):
+    """True la première fois qu'on voit cette clé, False ensuite."""
+    if sb("GET", "notifications_envoyees?select=id&numero_commande=eq." + urllib.parse.quote(cle)):
+        return False
+    sb("POST", "notifications_envoyees", {"numero_commande": cle})
+    return True
+
+
+e = lambda s: html.escape(str(s if s not in (None, "") else "—"))
+
+
+def main():
+    envoyes = 0
+
+    # 1. Retours
+    for r in sb("GET", "retours?select=*&statut=eq." + urllib.parse.quote("Demandé") + "&order=created_at.asc&limit=30") or []:
+        if not nouveau(f"RETOUR-{r['id']}"):
+            continue
+        tg("↩️ <b>Nouvelle demande de retour</b>\n\n"
+           f"🧾 {e(r.get('numero_retour'))} — commande <b>{e(r.get('numero_commande'))}</b>\n"
+           f"👤 {e(r.get('client_nom'))} • {e(r.get('email'))} • {e(r.get('telephone'))}\n"
+           f"👗 {e(r.get('articles'))}\n💬 Motif : {e(r.get('motif'))}\n\n"
+           "Remboursement à faire sous 14 jours après réception du colis.",
+           [[{"text": "📦 Colis reçu", "callback_data": f"ret_recu:{r['id']}"},
+             {"text": "💶 Remboursé", "callback_data": f"ret_rembourse:{r['id']}"}],
+            [{"text": "❌ Refuser", "callback_data": f"ret_refus:{r['id']}"}]])
+        envoyes += 1
+
+    # 2. Avis à modérer
+    for a in sb("GET", "avis_clients?select=*&approuve=eq.false&order=created_at.asc&limit=30") or []:
+        if not nouveau(f"AVIS-{a['id']}"):
+            continue
+        etoiles = "★" * int(a.get("note") or 0) + "☆" * (5 - int(a.get("note") or 0))
+        tg(f"💬 <b>Nouvel avis à valider</b>\n\n{etoiles}\n« {e(a.get('commentaire'))} »\n— @{e(a.get('pseudo'))}",
+           [[{"text": "✅ Publier", "callback_data": f"avis_ok:{a['id']}"},
+             {"text": "🗑️ Supprimer", "callback_data": f"avis_del:{a['id']}"}]])
+        envoyes += 1
+
+    # 3. Newsletter
+    nouvelles = []
+    for n in sb("GET", "newsletter?select=id,email&desinscrit=eq.false&order=created_at.asc&limit=100") or []:
+        if nouveau(f"NEWS-{n['id']}"):
+            nouvelles.append(n["email"])
+    if nouvelles:
+        tg(f"📩 <b>{len(nouvelles)} nouvelle(s) inscrite(s) à la newsletter</b>\n" + "\n".join(f"• {e(m)}" for m in nouvelles[:20]))
+        envoyes += 1
+
+    print(f"{envoyes} notification(s) envoyée(s).")
+
+
+if __name__ == "__main__":
+    main()

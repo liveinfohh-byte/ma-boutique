@@ -39,13 +39,14 @@ def send_tg(text):
     with urllib.request.urlopen(req) as r:
         return r.read()
 
-def envoyer_relance(email, numero, total):
+def envoyer_relance(email, numero, total, limite=""):
     if not SMTP_USER or not SMTP_PASS:
         raise RuntimeError("SMTP non configuré")
     sujet = f"Votre commande {numero} est en attente de paiement"
     texte = (
         f"Bonjour,\n\n"
         f"Votre commande {numero} d'un montant de {total} € est toujours en attente de paiement.\n"
+        f"Vos articles restent réservés jusqu'à {limite} (2 heures après la commande). Passé ce délai, ils sont remis en vente.\n"
         f"Pour la finaliser, rendez-vous sur https://discount-live.fr et récupérez votre panier.\n\n"
         f"Si vous avez déjà payé, ignorez ce message.\n\n"
         f"Bien cordialement,\nL'équipe Discount Live"
@@ -86,7 +87,9 @@ def main():
             continue
 
         try:
-            envoyer_relance(email, c.get("numero_commande"), c.get("total"))
+            from zoneinfo import ZoneInfo
+            limite = (cree + timedelta(hours=2)).astimezone(ZoneInfo("Europe/Paris")).strftime("%Hh%M")
+            envoyer_relance(email, c.get("numero_commande"), c.get("total"), limite)
             sb_request("PATCH", f"commandes?id=eq.{c['id']}", {"relance_envoyee": True})
             relances.append(c.get("numero_commande"))
         except Exception as e:

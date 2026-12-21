@@ -524,7 +524,7 @@ async function saveAppearance() {
 function openLegal(type) {
   const map = {
     mentions: '<h3>Mentions Légales</h3><p>DISCOUNT LIVE — Prix TTC, TVA 20 % incluse.</p>',
-    cgv: '<h3>CGV</h3><p>Prix TTC hors livraison. Réservation Live 24h.</p>',
+    cgv: '<h3>CGV</h3><p>Prix TTC hors livraison. Les articles d\'un live (code live ou panier) sont réservés 2 heures : sans paiement dans ce délai, la réservation est annulée et l\'article remis en vente.</p>',
     rgpd: '<h3>Confidentialité</h3><p>Données utilisées uniquement pour vos commandes.</p>',
     retours: '<h3>Livraison & Retours</h3><p>Expédition 48h (offerte dès 100 €). Retour 14j.</p>'
   };
@@ -685,7 +685,7 @@ function sendCardWhatsApp(btn, type, realIdx) {
     const msg = "Bonjour, bonne nouvelle ! Ta commande *" + o.id + "* vient d être expédiée.\nVoici ton numéro de suivi : *" + o.tracking + "*\nMerci pour ta confiance !";
     window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
   } else {
-    const msg2 = "Bonjour, sauf erreur de notre part, ta commande *" + o.id + "* est toujours en attente de règlement.\nPense à finaliser ton paiement afin que tes articles restent réservés ! Merci.";
+    const msg2 = "Bonjour, sauf erreur de notre part, ta commande *" + o.id + "* est toujours en attente de règlement.\nTes articles sont réservés 2 h après la commande : pense à finaliser ton paiement pour ne pas les perdre ! Merci.";
     window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg2), "_blank");
   }
 }
