@@ -193,7 +193,7 @@ def page_collection(items):
     e = html.escape
     cartes = "".join(
         f'<a class="pc-card" href="/produit/{s}.html"><img src="{e(img)}" alt="{e(p.get("nom") or "")}" loading="lazy">'
-        f'<span class="pc-nom">{e(p.get("nom") or "")}</span><span class="pc-prix">{f"{float(p.get('prix') or 0):.2f}".replace(".", ",")} €</span></a>'
+        f'<span class="pc-nom">{e(p.get("nom") or "")}</span><span class="pc-prix">{("%.2f" % float(p.get("prix") or 0)).replace(".", ",")} €</span></a>'
         for p, ref, s, img in items
     )
     liste = {
@@ -278,26 +278,21 @@ def flux_google(items):
         desc = (p.get("description") or "").strip() or f"{nom}, prêt-à-porter féminin présenté en live TikTok. Expédition 48 h, retours 14 jours."
         dispo = "in_stock" if stock_total(p) > 0 else "out_of_stock"
         cs = couleurs(p)
-        lignes.append(f"""<item>
-<g:id>{e(ref)}</g:id>
-<g:title>{e(nom)}</g:title>
-<g:description>{e(desc[:4900])}</g:description>
-<g:link>{SITE}/produit/{s}.html</g:link>
-<g:image_link>{e(img)}</g:image_link>
-<g:availability>{dispo}</g:availability>
-<g:price>{float(p.get("prix") or 0):.2f} EUR</g:price>
-<g:brand>DISCOUNT LIVE</g:brand>
-<g:condition>new</g:condition>
-<g:identifier_exists>no</g:identifier_exists>
-<g:google_product_category>1604</g:google_product_category>
-<g:gender>female</g:gender>
-<g:age_group>adult</g:age_group>
-<g:color>{e("/".join(c.get("nom", "") for c in cs[:3]) or "Multicolore")}</g:color>
-<g:size>{e((p.get("tailles") or "Unique").split(",")[0].strip())}</g:size>
-<g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
-</item>""")
+        prix = "%.2f EUR" % float(p.get("prix") or 0)
+        coul = e("/".join(c.get("nom", "") for c in cs[:3]) or "Multicolore")
+        taille = e((p.get("tailles") or "Unique").split(",")[0].strip())
+        lien = SITE + "/produit/" + s + ".html"
+        lignes.append(
+            "<item>\n<g:id>" + e(ref) + "</g:id>\n<g:title>" + e(nom) + "</g:title>\n"
+            "<g:description>" + e(desc[:4900]) + "</g:description>\n<g:link>" + lien + "</g:link>\n"
+            "<g:image_link>" + e(img) + "</g:image_link>\n<g:availability>" + dispo + "</g:availability>\n"
+            "<g:price>" + prix + "</g:price>\n<g:brand>DISCOUNT LIVE</g:brand>\n<g:condition>new</g:condition>\n"
+            "<g:identifier_exists>no</g:identifier_exists>\n<g:google_product_category>1604</g:google_product_category>\n"
+            "<g:gender>female</g:gender>\n<g:age_group>adult</g:age_group>\n<g:color>" + coul + "</g:color>\n"
+            "<g:size>" + taille + "</g:size>\n"
+            "<g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>\n</item>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n<channel>\n'
-            f"<title>DISCOUNT LIVE</title>\n<link>{SITE}</link>\n<description>Prêt-à-porter féminin en live TikTok</description>\n"
+            "<title>DISCOUNT LIVE</title>\n<link>" + SITE + "</link>\n<description>Prêt-à-porter féminin en live TikTok</description>\n"
             + "\n".join(lignes) + "\n</channel>\n</rss>\n")
 
 def main():
