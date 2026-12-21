@@ -63,8 +63,8 @@
   .sec-head h2 { font-size:27px; }
   .sec-head a { color:var(--dark); font-size:13px; font-weight:700; }
   .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-  .card { background:var(--card); border-radius:14px; overflow:hidden; border:1px solid var(--border); opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
-  .card.vu { opacity:1; transform:none; }
+  .card { background:var(--card); border-radius:14px; overflow:hidden; border:1px solid var(--border); transition:opacity .7s ease, transform .7s ease; }
+  .card.wait { opacity:0; transform:translateY(24px); }
   .card .ph { position:relative; aspect-ratio:3/4; overflow:hidden; }
   .card img { width:100%; height:100%; object-fit:cover; transition:transform .6s ease; }
   .card:hover img { transform:scale(1.06); }
@@ -157,8 +157,9 @@
 <script>
   (function () {
     var cards = document.querySelectorAll('.card');
-    if (!('IntersectionObserver' in window)) { cards.forEach(function (c) { c.classList.add('vu'); }); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e, i) { if (e.isIntersecting) { setTimeout(function () { e.target.classList.add('vu'); }, i * 90); io.unobserve(e.target); } }); }, { threshold: .15 });
+    if (!('IntersectionObserver' in window)) return;
+    cards.forEach(function (c) { if (c.getBoundingClientRect().top > window.innerHeight) c.classList.add('wait'); });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e, i) { if (e.isIntersecting) { setTimeout(function () { e.target.classList.remove('wait'); }, i * 90); io.unobserve(e.target); } }); }, { threshold: .15 });
     cards.forEach(function (c) { io.observe(c); });
   })();
 </script>
