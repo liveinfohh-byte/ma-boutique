@@ -10,6 +10,10 @@
 document.write('<link href="https://fonts.' + 'https://googleapis.com" rel="stylesheet">');
 document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
 </script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DISCOUNT LIVE — Prêt-à-Porter & Live Shopping TikTok">
+<meta name="twitter:image" content="https://discount-live.fr/og-image.jpg">
+<meta name="robots" content="index, follow">
 <meta name="description" content="DISCOUNT LIVE — Boutique de prêt-à-porter et pièces exclusives présentées en direct sur TikTok. Récupérez votre panier Live et commandez en quelques clics.">
 <link rel="canonical" href="https://discount-live.fr/">
 <meta property="og:title" content="DISCOUNT LIVE — L'Élégance en Direct">
@@ -322,10 +326,7 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
         <input type="file" accept="image/*" class="inp" onchange="compressPhoto(this, 'adm-hero-img')">
         <input type="text" id="adm-hero-img" class="inp" placeholder="Lien URL de la photo de fond">
 
-        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)">
-        <h3>Sécurité Admin</h3>
-        <label style="font-size:12px;color:#555">Modifier le code PIN d'accès (défaut : 1234) :</label>
-        <input type="text" id="adm-new-pin" class="inp" placeholder="Nouveau code PIN">
+        <input type="hidden" id="adm-new-pin" value="">
 
         <button class="btn" style="width:100%;margin-top:14px" onclick="saveAppearance()">Enregistrer les modifications</button>
       </div>
@@ -380,7 +381,12 @@ document.write('<script src="https://unpkg.' + 'com/lucide@latest"><\/script>');
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1015';
+    sc.src = 'script.js?v=1016';
+    sc.onload = function() {
+      var rt = document.createElement('script');
+      rt.src = 'retours.js?v=1';
+      document.body.appendChild(rt);
+    };
     document.body.appendChild(sc);
   };
   document.body.appendChild(s1);
