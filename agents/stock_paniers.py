@@ -28,11 +28,22 @@ def sb_request(method, path, data=None):
 def send_tg(text):
     data = urllib.parse.urlencode({
         "chat_id": TG_CHAT,
-        "text": text[:4000]
+        "text": text[:4000],
+        "parse_mode": "HTML"
     }).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data)
     with urllib.request.urlopen(req) as r:
         return r.read()
+
+def deja_signale(cle):
+    """True si cette alerte a déjà été envoyée (mémorisée dans notifications_envoyees)."""
+    try:
+        if sb_request("GET", "notifications_envoyees?select=id&numero_commande=eq." + urllib.parse.quote(cle)):
+            return True
+        sb_request("POST", "notifications_envoyees", {"numero_commande": cle})
+    except Exception as e:
+        print("Mémo alerte :", e)
+    return False
 
 def parse_date(s):
     try:
@@ -73,7 +84,7 @@ def main():
 
             prods = sb_request(
                 "GET",
-                "produits?select=id,stock&ref_code=eq." + urllib.parse.quote(str(ref))
+                "produits?select=id,stock,couleurs&ref_code=eq." + urllib.parse.quote(str(ref))
             ) or []
 
             if not prods:
@@ -81,12 +92,24 @@ def main():
                 if id_clean.isdigit():
                     prods = sb_request(
                         "GET",
-                        "produits?select=id,stock&id=eq." + id_clean
+                        "produits?select=id,stock,couleurs&id=eq." + id_clean
                     ) or []
 
             for p in prods:
-                new_stock = int(p.get("stock") or 0) + qty
-                sb_request("PATCH", f"produits?id=eq.{p['id']}", {"stock": new_stock})
+                cols = []
+                try:
+                    cols = json.loads(p.get("couleurs") or "[]") or []
+                except Exception:
+                    cols = []
+                if cols and it.get("color"):
+                    for col in cols:
+                        if col.get("nom") == it.get("color"):
+                            col["stock"] = int(col.get("stock") or 0) + qty
+                    new_stock = sum(int(col.get("stock") or 0) for col in cols)
+                    sb_request("PATCH", f"produits?id=eq.{p['id']}", {"stock": new_stock, "couleurs": json.dumps(cols, ensure_ascii=False)})
+                else:
+                    new_stock = int(p.get("stock") or 0) + qty
+                    sb_request("PATCH", f"produits?id=eq.{p['id']}", {"stock": new_stock})
 
         # Remise en disponibilité des codes Live associés
         for it in articles:
@@ -128,8 +151,9 @@ def main():
         send_tg(txt)
 
     # 3. Alerte stock faible
-    prods_all = sb_request("GET", "produits?select=nom,stock") or []
-    faibles = [p for p in prods_all if int(p.get("stock") or 0) <= 2]
+    prods_all = sb_request("GET", "produits?select=id,nom,stock") or []
+    faibles = [p for p in prods_all if int(p.get("stock") or 0) <= 2
+               and not deja_signale(f"ALERTE-STOCK-{p['id']}-{int(p.get('stock') or 0)}")]
     if faibles:
         send_tg("⚠️ <b>Stock faible</b>\n" + "\n".join(
             f"• {p['nom']} : reste {p['stock']}" for p in faibles

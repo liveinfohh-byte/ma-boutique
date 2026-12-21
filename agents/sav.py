@@ -74,7 +74,9 @@ def get_body(msg):
 
 def classer(objet, contenu):
     txt = (objet + " " + contenu).lower()
-    if any(w in txt for w in ["facture", "reçu", "paiement"]):
+    if any(w in txt for w in ["pas reçu", "jamais reçu", "pas recu", "jamais recu", "colis perdu"]):
+        return "commande", True
+    if any(w in txt for w in ["facture", "paiement"]):
         return "facture", False
     if any(w in txt for w in ["commande", "suivi", "colis", "livraison", "où est"]):
         return "commande", ("jamais reçu" in txt or "pas reçu" in txt)

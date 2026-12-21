@@ -29,10 +29,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           AGENT_MODE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.mode || (github.event.schedule == '0 7 * * *' && 'full' || 'urgent') }}
         run: python agents/informatique.py
-      - name: Upload sauvegarde
+      # Le dépôt est PUBLIC : la sauvegarde (données clientes) n'est publiée que chiffrée.
+      # Pour l'activer : ajouter le secret BACKUP_PASSPHRASE dans GitHub (Settings > Secrets).
+      - name: Chiffrer la sauvegarde
+        id: chiffre
         if: always()
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ] || [ ! -d backup ]; then echo "ok=false" >> "$GITHUB_OUTPUT"; rm -rf backup; exit 0; fi
+          tar czf - backup | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE -out sauvegarde.tgz.enc
+          rm -rf backup
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: Upload sauvegarde chiffrée
+        if: always() && steps.chiffre.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: sauvegarde-quotidienne
-          path: backup/
-          retention-days: 90
+          name: sauvegarde-chiffree
+          path: sauvegarde.tgz.enc
+          retention-days: 30

@@ -37,6 +37,16 @@ def send_tg(text):
     with urllib.request.urlopen(req) as r:
         return r.read()
 
+def deja_signale(cle):
+    """True si cette alerte a déjà été envoyée (mémorisée dans notifications_envoyees)."""
+    try:
+        if sb_request("GET", "notifications_envoyees?select=id&numero_commande=eq." + urllib.parse.quote(cle)):
+            return True
+        sb_request("POST", "notifications_envoyees", {"numero_commande": cle})
+    except Exception as e:
+        print("Mémo alerte :", e)
+    return False
+
 def to_float(v):
     try:
         return float(str(v).replace("€", "").replace(",", ".").strip())
@@ -124,10 +134,10 @@ def main():
     vus = set()
     for c in commandes:
         num = c.get("numero_commande")
-        if num in vus:
+        if num in vus and not deja_signale(f"ANOMALIE-DOUBLON-{num}"):
             anomalies.append(f"Doublon : {num}")
         vus.add(num)
-        if to_float(c.get("total")) <= 0:
+        if to_float(c.get("total")) <= 0 and not deja_signale(f"ANOMALIE-MONTANT-{num}"):
             anomalies.append(f"Montant ≤ 0 : {num}")
 
     if anomalies:

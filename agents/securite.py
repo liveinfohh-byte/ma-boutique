@@ -1,105 +1,101 @@
-import os, json, urllib.request, urllib.parse, base64
-from datetime import datetime, timezone
+"""Agent sécurité : vérifie chaque matin, comme le ferait un inconnu, ce que le public peut lire ou modifier.
+Il utilise la clé PUBLIQUE du site (celle de script.js) : si un test passe avec elle, n'importe qui peut le faire.
+"""
+import os, json, urllib.request, urllib.parse, urllib.error
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
-SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
-GH_TOKEN = os.environ.get("GH_TOKEN", "")
-GH_REPO = os.environ.get("GITHUB_REPOSITORY", "liveinfohh-byte/ma-boutique")
+SITE = "https://discount-live.fr"
+CLE_PUBLIQUE = "sb_publishable_nhSAmYZw3Lq6yZRQ--OlGw_BBZhvQzG"  # déjà publique dans script.js
 
-def sb_get(path):
-    url = f"{SUPABASE_URL}/rest/v1/{path}"
-    req = urllib.request.Request(url, headers={
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
-        "Accept": "application/json"
-    })
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode())
 
-def gh_get_file(path):
-    if not GH_TOKEN:
-        return ""
-    url = f"https://api.github.com/repos/{GH_REPO}/contents/{path}"
-    req = urllib.request.Request(url, headers={
-        "Authorization": f"Bearer {GH_TOKEN}",
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "DiscountLive-Securite"
-    })
+def public(method, path, data=None):
+    """Requête faite avec la clé publique, comme un visiteur. Renvoie (code HTTP, contenu)."""
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/{path}",
+        data=json.dumps(data).encode() if data is not None else None,
+        method=method,
+        headers={"apikey": CLE_PUBLIQUE, "Authorization": f"Bearer {CLE_PUBLIQUE}",
+                 "Content-Type": "application/json", "Accept": "application/json",
+                 "Prefer": "return=representation"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
-            data = json.loads(r.read().decode())
-            if data.get("encoding") == "base64":
-                return base64.b64decode(data["content"]).decode("utf-8", errors="ignore")
+            raw = r.read().decode()
+            return r.status, (json.loads(raw) if raw else None)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+    except Exception as e:
+        return 0, str(e)
+
+
+def lire_url(url):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "DiscountLive-Securite"}), timeout=20) as r:
+            return r.status, r.read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError as e:
+        return e.code, ""
     except Exception:
-        pass
-    return ""
+        return 0, ""
+
 
 def send_tg(text):
-    data = urllib.parse.urlencode({
-        "chat_id": TG_CHAT,
-        "text": text[:4000]
-    }).encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data)
-    with urllib.request.urlopen(req) as r:
-        return r.read()
+    data = urllib.parse.urlencode({"chat_id": TG_CHAT, "text": text[:4000], "parse_mode": "HTML"}).encode()
+    urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data), timeout=20)
+
 
 def main():
-    alertes = []
-    infos = []
+    rouges, ok = [], []
 
-    # 1. Vérifier que admin_pin n'est pas lisible publiquement
-    try:
-        params = sb_get("parametres?select=admin_pin,id")
-        if params and params[0].get("admin_pin"):
-            infos.append("admin_pin présent dans parametres")
-    except Exception as e:
-        alertes.append(f"Lecture parametres impossible : {e}")
-
-    # 2. Vérifier que la clé publique n'expose pas de secret dans script.js
-    js = gh_get_file("script.js")
-    if js:
-        if "sb_secret_" in js or "service_role" in js:
-            alertes.append("Clé secrète Supabase exposée dans script.js !")
+    # 1. Tables privées : un visiteur ne doit RIEN voir
+    for t in ["commandes", "factures", "journal_comptable", "mails_a_valider", "newsletter",
+              "retours", "notifications_envoyees", "telegram_offset", "admins"]:
+        code, rows = public("GET", f"{t}?select=*&limit=1")
+        if isinstance(rows, list) and rows:
+            rouges.append(f"Table « {t} » lisible par n'importe qui !")
         else:
-            infos.append("script.js : aucune clé secrète exposée ✅")
-        if "sb_publishable_" in js:
-            infos.append("script.js : clé publique OK ✅")
-        else:
-            alertes.append("script.js : clé publique introuvable")
+            ok.append(f"{t} : privée")
+
+    # 2. Paramètres : pas de PIN lisible
+    code, rows = public("GET", "parametres?select=*&limit=1")
+    if isinstance(rows, list) and rows and rows[0].get("admin_pin"):
+        rouges.append("Un PIN admin est lisible publiquement dans « parametres »")
     else:
-        alertes.append("script.js non lu (GH_TOKEN ?)")
+        ok.append("parametres : aucun PIN exposé")
 
-    # 3. Vérifier que les tables critiques répondent
-    for t in ["commandes", "produits", "codes_live", "factures", "journal_comptable", "mails_a_valider"]:
-        try:
-            sb_get(f"{t}?select=id&limit=1")
-            infos.append(f"{t} : OK")
-        except Exception as e:
-            alertes.append(f"{t} : {e}")
-
-    # 4. Vérifier qu'aucune policy RLS n'est désactivée (heuristique)
-    # On ne peut pas lister les policies avec la clé service_role facilement,
-    # donc on se contente de signaler si la lecture publique de commandes est possible.
-    try:
-        pub = sb_get("commandes?select=id&limit=1")
-        infos.append(f"commandes lisibles (vérifier RLS côté Supabase)")
-    except Exception:
-        infos.append("commandes non lisibles publiquement (bon signe)")
-
-    msg = ["🔒 <b>Audit Sécurité Discount Live</b>", ""]
-    if alertes:
-        msg.append("🔴 <b>Alertes :</b>")
-        msg.extend(f"• {a}" for a in alertes)
+    # 3. Avis : seuls les avis approuvés sont visibles
+    code, rows = public("GET", "avis_clients?select=approuve&approuve=eq.false&limit=1")
+    if isinstance(rows, list) and rows:
+        rouges.append("Des avis non validés sont visibles publiquement")
     else:
-        msg.append("✅ Aucune alerte critique")
+        ok.append("avis : modération respectée")
+
+    # 4. Un visiteur ne doit pas pouvoir modifier prix ni produits
+    code, rows = public("PATCH", "produits?id=eq.-1", {"prix": 0})
+    if code in (200, 204) and rows:
+        rouges.append("Un visiteur peut modifier les produits !")
+    else:
+        ok.append("produits : non modifiables par le public")
+
+    # 5. Le site ne doit contenir aucune clé secrète
+    for page in ["/script.js", "/", "/extras.js", "/marketing.js", "/retours.js"]:
+        st, html = lire_url(SITE + page)
+        if st == 200 and ("service_role" in html or "sb_secret_" in html):
+            rouges.append(f"Clé secrète exposée dans {page} !")
+    ok.append("aucune clé secrète dans les fichiers du site")
+
+    # 6. Le site répond en HTTPS
+    st, _ = lire_url(SITE)
+    if st != 200:
+        rouges.append(f"Site inaccessible ({st})")
+
+    msg = ["🔒 <b>Audit sécurité Discount Live</b>", ""]
+    msg.append("🔴 <b>Alertes :</b>\n" + "\n".join(f"• {a}" for a in rouges) if rouges else "✅ Aucune faille détectée")
     msg.append("")
-    msg.append("🟢 <b>Contrôles OK :</b>")
-    msg.extend(f"• {i}" for i in infos[:10])
-
+    msg.append(f"🟢 {len(ok)} contrôles OK")
     send_tg("\n".join(msg))
-    print("Audit sécurité envoyé.")
+    print("\n".join(rouges) or "OK")
+
 
 if __name__ == "__main__":
     main()

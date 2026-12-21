@@ -183,11 +183,10 @@ def envoyer_facture(email, cmd, pdf_bytes):
 def main():
     commandes = sb_request(
         "GET",
-        "commandes?select=*&or=(statut.eq." + urllib.parse.quote("Payée") + ",statut.eq.Payee)&limit=100"
+        "commandes?select=*&facture_envoyee=eq.false&or=(statut.eq." + urllib.parse.quote("Payée") + ",statut.eq.Payee)&limit=100"
     ) or []
 
-    factures = sb_request("GET", "factures?select=numero_commande") or []
-    deja = {f.get("numero_commande") for f in factures if f.get("numero_commande")}
+    deja = set()
 
     envoyees = []
     for cmd in commandes:
@@ -204,15 +203,18 @@ def main():
             total_ttc = to_float(cmd.get("total"))
             ht = round(total_ttc / (1 + TVA_RATE), 2)
             tva = round(total_ttc - ht, 2)
-            sb_request("POST", "factures", {
-                "facture_num": cmd.get("facture_num") or f"FAC-{num}",
-                "numero_commande": num,
-                "client_nom": cmd.get("client_nom"),
-                "email": email,
-                "montant_ht": ht,
-                "tva": tva,
-                "montant_ttc": total_ttc
-            })
+            existe = sb_request("GET", f"factures?numero_commande=eq.{urllib.parse.quote(str(num))}&select=id") or []
+            if not existe:
+                sb_request("POST", "factures", {
+                    "facture_num": cmd.get("facture_num") or f"FAC-{num}",
+                    "numero_commande": num,
+                    "client_nom": cmd.get("client_nom"),
+                    "email": email,
+                    "montant_ht": ht,
+                    "tva": tva,
+                    "montant_ttc": total_ttc
+                })
+            sb_request("PATCH", f"commandes?id=eq.{cmd['id']}", {"facture_envoyee": True})
             envoyees.append(num)
         except Exception as e:
             print("Erreur facture:", num, e)
