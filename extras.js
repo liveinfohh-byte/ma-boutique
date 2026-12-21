@@ -149,7 +149,7 @@
     container.innerHTML =
       '<div class="box" style="margin-top:10px">' +
       '<p style="font-size:13px;margin-bottom:8px">Pour récupérer votre pièce, indiquez <strong>votre code live</strong> et <strong>votre pseudo TikTok</strong> (celui utilisé pendant le live).</p>' +
-      '<input class="inp rc-code" aria-label="Code live" placeholder="Code live (ex. 1221-004)" value="' + e(code) + '">' +
+      '<input class="inp rc-code" aria-label="Code live" placeholder="Code live (ex. 042)" value="' + e(code) + '">' +
       '<input class="inp rc-pseudo" aria-label="Pseudo TikTok" placeholder="@pseudo TikTok" value="' + e(pseudo) + '">' +
       '<button type="button" class="btn rc-go" style="width:100%;margin-top:6px">Récupérer dans mon panier</button>' +
       '<p class="rc-err" style="color:#c62828;font-size:13px;margin-top:8px"></p></div>';
@@ -163,7 +163,7 @@
   window.runSearch = async function (q, container) {
     q = (q || '').trim();
     if (!q) return runPrecedent(q, container);
-    var estCode = /^\d{3,4}(-\d{1,3})?$/.test(q);
+    var estCode = /^\d{1,4}(-\d{1,3})?$/.test(q);
     var estSuivi = /^tik-/i.test(q) || /\d{8,}/.test(q) || /^[a-z]{2}\d{6,}/i.test(q);
     if (estSuivi && !estCode) return runPrecedent(q, container);
     if (estCode) return formulaireCode(container, q, '');
