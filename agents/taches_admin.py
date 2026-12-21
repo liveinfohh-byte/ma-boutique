@@ -45,6 +45,44 @@ def nouveau(cle):
 e = lambda s: html.escape(str(s if s not in (None, "") else "—"))
 
 
+
+def bilan_live():
+    """Envoie un bilan 1 h après le dernier code live créé (un seul bilan par live)."""
+    from datetime import datetime, timezone, timedelta
+    maint = datetime.now(timezone.utc)
+    codes = sb("GET", "codes_live?select=code,description,montant,utilise,created_at,stock_reserve&created_at=gte."
+               + urllib.parse.quote((maint - timedelta(hours=8)).isoformat()) + "&order=created_at.asc") or []
+    if not codes:
+        return False
+    dernier = datetime.fromisoformat(codes[-1]["created_at"].replace("Z", "+00:00"))
+    if maint - dernier < timedelta(minutes=60):
+        return False  # le live continue
+    if not nouveau("BILAN-" + codes[0]["created_at"][:16]):
+        return False
+    codes_txt = {c["code"] for c in codes}
+    cmds = sb("GET", "commandes?select=numero_commande,total,statut,articles&created_at=gte."
+              + urllib.parse.quote(codes[0]["created_at"])) or []
+    ca, payees, ventes = 0.0, 0, {}
+    for c in cmds:
+        arts = c.get("articles") or []
+        if isinstance(arts, str):
+            try: arts = json.loads(arts)
+            except Exception: arts = []
+        if not any(str(a.get("id")) in codes_txt for a in arts):
+            continue
+        if str(c.get("statut", "")).lower().startswith("pay"):
+            payees += 1; ca += float(c.get("total") or 0)
+    for c in codes:
+        ventes[c["description"]] = ventes.get(c["description"], 0) + 1
+    top = sorted(ventes.items(), key=lambda x: -x[1])[:3]
+    utilises = sum(1 for c in codes if c.get("utilise"))
+    tg("🎬 <b>Bilan du live</b>\n\n"
+       f"🎟️ Codes créés : <b>{len(codes)}</b> • récupérés : <b>{utilises}</b> ({round(100 * utilises / len(codes))} %)\n"
+       f"💶 Commandes payées : <b>{payees}</b> • <b>{ca:.2f} €</b>\n\n"
+       "🔥 Pièces les plus demandées :\n" + "\n".join(f"• {e(n)} ({q})" for n, q in top) +
+       "\n\n⏳ Les codes non récupérés seront annulés 2 h après leur création et les pièces remises en stock.")
+    return True
+
 def main():
     envoyes = 0
 
@@ -81,6 +119,8 @@ def main():
         tg(f"📩 <b>{len(nouvelles)} nouvelle(s) inscrite(s) à la newsletter</b>\n" + "\n".join(f"• {e(m)}" for m in nouvelles[:20]))
         envoyes += 1
 
+    if bilan_live():
+        envoyes += 1
     print(f"{envoyes} notification(s) envoyée(s).")
 
 

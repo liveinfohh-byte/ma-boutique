@@ -1,0 +1,25 @@
+name: Agent Relations Clientes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+concurrency:
+  group: agent-relations-clientes
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Alertes retour en stock, demandes d'avis, codes fidélité
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OVH_IMAP_USER: ${{ secrets.OVH_IMAP_USER }}
+          OVH_IMAP_PASS: ${{ secrets.OVH_IMAP_PASS }}
+        run: python3 agents/relations_clientes.py
