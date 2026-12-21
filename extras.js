@@ -449,10 +449,13 @@
     if (!dash || document.getElementById('a-2fa-offre')) return;
     var f = ((await sb.auth.mfa.listFactors()).data || {}).totp || [];
     if (f.some(function (x) { return x.status === 'verified'; })) return;
+    try { if (localStorage.getItem('dl_a2f_plus_tard')) return; } catch (er) {}
     var b = document.createElement('div'); b.id = 'a-2fa-offre'; b.className = 'box'; b.style.cssText = 'margin-bottom:14px;border:2px solid #9e4758';
     b.innerHTML = '<p style="font-weight:700">🔐 Protège ton admin avec un code à 6 chiffres</p><p style="font-size:12px;color:#555;margin:4px 0 8px">Même si ton mot de passe fuite, personne ne pourra entrer sans ton téléphone. Il te faut une app comme « Authenticator » de Google ou Microsoft (gratuite).</p>' +
-      '<button type="button" class="btn" style="width:100%">Activer la double authentification</button><div class="a2f-zone"></div>';
+      '<button type="button" class="btn" style="width:100%">Activer la double authentification</button>' +
+      '<button type="button" class="btn a2f-non" style="width:100%;margin-top:6px;background:#fff;color:#161616">Pas maintenant</button><div class="a2f-zone"></div>';
     dash.insertBefore(b, dash.firstChild);
+    b.querySelector('.a2f-non').onclick = function () { try { localStorage.setItem('dl_a2f_plus_tard', '1'); } catch (er) {} b.remove(); };
     b.querySelector('button').onclick = async function () {
       (((await sb.auth.mfa.listFactors()).data || {}).all || []).forEach(function (x) { if (x.status !== 'verified') sb.auth.mfa.unenroll({ factorId: x.id }); });
       var en = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Discount Live ' + Date.now() });
