@@ -331,6 +331,31 @@
   }
   setInterval(function () { if (adminOuvert()) creerModeLive(); }, 1500);
 
+
+  /* ---------- 10. Espace client sécurisé (e-mail + n° de commande) ---------- */
+  window.loginClient = async function () {
+    var mail = (document.getElementById('c-mail').value || '').trim();
+    var numEl = document.getElementById('c-num');
+    var num = numEl ? numEl.value.trim() : '';
+    if (!mail || !num) return toast('Entrez votre e-mail et un numéro de commande');
+    var r = await sb.rpc('mes_commandes', { p_email: mail, p_numero: num });
+    if (r.error) return toast(r.error.message);
+    document.getElementById('c-login').style.display = 'none';
+    document.getElementById('c-dash').style.display = 'block';
+    document.getElementById('c-user-mail').textContent = mail;
+    var liste = r.data || [];
+    document.getElementById('c-orders').innerHTML = liste.length ? liste.map(function (o) {
+      var arts = (Array.isArray(o.articles) ? o.articles : []).map(function (a) { return (a.qty || 1) + ' × ' + e(a.nom || a.prod || 'Article') + ' (' + e(a.size || 'Unique') + (a.color ? ' / ' + e(a.color) : '') + ')'; }).join('<br>');
+      return '<div class="box" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>' + e(o.numero_commande) + '</strong><span class="tag">' + e(o.statut) + '</span></div>' +
+        '<p style="font-size:12px;color:#555;margin:4px 0">' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' — ' + Number(o.total).toFixed(2) + ' € — ' + e(o.livraison_mode || '') + '</p>' +
+        '<p style="font-size:13px;margin:6px 0">' + arts + '</p>' +
+        (o.tracking ? '<p style="font-size:13px">📦 Suivi : <strong>' + e(o.tracking) + '</strong></p>' : '') +
+        (o.facture_num ? '<p style="font-size:12px;color:#555">🧾 Facture ' + e(o.facture_num) + ' (envoyée par e-mail)</p>' : '') +
+        (o.retour ? '<p style="font-size:12px">↩️ Retour ' + e(o.retour) + '</p>' : (/pay|exp|livr/i.test((o.statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '<a href="#retour" style="font-size:12px;font-weight:700;color:inherit">Demander un retour</a>' : '')) +
+        '</div>';
+    }).join('') : '<p style="color:#666">Aucune commande.</p>';
+  };
+
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
     var m = { '#mentions-legales': 'mentions', '#cgv': 'cgv', '#confidentialite': 'rgpd', '#livraison-retours': 'retours' };

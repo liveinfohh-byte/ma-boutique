@@ -256,6 +256,8 @@
       <h2>Espace Client</h2>
       <p style="font-size:13px;color:#555;margin-top:4px">Suivez vos commandes et vos numéros de suivi :</p>
       <input type="email" id="c-mail" class="inp" placeholder="Votre e-mail de commande">
+      <input type="text" id="c-num" class="inp" placeholder="Un de vos n° de commande (ex. TIK-123456)" autocapitalize="characters">
+      <p style="font-size:11px;color:#777;margin-top:4px">Le numéro figure dans votre e-mail de confirmation. Pour votre sécurité, les deux sont demandés.</p>
       <button class="btn" style="width:100%;margin-top:10px" onclick="loginClient()">Accéder à mes commandes</button>
     </div>
     <div id="c-dash" class="box" style="display:none">
@@ -430,7 +432,7 @@
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=5';
+      ex.src = 'extras.js?v=6';
       document.body.appendChild(ex);
       var mk = document.createElement('script');
       mk.src = 'marketing.js?v=1';
