@@ -45,7 +45,8 @@ const DL_ADRESSE_RETOUR = {
       '<button class="btn" style="width:100%" onclick="dlDemanderRetour()">Valider ma demande</button>' +
       '<div id="rt-res" style="margin-top:14px"></div>' +
       '</div>';
-    ref.parentNode.appendChild(page);
+    var pages = document.querySelectorAll('.page');
+    pages[pages.length - 1].insertAdjacentElement('afterend', page);
 
     // Lien dans le pied de page (même style que les autres liens légaux)
     var legal = Array.from(document.querySelectorAll('footer a, .contentinfo a, a')).find(function (a) {
