@@ -130,7 +130,7 @@
   <div class="box quick-live-box">
     <label for="q-code" class="quick-label">Récupérer mon panier Live</label>
     <div class="search-bar-bottom">
-      <input type="text" id="q-code" class="inp" placeholder="Code Live (ex. 001) ou @pseudo">
+      <input type="text" id="q-code" class="inp" placeholder="Code Live (ex. 1221-004) ou @pseudo">
       <button class="btn-icon-sq" onclick="searchCode()" aria-label="Rechercher"><i data-lucide="search"></i></button>
     </div>
     <button class="btn btn-full" onclick="searchCode()"><i data-lucide="shopping-bag"></i> Récupérer mon panier Live</button>
@@ -169,7 +169,7 @@
   <div class="box">
 <h3>Paiement Express Live</h3>
 <p style="font-size:12px;color:#555;margin:4px 0 8px">Entrez le code communiqué en direct pour charger votre montant certifié :</p>
-<input type="text" id="exp-ref" class="inp" placeholder="Code Live (ex: ex. 001)">
+<input type="text" id="exp-ref" class="inp" placeholder="Code Live (ex. 1221-004)">
 <button class="btn" style="width:100%;margin-top:10px" onclick="addExpressItem()">Charger mon article Live</button>
 </div>
 
@@ -424,7 +424,7 @@
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=2';
+      ex.src = 'extras.js?v=3';
       document.body.appendChild(ex);
       var mk = document.createElement('script');
       mk.src = 'marketing.js?v=1';

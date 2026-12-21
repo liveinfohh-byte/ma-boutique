@@ -131,6 +131,68 @@
     };
   }
 
+
+  /* ---------- 6. Codes live : il faut le code ET le pseudo TikTok ---------- */
+  function e(x) { return (typeof esc === 'function') ? esc(x) : String(x == null ? '' : x); }
+  async function recupererCode(code, pseudo, errEl) {
+    if (typeof sb === 'undefined' || !sb) return;
+    var r = await sb.rpc('recuperer_code_live', { p_code: code, p_pseudo: pseudo });
+    if (r.error || !r.data || !r.data.length) { errEl.textContent = r.error ? r.error.message : 'Code introuvable'; return; }
+    var it = r.data[0];
+    cart.push({ id: it.code, nom: it.description + ' (' + it.code + ')', prix: Number(it.montant), size: it.taille || 'Unique', qty: 1 });
+    setDB('dl_cart', cart);
+    var ps = document.getElementById('o-pseudo'); if (ps) ps.value = it.pseudo;
+    updateCartUI(); showPage('p-cart'); toast('Article Live récupéré dans votre panier !');
+  }
+  function formulaireCode(container, code, pseudo) {
+    container.style.display = 'block';
+    container.innerHTML =
+      '<div class="box" style="margin-top:10px">' +
+      '<p style="font-size:13px;margin-bottom:8px">Pour récupérer votre pièce, indiquez <strong>votre code live</strong> et <strong>votre pseudo TikTok</strong> (celui utilisé pendant le live).</p>' +
+      '<input class="inp rc-code" aria-label="Code live" placeholder="Code live (ex. 1221-004)" value="' + e(code) + '">' +
+      '<input class="inp rc-pseudo" aria-label="Pseudo TikTok" placeholder="@pseudo TikTok" value="' + e(pseudo) + '">' +
+      '<button type="button" class="btn rc-go" style="width:100%;margin-top:6px">Récupérer dans mon panier</button>' +
+      '<p class="rc-err" style="color:#c62828;font-size:13px;margin-top:8px"></p></div>';
+    var c = container.querySelector('.rc-code'), p = container.querySelector('.rc-pseudo');
+    (code ? p : c).focus();
+    container.querySelector('.rc-go').onclick = function () {
+      recupererCode(c.value.trim(), p.value.trim(), container.querySelector('.rc-err'));
+    };
+  }
+  var runPrecedent = window.runSearch;
+  window.runSearch = async function (q, container) {
+    q = (q || '').trim();
+    if (!q) return runPrecedent(q, container);
+    var estCode = /^\d{3,4}(-\d{1,3})?$/.test(q);
+    var estSuivi = /^tik-/i.test(q) || /\d{8,}/.test(q) || /^[a-z]{2}\d{6,}/i.test(q);
+    if (estSuivi && !estCode) return runPrecedent(q, container);
+    if (estCode) return formulaireCode(container, q, '');
+    return formulaireCode(container, '', q.replace(/^@/, ''));
+  };
+  window.addExpressItem = function () {
+    var inp = document.getElementById('exp-ref');
+    var zone = document.getElementById('exp-zone');
+    if (!zone) { zone = document.createElement('div'); zone.id = 'exp-zone'; inp.parentNode.insertBefore(zone, inp.nextSibling); }
+    formulaireCode(zone, inp.value.trim(), '');
+  };
+
+  /* ---------- 7. Port offert si même live (vérifié par le serveur, sans révéler d'info) ---------- */
+  window.checkSameLiveFreeShipping = async function () {
+    var pseudo = ((document.getElementById('o-pseudo') || {}).value || '').trim();
+    var mail = ((document.getElementById('o-mail') || {}).value || '').trim();
+    if ((!pseudo && !mail) || typeof sb === 'undefined' || !sb) return;
+    var r = await sb.rpc('meme_live_recent', { p_pseudo: pseudo, p_email: mail });
+    var found = r.data === true;
+    var badge = document.getElementById('same-live-badge');
+    var shipSel = document.getElementById('ship-mode');
+    if (found) {
+      if (badge) badge.style.display = 'block';
+      if (shipSel) shipSel.value = '0';
+      toast('Port offert : commande regroupée avec votre achat du Live !');
+    } else if (badge) { badge.style.display = 'none'; }
+    updateCartUI();
+  };
+
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
     var m = { '#mentions-legales': 'mentions', '#cgv': 'cgv', '#confidentialite': 'rgpd', '#livraison-retours': 'retours' };
