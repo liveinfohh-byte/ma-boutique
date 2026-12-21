@@ -134,12 +134,13 @@ def audit_seo(html, nom_fichier):
     if og_count < 3:
         points.append(f"{nom_fichier} : Open Graph incomplet ({og_count}/3)")
 
-    # JSON-LD Product
+    # Données structurées : Product sur une fiche produit, boutique/site sur les autres pages
     total += 30
-    if re.search(r'application/ld\+json', html, re.I) and re.search(r'"@type"\s*:\s*"Product"', html, re.I):
+    attendu = "Product" if "produit" in nom_fichier else "(ClothingStore|Store|WebSite|Organization|CollectionPage|ItemList)"
+    if re.search(r'application/ld\+json', html, re.I) and re.search(r'"@type"\s*:\s*"' + attendu + '"', html, re.I):
         score += 30
     else:
-        points.append(f"{nom_fichier} : pas de données structurées Product (JSON-LD)")
+        points.append(f"{nom_fichier} : données structurées (JSON-LD) absentes")
 
     return score, total, points
 
@@ -354,7 +355,6 @@ def main():
             try: ca_paye += float(str(c.get("total") or 0).replace("€","").replace(",",".").strip())
             except Exception: pass
     if bloques: jaunes.append(f"{bloques} commande(s) bloquée(s) > 2h en attente")
-    if payees_sans_suivi: jaunes.append(f"{payees_sans_suivi} commande(s) payée(s) sans n° de suivi")
     infos.append(f"🛒 {len(commandes)} commandes • CA payé : {ca_paye:.2f} €")
 
     codes_dormants = 0
@@ -416,8 +416,8 @@ def main():
     if not any(p.get("en_vedette") for p in prods): idees.append("Aucun produit en vedette : en activer un avant le prochain live")
     if avis_attente: idees.append("Approuver les avis clients pour renforcer la preuve sociale")
     if len(commandes) >= 5: idees.append("Lancer un code promo -10 % pour les clientes fidèles")
-    idees.append("Ajouter un compteur « Plus que X en stock » sur les fiches produits")
-    idees.append("Ajouter une page FAQ (livraison, retours, tailles)")
+    if not any("taille" in (h or "").lower() and "guide" in (h or "").lower() for h in [index_html]):
+        idees.append("Ajouter un guide des tailles (mesures par taille) : première cause de retours en mode")
 
     def render(titre, items):
         if not items: return f"{titre} : aucun 🎉"
