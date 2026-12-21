@@ -130,7 +130,8 @@ def page_produit(p, ref, slug, img):
     )
     etat = "En stock" if stock > 3 else (f"Plus que {stock} en stock" if stock > 0 else "Épuisé — revient bientôt en live")
     commande = f"/?produit={urllib_quote(ref)}"
-    titre = f"{nom} — {prix:.2f} € | DISCOUNT LIVE".replace(".", ",", 1)
+    prix_fr = f"{prix:.2f}".replace(".", ",")
+    titre = f"{nom} — {prix_fr} € | DISCOUNT LIVE"
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -167,7 +168,7 @@ def page_produit(p, ref, slug, img):
     <div class="pp-img"><img src="{e(img)}" alt="{e(nom)}" width="650" height="650"></div>
     <div class="pp-info">
       <h1>{e(nom)}</h1>
-      <p class="pp-prix">{prix:.2f} €</p>
+      <p class="pp-prix">{prix_fr} €</p>
       <p class="pp-etat">{e(etat)}</p>
       <p class="pp-desc">{e(desc)}</p>
       <p class="pp-lbl">Tailles</p><div class="pp-sizes">{pastilles}</div>
@@ -192,7 +193,7 @@ def page_collection(items):
     e = html.escape
     cartes = "".join(
         f'<a class="pc-card" href="/produit/{s}.html"><img src="{e(img)}" alt="{e(p.get("nom") or "")}" loading="lazy">'
-        f'<span class="pc-nom">{e(p.get("nom") or "")}</span><span class="pc-prix">{float(p.get("prix") or 0):.2f} €</span></a>'
+        f'<span class="pc-nom">{e(p.get("nom") or "")}</span><span class="pc-prix">{f"{float(p.get('prix') or 0):.2f}".replace(".", ",")} €</span></a>'
         for p, ref, s, img in items
     )
     liste = {
