@@ -193,6 +193,51 @@
     updateCartUI();
   };
 
+
+  /* ---------- 8. Admin : colis regroupés (même cliente, même jour) ---------- */
+  function cleCliente(o) { return ((o.pseudo || '').replace(/[@\s]/g, '').toLowerCase()) || (o.mail || '').toLowerCase(); }
+  function memeColis(o) {
+    if (typeof orders === 'undefined') return [];
+    var k = cleCliente(o);
+    if (!k) return [];
+    return orders.filter(function (x) {
+      return x !== o && x.date === o.date && cleCliente(x) === k && !/annul/i.test(x.status || '');
+    });
+  }
+  var refreshOrig = window.refreshAdmin;
+  if (typeof refreshOrig === 'function') {
+    window.refreshAdmin = function () {
+      refreshOrig.apply(this, arguments);
+      var zone = document.getElementById('a-orders');
+      if (!zone || typeof orders === 'undefined') return;
+      zone.querySelectorAll(':scope > .box').forEach(function (card) {
+        var st = card.querySelector('strong');
+        if (!st || card.querySelector('.dl-colis')) return;
+        var id = (st.textContent || '').split(' — ')[0].trim();
+        var o = orders.find(function (x) { return x.id === id; });
+        if (!o) return;
+        var mates = memeColis(o);
+        if (!mates.length) return;
+        var b = document.createElement('div');
+        b.className = 'dl-colis';
+        b.style.cssText = 'margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:12px;font-weight:700';
+        b.textContent = '📦 Même colis que ' + mates.map(function (m) { return m.id + (/pay/i.test((m.status || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '' : ' (non payée)'); }).join(', ');
+        st.parentNode.insertAdjacentElement('afterend', b);
+      });
+    };
+  }
+  // Un numéro de suivi saisi sur une commande s'applique à tout le colis regroupé
+  var suiviOrig = window.setTracking;
+  if (typeof suiviOrig === 'function') {
+    window.setTracking = async function (i, val) {
+      await suiviOrig(i, val);
+      var o = orders[i]; if (!o || !String(val || '').trim()) return;
+      var mates = memeColis(o).filter(function (m) { return !m.tracking && /pay/i.test((m.status || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')); });
+      for (var j = 0; j < mates.length; j++) await suiviOrig(orders.indexOf(mates[j]), val);
+      if (mates.length) toast('Suivi appliqué au colis regroupé (' + (mates.length + 1) + ' commandes)');
+    };
+  }
+
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
     var m = { '#mentions-legales': 'mentions', '#cgv': 'cgv', '#confidentialite': 'rgpd', '#livraison-retours': 'retours' };
