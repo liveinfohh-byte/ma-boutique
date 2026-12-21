@@ -476,6 +476,40 @@
     };
   }
 
+
+  /* ---------- 14. Temps réel : stock, codes live et commandes mis à jour instantanément ---------- */
+  var tDirect = null;
+  function rafraichirDirect() {
+    clearTimeout(tDirect);
+    tDirect = setTimeout(async function () {
+      if (typeof syncFromSupabase === 'function') await syncFromSupabase();
+      if (typeof mlRendu === 'function' && document.getElementById('dl-mode-live')) mlRendu();
+      var det = document.getElementById('p-detail');
+      if (det && det.classList.contains('active') && typeof currentProd !== 'undefined' && currentProd && typeof prods !== 'undefined') {
+        var np = prods.find(function (x) { return x.id === currentProd.id; });
+        if (np) { currentProd = np; if ((np.couleurs || []).length && typeof updateColorUI === 'function') updateColorUI(); }
+      }
+    }, 400);
+  }
+  function brancherDirect() {
+    if (typeof sb === 'undefined' || !sb || !sb.channel || window._dlDirect) return;
+    window._dlDirect = sb.channel('dl-direct')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'produits' }, rafraichirDirect)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'codes_live' }, rafraichirDirect)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'commandes' }, function (ch) {
+        if (ch.eventType === 'INSERT' && adminOuvert()) toast('🛍️ Nouvelle commande ' + ((ch.new || {}).numero_commande || '') + ' !');
+        if (ch.eventType === 'UPDATE' && adminOuvert() && /pay/i.test(String((ch.new || {}).statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) &&
+            !/pay/i.test(String((ch.old || {}).statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) toast('💰 Paiement reçu : ' + (ch.new.numero_commande || ''));
+        rafraichirDirect();
+      })
+      .subscribe();
+  }
+  brancherDirect();
+  if (sb && sb.auth) sb.auth.onAuthStateChange(function () {
+    if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; }
+    setTimeout(brancherDirect, 300);
+  });
+
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
     var m = { '#mentions-legales': 'mentions', '#cgv': 'cgv', '#confidentialite': 'rgpd', '#livraison-retours': 'retours' };

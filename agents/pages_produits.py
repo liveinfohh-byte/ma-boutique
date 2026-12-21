@@ -69,6 +69,22 @@ def image_publique(p, ref, slug):
     return f"{SITE}/og-image.jpg"
 
 
+
+SUPABASE_PUBLIC = "https://gkubrzlkurovvrhjsbwt.supabase.co"
+CLE_PUBLIQUE = "sb_publishable_nhSAmYZw3Lq6yZRQ--OlGw_BBZhvQzG"  # déjà publique dans script.js
+
+
+def script_stock_direct(ref):
+    """Petit script : la page affiche le stock et le prix en direct (sans attendre la régénération)."""
+    filtre = ("id=eq." + ref[4:]) if ref.startswith("PRD-") and ref[4:].isdigit() else ("ref_code=eq." + urllib_quote(ref))
+    return ("<script>(function(){fetch('" + SUPABASE_PUBLIC + "/rest/v1/produits?select=stock,prix,couleurs&" + filtre + "',"
+            "{headers:{apikey:'" + CLE_PUBLIQUE + "',Authorization:'Bearer " + CLE_PUBLIQUE + "'}})"
+            ".then(function(r){return r.json()}).then(function(d){if(!d||!d[0])return;var p=d[0],s=Number(p.stock)||0;"
+            "try{var c=JSON.parse(p.couleurs||'[]');if(c.length)s=c.reduce(function(a,x){return a+(Number(x.stock)||0)},0)}catch(e){}"
+            "var et=document.querySelector('.pp-etat');if(et)et.textContent=s>3?'En stock':(s>0?'Plus que '+s+' en stock':'Épuisé — revient bientôt en live');"
+            "var pr=document.querySelector('.pp-prix');if(pr)pr.textContent=Number(p.prix).toFixed(2).replace('.',',')+' €';"
+            "}).catch(function(){})})();</script>")
+
 def page_produit(p, ref, slug, img):
     e = html.escape
     nom = p.get("nom") or "Article"
@@ -180,6 +196,7 @@ def page_produit(p, ref, slug, img):
   <p class="pp-back"><a href="/collection.html">← Toute la collection</a> • <a href="https://www.tiktok.com/@discountlive.fr" rel="noopener" target="_blank">Nos lives TikTok</a></p>
 </main>
 <footer class="pp-foot">DISCOUNT LIVE • <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a></footer>
+{script_stock_direct(ref)}
 </body>
 </html>
 """
