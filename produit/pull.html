@@ -46,5 +46,6 @@
   <p class="pp-back"><a href="/collection.html">← Toute la collection</a> • <a href="https://www.tiktok.com/@discountlive.fr" rel="noopener" target="_blank">Nos lives TikTok</a></p>
 </main>
 <footer class="pp-foot">DISCOUNT LIVE • <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a></footer>
+<script>(function(){fetch('https://gkubrzlkurovvrhjsbwt.supabase.co/rest/v1/produits?select=stock,prix,couleurs&ref_code=eq.0103',{headers:{apikey:'sb_publishable_nhSAmYZw3Lq6yZRQ--OlGw_BBZhvQzG',Authorization:'Bearer sb_publishable_nhSAmYZw3Lq6yZRQ--OlGw_BBZhvQzG'}}).then(function(r){return r.json()}).then(function(d){if(!d||!d[0])return;var p=d[0],s=Number(p.stock)||0;try{var c=JSON.parse(p.couleurs||'[]');if(c.length)s=c.reduce(function(a,x){return a+(Number(x.stock)||0)},0)}catch(e){}var et=document.querySelector('.pp-etat');if(et)et.textContent=s>3?'En stock':(s>0?'Plus que '+s+' en stock':'Épuisé — revient bientôt en live');var pr=document.querySelector('.pp-prix');if(pr)pr.textContent=Number(p.prix).toFixed(2).replace('.',',')+' €';}).catch(function(){})})();</script>
 </body>
 </html>
