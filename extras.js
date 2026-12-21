@@ -238,6 +238,99 @@
     };
   }
 
+
+  /* ---------- 9. MODE LIVE : produit / couleur / taille -> code + pièce réservée dans le stock ---------- */
+  var ml = { ref: '', couleur: '', taille: '' };
+  function mlProduit() { return (typeof prods !== 'undefined' ? prods : []).find(function (p) { return p.id === ml.ref; }); }
+  function mlStock(p, couleur, taille) {
+    var cols = p.couleurs || [];
+    if (!cols.length) return Number(p.stock) || 0;
+    var c = cols.find(function (x) { return x.nom === couleur; }); if (!c) return 0;
+    return (typeof stockTaille === 'function') ? stockTaille(c, taille) : (Number(c.stock) || 0);
+  }
+  function mlBouton(txt, actif, dispo, onclick) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.textContent = txt; b.disabled = !dispo;
+    b.style.cssText = 'padding:10px 12px;font-size:13px;min-width:48px;' + (actif ? '' : 'background:#fff;color:#161616;') + (dispo ? '' : 'opacity:.35;text-decoration:line-through;');
+    b.onclick = onclick; return b;
+  }
+  function mlRendu() {
+    var box = document.getElementById('dl-mode-live'); if (!box) return;
+    var sel = box.querySelector('.ml-prod');
+    var liste = (typeof prods !== 'undefined' ? prods : []);
+    if (sel.options.length !== liste.length + 1) {
+      sel.innerHTML = '<option value="">— Choisir la pièce présentée —</option>' + liste.map(function (p) {
+        return '<option value="' + e(p.id) + '">' + e(p.nom) + ' — ' + Number(p.prix).toFixed(2) + ' € (stock ' + (typeof totalStock === 'function' ? totalStock(p) : p.stock) + ')</option>';
+      }).join('');
+      sel.value = ml.ref;
+    }
+    var p = mlProduit();
+    var zc = box.querySelector('.ml-couleurs'), zt = box.querySelector('.ml-tailles');
+    zc.innerHTML = ''; zt.innerHTML = '';
+    if (!p) return;
+    var cols = p.couleurs || [];
+    cols.forEach(function (c) {
+      zc.appendChild(mlBouton(c.nom + ' (' + (Number(c.stock) || 0) + ')', ml.couleur === c.nom, Number(c.stock) > 0, function () { ml.couleur = c.nom; ml.taille = ''; mlRendu(); }));
+    });
+    if (cols.length && !ml.couleur) { var dispo = cols.find(function (c) { return Number(c.stock) > 0; }); if (dispo) { ml.couleur = dispo.nom; return mlRendu(); } }
+    var tailles = (p.tailles || 'Unique').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+    tailles.forEach(function (t) {
+      var q = mlStock(p, ml.couleur, t);
+      zt.appendChild(mlBouton(t + ' (' + q + ')', ml.taille === t, q > 0, function () { ml.taille = t; mlRendu(); }));
+    });
+    if (!ml.taille) { var t1 = tailles.find(function (t) { return mlStock(p, ml.couleur, t) > 0; }); if (t1) { ml.taille = t1; return mlRendu(); } }
+    var prix = box.querySelector('.ml-prix'); if (!prix.dataset.touche) prix.value = Number(p.prix).toFixed(2);
+  }
+  async function mlCreer() {
+    var box = document.getElementById('dl-mode-live');
+    var pseudo = box.querySelector('.ml-pseudo').value.trim();
+    var prix = Number(String(box.querySelector('.ml-prix').value).replace(',', '.'));
+    var res = box.querySelector('.ml-res');
+    if (!ml.ref) return toast('Choisis la pièce');
+    if (!pseudo) return toast('Pseudo TikTok obligatoire');
+    var r = await sb.rpc('creer_code_live', { p_ref: ml.ref, p_couleur: ml.couleur || '', p_taille: ml.taille || 'Unique', p_pseudo: pseudo, p_prix: prix || null });
+    if (r.error) { res.innerHTML = '<p style="color:#c62828;font-weight:700">' + e(r.error.message) + '</p>'; return; }
+    var c = r.data[0];
+    var item = { code: c.code, pseudo: c.pseudo, prod: c.description, size: c.taille, price: Number(c.montant) };
+    res.innerHTML = '<div style="text-align:center;padding:12px;border:2px dashed #161616;border-radius:12px;margin-top:10px">' +
+      '<div style="font-size:12px;font-weight:700">CODE POUR @' + e(c.pseudo.replace(/^@/, '')) + '</div>' +
+      '<div style="font-size:38px;font-weight:900;letter-spacing:2px">' + e(c.code) + '</div>' +
+      '<div style="font-size:13px">' + e(c.description) + ' — ' + e(c.taille) + ' — <strong>' + Number(c.montant).toFixed(2) + ' €</strong></div>' +
+      '<div style="font-size:11px;color:#777;margin-top:4px">Pièce réservée 2 h dans le stock</div>' +
+      '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="btn ml-print" style="flex:1">🖨️ Étiquette</button>' +
+      '<button type="button" class="btn ml-copy" style="flex:1;background:#fff;color:#161616">📋 Copier l\'annonce</button></div></div>';
+    res.querySelector('.ml-print').onclick = function () { if (typeof imprimerEtiquetteLive === 'function') imprimerEtiquetteLive(item); };
+    res.querySelector('.ml-copy').onclick = function () {
+      var txt = '@' + c.pseudo.replace(/^@/, '') + ' ton code : ' + c.code + ' (' + c.description + ', ' + c.taille + ', ' + Number(c.montant).toFixed(2) + ' €) → discount-live.fr — réservé 2 h !';
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('Annonce copiée'); });
+    };
+    box.querySelector('.ml-pseudo').value = '';
+    if (typeof syncFromSupabase === 'function') await syncFromSupabase();
+    mlRendu();
+    toast('Code ' + c.code + ' créé, pièce réservée ✅');
+  }
+  function creerModeLive() {
+    var dash = document.getElementById('a-dash');
+    if (!dash || document.getElementById('dl-mode-live')) return;
+    var box = document.createElement('div');
+    box.className = 'box'; box.id = 'dl-mode-live'; box.style.marginBottom = '14px';
+    box.innerHTML = '<h3>🎥 Mode live</h3><p style="font-size:12px;color:#666;margin:4px 0 10px">Choisis la pièce, la couleur, la taille et le pseudo : le code est créé et la pièce retirée du stock (rendue automatiquement si pas payée en 2 h).</p>' +
+      '<select class="inp ml-prod" aria-label="Pièce présentée"></select>' +
+      '<div class="ml-couleurs" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
+      '<div class="ml-tailles" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
+      '<div style="display:flex;gap:6px"><input class="inp ml-pseudo" aria-label="Pseudo TikTok" placeholder="@pseudo TikTok *" style="flex:2;margin:0">' +
+      '<input class="inp ml-prix" aria-label="Prix" inputmode="decimal" placeholder="Prix €" style="flex:1;margin:0"></div>' +
+      '<button type="button" class="btn ml-go" style="width:100%;margin-top:8px;padding:14px;font-size:15px">Créer le code live</button><div class="ml-res"></div>';
+    var cible = document.getElementById('dl-hero-cards');
+    if (cible && cible.parentNode === dash) cible.insertAdjacentElement('afterend', box); else dash.insertBefore(box, dash.firstChild);
+    box.querySelector('.ml-prod').onchange = function () { ml = { ref: this.value, couleur: '', taille: '' }; box.querySelector('.ml-prix').dataset.touche = ''; mlRendu(); };
+    box.querySelector('.ml-prix').oninput = function () { this.dataset.touche = '1'; };
+    box.querySelector('.ml-pseudo').onkeydown = function (ev) { if (ev.key === 'Enter') mlCreer(); };
+    box.querySelector('.ml-go').onclick = mlCreer;
+    mlRendu();
+  }
+  setInterval(function () { if (adminOuvert()) creerModeLive(); }, 1500);
+
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
     var m = { '#mentions-legales': 'mentions', '#cgv': 'cgv', '#confidentialite': 'rgpd', '#livraison-retours': 'retours' };

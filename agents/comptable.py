@@ -77,7 +77,12 @@ def main():
         montant_ht = round(total_ttc / (1 + TVA_RATE), 2)
         tva = round(total_ttc - montant_ht, 2)
         num = c.get("numero_commande")
-        facture_num = c.get("facture_num") or facture_num_for(num)
+        facture_num = c.get("facture_num") or ""
+        if not facture_num.startswith("FAC-20"):
+            try:
+                facture_num = sb_request("POST", "rpc/attribuer_facture", {"p_numero_commande": num})
+            except Exception:
+                facture_num = facture_num or facture_num_for(num)
 
         sb_request(
             "PATCH",
