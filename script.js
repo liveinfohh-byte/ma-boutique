@@ -247,8 +247,8 @@ async function checkout() {
   const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')';
   const newOrder = { id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname, pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr, shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''), items: cart.slice(), total: total, status: 'En attente de paiement', tracking: '' };
   if (sb) {
-    const { data, error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement', code_promo: activePromo ? activePromo.code : null }]).select();
-    if (!error && data && data[0]) newOrder.db_id = data[0].id;
+    const { error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement', code_promo: activePromo ? activePromo.code : null }]);
+    if (error) { toast('⚠️ ' + error.message); return; }
   }
   orders.unshift(newOrder); setDB('dl_orders', orders);
   cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
