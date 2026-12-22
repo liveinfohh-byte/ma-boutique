@@ -88,7 +88,7 @@
     var cmd = ((document.getElementById('av-cmd') || {}).value || '').trim();
     var r = await c.from('avis_clients').insert([{ pseudo: p, note: n, commentaire: t, approuve: false, numero_commande: cmd || null }]);
     if (r.error) return toast('⚠️ ' + r.error.message);
-    document.querySelector('.dl-avis-form').innerHTML = '<p style="text-align:center;font-weight:700;padding:10px">Merci ! Votre avis sera publié après vérification 💗</p>';
+    document.querySelector('.dl-avis-form').innerHTML = '<summary>Laisser un avis</summary><p style="text-align:center;font-weight:700;padding:10px">Merci ! Votre avis sera publié après vérification 💗</p>';
   };
 
   /* ---------- 3. Newsletter (consentement RGPD) ---------- */
