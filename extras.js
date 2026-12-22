@@ -682,6 +682,9 @@
       '.dl-confiance svg{color:var(--rose,#9e4758);flex-shrink:0}' +
       '.dl-confiance span{display:block}.dl-confiance small{display:block;font-weight:400;color:#6b5a55;font-size:11px}' +
       '.dl-confiance .dl-c-note{color:var(--gold,#c8a96e)}' +
+      '.dl-points{display:flex;justify-content:center;gap:6px;margin:-8px 0 18px}' +
+      '.dl-points button{width:8px;height:8px;border-radius:8px;border:0;padding:0;background:var(--border,#dec8c1);cursor:pointer;transition:width .25s,background .25s}' +
+      '.dl-points button.on{width:20px;background:var(--rose,#9e4758)}' +
       '@media(max-width:380px){.dl-confiance>a,.dl-confiance>div{font-size:11px;padding:10px 2px}}';
     document.head.appendChild(st);
     var b = document.createElement('div'); b.id = 'dl-confiance'; b.className = 'dl-confiance';
@@ -705,8 +708,28 @@
     majAvisConfiance();
   }
   function defilement(b) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Petits points sous la bande : montrent qu'on peut faire glisser, et suivent la position
+    var pts = document.createElement('div'); pts.className = 'dl-points'; pts.setAttribute('aria-label', 'Faire défiler les engagements');
+    b.insertAdjacentElement('afterend', pts);
+    function pas() { var c = b.firstElementChild; return c ? c.getBoundingClientRect().width + 8 : 1; }
+    function nbPositions() { return Math.max(1, Math.round((b.scrollWidth - b.clientWidth) / pas()) + 1); }
+    function dessinerPoints() {
+      var n = nbPositions(), cur = Math.round(b.scrollLeft / pas());
+      if (pts.children.length !== n) {
+        pts.innerHTML = '';
+        for (var i = 0; i < n; i++) (function (k) {
+          var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Position ' + (k + 1));
+          d.onclick = function () { pauseJusqua = Date.now() + 6000; b.scrollTo({ left: k * pas(), behavior: 'smooth' }); };
+          pts.appendChild(d);
+        })(i);
+      }
+      Array.from(pts.children).forEach(function (d, i) { d.classList.toggle('on', i === Math.min(cur, n - 1)); });
+    }
+    b.addEventListener('scroll', function () { window.requestAnimationFrame(dessinerPoints); }, { passive: true });
+    window.addEventListener('resize', dessinerPoints);
+    setTimeout(dessinerPoints, 50);
     var pauseJusqua = 0;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     ['touchstart', 'pointerdown', 'wheel', 'mouseenter'].forEach(function (ev) { b.addEventListener(ev, function () { pauseJusqua = Date.now() + 6000; }, { passive: true }); });
     setInterval(function () {
       if (Date.now() < pauseJusqua || document.hidden || !b.isConnected || !b.offsetParent) return;
