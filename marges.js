@@ -18,7 +18,7 @@
     if (a.data) Object.keys(R).forEach(function (k) { R[k] = Number(a.data[k]); });
     var b = await sb.from('produits_couts').select('*');
     if (b.data) { couts = {}; b.data.forEach(function (c) { couts[c.produit_id] = c; }); }
-    chargeOk = !a.error && !!a.data;
+    chargeOk = !a.error && !!a.data && !b.error;
   }
 
   /* ---------- Calculs ---------- */
@@ -192,16 +192,25 @@
     return r;
   };
 
-  /* ---------- Démarrage quand l'admin est ouvert ---------- */
-  var lance = false;
+  /* ---------- Démarrage quand l'admin est ouvert (réessaie tant que ça n'a pas marché) ---------- */
+  var enCours = false, dernierEssai = 0, ui = false;
   setInterval(async function () {
-    if (!adminOk()) { lance = false; return; }
-    if (lance) return; lance = true;
-    await charger();
-    if (!chargeOk) return;                       // pas admin : on n'affiche rien
-    installerBloc(); afficherReglages(); afficher();
+    if (!adminOk()) { chargeOk = false; ui = false; return; }
+    if (chargeOk || enCours || Date.now() - dernierEssai < 3000) return;
+    enCours = true; dernierEssai = Date.now();
+    try {
+      var s = await sb.auth.getSession();                  // on attend que la connexion admin soit prête
+      if (s && s.data && s.data.session) await charger();
+    } catch (er) { chargeOk = false; }
+    enCours = false;
+    if (!chargeOk) return;
+    if (!ui) {
+      ui = true;
+      installerBloc(); afficherReglages();
+      var pr = document.getElementById('pr-pct'); if (pr && !pr.dataset.dlM) { pr.dataset.dlM = '1'; pr.addEventListener('input', verifPromo); }
+    }
+    afficher();
     document.dispatchEvent(new Event('dl-marges-pretes'));
-    var pr = document.getElementById('pr-pct'); if (pr && !pr.dataset.dlM) { pr.dataset.dlM = '1'; pr.addEventListener('input', verifPromo); }
     if (typeof refreshAdmin === 'function') refreshAdmin();
-  }, 1500);
+  }, 1000);
 })();
