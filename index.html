@@ -186,7 +186,17 @@
         <button class="btn" onclick="applyPromo()">Appliquer</button>
       </div>
 
-      <h3 style="margin-top:18px;font-size:17px">1. Mode de livraison</h3>
+      <h3 style="margin-top:18px;font-size:17px">1. Pays et mode de livraison</h3>
+      <label for="o-country" style="display:block;font-size:13px;font-weight:700;margin:6px 0 4px">Pays de livraison</label>
+      <select id="o-country" class="inp" aria-label="Pays de livraison">
+        <option value="France">France</option>
+        <option value="Belgique">Belgique</option>
+        <option value="Luxembourg">Luxembourg</option>
+        <option value="Allemagne">Allemagne</option>
+        <option value="Espagne">Espagne</option>
+        <option value="Suisse">Suisse</option>
+      </select>
+      <label for="ship-mode" style="display:block;font-size:13px;font-weight:700;margin:4px 0 4px">Mode de livraison</label>
       <select id="ship-mode" class="inp" onchange="updateCartUI()">
         <option value="4.90" data-label="Mondial Relay — Point Relais">Mondial Relay — Point Relais (4.90 €)</option>
         <option value="6.00" data-label="Chronopost — Relais Standard">Chronopost — Relais Standard (6.00 €)</option>
@@ -218,14 +228,7 @@
         <input type="text" id="o-zip" class="inp" placeholder="Code postal *">
         <input type="text" id="o-city" class="inp" placeholder="Ville *">
       </div>
-      <select id="o-country" class="inp">
-        <option value="France">France</option>
-        <option value="Belgique">Belgique</option>
-        <option value="Luxembourg">Luxembourg</option>
-        <option value="Allemagne">Allemagne</option>
-        <option value="Espagne">Espagne</option>
-        <option value="Suisse">Suisse</option>
-      </select>
+
 
       <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
         <p>Sous-total articles : <strong id="cart-sub">0.00</strong> €</p>
