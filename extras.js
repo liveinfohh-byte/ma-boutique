@@ -665,37 +665,56 @@
     camion: icone('<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'),
     retour: icone('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
     bulle: icone('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
-    etoile: icone('<path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.35 6.2 20.4l1.1-6.45-4.7-4.6 6.5-.95z"/>')
+    etoile: icone('<path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.35 6.2 20.4l1.1-6.45-4.7-4.6 6.5-.95z"/>'),
+    cadenas: icone('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+    cadeau: icone('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')
   };
   function bandeauConfiance() {
     if (document.getElementById('dl-confiance')) return;
     var st = document.createElement('style');
     st.textContent =
-      '.dl-confiance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:760px;margin:14px auto 18px;padding:0}' +
-      '.dl-confiance>a,.dl-confiance>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;' +
+      '.dl-confiance{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;' +
+        'scrollbar-width:none;max-width:760px;margin:14px auto 18px;padding:2px 0 4px}' +
+      '.dl-confiance::-webkit-scrollbar{display:none}' +
+      '.dl-confiance>a,.dl-confiance>div{flex:0 0 calc((100% - 16px) / 3);scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;' +
         'background:var(--card,#faf2ef);border:1px solid var(--border,#dec8c1);border-radius:14px;padding:12px 4px;min-height:84px;' +
         'font-size:12px;line-height:1.25;font-weight:700;color:var(--text,#161616);text-decoration:none;box-shadow:0 2px 8px rgba(22,22,22,.04)}' +
       '.dl-confiance svg{color:var(--rose,#9e4758);flex-shrink:0}' +
       '.dl-confiance span{display:block}.dl-confiance small{display:block;font-weight:400;color:#6b5a55;font-size:11px}' +
       '.dl-confiance .dl-c-note{color:var(--gold,#c8a96e)}' +
-      '@media(max-width:380px){.dl-confiance{gap:6px}.dl-confiance>a,.dl-confiance>div{font-size:11px;padding:10px 2px}}';
+      '@media(max-width:380px){.dl-confiance>a,.dl-confiance>div{font-size:11px;padding:10px 2px}}';
     document.head.appendChild(st);
     var b = document.createElement('div'); b.id = 'dl-confiance'; b.className = 'dl-confiance';
     b.innerHTML =
       '<div>' + IC.camion + '<span>Expédié<br>sous 48 h</span></div>' +
       '<a href="#retour" onclick="if(window.showPage){showPage(\'p-retour\');return false;}">' + IC.retour + '<span>Retours<br>14 jours</span></a>' +
       '<a href="mailto:sav@discount-live.fr">' + IC.bulle + '<span>Réponse<br>sous 24 h</span></a>' +
-      '<a href="#dl-avis" id="dl-confiance-avis">' + IC.etoile + '<span>Avis<br>clientes</span></a>';
+      '<a href="#dl-avis" id="dl-confiance-avis">' + IC.etoile + '<span>Avis<br>clientes</span></a>' +
+      '<div>' + IC.cadenas + '<span>Paiement<br>sécurisé</span></div>' +
+      '<a href="#livraison-retours" onclick="if(window.openLegal){openLegal(\'retours\');return false;}">' + IC.cadeau + '<span>Livraison offerte<br>dès 100 €</span><small>en France</small></a>';
     var titre = Array.from(document.querySelectorAll('#p-live h2')).find(function (h) { return /Pi.ces Pr.sent.es/i.test(h.textContent); });
     if (titre) titre.parentNode.insertBefore(b, titre); else { var live = document.getElementById('p-live'); if (live) live.appendChild(b); }
+    defilement(b);
     // Rappel dans le panier, juste avant la validation
     var cgv = document.getElementById('o-cgv');
     if (cgv && !document.getElementById('dl-confiance-panier')) {
       var p = document.createElement('p'); p.id = 'dl-confiance-panier'; p.style.cssText = 'font-size:12px;color:#5b4a46;margin:10px 0';
-      p.textContent = '📦 Expédié sous 48 h • ↩️ Retours 14 jours • 💬 Réponse sous 24 h';
+      p.textContent = '📦 Expédié sous 48 h • ↩️ Retours 14 jours • 🔒 Paiement sécurisé • 💬 Réponse sous 24 h';
       var bloc = cgv.closest('label') || cgv.parentNode; bloc.parentNode.insertBefore(p, bloc);
     }
     majAvisConfiance();
+  }
+  function defilement(b) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var pauseJusqua = 0;
+    ['touchstart', 'pointerdown', 'wheel', 'mouseenter'].forEach(function (ev) { b.addEventListener(ev, function () { pauseJusqua = Date.now() + 6000; }, { passive: true }); });
+    setInterval(function () {
+      if (Date.now() < pauseJusqua || document.hidden || !b.isConnected || !b.offsetParent) return;
+      var carte = b.firstElementChild; if (!carte) return;
+      var pas = carte.getBoundingClientRect().width + 8;
+      if (b.scrollLeft + b.clientWidth >= b.scrollWidth - 4) b.scrollTo({ left: 0, behavior: 'smooth' });
+      else b.scrollBy({ left: pas, behavior: 'smooth' });
+    }, 3000);
   }
   function majAvisConfiance() {
     var z = document.getElementById('dl-confiance-avis'), r = window.dlAvisResume; if (!z || !r || !r.nombre) return;
