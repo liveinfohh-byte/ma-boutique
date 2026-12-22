@@ -643,8 +643,11 @@
       var disc = (typeof activePromo !== 'undefined' && activePromo) ? sub * activePromo.pct / 100 : 0;
       var pays = LIVRAISON[paysChoisi()], ship = Number(sel.value) || 0;
       if (pays.seuil && sub - disc >= pays.seuil && ship > 0) ship = 0;
-      shipEl.textContent = ship.toFixed(2);
-      totEl.textContent = Math.max(0, sub - disc + ship).toFixed(2);
+      var tot = Math.max(0, sub - disc + ship);
+      shipEl.textContent = ship.toFixed(2).replace('.', ',');
+      totEl.dataset.v = tot.toFixed(2);
+      totEl.textContent = tot.toFixed(2).replace('.', ',');
+      ['cart-sub', 'cart-disc'].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = String(el.textContent).replace('.', ','); });
       var aide = document.getElementById('relay-helper'), lib = (sel.options[sel.selectedIndex] || {}).text || '';
       if (aide) aide.style.display = /Mondial Relay/.test(lib) || /même Live/.test(lib) ? '' : 'none';
     };

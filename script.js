@@ -102,6 +102,8 @@ function handleLogoTap() {
 
 function validImg(url, fallback) { if (!url || url.indexOf('unsplash.com') >= 0 || url.length < 15) return fallback; return url; }
 
+function prixFR(n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; }
+
 function renderAll() {
   const cfg = getDB('dl_cfg', { banner: 'Ce soir a 20h30', heroTitle: "L'Elegance en Direct", heroImg: HERO_DEF });
   const bDate = document.getElementById('b-date'); const hTitle = document.getElementById('hero-title-display'); const hb = document.getElementById('hero-banner');
@@ -125,8 +127,8 @@ function cardHTML(p) {
   return '<div class="card" onclick="openDetail(\'' + p.id + '\')">' + (p.en_live ? '<span class="badge-live">EN LIVE</span>' : '') +
     '<div class="card-img"><img src="' + imgUrl + '" alt="' + esc(p.nom) + '"></div>' +
     '<div style="padding:12px 12px 0"><h3 style="font-size:16px;margin-bottom:4px">' + esc(p.nom) + '</h3>' +
-    '<p style="font-weight:700;color:var(--rose)">' + Number(p.prix).toFixed(2) + ' €</p>' + sw +
-    '<button class="btn" style="width:100%;margin-top:10px">Voir l article</button></div></div>';
+    '<p style="font-weight:700;color:var(--rose)">' + prixFR(p.prix) + '</p>' + sw +
+    '<button class="btn" style="width:100%;margin-top:10px">Voir l\'article</button></div></div>';
 }
 
 let currentProd = null;
@@ -147,7 +149,7 @@ function openDetail(id) {
       cols.map(function(c, i) { return '<button type="button" class="color-btn" data-i="' + i + '" title="' + esc(c.nom) + '" aria-label="' + esc(c.nom) + '" style="background:' + esc(c.hex || '#ccc') + '" onclick="selectColor(' + i + ')"></button>'; }).join('') +
       '</div><p id="color-stock" class="color-stock"></p>'
     : '';
-  document.getElementById('prod-detail-box').innerHTML = '<div class="prod-detail"><img id="detail-img" src="' + imgUrl + '" alt="' + esc(p.nom) + '"><div><span class="tag">' + p.id + '</span><h2 style="margin-top:10px">' + esc(p.nom) + '</h2><h3 style="color:var(--rose);margin:8px 0">' + Number(p.prix).toFixed(2) + ' €</h3><p style="color:#555;margin-bottom:14px">' + esc(p.desc || 'Piece exclusive selectionnee pour nos lives.') + '</p>' + colorBlock + '<p style="font-size:13px;font-weight:700">Choisir la taille :</p><div class="size-group">' + sizeBtns + '</div><button id="btn-add-cart" class="btn" style="width:100%" onclick="addToCart(\'' + p.id + '\')">Ajouter au panier</button></div></div>';
+  document.getElementById('prod-detail-box').innerHTML = '<div class="prod-detail"><img id="detail-img" src="' + imgUrl + '" alt="' + esc(p.nom) + '"><div><span class="tag">' + p.id + '</span><h2 style="margin-top:10px">' + esc(p.nom) + '</h2><h3 style="color:var(--rose);margin:8px 0">' + prixFR(p.prix) + '</h3><p style="color:#555;margin-bottom:14px">' + esc(p.desc || 'Pièce exclusive sélectionnée pour nos lives.') + '</p>' + colorBlock + '<p style="font-size:13px;font-weight:700">Choisir la taille :</p><div class="size-group">' + sizeBtns + '</div><button id="btn-add-cart" class="btn" style="width:100%" onclick="addToCart(\'' + p.id + '\')">Ajouter au panier</button></div></div>';
   if (cols.length) updateColorUI();
   showPage('p-detail');
 }
@@ -215,7 +217,7 @@ async function applyPromo() {
 function updateCartUI() {
   const cnt = document.getElementById('c-cnt'); if (cnt) cnt.textContent = cart.length;
   const box = document.getElementById('cart-items'); if (!box) return;
-  box.innerHTML = cart.length ? cart.map(function(it, idx) { return '<div class="row"><span><strong>' + esc(it.nom) + '</strong> (' + esc(it.size) + (it.color ? ' / ' + esc(it.color) : '') + ') — ' + Number(it.prix).toFixed(2) + ' €</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="removeFromCart(' + idx + ')">✕</button></div>'; }).join('') : '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
+  box.innerHTML = cart.length ? cart.map(function(it, idx) { return '<div class="row"><span><strong>' + esc(it.nom) + '</strong> (' + esc(it.size) + (it.color ? ' / ' + esc(it.color) : '') + ') — ' + prixFR(it.prix) + '</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="removeFromCart(' + idx + ')">✕</button></div>'; }).join('') : '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
   const sub = cart.reduce(function(s, it) { return s + Number(it.prix); }, 0);
   const disc = activePromo ? (sub * activePromo.pct / 100) : 0;
   const shipSel = document.getElementById('ship-mode');
@@ -239,7 +241,8 @@ async function checkout() {
   if (!fname || !lname || !pseudo || !phone || !mail || !addr || !zip || !city) return toast('Remplissez tous les champs obligatoires (*)');
   const shipSel = document.getElementById('ship-mode');
   const shipLabel = shipSel.options[shipSel.selectedIndex].getAttribute('data-label') || 'Livraison';
-  const total = Number(document.getElementById('cart-tot').textContent);
+  const totEl = document.getElementById('cart-tot');
+  const total = Number(totEl.dataset.v || String(totEl.textContent).replace(',', '.'));
   const cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
   const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')';
   const newOrder = { id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname, pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr, shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''), items: cart.slice(), total: total, status: 'En attente de paiement', tracking: '' };
@@ -250,7 +253,7 @@ async function checkout() {
   orders.unshift(newOrder); setDB('dl_orders', orders);
   cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
   document.getElementById('pay-id').textContent = cmdId;
-  document.getElementById('pay-amt').textContent = total.toFixed(2) + ' €';
+  document.getElementById('pay-amt').textContent = prixFR(total);
   document.getElementById('btn-pp').href = PAYPAL_URL; document.getElementById('btn-cb').href = STRIPE_URL;
   document.getElementById('pay-box').style.display = 'block'; document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' });
   toast('Commande enregistree en ligne !');
