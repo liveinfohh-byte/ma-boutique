@@ -224,11 +224,11 @@
     var b = document.createElement('div');
     b.className = 'box'; b.id = 'dl-compta'; b.style.marginTop = '14px';
     b.innerHTML = '<h3>📊 Export pour le comptable</h3>' +
-      '<p style="font-size:12px;color:#666;margin:4px 0 10px">Registre des ventes (factures HT / TVA / TTC, frais de port, date de paiement) et retours du mois choisi. Fichiers lisibles dans Excel. Les commandes « Test » sont exclues.</p>' +
+      '<p style="font-size:12px;color:#666;margin:4px 0 10px">Une ligne par commande : la commande (HT / TVA / TTC, frais de port, facture) et son encaissement (date, référence Stripe, frais, net reçu), plus les retours du mois. Fichiers lisibles dans Excel. Les commandes « Test » sont exclues.</p>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="cp-mois" style="font-size:13px">Mois</label>' +
       '<input id="cp-mois" class="inp" type="month" value="' + mois + '" style="margin:0;flex:1;min-width:140px">' +
       '<label style="font-size:13px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="cp-annee"> toute l\'année</label></div>' +
-      '<button class="btn" type="button" style="width:100%;margin-top:8px" onclick="dlExportCompta()">📥 Télécharger ventes + retours</button>' +
+      '<button class="btn" type="button" style="width:100%;margin-top:8px" onclick="dlExportCompta()">📥 Télécharger commandes + encaissements</button>' +
       '<p id="cp-res" style="font-size:12px;color:#555;margin-top:8px"></p>';
     var ref = document.getElementById('dl-annonce') || document.getElementById('dl-admin-mkt');
     if (ref && ref.nextSibling) dash.insertBefore(b, ref.nextSibling); else dash.appendChild(b);
@@ -255,21 +255,27 @@
     var ve = await c.rpc('export_comptable', { p_debut: debut, p_fin: fin });
     var re = await c.rpc('export_retours', { p_debut: debut, p_fin: fin });
     if (ve.error || re.error) { res.textContent = 'Erreur : ' + ((ve.error || re.error).message); return; }
-    var n = function (x) { return Number(x || 0); };
-    var tot = { ht: 0, tva: 0, ttc: 0, port: 0 };
+    var n = function (x) { return x === null || x === undefined || x === '' ? null : Number(x); };
+    var tot = { art: 0, port: 0, ht: 0, tva: 0, ttc: 0, enc: 0, frais: 0, net: 0 }, add = function (k, v) { if (v !== null) tot[k] += v; };
     var lignes = (ve.data || []).map(function (x) {
-      tot.ht += n(x.total_ht); tot.tva += n(x.tva_20); tot.ttc += n(x.total_ttc); tot.port += n(x.port_ttc);
-      return [x.date_facture, x.facture, x.commande, x.client, x.email, x.pays, x.livraison, n(x.articles_ttc), x.remise_code || '', n(x.port_ttc), n(x.total_ht), n(x.tva_20), n(x.total_ttc), x.paiement, x.payee_le, x.statut];
+      var payee = !!x.date_encaissement;
+      if (payee) { add('art', n(x.articles_ttc)); add('port', n(x.port_ttc)); add('ht', n(x.total_ht)); add('tva', n(x.tva_20)); add('ttc', n(x.total_ttc)); }
+      add('enc', n(x.montant_encaisse)); add('frais', n(x.frais_paiement)); add('net', n(x.net_encaisse));
+      return [x.date_commande, x.commande, x.client, x.email, x.pays, x.livraison, n(x.articles_ttc), x.code_promo || '', n(x.port_ttc),
+        n(x.total_ht), n(x.tva_20), n(x.total_ttc), x.statut, x.facture || '', x.date_facture || '',
+        x.date_encaissement || '', x.moyen_paiement || '', x.ref_paiement || '', n(x.montant_encaisse), n(x.frais_paiement), n(x.net_encaisse), n(x.ecart)];
     });
-    lignes.push(['', 'TOTAL', '', '', '', '', '', null, '', tot.port, tot.ht, tot.tva, tot.ttc, '', '', '']);
-    telechargerCSV('ventes-discount-live-' + etiquette + '.csv',
-      ['Date facture', 'N° facture', 'N° commande', 'Client', 'E-mail', 'Pays', 'Livraison', 'Articles TTC', 'Code promo', 'Frais de port TTC', 'Total HT', 'TVA 20 %', 'Total TTC', 'Paiement', 'Payée le', 'Statut'], lignes);
+    lignes.push(['', 'TOTAL ENCAISSÉ', '', '', '', '', tot.art, '', tot.port, tot.ht, tot.tva, tot.ttc, '', '', '', '', '', '', tot.enc, tot.frais, tot.net, null]);
+    telechargerCSV('commandes-encaissements-discount-live-' + etiquette + '.csv',
+      ['Date commande', 'N° commande', 'Client', 'E-mail', 'Pays', 'Livraison', 'Articles TTC', 'Code promo', 'Frais de port TTC',
+       'Total HT', 'TVA 20 %', 'Total TTC', 'Statut', 'N° facture', 'Date facture',
+       'Date encaissement', 'Moyen de paiement', 'Référence paiement (Stripe)', 'Montant encaissé', 'Frais Stripe', 'Net reçu', 'Écart commande / encaissement'], lignes);
     setTimeout(function () {
       telechargerCSV('retours-discount-live-' + etiquette + '.csv',
         ['Date demande', 'N° retour', 'N° commande', 'N° facture', 'Client', 'E-mail', 'Articles', 'Motif', 'Statut'],
         (re.data || []).map(function (x) { return [x.date_demande, x.retour, x.commande, x.facture || '', x.client, x.email, x.articles, x.motif, x.statut]; }));
     }, 600);
-    res.textContent = (ve.data || []).length + ' facture(s) — total ' + tot.ttc.toFixed(2).replace('.', ',') + ' € TTC dont ' + tot.tva.toFixed(2).replace('.', ',') + ' € de TVA. ' + (re.data || []).length + ' retour(s).';
+    res.textContent = (ve.data || []).length + ' commande(s) — encaissé ' + tot.ttc.toFixed(2).replace('.', ',') + ' € TTC dont ' + tot.tva.toFixed(2).replace('.', ',') + ' € de TVA. ' + (re.data || []).length + ' retour(s).';
   };
 
   /* ---------- 6. Désinscription en un clic (lien des e-mails) ---------- */
