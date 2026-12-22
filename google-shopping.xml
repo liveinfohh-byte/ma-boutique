@@ -21,6 +21,11 @@
 <g:color>Noir/Blanc/Marron</g:color>
 <g:size>S</g:size>
 <g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>BE</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>LU</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>DE</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>ES</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>CH</g:country><g:price>19.90 EUR</g:price></g:shipping>
 </item>
 <item>
 <g:id>0102</g:id>
@@ -39,6 +44,11 @@
 <g:color>Marron</g:color>
 <g:size>S</g:size>
 <g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>BE</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>LU</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>DE</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>ES</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>CH</g:country><g:price>19.90 EUR</g:price></g:shipping>
 </item>
 <item>
 <g:id>0101</g:id>
@@ -57,6 +67,11 @@
 <g:color>Noir/Bleu</g:color>
 <g:size>S</g:size>
 <g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>BE</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>LU</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>DE</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>ES</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>CH</g:country><g:price>19.90 EUR</g:price></g:shipping>
 </item>
 <item>
 <g:id>LIVE-105</g:id>
@@ -75,6 +90,11 @@
 <g:color>Noir/Rouge</g:color>
 <g:size>Unique</g:size>
 <g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>BE</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>LU</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>DE</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>ES</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>CH</g:country><g:price>19.90 EUR</g:price></g:shipping>
 </item>
 <item>
 <g:id>LIVE-103</g:id>
@@ -93,6 +113,11 @@
 <g:color>Multicolore</g:color>
 <g:size>M</g:size>
 <g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>BE</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>LU</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>DE</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>ES</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>CH</g:country><g:price>19.90 EUR</g:price></g:shipping>
 </item>
 <item>
 <g:id>COL-201</g:id>
@@ -111,6 +136,11 @@
 <g:color>Multicolore</g:color>
 <g:size>S</g:size>
 <g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>BE</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>LU</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>DE</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>ES</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>CH</g:country><g:price>19.90 EUR</g:price></g:shipping>
 </item>
 <item>
 <g:id>LIVE-101</g:id>
@@ -129,6 +159,11 @@
 <g:color>Multicolore</g:color>
 <g:size>S</g:size>
 <g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>BE</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>LU</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>DE</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>ES</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>CH</g:country><g:price>19.90 EUR</g:price></g:shipping>
 </item>
 </channel>
 </rss>
