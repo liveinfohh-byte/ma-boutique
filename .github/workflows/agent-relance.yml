@@ -2,8 +2,9 @@ name: Agent Relance Panier
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "*/15 * * * *"
+  # Remplacé par le rappel Supabase (30 min avant la fin, vérifié chaque minute).
+  # schedule:
+  #   - cron: "*/15 * * * *"
 
 jobs:
   run:

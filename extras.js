@@ -330,6 +330,25 @@
     if (msg) msg.textContent = txt; else toast(txt);
     if (btn) { btn.disabled = code !== 'paiement_non_configure' && code !== ''; btn.textContent = '💳 Payer par carte bancaire'; }
   };
+  // Lien « Payer maintenant » de l'e-mail de rappel : ?payer=<jeton>
+  async function payerParLien() {
+    var j = new URLSearchParams(location.search).get('payer'); if (!j || !/^[0-9a-f-]{36}$/i.test(j)) return;
+    history.replaceState(null, '', location.pathname);
+    if (typeof sb === 'undefined' || !sb) return;
+    toast('Ouverture du paiement sécurisé…');
+    var r = await sb.functions.invoke('payer', { body: { jeton: j } });
+    if (r && r.data && r.data.url) { location.href = r.data.url; return; }
+    var code = ''; try { code = (r.data && r.data.erreur) || (r.error && r.error.context && (await r.error.context.json()).erreur) || ''; } catch (x) {}
+    var txt = { paiement_non_configure: 'Le paiement par carte sera ouvert très bientôt. Votre commande reste réservée.',
+      deja_traitee: 'Cette commande est déjà payée ou n\'est plus en attente. Merci !',
+      expiree: 'La réservation de 2 h est terminée : les pièces ont été remises en vente. Écrivez-nous à commandes@discount-live.fr.',
+      introuvable: 'Ce lien de paiement n\'est pas reconnu. Écrivez-nous à commandes@discount-live.fr.' }[code] || 'Le paiement n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
+    var d = document.createElement('div'); d.setAttribute('role', 'dialog');
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML = '<div class="box" style="max-width:380px;text-align:center"><p style="font-size:15px">' + txt + '</p><button class="btn" style="margin-top:12px;width:100%" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
+    document.body.appendChild(d);
+  }
+  setTimeout(payerParLien, 600);
   function retourPaiement() {
     var q = new URLSearchParams(location.search), etat = q.get('paiement'); if (!etat) return;
     var num = (q.get('cmd') || '').replace(/[^A-Z0-9-]/gi, '');
