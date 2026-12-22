@@ -309,7 +309,7 @@
       chips.appendChild(b);
     });
     var rem = Number(String(box.querySelector('.ml-remise').value).replace(',', '.')) || 0;
-    if (!m) { z.innerHTML = '<span style="color:#777">Voyant de marge : ouvre l\'admin connecté pour l\'afficher.</span>'; return; }
+    if (!m) { z.innerHTML = '<span style="color:#777">Chargement du voyant de marge…</span>'; return; }
     if (m.inconnu) { z.innerHTML = '<span style="color:#777">⚪ Prix d\'achat non renseigné pour cette pièce : ajoute-le dans Produits pour voir la marge.</span>'; return; }
     var rond = { bon: '🟢', correct: '🟡', sous_min: '🟠', perte: '🔴' }[m.niveau];
     var txt = { bon: 'Bonne marge', correct: 'Marge correcte', sous_min: 'Remise exceptionnelle, sous ta marge mini (' + m.R.marge_min_pct + ' %)', perte: 'VENTE À PERTE' }[m.niveau];
