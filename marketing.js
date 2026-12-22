@@ -177,7 +177,7 @@
     dlAnnonceModele(); dlAnnonceInfos();
   }
   window.dlAnnonceModele = function () {
-    var t = document.getElementById('an-type').value, h = (document.getElementById('an-heure').value || '20:30').replace(':', 'h');
+    var t = document.getElementById('an-type').value, h = (document.getElementById('an-heure').value || '20:30').replace(/:00$/, 'h').replace(':', 'h');
     document.getElementById('an-heure-l').style.display = t === 'live' ? 'flex' : 'none';
     var titre = document.getElementById('an-titre'), msg = document.getElementById('an-msg');
     if (t === 'live') { titre.value = 'Live ce soir à ' + h + ' sur TikTok'; msg.value = 'On vous attend ce soir à ' + h + ' en live sur TikTok @discountlive.fr !\n\nNouvelles pièces, petites quantités et prix live.\nPendant le live, notez votre code puis tapez votre pseudo TikTok et votre code sur discount-live.fr : votre article est réservé 2 h.'; }
