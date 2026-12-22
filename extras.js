@@ -384,6 +384,7 @@
     mlRendu();
   }
   setInterval(function () { if (adminOuvert()) creerModeLive(); }, 1500);
+  document.addEventListener('dl-marges-pretes', function () { mlVoyant(); });
 
 
   /* ---------- 10. Espace client sécurisé (e-mail + n° de commande) ---------- */

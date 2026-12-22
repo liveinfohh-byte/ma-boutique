@@ -200,6 +200,7 @@
     await charger();
     if (!chargeOk) return;                       // pas admin : on n'affiche rien
     installerBloc(); afficherReglages(); afficher();
+    document.dispatchEvent(new Event('dl-marges-pretes'));
     var pr = document.getElementById('pr-pct'); if (pr && !pr.dataset.dlM) { pr.dataset.dlM = '1'; pr.addEventListener('input', verifPromo); }
     if (typeof refreshAdmin === 'function') refreshAdmin();
   }, 1500);
