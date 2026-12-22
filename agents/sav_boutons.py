@@ -1,4 +1,4 @@
-import os, json, smtplib, urllib.request, urllib.parse
+import os, re, json, smtplib, urllib.request, urllib.parse
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime, timezone
@@ -153,6 +153,17 @@ def main():
             sb_request("PATCH", f"{TABLE}?id=eq.{mail_id}", {"statut": "a_modifier"})
             tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": "✏️ Écris le nouveau texte dans ce chat"})
             tg("sendMessage", {"chat_id": TG_CHAT, "text": "✏️ Écris maintenant ta réponse dans ce chat : elle remplacera le brouillon, puis tu pourras l'envoyer."})
+
+        # --- Anti-robot : libérer le stock bloqué ---
+        elif action == "robot_stop":
+            if not re.fullmatch(r"[0-9a-f]{16}", mail_id or ""):
+                continue
+            n = sb_request("POST", "rpc/annuler_commandes_suspectes", {"p_emp_prefix": mail_id})
+            txt = f"🧹 {n} commande(s) annulée(s), stock remis en vente"
+            tg("answerCallbackQuery", {"callback_query_id": cb_id, "text": txt})
+            tg("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id,
+                                          "reply_markup": json.dumps({"inline_keyboard": []})})
+            tg("sendMessage", {"chat_id": TG_CHAT, "text": txt, "reply_to_message_id": message_id})
 
         # --- Tâches admin (agent taches_admin) ---
         elif action in ("avis_ok", "avis_del", "ret_recu", "ret_rembourse", "ret_refus"):

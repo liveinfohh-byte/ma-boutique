@@ -83,6 +83,43 @@ def bilan_live():
        "\n\n⏳ Les codes non récupérés seront annulés 2 h après leur création et les pièces remises en stock.")
     return True
 
+def surveillance_robots():
+    """Alerte si des commandes non payées s'accumulent (robot qui bloque le stock)."""
+    from datetime import datetime, timezone, timedelta
+    maintenant = datetime.now(timezone.utc)
+    depuis = (maintenant - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    cmds = sb("GET", "commandes?select=numero_commande,statut,ip_empreinte,pseudo_tiktok,total,articles&created_at=gte." + depuis) or []
+    attente = [c for c in cmds if c.get("statut") == "En attente de paiement"]
+    envoyes = 0
+    tranche = maintenant.strftime("%Y%m%d%H")
+    par_connexion = {}
+    for c in attente:
+        if c.get("ip_empreinte"):
+            par_connexion.setdefault(c["ip_empreinte"][:16], []).append(c)
+    for emp, liste in par_connexion.items():
+        if len(liste) >= 6 and nouveau(f"ROBOT-{emp}-{tranche}"):
+            pieces = sum(int(it.get("qty") or 1) for c in liste for it in (c.get("articles") or []) if isinstance(it, dict))
+            tg("🚨 <b>Comportement suspect : possible robot</b>\n\n"
+               f"{len(liste)} commandes non payées en 20 min depuis <b>la même connexion</b>, "
+               f"{pieces} pièce(s) bloquée(s).\n"
+               "Pseudos : " + ", ".join(e(c.get("pseudo_tiktok")) for c in liste[:10]) + "\n\n"
+               "Si ce ne sont pas de vraies clientes, libère le stock tout de suite :",
+               [[{"text": "🧹 Annuler ces commandes et remettre le stock", "callback_data": f"robot_stop:{emp}"}]])
+            envoyes += 1
+    if len(attente) >= 25 and len(attente) >= 0.8 * max(len(cmds), 1) and nouveau(f"ROBOT-GLOBAL-{tranche}"):
+        tg("⚠️ <b>Beaucoup de commandes non payées</b>\n\n"
+           f"{len(attente)} paniers en attente sur {len(cmds)} commandes ces 20 dernières minutes.\n"
+           "Si tu n'es pas en live, ça peut être une attaque : regarde l'onglet Commandes de l'admin.")
+        envoyes += 1
+    # Vie privée : l'empreinte de connexion est effacée après 30 jours
+    vieux = (maintenant - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        sb("PATCH", "commandes?ip_empreinte=not.is.null&created_at=lt." + vieux, {"ip_empreinte": None})
+    except Exception as ex:
+        print("Purge empreintes :", ex)
+    return envoyes
+
+
 def main():
     envoyes = 0
 
@@ -121,6 +158,7 @@ def main():
 
     if bilan_live():
         envoyes += 1
+    envoyes += surveillance_robots()
     print(f"{envoyes} notification(s) envoyée(s).")
 
 
