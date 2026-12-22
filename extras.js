@@ -608,7 +608,7 @@
       ['4.90', 'Mondial Relay — Point Relais ou consigne'], ['6.00', 'Chronopost — Relais Standard'], ['6.90', 'Chronopost — Relais Express'],
       ['7.90', 'Colissimo — Domicile'], ['0', 'Commande suivante du même Live (Port offert)'], ['0', 'Remise en main propre']] },
     Belgique:   { code: 'BE', cp: '1000',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Belgique)'], ['0', 'Commande suivante du même Live (Port offert)']] },
-    Luxembourg: { code: 'LU', cp: '1009',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Luxembourg)'], ['0', 'Commande suivante du même Live (Port offert)']] },
+    Luxembourg: { code: 'LU', cp: '1611',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Luxembourg)'], ['0', 'Commande suivante du même Live (Port offert)']] },
     Allemagne:  { code: 'DE', cp: '10115', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Allemagne)'], ['0', 'Commande suivante du même Live (Port offert)']] },
     Espagne:    { code: 'ES', cp: '28001', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Espagne)'], ['0', 'Commande suivante du même Live (Port offert)']] },
     Suisse:     { code: 'CH', cp: '',      seuil: null, modes: [['19.90', 'Colissimo — Domicile (Suisse)'], ['0', 'Commande suivante du même Live (Port offert)']] }
