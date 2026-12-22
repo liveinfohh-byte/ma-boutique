@@ -772,10 +772,24 @@
     window.openDetail = function () {
       ouvrirFicheOrig.apply(this, arguments);
       var g = document.querySelector('#prod-detail-box .size-group'); if (!g || document.getElementById('dl-lien-guide')) return;
+      if (!document.getElementById('dl-guide-style')) {
+        var st2 = document.createElement('style'); st2.id = 'dl-guide-style';
+        st2.textContent = '.dl-taille-ligne{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+          '#dl-lien-guide{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--border,#dec8c1);' +
+          'color:var(--rose,#9e4758);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1}' +
+          '#dl-lien-guide:hover,#dl-lien-guide:focus-visible{border-color:var(--rose,#9e4758);background:#fff}' +
+          '#dl-lien-guide svg{flex-shrink:0}';
+        document.head.appendChild(st2);
+      }
       var a = document.createElement('button'); a.type = 'button'; a.id = 'dl-lien-guide';
-      a.style.cssText = 'background:none;border:0;padding:0;margin:-4px 0 12px;font-size:13px;text-decoration:underline;cursor:pointer;color:inherit';
-      a.textContent = '📏 Guide des tailles'; a.onclick = window.dlGuideTailles;
-      g.insertAdjacentElement('afterend', a);
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>' +
+        '<path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>Guide des tailles';
+      a.onclick = window.dlGuideTailles;
+      // Sur la même ligne que « Choisir la taille : », à droite
+      var lib = g.previousElementSibling;
+      if (lib && /taille/i.test(lib.textContent) && lib.tagName === 'P') { lib.classList.add('dl-taille-ligne'); lib.appendChild(a); }
+      else g.insertAdjacentElement('beforebegin', a);
     };
   }
 
