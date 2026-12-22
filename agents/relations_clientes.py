@@ -111,12 +111,12 @@ def demandes_avis():
         prenom = (c.get("client_nom") or "").split(" ")[0] or "Bonjour"
         try:
             envoyer(c["email"], "Votre avis compte énormément pour nous 💕",
-                    f"{prenom}, vous avez reçu votre commande {c['numero_commande']} : qu'en pensez-vous ? Laissez votre avis en 30 secondes : {SITE}/#dl-avis",
+                    f"{prenom}, vous avez reçu votre commande {c['numero_commande']} : qu'en pensez-vous ? Laissez votre avis en 30 secondes : {SITE}/?avis={c['numero_commande']}#dl-avis",
                     gabarit(f"{e(prenom)}, alors, ça vous plaît ?",
                             f"<p style='font-size:15px;line-height:1.5'>Votre commande <strong>{e(c['numero_commande'])}</strong> est arrivée il y a quelques jours. "
                             "Votre avis aide les autres clientes à choisir leur taille et nous fait chaud au cœur.</p>"
                             "<p style='font-size:14px'>Ça prend 30 secondes, promis !</p>",
-                            "Laisser mon avis", f"{SITE}/#dl-avis"))
+                            "Laisser mon avis", f"{SITE}/?avis={c['numero_commande']}#dl-avis"))
             sb("PATCH", f"commandes?id=eq.{c['id']}", {"avis_demande_le": datetime.now(timezone.utc).isoformat()})
             n += 1
         except Exception as ex:

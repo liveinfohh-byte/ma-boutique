@@ -602,6 +602,125 @@
     maj(); dash.insertBefore(b, dash.firstChild);
   }, 1500);
 
+  /* ---------- 15. Livraison par pays (tarifs modifiables ici) ---------- */
+  var LIVRAISON = {
+    France:     { code: 'FR', cp: '75001', seuil: 100, modes: [
+      ['4.90', 'Mondial Relay — Point Relais ou consigne'], ['6.00', 'Chronopost — Relais Standard'], ['6.90', 'Chronopost — Relais Express'],
+      ['7.90', 'Colissimo — Domicile'], ['0', 'Commande suivante du même Live (Port offert)'], ['0', 'Remise en main propre']] },
+    Belgique:   { code: 'BE', cp: '1000',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Belgique)'], ['0', 'Commande suivante du même Live (Port offert)']] },
+    Luxembourg: { code: 'LU', cp: '1009',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Luxembourg)'], ['0', 'Commande suivante du même Live (Port offert)']] },
+    Allemagne:  { code: 'DE', cp: '10115', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Allemagne)'], ['0', 'Commande suivante du même Live (Port offert)']] },
+    Espagne:    { code: 'ES', cp: '28001', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Espagne)'], ['0', 'Commande suivante du même Live (Port offert)']] },
+    Suisse:     { code: 'CH', cp: '',      seuil: null, modes: [['19.90', 'Colissimo — Domicile (Suisse)'], ['0', 'Commande suivante du même Live (Port offert)']] }
+  };
+  function paysChoisi() { var s = document.getElementById('o-country'); return LIVRAISON[s && s.value] ? s.value : 'France'; }
+  function majModesLivraison() {
+    var sel = document.getElementById('ship-mode'); if (!sel) return;
+    var pays = LIVRAISON[paysChoisi()], ancien = (sel.options[sel.selectedIndex] || {}).text || '';
+    sel.innerHTML = pays.modes.map(function (m) {
+      return '<option value="' + m[0] + '" data-label="' + e(m[1]) + '">' + e(m[1]) + ' (' + Number(m[0]).toFixed(2).replace('.', ',') + ' €' + (m[0] === '0' ? ' — offert' : '') + ')</option>';
+    }).join('');
+    var memeLive = /même Live/.test(ancien);
+    Array.from(sel.options).forEach(function (o, i) { if (memeLive && /même Live/.test(o.text)) sel.selectedIndex = i; });
+    var info = document.getElementById('dl-seuil-info');
+    if (!info) { info = document.createElement('p'); info.id = 'dl-seuil-info'; info.style.cssText = 'font-size:12px;color:#5b4a46;margin:-4px 0 8px'; sel.insertAdjacentElement('afterend', info); }
+    info.textContent = pays.seuil ? '🚚 Livraison offerte dès ' + pays.seuil + ' € d\'achat (' + paysChoisi() + ').' : 'Livraison en Suisse : frais de douane éventuels à la charge du destinataire.';
+    if (typeof updateCartUI === 'function') updateCartUI();
+    // Carte Mondial Relay sur le bon pays
+    var mr = window.jQuery && window.jQuery('#mr-widget-zone');
+    if (mr && mr.length && pays.code !== 'CH') {
+      var cp = ((document.getElementById('o-zip') || {}).value || '').trim() || pays.cp;
+      try { mr.trigger('MR_SetParams', { Country: pays.code }); mr.trigger('MR_DoSearch', [cp, pays.code]); } catch (er) {}
+    }
+  }
+  var majPanierOrig = window.updateCartUI;
+  if (typeof majPanierOrig === 'function') {
+    window.updateCartUI = function () {
+      majPanierOrig.apply(this, arguments);
+      var sel = document.getElementById('ship-mode'), totEl = document.getElementById('cart-tot'), shipEl = document.getElementById('cart-ship');
+      if (!sel || !totEl || !shipEl || typeof cart === 'undefined') return;
+      var sub = cart.reduce(function (s2, it) { return s2 + Number(it.prix); }, 0);
+      var disc = (typeof activePromo !== 'undefined' && activePromo) ? sub * activePromo.pct / 100 : 0;
+      var pays = LIVRAISON[paysChoisi()], ship = Number(sel.value) || 0;
+      if (pays.seuil && sub - disc >= pays.seuil && ship > 0) ship = 0;
+      shipEl.textContent = ship.toFixed(2);
+      totEl.textContent = Math.max(0, sub - disc + ship).toFixed(2);
+      var aide = document.getElementById('relay-helper'), lib = (sel.options[sel.selectedIndex] || {}).text || '';
+      if (aide) aide.style.display = /Mondial Relay/.test(lib) || /même Live/.test(lib) ? '' : 'none';
+    };
+  }
+  function brancherLivraison() {
+    var c = document.getElementById('o-country'); if (!c || c.dataset.dlLiv) return;
+    c.dataset.dlLiv = '1';
+    c.addEventListener('change', majModesLivraison);
+    var z = document.getElementById('o-zip'); if (z) z.addEventListener('change', majModesLivraison);
+    majModesLivraison();
+  }
+
+  /* ---------- 16. Engagements visibles (confiance) ---------- */
+  function bandeauConfiance() {
+    if (document.getElementById('dl-confiance')) return;
+    var st = document.createElement('style');
+    st.textContent = '.dl-confiance{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-width:900px;margin:16px auto;padding:0 14px}' +
+      '.dl-confiance div{background:#fff;border:1px solid #EAE3DA;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;text-align:center}' +
+      '.dl-confiance strong{display:block;font-size:14px;margin-bottom:2px}.dl-confiance a{color:inherit}';
+    document.head.appendChild(st);
+    var html = '<div><strong>💬 Réponse sous 24 h</strong>Une vraie personne vous répond (jours ouvrés)</div>' +
+      '<div><strong>↩️ Retour simple</strong><a href="#retour" onclick="if(window.showPage){showPage(\'p-retour\');return false;}">Demande en ligne</a>, sous 14 jours</div>' +
+      '<div><strong>📦 Expédié sous 48 h</strong>Point relais, consigne ou domicile</div>' +
+      '<div id="dl-confiance-avis"><strong>⭐ Avis clientes</strong><a href="#dl-avis">Lire les avis</a></div>';
+    var b = document.createElement('div'); b.id = 'dl-confiance'; b.className = 'dl-confiance'; b.innerHTML = html;
+    var titre = Array.from(document.querySelectorAll('#p-live h2')).find(function (h) { return /Pi.ces Pr.sent.es/i.test(h.textContent); });
+    if (titre) titre.parentNode.insertBefore(b, titre); else { var live = document.getElementById('p-live'); if (live) live.appendChild(b); }
+    // Rappel dans le panier, juste avant la validation
+    var cgv = document.getElementById('o-cgv');
+    if (cgv && !document.getElementById('dl-confiance-panier')) {
+      var p = document.createElement('p'); p.id = 'dl-confiance-panier'; p.style.cssText = 'font-size:12px;color:#5b4a46;margin:10px 0';
+      p.textContent = '💬 Réponse sous 24 h • ↩️ Retour sous 14 jours • 📦 Expédié sous 48 h';
+      var bloc = cgv.closest('label') || cgv.parentNode; bloc.parentNode.insertBefore(p, bloc);
+    }
+    majAvisConfiance();
+  }
+  function majAvisConfiance() {
+    var z = document.getElementById('dl-confiance-avis'), r = window.dlAvisResume; if (!z || !r || !r.nombre) return;
+    z.innerHTML = '<strong>⭐ ' + r.moyenne.toFixed(1).replace('.', ',') + '/5</strong><a href="#dl-avis">' + r.nombre + ' avis clientes</a>';
+  }
+  document.addEventListener('dl-avis-charges', majAvisConfiance);
+
+  /* ---------- 17. Guide des tailles (mesures indicatives, modifiables ici) ---------- */
+  var GUIDE_TAILLES = [
+    ['XS', '34', '80–84', '62–66', '88–92'], ['S', '36', '84–88', '66–70', '92–96'], ['M', '38', '88–92', '70–74', '96–100'],
+    ['L', '40', '92–96', '74–78', '100–104'], ['XL', '42', '96–100', '78–82', '104–108'], ['XXL', '44', '100–104', '82–86', '108–112'],
+    ['3XL', '46', '104–110', '86–92', '112–118'], ['4XL', '48', '110–116', '92–98', '118–124']
+  ];
+  window.dlGuideTailles = function () {
+    var f = document.getElementById('dl-guide'); if (f) { f.style.display = 'flex'; return; }
+    f = document.createElement('div'); f.id = 'dl-guide'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Guide des tailles');
+    f.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px';
+    f.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:16px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📏 Guide des tailles</h3>' +
+      '<button type="button" class="btn" style="padding:6px 10px" aria-label="Fermer">✕</button></div>' +
+      '<p style="font-size:12px;color:#5b4a46;margin:8px 0">Mesures du corps en cm. Entre deux tailles, prenez la plus grande. Chaque pièce est essayée en live : écoutez nos conseils de taille pendant le direct.</p>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><thead><tr style="background:#f3e7e3">' +
+      '<th style="padding:6px">Taille</th><th>FR</th><th>Poitrine</th><th>Tour de taille</th><th>Hanches</th></tr></thead><tbody>' +
+      GUIDE_TAILLES.map(function (l) { return '<tr style="border-bottom:1px solid #eee"><td style="padding:6px;font-weight:700">' + l.join('</td><td>') + '</td></tr>'; }).join('') +
+      '</tbody></table><p style="font-size:12px;color:#5b4a46;margin-top:10px"><strong>Comment mesurer ?</strong> Poitrine : à l\'endroit le plus fort. Tour de taille : au creux, au-dessus du nombril. Hanches : à l\'endroit le plus large.</p>' +
+      '<p style="font-size:12px;color:#5b4a46">Taille unique : convient généralement du 36 au 42, selon la coupe indiquée dans la description.</p></div>';
+    document.body.appendChild(f);
+    f.addEventListener('click', function (ev) { if (ev.target === f || ev.target.closest('button[aria-label="Fermer"]')) f.style.display = 'none'; });
+  };
+  var ouvrirFicheOrig = window.openDetail;
+  if (typeof ouvrirFicheOrig === 'function') {
+    window.openDetail = function () {
+      ouvrirFicheOrig.apply(this, arguments);
+      var g = document.querySelector('#prod-detail-box .size-group'); if (!g || document.getElementById('dl-lien-guide')) return;
+      var a = document.createElement('button'); a.type = 'button'; a.id = 'dl-lien-guide';
+      a.style.cssText = 'background:none;border:0;padding:0;margin:-4px 0 12px;font-size:13px;text-decoration:underline;cursor:pointer;color:inherit';
+      a.textContent = '📏 Guide des tailles'; a.onclick = window.dlGuideTailles;
+      g.insertAdjacentElement('afterend', a);
+    };
+  }
+
   /* ---------- 5. Liens directs vers les pages légales (#cgv, #mentions-legales…) ---------- */
   function ouvrirLegalDepuisLien() {
     var m = { '#mentions-legales': 'mentions', '#cgv': 'cgv', '#confidentialite': 'rgpd', '#livraison-retours': 'retours' };
@@ -609,6 +728,6 @@
   }
   window.addEventListener('hashchange', ouvrirLegalDepuisLien);
 
-  function init() { bannerCookies(); ouvrirLegalDepuisLien(); }
+  function init() { bannerCookies(); ouvrirLegalDepuisLien(); brancherLivraison(); bandeauConfiance(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

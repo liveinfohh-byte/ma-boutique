@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 SITE = "https://discount-live.fr"
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIVRAISON_MIN = 4.90
+# Tarif le moins cher par pays (même grille que la boutique, section 15 de extras.js)
+TARIFS_PAYS = [("FR", 4.90), ("BE", 5.90), ("LU", 5.90), ("DE", 7.90), ("ES", 7.90), ("CH", 19.90)]
 DEBUT, FIN = "<!--SEO-PRODUITS-DEBUT-->", "<!--SEO-PRODUITS-FIN-->"
 
 
@@ -115,14 +117,15 @@ def page_produit(p, ref, slug, img):
             "availability": dispo,
             "itemCondition": "https://schema.org/NewCondition",
             "seller": {"@type": "Organization", "name": "DISCOUNT LIVE"},
-            "shippingDetails": {
-                "@type": "OfferShippingDetails",
-                "shippingRate": {"@type": "MonetaryAmount", "value": f"{LIVRAISON_MIN:.2f}", "currency": "EUR"},
-                "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "FR"},
-            },
+            "shippingDetails": [
+                {"@type": "OfferShippingDetails",
+                 "shippingRate": {"@type": "MonetaryAmount", "value": "%.2f" % tarif, "currency": "EUR"},
+                 "shippingDestination": {"@type": "DefinedRegion", "addressCountry": pays}}
+                for pays, tarif in TARIFS_PAYS
+            ],
             "hasMerchantReturnPolicy": {
                 "@type": "MerchantReturnPolicy",
-                "applicableCountry": "FR",
+                "applicableCountry": [pays for pays, _ in TARIFS_PAYS],
                 "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
                 "merchantReturnDays": 14,
                 "returnMethod": "https://schema.org/ReturnByMail",
@@ -307,7 +310,8 @@ def flux_google(items):
             "<g:identifier_exists>no</g:identifier_exists>\n<g:google_product_category>1604</g:google_product_category>\n"
             "<g:gender>female</g:gender>\n<g:age_group>adult</g:age_group>\n<g:color>" + coul + "</g:color>\n"
             "<g:size>" + taille + "</g:size>\n"
-            "<g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>\n</item>")
+            + "".join("<g:shipping><g:country>%s</g:country><g:price>%.2f EUR</g:price></g:shipping>\n" % (p, t) for p, t in TARIFS_PAYS)
+            + "</item>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n<channel>\n'
             "<title>DISCOUNT LIVE</title>\n<link>" + SITE + "</link>\n<description>Prêt-à-porter féminin en live TikTok</description>\n"
             + "\n".join(lignes) + "\n</channel>\n</rss>\n")

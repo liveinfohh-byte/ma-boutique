@@ -50,26 +50,34 @@
       '<div class="dl-avis-liste" id="dl-avis-liste"></div>' +
       '<details class="box dl-avis-form"><summary>Laisser un avis</summary>' +
       '<input id="av-pseudo" class="inp" maxlength="60" placeholder="Votre @pseudo TikTok ou prénom *">' +
+      '<input id="av-cmd" class="inp" maxlength="30" placeholder="N° de commande (TIK-…) — facultatif, pour le badge « Achat vérifié »">' +
       '<label for="av-note" style="font-size:13px;font-weight:700">Note</label>' +
       '<select id="av-note" class="inp"><option value="5">★★★★★ — Parfait</option><option value="4">★★★★ — Très bien</option>' +
       '<option value="3">★★★ — Bien</option><option value="2">★★ — Moyen</option><option value="1">★ — Décevant</option></select>' +
       '<textarea id="av-txt" class="inp" rows="3" maxlength="1000" placeholder="Votre avis (qualité, taille, livraison…) *"></textarea>' +
       '<button class="btn" style="width:100%" type="button" onclick="dlEnvoyerAvis()">Envoyer mon avis</button>' +
-      '<p style="font-size:11px;color:#6b5a55;margin-top:8px">Les avis sont publiés après vérification.</p></details>';
+      '<p style="font-size:11px;color:#6b5a55;margin-top:8px">Les avis sont publiés après vérification. Le badge « ✔ Achat vérifié » s\'affiche quand le n° de commande et le pseudo correspondent à une commande expédiée. Votre n° de commande n\'est jamais affiché.</p></details>';
     ancre.parentNode.insertBefore(s, ancre);
+    // Lien reçu après livraison : /?avis=TIK-123456#dl-avis
+    var m = location.search.match(/[?&]avis=(TIK-\d{6})/i);
+    if (m) { var f = s.querySelector('.dl-avis-form'); f.open = true; s.querySelector('#av-cmd').value = m[1].toUpperCase(); setTimeout(function () { s.scrollIntoView({ behavior: 'smooth' }); }, 600); }
     chargerAvis();
   }
   async function chargerAvis() {
     var c = client(); if (!c) return;
-    var r = await c.from('avis_clients').select('pseudo,note,commentaire,created_at').eq('approuve', true).order('created_at', { ascending: false }).limit(9);
+    var r = await c.from('avis_clients').select('pseudo,note,commentaire,created_at,achat_verifie').eq('approuve', true).order('created_at', { ascending: false }).limit(9);
     var liste = document.getElementById('dl-avis-liste'), moy = document.getElementById('dl-avis-moy');
     var a = (r.data || []);
     if (!a.length) { liste.innerHTML = '<p style="text-align:center;color:#6b5a55;font-size:14px;grid-column:1/-1">Soyez la première à donner votre avis !</p>'; return; }
     var m = a.reduce(function (s, x) { return s + (Number(x.note) || 0); }, 0) / a.length;
-    moy.innerHTML = '<span class="dl-etoiles">' + '★'.repeat(Math.round(m)) + '</span> ' + m.toFixed(1).replace('.', ',') + '/5 • ' + a.length + ' avis';
+    var nv = a.filter(function (x) { return x.achat_verifie; }).length;
+    moy.innerHTML = '<span class="dl-etoiles">' + '★'.repeat(Math.round(m)) + '</span> ' + m.toFixed(1).replace('.', ',') + '/5 • ' + a.length + ' avis' + (nv ? ' dont ' + nv + ' achat' + (nv > 1 ? 's' : '') + ' vérifié' + (nv > 1 ? 's' : '') : '');
+    window.dlAvisResume = { moyenne: m, nombre: a.length };
+    document.dispatchEvent(new Event('dl-avis-charges'));
     liste.innerHTML = a.map(function (x) {
       return '<div class="box dl-avis-item" style="margin:0"><span class="dl-etoiles">' + '★'.repeat(Math.max(1, Math.min(5, Number(x.note) || 5))) +
-        '</span><p>« ' + e(x.commentaire) + ' »</p><small>' + e(x.pseudo || 'Cliente') + '</small></div>';
+        '</span><p>« ' + e(x.commentaire) + ' »</p><small>' + e(x.pseudo || 'Cliente') + '</small>' +
+        (x.achat_verifie ? ' <small style="color:#2e7d32;font-weight:700;margin-left:6px">✔ Achat vérifié</small>' : '') + '</div>';
     }).join('');
   }
   window.dlEnvoyerAvis = async function () {
@@ -77,7 +85,8 @@
     var p = document.getElementById('av-pseudo').value.trim(), t = document.getElementById('av-txt').value.trim();
     var n = Number(document.getElementById('av-note').value);
     if (!p || t.length < 5) return toast('Indiquez votre pseudo et votre avis');
-    var r = await c.from('avis_clients').insert([{ pseudo: p, note: n, commentaire: t, approuve: false }]);
+    var cmd = ((document.getElementById('av-cmd') || {}).value || '').trim();
+    var r = await c.from('avis_clients').insert([{ pseudo: p, note: n, commentaire: t, approuve: false, numero_commande: cmd || null }]);
     if (r.error) return toast('⚠️ ' + r.error.message);
     document.querySelector('.dl-avis-form').innerHTML = '<p style="text-align:center;font-weight:700;padding:10px">Merci ! Votre avis sera publié après vérification 💗</p>';
   };

@@ -221,8 +221,10 @@
       <select id="o-country" class="inp">
         <option value="France">France</option>
         <option value="Belgique">Belgique</option>
-        <option value="Suisse">Suisse</option>
         <option value="Luxembourg">Luxembourg</option>
+        <option value="Allemagne">Allemagne</option>
+        <option value="Espagne">Espagne</option>
+        <option value="Suisse">Suisse</option>
       </select>
 
       <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
@@ -414,17 +416,17 @@
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1022';
+    sc.src = 'script.js?v=1023';
     sc.onload = function() {
       var rt = document.createElement('script');
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=20';
+      ex.src = 'extras.js?v=21';
       ex.onload = function() { var mg = document.createElement('script'); mg.src = 'marges.js?v=6'; document.body.appendChild(mg); };
       document.body.appendChild(ex);
       var mk = document.createElement('script');
-      mk.src = 'marketing.js?v=1';
+      mk.src = 'marketing.js?v=2';
       document.body.appendChild(mk);
     };
     document.body.appendChild(sc);
