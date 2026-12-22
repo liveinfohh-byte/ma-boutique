@@ -5,7 +5,7 @@
    ===================================================================== */
 (function () {
   if (typeof sb === 'undefined' || !sb) return;
-  var R = { tva_pct: 20, marge_min_pct: 30, coef_conseille: 2.5, frais_commande: 1.5, commission_pct: 1.5, commission_fixe: 0.25 };
+  var R = { tva_pct: 20, marge_min_pct: 35, marge_cible_pct: 45, coef_conseille: 2.5, frais_commande: 1.5, commission_pct: 1.5, commission_fixe: 0.25 };
   var couts = {};            // produit_id -> { prix_achat_ht, frais_ht, fournisseur }
   var chargeOk = false;
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -45,6 +45,8 @@
     return r;
   }
 
+  function couleur(r) { return r.marge <= 0 ? '#c62828' : (r.taux < R.marge_min_pct ? '#d84315' : (r.taux < R.marge_cible_pct ? '#b26a00' : '#2e7d32')); }
+
   /* ---------- Bloc dans le formulaire produit ---------- */
   function installerBloc() {
     var prix = document.getElementById('np-price');
@@ -72,8 +74,8 @@
     var r = calcul(prix, achat, frais);
     var h = '';
     if (prix) {
-      var coul = r.marge <= 0 ? '#c62828' : (r.taux < R.marge_min_pct ? '#b26a00' : '#2e7d32');
-      var etat = r.marge <= 0 ? '⛔ Vente à perte' : (r.taux < R.marge_min_pct ? '⚠️ Sous ta marge mini (' + R.marge_min_pct + ' %)' : '✅ Bonne marge');
+      var coul = couleur(r), etat = r.marge <= 0 ? '⛔ Vente à perte' : (r.taux < R.marge_min_pct ? '⚠️ Sous ta marge mini (' + R.marge_min_pct + ' %)' :
+        (r.taux < R.marge_cible_pct ? '🟡 Correct, mais sous ta marge visée (' + R.marge_cible_pct + ' %) : à garder pour les promos' : '✅ Bonne marge (objectif ' + R.marge_cible_pct + ' % atteint)'));
       h += '<div style="padding:8px;border-radius:8px;background:#fff;border:1px solid #eee">' +
         '<div>Prix de vente : <strong>' + eur(prix) + ' TTC</strong> = ' + eur(r.ht) + ' HT' + (R.tva_pct ? ' + ' + eur(r.tva) + ' de TVA' : ' (pas de TVA)') + '</div>' +
         '<div>Coûts par vente : achat ' + eur(achat) + (frais ? ' + frais ' + eur(frais) : '') + ' + emballage ' + eur(R.frais_commande) + ' + paiement ' + eur(r.commission) + '</div>' +
@@ -93,7 +95,7 @@
 
   function afficherReglages() {
     var z = document.getElementById('dl-marge-reg'); if (!z) return;
-    var champs = [['tva_pct', 'TVA (%) — mets 0 si tu es en franchise de TVA (micro-entreprise)'], ['marge_min_pct', 'Marge minimum voulue (% du prix HT)'],
+    var champs = [['tva_pct', 'TVA (%) — mets 0 si tu es en franchise de TVA (micro-entreprise)'], ['marge_cible_pct', 'Marge visée au prix normal (% du prix HT)'], ['marge_min_pct', 'Marge minimum, même en promo (% du prix HT)'],
       ['coef_conseille', 'Coefficient : prix HT conseillé = achat HT × ce nombre (2,5 → environ ×3 en TTC)'], ['frais_commande', 'Emballage + étiquette par commande (€)'],
       ['commission_pct', 'Commission du paiement (%)'], ['commission_fixe', 'Commission fixe par paiement (€)']];
     z.innerHTML = champs.map(function (c) {
@@ -153,7 +155,7 @@
         var p = prods[i], c = p && couts[p.db_id]; if (!c || row.querySelector('.dl-m')) return;
         var r = calcul(Number(p.prix), Number(c.prix_achat_ht), Number(c.frais_ht));
         var s = document.createElement('div'); s.className = 'dl-m';
-        s.style.cssText = 'font-size:11px;font-weight:700;color:' + (r.marge <= 0 ? '#c62828' : (r.taux < R.marge_min_pct ? '#b26a00' : '#2e7d32'));
+        s.style.cssText = 'font-size:11px;font-weight:700;color:' + couleur(r);
         s.textContent = 'Achat ' + eur(Number(c.prix_achat_ht)) + ' HT · marge ' + eur(r.marge) + ' (' + r.taux.toFixed(0) + ' %) · promo max -' + r.promoMax + ' %';
         var span = row.querySelector('span'); if (span) span.appendChild(s);
       });
