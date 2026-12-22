@@ -139,7 +139,7 @@
     var r = await sb.rpc('recuperer_code_live', { p_code: code, p_pseudo: pseudo });
     if (r.error || !r.data || !r.data.length) { errEl.textContent = r.error ? r.error.message : 'Code introuvable'; return; }
     var it = r.data[0];
-    cart.push({ id: it.code, nom: it.description + ' (' + it.code + ')', prix: Number(it.montant), size: it.taille || 'Unique', qty: 1 });
+    cart.push({ id: it.code, nom: it.description + ' (' + it.code + ')', prix: Number(it.montant), size: it.taille || 'Unique', qty: 1, expire: it.expire_le || null });
     setDB('dl_cart', cart);
     var ps = document.getElementById('o-pseudo'); if (ps) ps.value = it.pseudo;
     updateCartUI(); showPage('p-cart'); toast('Article Live récupéré dans votre panier !');
@@ -185,6 +185,130 @@
     if (!zone) { zone = document.createElement('div'); zone.id = 'exp-zone'; inp.parentNode.insertBefore(zone, inp.nextSibling); }
     formulaireCode(zone, inp.value.trim(), '');
   };
+
+  /* ---------- 6 quinquies. Point rouge « live » : éteint, allumé depuis l'admin ---------- */
+  window.dlMajBoutonLive = function () {
+    document.body.classList.toggle('dl-en-direct', !!window.dlEnDirect);
+    var b = document.getElementById('dl-live-admin');
+    if (b) {
+      b.querySelector('.etat').innerHTML = window.dlEnDirect ? '<span style="color:#e53935">● ALLUMÉ</span> — le point rouge clignote sur le site' : '<span style="color:#777">● ÉTEINT</span>';
+      var bt = b.querySelector('button');
+      bt.textContent = window.dlEnDirect ? '⏹ Éteindre (fin du live)' : '🔴 Allumer (le live commence)';
+      bt.style.background = window.dlEnDirect ? '#161616' : '#e53935';
+    }
+  };
+  async function lireEtatLive() {
+    if (typeof sb === 'undefined' || !sb) return;
+    var r = await sb.from('parametres').select('en_direct,en_direct_le').eq('id', 1).single();
+    if (r.data) { window.dlEnDirect = !!r.data.en_direct && r.data.en_direct_le && (Date.now() - new Date(r.data.en_direct_le).getTime() < 5 * 3600e3); window.dlMajBoutonLive(); }
+  }
+  setInterval(lireEtatLive, 60000);
+  function blocLiveAdmin() {
+    var dash = document.getElementById('a-dash'); if (!dash || document.getElementById('dl-live-admin')) return;
+    var b = document.createElement('div'); b.className = 'box'; b.id = 'dl-live-admin'; b.style.marginBottom = '14px';
+    b.innerHTML = '<h3 style="margin-bottom:6px">Bouton « Rejoindre le Live »</h3><p class="etat" style="font-size:13px;margin-bottom:8px"></p>' +
+      '<button type="button" class="btn" style="width:100%;color:#fff" onclick="dlBasculerLive()"></button>' +
+      '<p style="font-size:11px;color:#777;margin-top:6px">S\'éteint tout seul 5 h après l\'allumage, si vous oubliez.</p>';
+    dash.insertBefore(b, dash.firstChild); window.dlMajBoutonLive();
+  }
+  window.dlBasculerLive = async function () {
+    var on = !window.dlEnDirect;
+    var r = await sb.from('parametres').update({ en_direct: on, en_direct_le: on ? new Date().toISOString() : null }).eq('id', 1);
+    if (r.error) return toast('Erreur : ' + r.error.message);
+    window.dlEnDirect = on; window.dlMajBoutonLive();
+    toast(on ? '🔴 Live allumé sur le site' : 'Live éteint');
+  };
+  setTimeout(blocLiveAdmin, 1500);
+
+  /* ---------- 6 ter. Compte à rebours de la réservation (2 h) ---------- */
+  function duree(ms) {
+    var t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+    return (h ? h + ' h ' : '') + String(m).padStart(h ? 2 : 1, '0') + ' min ' + String(sec).padStart(2, '0') + ' s';
+  }
+  function boiteChrono(id, avant) {
+    var b = document.getElementById(id);
+    if (!b && avant) {
+      b = document.createElement('div'); b.id = id; b.setAttribute('role', 'timer'); b.setAttribute('aria-live', 'off');
+      b.style.cssText = 'border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.4;text-align:center';
+      avant.parentNode.insertBefore(b, avant);
+    }
+    return b;
+  }
+  function peindre(b, reste, texteFin) {
+    if (reste <= 0) { b.style.background = '#fdecea'; b.style.color = '#b71c1c'; b.innerHTML = texteFin; return; }
+    var urgent = reste < 15 * 60e3;
+    b.style.background = urgent ? '#fdecea' : '#f6e3e6'; b.style.color = urgent ? '#b71c1c' : '#7a2e3b';
+    b.innerHTML = '⏳ Vos pièces sont réservées encore <strong style="font-size:16px">' + duree(reste) + '</strong><br><span style="font-size:12px">Payez maintenant pour les garder.</span>';
+  }
+  function tictac() {
+    // Panier : la réservation de chaque pièce live finit 2 h après le code
+    var liste = document.getElementById('cart-items');
+    var fins = (typeof cart !== 'undefined' ? cart : []).map(function (x) { return x.expire ? new Date(x.expire).getTime() : 0; }).filter(Boolean);
+    var bc = boiteChrono('dl-chrono', liste);
+    if (bc) {
+      if (!fins.length) bc.style.display = 'none';
+      else {
+        bc.style.display = '';
+        var reste = Math.min.apply(null, fins) - Date.now();
+        if (reste <= 0) {
+          var avant = cart.length;
+          cart = cart.filter(function (x) { return !x.expire || new Date(x.expire).getTime() > Date.now(); });
+          if (cart.length !== avant) { setDB('dl_cart', cart); updateCartUI(); toast('Réservation terminée : la pièce a été remise en vente.'); }
+        } else peindre(bc, reste, '');
+      }
+    }
+    // Après la commande : 2 h pour payer
+    var d = window._dlPaiement, box = document.getElementById('pay-box');
+    if (d && d.fin && box && box.style.display !== 'none') {
+      var bp = boiteChrono('dl-chrono-pay', document.getElementById('btn-cb'));
+      if (bp) peindre(bp, d.fin - Date.now(), 'La réservation de 2 h est terminée. Écrivez-nous à commandes@discount-live.fr si vous souhaitez toujours ces pièces.');
+    }
+  }
+  setInterval(tictac, 1000);
+
+  /* ---------- 6 quater. Se souvenir de la cliente sur ce téléphone ---------- */
+  var CHAMPS = ['o-fname', 'o-lname', 'o-pseudo', 'o-phone', 'o-mail', 'o-addr', 'o-zip', 'o-city', 'o-country', 'o-relay'];
+  function caseSouvenir() {
+    var cgv = document.getElementById('o-cgv'); if (!cgv || document.getElementById('dl-souvenir')) return;
+    var z = document.createElement('div'); z.style.cssText = 'font-size:13px;margin:10px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+    var ok = true; try { ok = localStorage.getItem('dl_souvenir') !== 'non'; } catch (x) {}
+    z.innerHTML = '<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="dl-souvenir"' + (ok ? ' checked' : '') + '> Se souvenir de mes informations sur ce téléphone</label>' +
+      '<a href="#" id="dl-oublier" style="font-size:12px;color:#7a2e3b">Effacer</a>';
+    var bloc = cgv.closest('label, div') || cgv; bloc.parentNode.insertBefore(z, bloc);
+    document.getElementById('dl-oublier').onclick = function (ev) {
+      ev.preventDefault(); try { localStorage.removeItem('dl_cliente'); } catch (x) {}
+      CHAMPS.forEach(function (id) { var el = document.getElementById(id); if (el && id !== 'o-country') el.value = ''; });
+      toast('Vos informations ont été effacées de ce téléphone.');
+    };
+  }
+  window.dlSeSouvenir = function () {
+    var cb = document.getElementById('dl-souvenir');
+    try {
+      if (cb && !cb.checked) { localStorage.removeItem('dl_cliente'); localStorage.setItem('dl_souvenir', 'non'); return; }
+      localStorage.setItem('dl_souvenir', 'oui');
+      var o = {}; CHAMPS.forEach(function (id) { var el = document.getElementById(id); if (el) o[id] = el.value; });
+      var sm = document.getElementById('ship-mode'); if (sm && sm.options[sm.selectedIndex]) o.mode = sm.options[sm.selectedIndex].getAttribute('data-label');
+      localStorage.setItem('dl_cliente', JSON.stringify(o));
+    } catch (x) {}
+  };
+  function preRemplir() {
+    var o; try { o = JSON.parse(localStorage.getItem('dl_cliente') || 'null'); } catch (x) { o = null; }
+    if (!o) return;
+    var pays = document.getElementById('o-country');
+    if (pays && o['o-country'] && pays.value !== o['o-country'] && !pays.dataset.dlRempli) {
+      pays.value = o['o-country']; pays.dataset.dlRempli = '1'; pays.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    CHAMPS.forEach(function (id) { var el = document.getElementById(id); if (el && id !== 'o-country' && !el.value && o[id]) el.value = o[id]; });
+    var sm = document.getElementById('ship-mode');
+    if (sm && o.mode) Array.from(sm.options).forEach(function (op, i) { if (op.getAttribute('data-label') === o.mode) sm.selectedIndex = i; });
+    if (typeof updateCartUI === 'function') updateCartUI();
+    if (window.checkSameLiveFreeShipping) setTimeout(checkSameLiveFreeShipping, 400);
+  }
+  var showPageOrig = window.showPage;
+  if (typeof showPageOrig === 'function') {
+    window.showPage = function (id) { var r = showPageOrig.apply(this, arguments); if (id === 'p-cart') setTimeout(function () { caseSouvenir(); preRemplir(); }, 200); return r; };
+  }
+  setTimeout(function () { caseSouvenir(); if (document.getElementById('p-cart') && document.getElementById('p-cart').offsetParent) preRemplir(); }, 1200);
 
   /* ---------- 6 bis. Paiement par carte (Stripe) ---------- */
   window.dlPayer = async function (numero, email) {

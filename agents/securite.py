@@ -57,11 +57,11 @@ def main():
             ok.append(f"{t} : privée")
 
     # 2. Paramètres : pas de PIN lisible
-    code, rows = public("GET", "parametres?select=*&limit=1")
-    if isinstance(rows, list) and rows and rows[0].get("admin_pin"):
-        rouges.append("Un PIN admin est lisible publiquement dans « parametres »")
+    code, rows = public("GET", "parametres?select=admin_pin,promos&limit=1")
+    if code == 200 and isinstance(rows, list) and rows:
+        rouges.append("Le PIN admin / la liste des codes promo sont lisibles publiquement dans « parametres »")
     else:
-        ok.append("parametres : aucun PIN exposé")
+        ok.append("parametres : PIN et codes promo non lisibles par les visiteurs")
 
     # 3. Avis : seuls les avis approuvés sont visibles
     code, rows = public("GET", "avis_clients?select=approuve&approuve=eq.false&limit=1")

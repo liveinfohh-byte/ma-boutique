@@ -252,7 +252,8 @@ async function checkout() {
   cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
   document.getElementById('pay-id').textContent = cmdId;
   document.getElementById('pay-amt').textContent = prixFR(total);
-  window._dlPaiement = { numero: cmdId, email: mail };
+  window._dlPaiement = { numero: cmdId, email: mail, fin: Date.now() + 2 * 3600e3 };
+  if (typeof window.dlSeSouvenir === 'function') window.dlSeSouvenir();
   document.getElementById('pay-box').style.display = 'block'; document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' });
   toast('Commande enregistrée : redirection vers le paiement…');
   if (typeof window.dlPayer === 'function') window.dlPayer();
@@ -959,11 +960,11 @@ setInterval(window.updateKPIs, 1000);
 /* === INITIALISATION === */
 (async () => {
   if (sb) {
-    const { data: cfg } = await sb.from('parametres').select('*').eq('id', 1).single();
+    const { data: cfg } = await sb.from('parametres').select('id,banner_txt,hero_title,hero_img,en_direct,en_direct_le').eq('id', 1).single();
     if (cfg) {
       setDB('dl_cfg', { banner: cfg.banner_txt, heroTitle: cfg.hero_title, heroImg: cfg.hero_img || HERO_DEF });
-      if (cfg.admin_pin) localStorage.setItem('dl_pin', cfg.admin_pin);
-      if (cfg.promos) { promos = cfg.promos; setDB('dl_promos', promos); }
+      window.dlEnDirect = !!cfg.en_direct && cfg.en_direct_le && (Date.now() - new Date(cfg.en_direct_le).getTime() < 5 * 3600e3);
+      if (typeof window.dlMajBoutonLive === 'function') window.dlMajBoutonLive();
     }
   }
   renderAll();
