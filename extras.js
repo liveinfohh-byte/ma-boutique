@@ -655,7 +655,7 @@
   var LIVRAISON = {
     France:     { code: 'FR', cp: '75001', seuil: 100, modes: [
       ['4.90', 'Mondial Relay — Point Relais ou consigne'], ['6.00', 'Chronopost — Relais Standard'], ['6.90', 'Chronopost — Relais Express'],
-      ['7.90', 'Colissimo — Domicile'], ['0', 'Remise en main propre']] },
+      ['7.90', 'Colissimo — Domicile']] },
     Belgique:   { code: 'BE', cp: '1000',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Belgique)']] },
     Luxembourg: { code: 'LU', cp: '1611',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Luxembourg)']] },
     Allemagne:  { code: 'DE', cp: '10115', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Allemagne)']] },
