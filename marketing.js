@@ -76,8 +76,8 @@
     document.dispatchEvent(new Event('dl-avis-charges'));
     liste.innerHTML = a.map(function (x) {
       return '<div class="box dl-avis-item" style="margin:0"><span class="dl-etoiles">' + '★'.repeat(Math.max(1, Math.min(5, Number(x.note) || 5))) +
-        '</span><p>« ' + e(x.commentaire) + ' »</p><small>' + e(x.pseudo || 'Cliente') + '</small>' +
-        (x.achat_verifie ? ' <small style="color:#2e7d32;font-weight:700;margin-left:6px">✔ Achat vérifié</small>' : '') + '</div>';
+        '</span><p style="font-family:\'Playfair Display\',Georgia,serif;font-size:16px">« ' + e(x.commentaire) + ' »</p>' +
+        '<small>' + e(x.pseudo || 'Cliente') + (x.achat_verifie ? ' • <span style="color:var(--rose,#9e4758)">commande vérifiée ✔</span>' : '') + '</small></div>';
     }).join('');
   }
   window.dlEnvoyerAvis = async function () {
