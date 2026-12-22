@@ -626,6 +626,7 @@ async function checkSameLiveFreeShipping() {
   updateCartUI();
 }
 async function markOrderPaid(orderId) {
+  if (!confirm('Les paiements par carte sont validés automatiquement par Stripe.\nNe marquez « Payée » à la main que si l\'argent est réellement encaissé : la facture partira tout de suite. Continuer ?')) return;
   const liste = getDB('dl_orders', []);
   const cmd = liste.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
   if (!cmd) return;
