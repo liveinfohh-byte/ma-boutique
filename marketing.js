@@ -215,6 +215,63 @@
     setTimeout(dlAnnonceInfos, 4000); setTimeout(dlAnnonceInfos, 15000);
   };
 
+  /* ---------- 5 bis. Admin : export comptable (pour le comptable) ---------- */
+  function blocCompta() {
+    var dash = document.getElementById('a-dash');
+    if (!dash || document.getElementById('dl-compta')) return;
+    var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1);
+    var mois = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    var b = document.createElement('div');
+    b.className = 'box'; b.id = 'dl-compta'; b.style.marginTop = '14px';
+    b.innerHTML = '<h3>📊 Export pour le comptable</h3>' +
+      '<p style="font-size:12px;color:#666;margin:4px 0 10px">Registre des ventes (factures HT / TVA / TTC, frais de port, date de paiement) et retours du mois choisi. Fichiers lisibles dans Excel. Les commandes « Test » sont exclues.</p>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="cp-mois" style="font-size:13px">Mois</label>' +
+      '<input id="cp-mois" class="inp" type="month" value="' + mois + '" style="margin:0;flex:1;min-width:140px">' +
+      '<label style="font-size:13px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="cp-annee"> toute l\'année</label></div>' +
+      '<button class="btn" type="button" style="width:100%;margin-top:8px" onclick="dlExportCompta()">📥 Télécharger ventes + retours</button>' +
+      '<p id="cp-res" style="font-size:12px;color:#555;margin-top:8px"></p>';
+    var ref = document.getElementById('dl-annonce') || document.getElementById('dl-admin-mkt');
+    if (ref && ref.nextSibling) dash.insertBefore(b, ref.nextSibling); else dash.appendChild(b);
+  }
+  function telechargerCSV(nom, entetes, lignes) {
+    var f = function (v) {
+      if (v === null || v === undefined) return '';
+      if (typeof v === 'number') return String(v.toFixed(2)).replace('.', ',');
+      return '"' + String(v).replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
+    };
+    var csv = '\uFEFF' + entetes.join(';') + '\n' + lignes.map(function (l) { return l.map(f).join(';'); }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+  }
+  window.dlExportCompta = async function () {
+    var c = client(); if (!c) return toast('Connexion impossible');
+    var v = document.getElementById('cp-mois').value; if (!v) return toast('Choisissez un mois');
+    var an = +v.slice(0, 4), m = +v.slice(5, 7), toute = document.getElementById('cp-annee').checked;
+    var debut = toute ? an + '-01-01' : v + '-01';
+    var fin = toute ? an + '-12-31' : new Date(Date.UTC(an, m, 0)).toISOString().slice(0, 10);
+    var etiquette = toute ? String(an) : v;
+    var res = document.getElementById('cp-res'); res.textContent = 'Préparation…';
+    var ve = await c.rpc('export_comptable', { p_debut: debut, p_fin: fin });
+    var re = await c.rpc('export_retours', { p_debut: debut, p_fin: fin });
+    if (ve.error || re.error) { res.textContent = 'Erreur : ' + ((ve.error || re.error).message); return; }
+    var n = function (x) { return Number(x || 0); };
+    var tot = { ht: 0, tva: 0, ttc: 0, port: 0 };
+    var lignes = (ve.data || []).map(function (x) {
+      tot.ht += n(x.total_ht); tot.tva += n(x.tva_20); tot.ttc += n(x.total_ttc); tot.port += n(x.port_ttc);
+      return [x.date_facture, x.facture, x.commande, x.client, x.email, x.pays, x.livraison, n(x.articles_ttc), x.remise_code || '', n(x.port_ttc), n(x.total_ht), n(x.tva_20), n(x.total_ttc), x.paiement, x.payee_le, x.statut];
+    });
+    lignes.push(['', 'TOTAL', '', '', '', '', '', null, '', tot.port, tot.ht, tot.tva, tot.ttc, '', '', '']);
+    telechargerCSV('ventes-discount-live-' + etiquette + '.csv',
+      ['Date facture', 'N° facture', 'N° commande', 'Client', 'E-mail', 'Pays', 'Livraison', 'Articles TTC', 'Code promo', 'Frais de port TTC', 'Total HT', 'TVA 20 %', 'Total TTC', 'Paiement', 'Payée le', 'Statut'], lignes);
+    setTimeout(function () {
+      telechargerCSV('retours-discount-live-' + etiquette + '.csv',
+        ['Date demande', 'N° retour', 'N° commande', 'N° facture', 'Client', 'E-mail', 'Articles', 'Motif', 'Statut'],
+        (re.data || []).map(function (x) { return [x.date_demande, x.retour, x.commande, x.facture || '', x.client, x.email, x.articles, x.motif, x.statut]; }));
+    }, 600);
+    res.textContent = (ve.data || []).length + ' facture(s) — total ' + tot.ttc.toFixed(2).replace('.', ',') + ' € TTC dont ' + tot.tva.toFixed(2).replace('.', ',') + ' € de TVA. ' + (re.data || []).length + ' retour(s).';
+  };
+
   /* ---------- 6. Désinscription en un clic (lien des e-mails) ---------- */
   async function desinscription() {
     var j = new URLSearchParams(location.search).get('desinscription'); if (!j) return;
@@ -231,9 +288,9 @@
     history.replaceState(null, '', location.pathname);
   }
 
-  function init() { sectionAvis(); blocNewsletter(); blocAdmin(); blocAnnonce(); routage(); desinscription(); }
+  function init() { sectionAvis(); blocNewsletter(); blocAdmin(); blocAnnonce(); blocCompta(); routage(); desinscription(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  setTimeout(function () { blocAdmin(); blocAnnonce(); }, 1500);
+  setTimeout(function () { blocAdmin(); blocAnnonce(); blocCompta(); }, 1500);
   setInterval(function () { var d = document.getElementById('a-dash'); if (d && d.offsetParent !== null && document.getElementById('dl-annonce')) dlAnnonceInfos(); }, 30000);
   document.addEventListener('click', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('#dl-annonce') && !window._dlAnInfo) { window._dlAnInfo = 1; dlAnnonceInfos(); } });
 })();
