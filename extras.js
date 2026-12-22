@@ -412,7 +412,7 @@
     document.getElementById('c-orders').innerHTML = liste.length ? liste.map(function (o) {
       var arts = (Array.isArray(o.articles) ? o.articles : []).map(function (a) { return (a.qty || 1) + ' × ' + e(a.nom || a.prod || 'Article') + ' (' + e(a.size || 'Unique') + (a.color ? ' / ' + e(a.color) : '') + ')'; }).join('<br>');
       return '<div class="box" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>' + e(o.numero_commande) + '</strong><span class="tag">' + e(o.statut) + '</span></div>' +
-        '<p style="font-size:12px;color:#555;margin:4px 0">' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' — ' + Number(o.total).toFixed(2) + ' € — ' + e(o.livraison_mode || '') + '</p>' +
+        '<p style="font-size:12px;color:#555;margin:4px 0">' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' — ' + Number(o.total).toFixed(2).replace('.', ',') + ' € — ' + e(o.livraison_mode || '') + '</p>' +
         '<p style="font-size:13px;margin:6px 0">' + arts + '</p>' +
         (o.tracking ? '<p style="font-size:13px">📦 Suivi : <strong>' + e(o.tracking) + '</strong></p>' : '') +
         (o.facture_num ? '<p style="font-size:12px;color:#555">🧾 Facture ' + e(o.facture_num) + ' (envoyée par e-mail)</p>' : '') +
