@@ -178,6 +178,20 @@
     z.textContent = perte.length ? '⛔ À perte sur : ' + perte.join(', ') : (sous.length ? '⚠️ Sous ta marge mini sur : ' + sous.join(', ') : '✅ Cette remise garde ta marge mini sur toutes les pièces renseignées.');
   }
 
+  /* ---------- Pour le Mode live : marge d'un prix remisé ---------- */
+  window.dlMarge = function (ref, prixTTC) {
+    if (!chargeOk || typeof prods === 'undefined') return null;
+    var p = prods.find(function (x) { return x.id === ref; }); if (!p) return null;
+    var c = couts[p.db_id]; if (!c) return { inconnu: true };
+    var r = calcul(prixTTC, Number(c.prix_achat_ht), Number(c.frais_ht));
+    var base = calcul(Number(p.prix), Number(c.prix_achat_ht), Number(c.frais_ht));
+    r.couleur = couleur(r);
+    r.niveau = r.marge <= 0 ? 'perte' : (r.taux < R.marge_min_pct ? 'sous_min' : (r.taux < R.marge_cible_pct ? 'correct' : 'bon'));
+    r.promoMaxCatalogue = base.promoMax; r.promoPerteCatalogue = base.promoPerte;
+    r.eur = eur; r.R = R;
+    return r;
+  };
+
   /* ---------- Démarrage quand l'admin est ouvert ---------- */
   var lance = false;
   setInterval(async function () {
