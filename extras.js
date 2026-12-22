@@ -191,7 +191,8 @@
     var pseudo = ((document.getElementById('o-pseudo') || {}).value || '').trim();
     var mail = ((document.getElementById('o-mail') || {}).value || '').trim();
     if ((!pseudo && !mail) || typeof sb === 'undefined' || !sb) return;
-    var r = await sb.rpc('meme_live_recent', { p_pseudo: pseudo, p_email: mail });
+    var pays = ((document.getElementById('o-country') || {}).value || 'France');
+    var r = await sb.rpc('meme_live_recent', { p_pseudo: pseudo, p_email: mail, p_pays: pays });
     var found = r.data === true;
     var badge = document.getElementById('same-live-badge');
     var shipSel = document.getElementById('ship-mode');
@@ -199,9 +200,16 @@
       if (badge) badge.style.display = 'block';
       if (shipSel) shipSel.value = '0';
       toast('Port offert : commande regroupée avec votre achat du Live !');
-    } else if (badge) { badge.style.display = 'none'; }
+    } else {
+      if (badge) badge.style.display = 'none';
+      var opt = shipSel && shipSel.options[shipSel.selectedIndex];
+      if (opt && /même live/i.test(opt.getAttribute('data-label') || opt.textContent)) shipSel.selectedIndex = 0;
+    }
     updateCartUI();
   };
+  document.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'o-country') setTimeout(function () { if (window.checkSameLiveFreeShipping) checkSameLiveFreeShipping(); }, 300);
+  });
 
 
   /* ---------- 8. Admin : colis regroupés (même cliente, même jour) ---------- */
