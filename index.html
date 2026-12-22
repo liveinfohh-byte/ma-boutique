@@ -133,14 +133,14 @@
     <p class="hero-sub">Découvrez nos pièces exclusives présentées en direct sur TikTok</p>
   </div>
   <div class="box quick-live-box">
-    <label for="q-code" class="quick-label">Récupérer mon panier Live</label>
+    <label for="rc-saisie-accueil" class="quick-label">Récupérer mon panier Live <span style="display:block;font-size:12px;color:#777;font-weight:400;margin-top:2px">Tapez votre pseudo TikTok puis votre code</span></label>
     <div class="search-bar-bottom">
-      <input type="text" id="q-code" class="inp" placeholder="Code Live (ex. 042) ou @pseudo">
-      <button class="btn-icon-sq" onclick="searchCode()" aria-label="Rechercher"><i data-lucide="search"></i></button>
+      <input type="text" id="rc-saisie-accueil" class="inp" placeholder="Ex : @sarah 042" aria-label="Pseudo TikTok et code live" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')dlRecupCode('accueil')">
+      <button class="btn-icon-sq" onclick="dlRecupCode('accueil')" aria-label="Rechercher"><i data-lucide="search"></i></button>
     </div>
-    <button class="btn btn-full" onclick="searchCode()"><i data-lucide="shopping-bag"></i> Récupérer mon panier Live</button>
+    <button class="btn btn-full" onclick="dlRecupCode('accueil')"><i data-lucide="shopping-bag"></i> Récupérer mon panier Live</button>
     <button class="link-track" onclick="showPage('p-client')"><i data-lucide="package"></i> Suivre mon colis</button>
-    <div id="search-result-box" class="res-box"></div>
+    <p id="rc-err-accueil" style="color:#c62828;font-size:13px;margin-top:6px;text-align:center"></p>
   </div>
   <h2 class="sec-title">Pièces Présentées en Live</h2>
   <div class="grid" id="live-list"></div>
