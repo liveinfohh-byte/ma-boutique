@@ -149,12 +149,12 @@
   <section id="p-code-live" class="page">
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" style="text-align:center">
-      <h2>⚡ Récupérer mon article Live</h2>
-      <p style="font-size:14px;color:#555;margin:8px 0 14px">Saisissez votre <strong>pseudo TikTok</strong> (ex: @sarah) ou le <strong>code séquentiel</strong> donné en direct :</p>
-      <div class="search-bar-bottom">
-        <input type="text" id="q-code-page" class="inp" style="margin:0" placeholder="Ex : 042 ou @sarah">
-        <button class="btn" onclick="searchCodeFromPage()">Valider</button>
-      </div>
+      <h2 style="font-size:20px">⚡ Récupérer mon article Live</h2>
+      <p style="font-size:13px;color:#555;margin:6px 0 10px">Entrez votre <strong>pseudo TikTok</strong> et le <strong>code</strong> donné pendant le live :</p>
+      <input type="text" id="rc-pseudo-page" class="inp" placeholder="@pseudo TikTok" autocomplete="off">
+      <input type="text" id="rc-code-page" class="inp" placeholder="Code live (ex. 042)" inputmode="numeric" autocomplete="off">
+      <button class="btn" style="width:100%;margin-top:6px" onclick="dlRecupCode('page')">Ajouter à mon panier</button>
+      <p id="rc-err-page" style="color:#c62828;font-size:13px;margin-top:8px"></p>
     </div>
   </section>
 
@@ -172,10 +172,12 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
 
   <div class="box">
-<h3>Paiement Express Live</h3>
-<p style="font-size:12px;color:#555;margin:4px 0 8px">Entrez le code communiqué en direct pour charger votre montant certifié :</p>
-<input type="text" id="exp-ref" class="inp" placeholder="Code Live (ex. 042)">
-<button class="btn" style="width:100%;margin-top:10px" onclick="addExpressItem()">Charger mon article Live</button>
+<h2 style="font-size:20px">⚡ Récupérer mon article Live</h2>
+      <p style="font-size:13px;color:#555;margin:6px 0 10px">Entrez votre <strong>pseudo TikTok</strong> et le <strong>code</strong> donné pendant le live :</p>
+      <input type="text" id="rc-pseudo-panier" class="inp" placeholder="@pseudo TikTok" autocomplete="off">
+      <input type="text" id="rc-code-panier" class="inp" placeholder="Code live (ex. 042)" inputmode="numeric" autocomplete="off">
+      <button class="btn" style="width:100%;margin-top:6px" onclick="dlRecupCode('panier')">Ajouter à mon panier</button>
+      <p id="rc-err-panier" style="color:#c62828;font-size:13px;margin-top:8px"></p>
 </div>
 
     <div class="box">
@@ -318,11 +320,11 @@
 <div id="t-prods" class="adm-pane box">
         <input type="text" id="np-id" class="inp" placeholder="Référence">
         <input type="text" id="np-name" class="inp" placeholder="Nom *">
+        <input type="text" id="np-sizes" class="inp" placeholder="Tailles (S,M,L)" oninput="refreshColorSizes()">
         <input type="number" id="np-price" class="inp" placeholder="Prix (€) *">
         <textarea id="np-desc" class="inp" rows="4" maxlength="1000" placeholder="Description du produit (matière, coupe, conseils d'entretien…) — affichée sur la fiche et sur Google" style="resize:vertical;font-family:inherit"></textarea>
         <input type="file" id="np-file" accept="image/*" class="inp" onchange="compressPhoto(this, 'np-img')">
         <input type="text" id="np-img" class="inp" placeholder="Lien URL photo">
-        <input type="text" id="np-sizes" class="inp" placeholder="Tailles (S,M,L)" oninput="refreshColorSizes()">
         <div class="colors-box">
           <p style="font-size:13px;font-weight:700">🎨 Couleurs (une ligne par couleur)</p>
           <p style="font-size:12px;color:#555;margin:4px 0 6px">Chaque couleur a sa photo et son stock. Dès qu'il y a des couleurs, le stock total est calculé automatiquement.</p>
@@ -426,8 +428,8 @@
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=27';
-      ex.onload = function() { var mg = document.createElement('script'); mg.src = 'marges.js?v=6'; document.body.appendChild(mg); };
+      ex.src = 'extras.js?v=28';
+      ex.onload = function() { var mg = document.createElement('script'); mg.src = 'marges.js?v=7'; document.body.appendChild(mg); };
       document.body.appendChild(ex);
       var mk = document.createElement('script');
       mk.src = 'marketing.js?v=3';

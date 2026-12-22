@@ -144,6 +144,13 @@
     var ps = document.getElementById('o-pseudo'); if (ps) ps.value = it.pseudo;
     updateCartUI(); showPage('p-cart'); toast('Article Live récupéré dans votre panier !');
   }
+  window.dlRecupCode = function (ou) {
+    var ps = document.getElementById('rc-pseudo-' + ou), co = document.getElementById('rc-code-' + ou), er = document.getElementById('rc-err-' + ou);
+    var p = (ps.value || '').trim(), c = (co.value || '').trim();
+    if (!p || !c) { er.textContent = 'Indiquez votre pseudo TikTok et votre code live.'; return; }
+    er.textContent = '';
+    recupererCode(c, p, er);
+  };
   function formulaireCode(container, code, pseudo) {
     container.style.display = 'block';
     container.innerHTML =

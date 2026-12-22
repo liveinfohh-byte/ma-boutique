@@ -61,7 +61,7 @@
       '<input type="text" id="np-fournisseur" class="inp" maxlength="120" style="margin:6px 0 0" placeholder="Fournisseur (facultatif)">' +
       '<div id="dl-marge-res" style="font-size:13px;line-height:1.55;margin-top:8px"></div>' +
       '<details style="margin-top:8px;font-size:12px"><summary style="cursor:pointer">⚙️ Réglages du calcul</summary><div id="dl-marge-reg" style="margin-top:6px"></div></details>';
-    prix.insertAdjacentElement('afterend', box);
+    prix.insertAdjacentElement('beforebegin', box);   // juste au-dessus du prix de vente
     ['np-price', 'np-achat', 'np-frais'].forEach(function (id) { document.getElementById(id).addEventListener('input', afficher); });
     afficherReglages(); afficher();
   }
