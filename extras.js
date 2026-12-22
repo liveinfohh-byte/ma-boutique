@@ -365,8 +365,8 @@
       '<div class="ml-couleurs" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
       '<div class="ml-tailles" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
       '<div style="display:flex;gap:6px"><input class="inp ml-pseudo" aria-label="Pseudo TikTok" placeholder="@pseudo TikTok *" style="flex:2;margin:0">' +
-      '<input class="inp ml-prix" aria-label="Prix" inputmode="decimal" placeholder="Prix €" style="flex:1;margin:0"></div>' +
-      '<div style="display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap"><input class="inp ml-remise" aria-label="Remise en %" inputmode="decimal" placeholder="Remise %" style="flex:0 0 92px;margin:0">' +
+      '<label style="flex:1;display:flex;align-items:center;gap:4px;margin:0"><input class="inp ml-prix" aria-label="Prix en euros" inputmode="decimal" placeholder="Prix" style="flex:1;margin:0;min-width:0"><strong>€</strong></label></div>' +
+      '<div style="display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:4px;margin:0;font-size:13px">Remise <input class="inp ml-remise" aria-label="Remise en %" inputmode="decimal" placeholder="0" style="width:70px;margin:0"><strong>%</strong></label>' +
       '<span class="ml-chips" style="display:flex;gap:5px;flex-wrap:wrap"></span></div>' +
       '<div class="ml-voyant" style="margin-top:6px;font-size:13px"></div>' +
       '<button type="button" class="btn ml-go" style="width:100%;margin-top:8px;padding:14px;font-size:15px">Créer le code live</button><div class="ml-res"></div>';
