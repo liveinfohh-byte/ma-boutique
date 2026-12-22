@@ -150,11 +150,8 @@
     <button class="btn btn-back" onclick="goBack()">← Retour</button>
     <div class="box" style="text-align:center">
       <h2 style="font-size:20px">⚡ Récupérer mon article Live</h2>
-      <p style="font-size:13px;color:#555;margin:6px 0 10px">Entrez votre <strong>pseudo TikTok</strong> et le <strong>code</strong> donné pendant le live :</p>
-      <div style="display:flex;gap:8px">
-        <input type="text" id="rc-pseudo-page" class="inp" style="flex:3;min-width:0;margin:0" placeholder="@pseudo TikTok" aria-label="Pseudo TikTok" autocomplete="off">
-        <input type="text" id="rc-code-page" class="inp" style="flex:2;min-width:0;margin:0" placeholder="Code (042)" aria-label="Code live" inputmode="numeric" autocomplete="off">
-      </div>
+      <p style="font-size:13px;color:#555;margin:6px 0 10px">Tapez votre <strong>pseudo TikTok</strong> puis le <strong>code</strong> donné pendant le live :</p>
+      <input type="text" id="rc-saisie-page" class="inp" style="margin:0" placeholder="Ex : @sarah 042" aria-label="Pseudo TikTok et code live" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')dlRecupCode('page')">
       <button class="btn" style="width:100%;margin-top:8px" onclick="dlRecupCode('page')">Ajouter à mon panier</button>
       <p id="rc-err-page" style="color:#c62828;font-size:13px;margin-top:8px"></p>
     </div>
@@ -175,11 +172,8 @@
 
   <div class="box">
 <h2 style="font-size:20px">⚡ Récupérer mon article Live</h2>
-      <p style="font-size:13px;color:#555;margin:6px 0 10px">Entrez votre <strong>pseudo TikTok</strong> et le <strong>code</strong> donné pendant le live :</p>
-      <div style="display:flex;gap:8px">
-        <input type="text" id="rc-pseudo-panier" class="inp" style="flex:3;min-width:0;margin:0" placeholder="@pseudo TikTok" aria-label="Pseudo TikTok" autocomplete="off">
-        <input type="text" id="rc-code-panier" class="inp" style="flex:2;min-width:0;margin:0" placeholder="Code (042)" aria-label="Code live" inputmode="numeric" autocomplete="off">
-      </div>
+      <p style="font-size:13px;color:#555;margin:6px 0 10px">Tapez votre <strong>pseudo TikTok</strong> puis le <strong>code</strong> donné pendant le live :</p>
+      <input type="text" id="rc-saisie-panier" class="inp" style="margin:0" placeholder="Ex : @sarah 042" aria-label="Pseudo TikTok et code live" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')dlRecupCode('panier')">
       <button class="btn" style="width:100%;margin-top:8px" onclick="dlRecupCode('panier')">Ajouter à mon panier</button>
       <p id="rc-err-panier" style="color:#c62828;font-size:13px;margin-top:8px"></p>
 </div>
@@ -432,7 +426,7 @@
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=28';
+      ex.src = 'extras.js?v=29';
       ex.onload = function() { var mg = document.createElement('script'); mg.src = 'marges.js?v=7'; document.body.appendChild(mg); };
       document.body.appendChild(ex);
       var mk = document.createElement('script');

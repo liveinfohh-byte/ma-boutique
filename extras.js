@@ -145,11 +145,14 @@
     updateCartUI(); showPage('p-cart'); toast('Article Live récupéré dans votre panier !');
   }
   window.dlRecupCode = function (ou) {
-    var ps = document.getElementById('rc-pseudo-' + ou), co = document.getElementById('rc-code-' + ou), er = document.getElementById('rc-err-' + ou);
-    var p = (ps.value || '').trim(), c = (co.value || '').trim();
-    if (!p || !c) { er.textContent = 'Indiquez votre pseudo TikTok et votre code live.'; return; }
+    var champ = document.getElementById('rc-saisie-' + ou), er = document.getElementById('rc-err-' + ou);
+    var morceaux = String(champ.value || '').trim().split(/[\s,;:]+/).filter(Boolean);
+    var code = '', reste = [];
+    morceaux.forEach(function (m) { if (!code && /^\d{1,4}(-\d{1,3})?$/.test(m)) code = m; else reste.push(m); });
+    var pseudo = reste.join('');
+    if (!pseudo || !code) { er.textContent = 'Tapez votre pseudo TikTok et votre code dans la même case, par exemple : @sarah 042'; return; }
     er.textContent = '';
-    recupererCode(c, p, er);
+    recupererCode(code, pseudo, er);
   };
   function formulaireCode(container, code, pseudo) {
     container.style.display = 'block';
