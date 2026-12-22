@@ -152,7 +152,7 @@
     var pseudo = reste.join('');
     if (!pseudo || !code) { er.textContent = 'Tapez votre pseudo TikTok et votre code dans la même case, par exemple : @sarah 042'; return; }
     er.textContent = '';
-    recupererCode(code, pseudo, er);
+    Promise.resolve(recupererCode(code, pseudo, er)).then(function () { setTimeout(function () { if (window.checkSameLiveFreeShipping) checkSameLiveFreeShipping(); }, 600); });
   };
   function formulaireCode(container, code, pseudo) {
     container.style.display = 'block';
@@ -187,24 +187,18 @@
   };
 
   /* ---------- 7. Port offert si même live (vérifié par le serveur, sans révéler d'info) ---------- */
+  window._dlPortLive = false;
   window.checkSameLiveFreeShipping = async function () {
     var pseudo = ((document.getElementById('o-pseudo') || {}).value || '').trim();
     var mail = ((document.getElementById('o-mail') || {}).value || '').trim();
     if ((!pseudo && !mail) || typeof sb === 'undefined' || !sb) return;
     var pays = ((document.getElementById('o-country') || {}).value || 'France');
-    var r = await sb.rpc('meme_live_recent', { p_pseudo: pseudo, p_email: mail, p_pays: pays });
-    var found = r.data === true;
+    var r = pays === 'France' ? await sb.rpc('meme_live_recent', { p_pseudo: pseudo, p_email: mail, p_pays: pays }) : { data: false };
+    var found = r.data === true, avant = window._dlPortLive;
+    window._dlPortLive = found;
     var badge = document.getElementById('same-live-badge');
-    var shipSel = document.getElementById('ship-mode');
-    if (found) {
-      if (badge) badge.style.display = 'block';
-      if (shipSel) shipSel.value = '0';
-      toast('Port offert : commande regroupée avec votre achat du Live !');
-    } else {
-      if (badge) badge.style.display = 'none';
-      var opt = shipSel && shipSel.options[shipSel.selectedIndex];
-      if (opt && /même live/i.test(opt.getAttribute('data-label') || opt.textContent)) shipSel.selectedIndex = 0;
-    }
+    if (badge) badge.style.display = found ? 'block' : 'none';
+    if (found && !avant) toast('🎁 Frais de port offerts : vous avez déjà commandé sur ce live !');
     updateCartUI();
   };
   document.addEventListener('change', function (ev) {
@@ -624,12 +618,12 @@
   var LIVRAISON = {
     France:     { code: 'FR', cp: '75001', seuil: 100, modes: [
       ['4.90', 'Mondial Relay — Point Relais ou consigne'], ['6.00', 'Chronopost — Relais Standard'], ['6.90', 'Chronopost — Relais Express'],
-      ['7.90', 'Colissimo — Domicile'], ['0', 'Commande suivante du même Live (Port offert)'], ['0', 'Remise en main propre']] },
-    Belgique:   { code: 'BE', cp: '1000',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Belgique)'], ['0', 'Commande suivante du même Live (Port offert)']] },
-    Luxembourg: { code: 'LU', cp: '1611',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Luxembourg)'], ['0', 'Commande suivante du même Live (Port offert)']] },
-    Allemagne:  { code: 'DE', cp: '10115', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Allemagne)'], ['0', 'Commande suivante du même Live (Port offert)']] },
-    Espagne:    { code: 'ES', cp: '28001', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Espagne)'], ['0', 'Commande suivante du même Live (Port offert)']] },
-    Suisse:     { code: 'CH', cp: '',      seuil: null, modes: [['19.90', 'Colissimo — Domicile (Suisse)'], ['0', 'Commande suivante du même Live (Port offert)']] }
+      ['7.90', 'Colissimo — Domicile'], ['0', 'Remise en main propre']] },
+    Belgique:   { code: 'BE', cp: '1000',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Belgique)']] },
+    Luxembourg: { code: 'LU', cp: '1611',  seuil: 150, modes: [['5.90', 'Mondial Relay — Point Relais ou consigne (Luxembourg)']] },
+    Allemagne:  { code: 'DE', cp: '10115', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Allemagne)']] },
+    Espagne:    { code: 'ES', cp: '28001', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Espagne)']] },
+    Suisse:     { code: 'CH', cp: '',      seuil: null, modes: [['19.90', 'Colissimo — Domicile (Suisse)']] }
   };
   function paysChoisi() { var s = document.getElementById('o-country'); return LIVRAISON[s && s.value] ? s.value : 'France'; }
   function majModesLivraison() {
@@ -661,13 +655,14 @@
       var disc = (typeof activePromo !== 'undefined' && activePromo) ? sub * activePromo.pct / 100 : 0;
       var pays = LIVRAISON[paysChoisi()], ship = Number(sel.value) || 0;
       if (pays.seuil && sub - disc >= pays.seuil && ship > 0) ship = 0;
+      if (window._dlPortLive) ship = 0;
       var tot = Math.max(0, sub - disc + ship);
       shipEl.textContent = ship.toFixed(2).replace('.', ',');
       totEl.dataset.v = tot.toFixed(2);
       totEl.textContent = tot.toFixed(2).replace('.', ',');
       ['cart-sub', 'cart-disc'].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = String(el.textContent).replace('.', ','); });
       var aide = document.getElementById('relay-helper'), lib = (sel.options[sel.selectedIndex] || {}).text || '';
-      if (aide) aide.style.display = /Mondial Relay/.test(lib) || /même Live/.test(lib) ? '' : 'none';
+      if (aide) aide.style.display = /Mondial Relay/.test(lib) ? '' : 'none';
     };
   }
   function brancherLivraison() {
