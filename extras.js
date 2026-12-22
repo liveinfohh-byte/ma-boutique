@@ -186,6 +186,42 @@
     formulaireCode(zone, inp.value.trim(), '');
   };
 
+  /* ---------- 6 bis. Paiement par carte (Stripe) ---------- */
+  window.dlPayer = async function (numero, email) {
+    var d = window._dlPaiement || {};
+    numero = numero || d.numero; email = email || d.email;
+    var btn = document.getElementById('btn-cb'), msg = document.getElementById('pay-msg');
+    if (!numero || !email || typeof sb === 'undefined' || !sb) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Ouverture du paiement sécurisé…'; }
+    var r = await sb.functions.invoke('payer', { body: { numero: numero, email: email } });
+    var url = r && r.data && r.data.url;
+    if (url) { location.href = url; return; }
+    var code = '';
+    try { code = (r.data && r.data.erreur) || (r.error && r.error.context && (await r.error.context.json()).erreur) || ''; } catch (x) {}
+    var txt = {
+      paiement_non_configure: 'Le paiement par carte sera ouvert très bientôt. Votre commande est bien enregistrée et réservée 2 h.',
+      deja_traitee: 'Cette commande est déjà payée ou n\'est plus en attente.',
+      expiree: 'La réservation de 2 h est terminée : contactez-nous à commandes@discount-live.fr.'
+    }[code] || 'Le paiement n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
+    if (msg) msg.textContent = txt; else toast(txt);
+    if (btn) { btn.disabled = code !== 'paiement_non_configure' && code !== ''; btn.textContent = '💳 Payer par carte bancaire'; }
+  };
+  function retourPaiement() {
+    var q = new URLSearchParams(location.search), etat = q.get('paiement'); if (!etat) return;
+    var num = (q.get('cmd') || '').replace(/[^A-Z0-9-]/gi, '');
+    var ok = etat === 'ok';
+    var d = document.createElement('div'); d.setAttribute('role', 'dialog');
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML = '<div class="box" style="max-width:380px;text-align:center"><h3 style="margin-bottom:8px">' + (ok ? 'Merci, paiement reçu ! 💗' : 'Paiement non effectué') + '</h3>' +
+      '<p style="font-size:14px;color:#555">' + (ok ? 'Votre commande ' + num + ' est confirmée. Votre facture arrive par e-mail dans quelques instants, et votre colis part sous 48 h.'
+        : 'Votre commande ' + num + ' reste réservée 2 h. Vous pouvez payer depuis « Compte » (votre e-mail + ' + num + ').') + '</p>' +
+      '<button class="btn" style="margin-top:12px;width:100%" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
+    document.body.appendChild(d);
+    if (ok) { try { localStorage.removeItem('dl_cart'); } catch (x) {} }
+    history.replaceState(null, '', location.pathname);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', retourPaiement); else retourPaiement();
+
   /* ---------- 7. Port offert si même live (vérifié par le serveur, sans révéler d'info) ---------- */
   window._dlPortLive = false;
   window.checkSameLiveFreeShipping = async function () {
@@ -416,6 +452,7 @@
       return '<div class="box" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>' + e(o.numero_commande) + '</strong><span class="tag">' + e(o.statut) + '</span></div>' +
         '<p style="font-size:12px;color:#555;margin:4px 0">' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' — ' + Number(o.total).toFixed(2).replace('.', ',') + ' € — ' + e(o.livraison_mode || '') + '</p>' +
         '<p style="font-size:13px;margin:6px 0">' + arts + '</p>' +
+        (/^en attente/i.test(o.statut || '') ? '<button class="btn" style="width:100%;margin:6px 0" onclick="dlPayer(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">💳 Payer cette commande par carte</button>' : '') +
         (o.tracking ? '<p style="font-size:13px">📦 Suivi : <strong>' + e(o.tracking) + '</strong></p>' : '') +
         (o.facture_num ? '<p style="font-size:12px;color:#555">🧾 Facture ' + e(o.facture_num) + ' (envoyée par e-mail)</p>' : '') +
         (o.retour ? '<p style="font-size:12px">↩️ Retour ' + e(o.retour) + '</p>' : (/pay|exp|livr/i.test((o.statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '<a href="#retour" onclick="showPage(\'p-retour\');return false;" style="font-size:12px;font-weight:700;color:inherit">Demander un retour</a>' : '')) +

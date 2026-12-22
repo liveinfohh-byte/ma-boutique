@@ -1,8 +1,6 @@
 const SUPABASE_URL = 'https://' + 'gkubrzlkurovvrhjsbwt' + '.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_nhSAmYZw3Lq6yZRQ--OlGw_BBZhvQzG';
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-const PAYPAL_URL = 'https://' + 'paypal.me';
-const STRIPE_URL = 'https://' + 'stripe.com';
 const HERO_DEF = '';
 const PROD_DEF = 'https://' + 'placehold.co' + '/600x600/e8d5cf/9e4758?text=DISCOUNT+LIVE';
 
@@ -254,9 +252,10 @@ async function checkout() {
   cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
   document.getElementById('pay-id').textContent = cmdId;
   document.getElementById('pay-amt').textContent = prixFR(total);
-  document.getElementById('btn-pp').href = PAYPAL_URL; document.getElementById('btn-cb').href = STRIPE_URL;
+  window._dlPaiement = { numero: cmdId, email: mail };
   document.getElementById('pay-box').style.display = 'block'; document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' });
-  toast('Commande enregistree en ligne !');
+  toast('Commande enregistrée : redirection vers le paiement…');
+  if (typeof window.dlPayer === 'function') window.dlPayer();
 }
 
 function searchCode() { const q = document.getElementById('q-code').value.trim().toLowerCase(); const box = document.getElementById('search-result-box'); box.style.display = 'block'; runSearch(q, box); }

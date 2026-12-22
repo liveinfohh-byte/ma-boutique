@@ -247,11 +247,10 @@
     <div id="pay-box" class="box" style="display:none;text-align:center">
       <h3>Commande enregistrée : <span id="pay-id" class="tag"></span></h3>
       <p style="margin:8px 0">Montant total : <strong id="pay-amt" style="color:var(--rose)"></strong></p>
-      <p style="font-size:12px;color:#555;margin-bottom:10px">Votre commande est enregistrée dans notre système. Les liens de paiement direct seront activés prochainement.</p>
-      <div style="display:flex;gap:10px;justify-content:center">
-        <a id="btn-pp" href="#" target="_blank" class="btn">PayPal</a>
-        <a id="btn-cb" href="#" target="_blank" class="btn">Carte Bancaire</a>
-      </div>
+      <p id="pay-msg" style="font-size:13px;color:#555;margin-bottom:10px">Vos pièces sont réservées 2 h. Réglez maintenant par carte bancaire sur la page sécurisée.</p>
+      <button id="btn-cb" type="button" class="btn" style="width:100%" onclick="dlPayer()">💳 Payer par carte bancaire</button>
+      <p style="font-size:11px;color:#777;margin-top:8px">Paiement 100 % sécurisé par Stripe. Votre facture est envoyée par e-mail dès que le paiement est confirmé.</p>
+    </div>
     </div>
   </section>
   <section id="p-client" class="page">
@@ -419,13 +418,13 @@
   s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1025';
+    sc.src = 'script.js?v=1026';
     sc.onload = function() {
       var rt = document.createElement('script');
       rt.src = 'retours.js?v=2';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=32';
+      ex.src = 'extras.js?v=33';
       ex.onload = function() { var mg = document.createElement('script'); mg.src = 'marges.js?v=7'; document.body.appendChild(mg); };
       document.body.appendChild(ex);
       var mk = document.createElement('script');
