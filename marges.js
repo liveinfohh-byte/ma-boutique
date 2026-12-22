@@ -35,7 +35,7 @@
     var base = achat + (fraisPiece || 0) + R.frais_commande + R.commission_fixe;
     r.seuil = base / (1 / (1 + t) - c);                          // prix TTC où la marge = 0
     r.min = (1 - m) / (1 + t) - c > 0 ? base / ((1 - m) / (1 + t) - c) : null; // prix TTC mini pour garder la marge mini
-    function rond90(x) { return Math.ceil(x + 0.10) - 0.10; }          // 31,20 → 31,90
+    function rond90(x) { return Math.round((Math.ceil(x + 0.10 - 1e-9) - 0.10) * 100) / 100; }          // 31,20 → 31,90
     r.conseille = rond90(achat * R.coef_conseille * (1 + t));
     if (r.min && r.conseille < r.min) r.conseille = rond90(r.min);
     if (prixTTC) {
@@ -94,7 +94,7 @@
   function afficherReglages() {
     var z = document.getElementById('dl-marge-reg'); if (!z) return;
     var champs = [['tva_pct', 'TVA (%) — mets 0 si tu es en franchise de TVA (micro-entreprise)'], ['marge_min_pct', 'Marge minimum voulue (% du prix HT)'],
-      ['coef_conseille', 'Coefficient pour le prix conseillé (ex. 2,5 = achat × 2,5)'], ['frais_commande', 'Emballage + étiquette par commande (€)'],
+      ['coef_conseille', 'Coefficient : prix HT conseillé = achat HT × ce nombre (2,5 → environ ×3 en TTC)'], ['frais_commande', 'Emballage + étiquette par commande (€)'],
       ['commission_pct', 'Commission du paiement (%)'], ['commission_fixe', 'Commission fixe par paiement (€)']];
     z.innerHTML = champs.map(function (c) {
       return '<label style="display:block;margin-bottom:4px">' + c[1] + '<input type="number" step="0.01" min="0" class="inp" data-reg="' + c[0] + '" value="' + R[c[0]] + '" style="margin:2px 0 0"></label>';
