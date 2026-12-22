@@ -100,7 +100,7 @@
     d.innerHTML = '<p><strong>Ne ratez aucun live</strong> — recevez l\'heure des lives et les pièces exclusives.</p>' +
       '<div class="dl-news-row"><input id="nl-mail" class="inp" type="email" placeholder="Votre e-mail" aria-label="Votre e-mail">' +
       '<button class="btn" type="button" onclick="dlNewsletter()">Je m\'inscris</button></div>' +
-      '<small>En vous inscrivant, vous acceptez de recevoir nos e-mails. Désinscription possible à tout moment en répondant « STOP » à un e-mail.</small>';
+      '<small>En vous inscrivant, vous acceptez de recevoir nos e-mails. Désinscription en un clic depuis chaque e-mail.</small>';
     foot.insertBefore(d, foot.firstChild);
   }
   window.dlNewsletter = async function () {
@@ -109,7 +109,7 @@
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m)) return toast('E-mail invalide');
     var r = await c.rpc('inscrire_newsletter', { p_email: m, p_source: 'site' });
     if (r.error) return toast('⚠️ ' + r.error.message);
-    document.getElementById('dl-news').innerHTML = '<p><strong>C\'est noté ! 💗</strong> On vous prévient avant chaque live.</p>';
+    document.getElementById('dl-news').innerHTML = '<p><strong>C\'est noté ! 💗</strong> On vous prévient avant chaque live. Un e-mail de bienvenue arrive dans quelques instants (pensez à regarder vos spams).</p>';
   };
 
   /* ---------- 4. Admin : avis à valider + export newsletter ---------- */
@@ -154,7 +154,86 @@
     toast(r.data.length + ' inscrite(s) exportée(s)');
   };
 
-  function init() { sectionAvis(); blocNewsletter(); blocAdmin(); routage(); }
+  /* ---------- 5. Admin : annoncer un live / un nouvel arrivage aux inscrites ---------- */
+  function blocAnnonce() {
+    var dash = document.getElementById('a-dash');
+    if (!dash || document.getElementById('dl-annonce')) return;
+    var b = document.createElement('div');
+    b.className = 'box'; b.id = 'dl-annonce'; b.style.marginTop = '14px';
+    b.innerHTML = '<h3>📣 Annoncer aux inscrites</h3>' +
+      '<p id="an-nb" style="font-size:12px;color:#666;margin:4px 0 10px">Inscrites : …</p>' +
+      '<select id="an-type" class="inp" onchange="dlAnnonceModele()" aria-label="Type d\'annonce">' +
+      '<option value="live">🔴 Live ce soir</option><option value="arrivage">✨ Nouvel arrivage</option><option value="autre">💬 Autre message</option></select>' +
+      '<div id="an-heure-l" style="display:flex;gap:8px;align-items:center;margin-top:8px"><label for="an-heure" style="font-size:13px;white-space:nowrap">Heure du live</label>' +
+      '<input id="an-heure" class="inp" type="time" value="20:30" style="margin:0" onchange="dlAnnonceModele()"></div>' +
+      '<input id="an-titre" class="inp" style="margin-top:8px" maxlength="120" placeholder="Objet de l\'e-mail" aria-label="Objet de l\'e-mail">' +
+      '<textarea id="an-msg" class="inp" style="margin-top:8px;min-height:110px" maxlength="2000" placeholder="Votre message" aria-label="Message"></textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' +
+      '<button class="btn" type="button" style="flex:1;background:#fff;color:#111" onclick="dlAnnoncer(true)">Recevoir un essai</button>' +
+      '<button class="btn" type="button" style="flex:2" onclick="dlAnnoncer(false)">Envoyer à toutes</button></div>' +
+      '<div id="an-hist" style="margin-top:10px;font-size:12px;color:#555"></div>';
+    var mkt = document.getElementById('dl-admin-mkt');
+    if (mkt && mkt.nextSibling) dash.insertBefore(b, mkt.nextSibling); else dash.appendChild(b);
+    dlAnnonceModele(); dlAnnonceInfos();
+  }
+  window.dlAnnonceModele = function () {
+    var t = document.getElementById('an-type').value, h = (document.getElementById('an-heure').value || '20:30').replace(':', 'h');
+    document.getElementById('an-heure-l').style.display = t === 'live' ? 'flex' : 'none';
+    var titre = document.getElementById('an-titre'), msg = document.getElementById('an-msg');
+    if (t === 'live') { titre.value = 'Live ce soir à ' + h + ' sur TikTok'; msg.value = 'On vous attend ce soir à ' + h + ' en live sur TikTok @discountlive.fr !\n\nNouvelles pièces, petites quantités et prix live.\nPendant le live, notez votre code puis tapez votre pseudo TikTok et votre code sur discount-live.fr : votre article est réservé 2 h.'; }
+    else if (t === 'arrivage') { titre.value = 'Nouvel arrivage chez Discount Live'; msg.value = 'De nouvelles pièces viennent d\'arriver !\n\nElles seront présentées lors du prochain live sur TikTok @discountlive.fr. Les quantités sont limitées : soyez au rendez-vous.'; }
+    else { titre.value = ''; msg.value = ''; }
+  };
+  window.dlAnnonceInfos = async function () {
+    var c = client(); if (!c) return;
+    var n = await c.from('newsletter').select('id', { count: 'exact', head: true }).eq('desinscrit', false);
+    var el = document.getElementById('an-nb'); if (el) el.textContent = 'Inscrites : ' + (n.count || 0);
+    var h = await c.from('annonces').select('titre,statut,nb_envoyes,created_at,test_email').order('id', { ascending: false }).limit(5);
+    var box = document.getElementById('an-hist');
+    if (box && h.data && h.data.length) box.innerHTML = '<strong>Derniers envois</strong><br>' + h.data.map(function (x) {
+      var st = { a_envoyer: '⏳ en attente', en_cours: '📤 en cours', envoyee: '✅ envoyé', erreur: '⚠️ erreur' }[x.statut] || x.statut;
+      return new Date(x.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' — ' + e(x.titre) + ' — ' + st + (x.test_email ? ' (essai)' : ' (' + x.nb_envoyes + ')');
+    }).join('<br>');
+  };
+  window.dlAnnoncer = async function (essai) {
+    var c = client(); if (!c) return toast('Connexion impossible');
+    var titre = document.getElementById('an-titre').value.trim(), msg = document.getElementById('an-msg').value.trim();
+    if (titre.length < 3 || msg.length < 3) return toast('Écrivez un objet et un message');
+    var row = { type: document.getElementById('an-type').value, titre: titre, message: msg };
+    if (essai) {
+      var u = await c.auth.getUser(); var moi = u.data && u.data.user && u.data.user.email;
+      var adr = prompt('Adresse qui reçoit l\'essai :', moi || '');
+      if (!adr) return; row.test_email = adr.trim();
+    } else {
+      var n = await c.from('newsletter').select('id', { count: 'exact', head: true }).eq('desinscrit', false);
+      if (!n.count) return toast('Aucune inscrite pour le moment');
+      if (!confirm('Envoyer « ' + titre + ' » à ' + n.count + ' inscrite(s) ? Cet envoi ne peut pas être annulé.')) return;
+    }
+    var r = await c.from('annonces').insert([row]);
+    if (r.error) return toast('Erreur : ' + r.error.message);
+    toast(essai ? 'Essai envoyé à ' + row.test_email : 'Envoi lancé 📣 (vous recevrez un message Telegram à la fin)');
+    setTimeout(dlAnnonceInfos, 4000); setTimeout(dlAnnonceInfos, 15000);
+  };
+
+  /* ---------- 6. Désinscription en un clic (lien des e-mails) ---------- */
+  async function desinscription() {
+    var j = new URLSearchParams(location.search).get('desinscription'); if (!j) return;
+    var c = client(); if (!c) return;
+    var r = await c.rpc('desinscrire_newsletter', { p_jeton: j });
+    var ok = !r.error && r.data;
+    var d = document.createElement('div');
+    d.setAttribute('role', 'dialog');
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML = '<div class="box" style="max-width:380px;text-align:center"><h3 style="margin-bottom:8px">' + (ok ? 'Désinscription confirmée' : 'Lien invalide') + '</h3>' +
+      '<p style="font-size:14px;color:#555">' + (ok ? 'Vous ne recevrez plus nos annonces par e-mail. Vous pouvez vous réinscrire à tout moment en bas de page.' : 'Ce lien de désinscription n\'est pas reconnu. Écrivez-nous à contact@discount-live.fr et nous vous retirons de la liste.') + '</p>' +
+      '<button class="btn" style="margin-top:12px;width:100%" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
+    document.body.appendChild(d);
+    history.replaceState(null, '', location.pathname);
+  }
+
+  function init() { sectionAvis(); blocNewsletter(); blocAdmin(); blocAnnonce(); routage(); desinscription(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  setTimeout(function () { blocAdmin(); }, 1500);
+  setTimeout(function () { blocAdmin(); blocAnnonce(); }, 1500);
+  setInterval(function () { var d = document.getElementById('a-dash'); if (d && d.offsetParent !== null && document.getElementById('dl-annonce')) dlAnnonceInfos(); }, 30000);
+  document.addEventListener('click', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('#dl-annonce') && !window._dlAnInfo) { window._dlAnInfo = 1; dlAnnonceInfos(); } });
 })();
