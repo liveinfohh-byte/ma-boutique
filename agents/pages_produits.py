@@ -98,7 +98,7 @@ def page_produit(p, ref, slug, img):
     desc_brute = (p.get("description") or "").strip()
     desc = desc_brute or (
         f"{nom}, pièce de prêt-à-porter féminin présentée en live TikTok par Discount Live. "
-        f"Tailles : {', '.join(tailles)}. Expédition sous 48 h, retours sous 14 jours."
+        f"Tailles : {', '.join(tailles)}. Expédition sous 24 h, retours sous 14 jours."
     )
     url = f"{SITE}/produit/{slug}.html"
     ld = {
@@ -180,7 +180,7 @@ def page_produit(p, ref, slug, img):
 <script src="/attente.js?v=1"></script>
 </head>
 <body>
-<div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 48 H</div>
+<div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>
 <header><div class="header-top" style="justify-content:center"><a class="logo" href="/" style="text-decoration:none;color:inherit">DISCOUNT LIVE</a></div></header>
 <main class="pp">
   <nav class="pp-fil" aria-label="Fil d'Ariane"><a href="/">Boutique</a> › <a href="/collection.html">Collection</a> › <span>{e(nom)}</span></nav>
@@ -194,7 +194,7 @@ def page_produit(p, ref, slug, img):
       <p class="pp-lbl">Tailles</p><div class="pp-sizes">{pastilles}</div>
       {('<p class="pp-lbl">Couleurs</p><div class="pp-cols">' + teintes + '</div>') if cs else ''}
       <a class="btn btn-full pp-cta" href="{commande}">Commander sur la boutique</a>
-      <ul class="pp-trust"><li>Expédition sous 48 h</li><li>Retours sous 14 jours</li><li>Paiement sécurisé</li></ul>
+      <ul class="pp-trust"><li>Expédition sous 24 h</li><li>Retours sous 14 jours</li><li>Paiement sécurisé</li></ul>
     </div>
   </div>
   <p class="pp-back"><a href="/collection.html">← Toute la collection</a> • <a href="https://www.tiktok.com/@discountlive.fr" rel="noopener" target="_blank">Nos lives TikTok</a></p>
@@ -231,7 +231,7 @@ def page_collection(items):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Collection prêt-à-porter femme — robes, blouses, ensembles | DISCOUNT LIVE</title>
-<meta name="description" content="Toute la collection Discount Live : robes, blouses, ensembles et pièces présentées en live TikTok. Expédition 48 h, retours 14 jours.">
+<meta name="description" content="Toute la collection Discount Live : robes, blouses, ensembles et pièces présentées en live TikTok. Expédition 24 h, retours 14 jours.">
 <link rel="canonical" href="{SITE}/collection.html">
 <meta property="og:title" content="Collection — DISCOUNT LIVE">
 <meta property="og:image" content="{SITE}/og-image.jpg">
@@ -248,7 +248,7 @@ def page_collection(items):
 <script src="/attente.js?v=1"></script>
 </head>
 <body>
-<div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 48 H</div>
+<div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>
 <header><div class="header-top" style="justify-content:center"><a class="logo" href="/" style="text-decoration:none;color:inherit">DISCOUNT LIVE</a></div></header>
 <main class="pp">
   <nav class="pp-fil" aria-label="Fil d'Ariane"><a href="/">Boutique</a> › <span>Collection</span></nav>
@@ -297,7 +297,7 @@ def flux_google(items):
     lignes = []
     for p, ref, s, img in items:
         nom = p.get("nom") or "Article"
-        desc = (p.get("description") or "").strip() or f"{nom}, prêt-à-porter féminin présenté en live TikTok. Expédition 48 h, retours 14 jours."
+        desc = (p.get("description") or "").strip() or f"{nom}, prêt-à-porter féminin présenté en live TikTok. Expédition 24 h, retours 14 jours."
         dispo = "in_stock" if stock_total(p) > 0 else "out_of_stock"
         cs = couleurs(p)
         prix = "%.2f EUR" % float(p.get("prix") or 0)

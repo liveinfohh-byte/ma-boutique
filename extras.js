@@ -356,7 +356,7 @@
     var d = document.createElement('div'); d.setAttribute('role', 'dialog');
     d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
     d.innerHTML = '<div class="box" style="max-width:380px;text-align:center"><h3 style="margin-bottom:8px">' + (ok ? 'Merci, paiement reçu ! 💗' : 'Paiement non effectué') + '</h3>' +
-      '<p style="font-size:14px;color:#555">' + (ok ? 'Votre commande ' + num + ' est confirmée. Votre facture arrive par e-mail dans quelques instants, et votre colis part sous 48 h.'
+      '<p style="font-size:14px;color:#555">' + (ok ? 'Votre commande ' + num + ' est confirmée. Votre facture arrive par e-mail dans quelques instants, et votre colis part sous 24 h.'
         : 'Votre commande ' + num + ' reste réservée 2 h. Vous pouvez payer depuis « Compte » (votre e-mail + ' + num + ').') + '</p>' +
       '<button class="btn" style="margin-top:12px;width:100%" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
     document.body.appendChild(d);
@@ -885,7 +885,7 @@
     document.head.appendChild(st);
     var b = document.createElement('div'); b.id = 'dl-confiance'; b.className = 'dl-confiance';
     b.innerHTML =
-      '<div>' + IC.camion + '<span>Expédié<br>sous 48 h</span></div>' +
+      '<div>' + IC.camion + '<span>Expédié<br>sous 24 h</span></div>' +
       '<a href="#retour" onclick="if(window.showPage){showPage(\'p-retour\');return false;}">' + IC.retour + '<span>Retours<br>14 jours</span></a>' +
       '<a href="mailto:sav@discount-live.fr">' + IC.bulle + '<span>Réponse<br>sous 24 h</span></a>' +
       '<a href="#dl-avis" id="dl-confiance-avis">' + IC.etoile + '<span>Avis<br>clientes</span></a>' +
@@ -898,7 +898,7 @@
     var cgv = document.getElementById('o-cgv');
     if (cgv && !document.getElementById('dl-confiance-panier')) {
       var p = document.createElement('p'); p.id = 'dl-confiance-panier'; p.style.cssText = 'font-size:12px;color:#5b4a46;margin:10px 0';
-      p.textContent = '📦 Expédié sous 48 h • ↩️ Retours 14 jours • 🔒 Paiement sécurisé • 💬 Réponse sous 24 h';
+      p.textContent = '📦 Expédié sous 24 h • ↩️ Retours 14 jours • 🔒 Paiement sécurisé • 💬 Réponse sous 24 h';
       var bloc = cgv.closest('label') || cgv.parentNode; bloc.parentNode.insertBefore(p, bloc);
     }
     majAvisConfiance();
