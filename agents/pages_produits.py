@@ -177,7 +177,7 @@ def page_produit(p, ref, slug, img):
 <link rel="stylesheet" href="/seo.css?v=1">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(fil, ensure_ascii=False)}</script>
-<script src="/attente.js?v=1"></script>
+<script src="/attente.js?v=2"></script>
 </head>
 <body>
 <div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>
@@ -245,7 +245,7 @@ def page_collection(items):
 <link rel="stylesheet" href="/style.css?v=810">
 <link rel="stylesheet" href="/seo.css?v=1">
 <script type="application/ld+json">{json.dumps(liste, ensure_ascii=False)}</script>
-<script src="/attente.js?v=1"></script>
+<script src="/attente.js?v=2"></script>
 </head>
 <body>
 <div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>

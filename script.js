@@ -585,7 +585,7 @@ function openLegal(type) {
     mentions: '<h3>Mentions Légales</h3><p>DISCOUNT LIVE — Prix TTC, TVA 20 % incluse.</p>',
     cgv: '<h3>CGV</h3><p>Prix TTC hors livraison. Les articles d\'un live (code live ou panier) sont réservés 2 heures : sans paiement dans ce délai, la réservation est annulée et l\'article remis en vente.</p>',
     rgpd: '<h3>Confidentialité</h3><p>Données utilisées uniquement pour vos commandes.</p>',
-    retours: '<h3>Livraison & Retours</h3><p>Expédition sous 24 h (jours ouvrés). Livraison en France, Belgique, Luxembourg, Allemagne, Espagne et Suisse.</p><p>Mondial Relay (point relais ou consigne) : 4,90 € en France, 5,90 € en Belgique et au Luxembourg, 7,90 € en Allemagne et en Espagne. Livraison offerte dès 100 € en France et dès 150 € en Belgique, au Luxembourg, en Allemagne et en Espagne. Suisse : Colissimo à domicile, 19,90 €.</p><p>Retour sous 14 jours : demande en ligne depuis le lien « Demander un retour » en bas de page.</p>'
+    retours: '<h3>Livraison & Retours</h3><p>Expédition sous 24 h (hors dimanches et jours fériés). Livraison en France, Belgique, Luxembourg, Allemagne, Espagne et Suisse.</p><p>Mondial Relay (point relais ou consigne) : 4,90 € en France, 5,90 € en Belgique et au Luxembourg, 7,90 € en Allemagne et en Espagne. Livraison offerte dès 100 € en France et dès 150 € en Belgique, au Luxembourg, en Allemagne et en Espagne. Suisse : Colissimo à domicile, 19,90 €.</p><p>Retour sous 14 jours : demande en ligne depuis le lien « Demander un retour » en bas de page.</p>'
   };
   document.getElementById('legal-content').innerHTML = map[type] || '';
   showPage('p-legal');
