@@ -251,8 +251,11 @@ def controles_renforces(now, prods, commandes, rouges, jaunes, infos):
         statut = (c.get("statut") or "").lower()
         cree = parse_date(c.get("created_at") or "")
         paye = parse_date(c.get("paye_le") or "") or cree
-        if "pay" in statut and not c.get("tracking") and paye and now - paye > timedelta(hours=48):
-            rouges.append(f"{num} payée depuis plus de 48 h sans n° de suivi (promesse « expédié sous 24 h »)")
+        # 24 h pour expédier, dimanche non compté (jour ajouté si un dimanche tombe dans le délai)
+        delai = timedelta(hours=24)
+        if paye and any((paye + timedelta(days=j)).weekday() == 6 for j in (0, 1)): delai += timedelta(hours=24)
+        if "pay" in statut and not c.get("tracking") and paye and now - paye > delai:
+            rouges.append(f"{num} payée depuis plus de {int(delai.total_seconds() // 3600)} h sans n° de suivi (promesse « expédié sous 24 h »)")
         if "attente" in statut and cree and now - cree > timedelta(hours=3):
             rouges.append(f"{num} en attente depuis plus de 3 h : l'agent stock/paniers ne l'a pas annulée")
         if "pay" in statut and not c.get("facture_envoyee", True) and paye and now - paye > timedelta(hours=1):

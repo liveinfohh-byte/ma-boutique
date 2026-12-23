@@ -87,7 +87,7 @@ def construire_mail(c):
         + f"\n\nTotal : {total}\nLivraison : {livraison}" + (f" — {relais}" if relais else "")
         + f"\nAdresse : {adresse}\n\n"
         "Vos pièces sont réservées 2 heures en attente de paiement : sans paiement dans ce délai, la réservation est annulée. Dès réception du paiement, "
-        "elle est préparée et expédiée sous 24 h ouvrées.\n\n"
+        "elle est préparée et expédiée sous 24 h (hors dimanches et jours fériés).\n\n"
         f"Suivre ma commande : {SITE}  (bouton « Suivre mon colis », avec le numéro {num})\n"
         f"Retours sous 14 jours : {SITE}/#retour\n\n"
         "Une question ? Répondez simplement à cet e-mail.\n\nÀ très vite en live,\nL'équipe Discount Live"
@@ -109,7 +109,7 @@ def construire_mail(c):
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">{rows}
 <tr><td style="padding:12px 0 0;font-weight:bold">Total</td><td style="padding:12px 0 0;text-align:right;font-weight:bold;color:#9e4758;font-size:16px">{e(total)}</td></tr></table>
 <p style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#5b4a46"><strong>Livraison :</strong> {e(livraison)}{(' — ' + e(relais)) if relais else ''}<br><strong>Adresse :</strong> {e(adresse)}</p>
-<p style="margin:18px 0 0;font-size:14px;line-height:1.5">Dès réception de votre paiement, votre colis est préparé et <strong>expédié sous 24 h ouvrées</strong>.</p>
+<p style="margin:18px 0 0;font-size:14px;line-height:1.5">Dès réception de votre paiement, votre colis est préparé et <strong>expédié sous 24 h</strong> (hors dimanches et jours fériés).</p>
 </td></tr>
 <tr><td style="padding:18px 24px 26px" align="center">
 <a href="{SITE}" style="display:inline-block;background:#161616;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:8px;font-size:14px">Suivre ma commande</a>
