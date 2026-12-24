@@ -14,7 +14,7 @@
 
   var st = document.createElement('style');
   st.textContent =
-    '#dl-filtres{margin:0 0 6px}#dl-filtres .inp{margin:0 0 10px;border-radius:12px;padding:13px 16px}' +
+    '#dl-filtres{margin:0 0 6px}#dl-filtres h2{margin:0 0 14px}' +
     '#dl-f-carte{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 14px rgba(22,22,22,.04);overflow:hidden}' +
     '#dl-f-tetes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}' +
     '#dl-f-tetes button{position:relative;min-width:0;min-height:62px;padding:10px 26px 10px 14px;border:0;border-left:1px solid var(--border);background:none;color:var(--dark);font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent' + (calme ? '' : ';transition:background .2s') + '}' +
@@ -70,7 +70,7 @@
   document.addEventListener('keydown', function (ev) { var i = ev.target.closest && ev.target.closest('.dl-choix-ton i'); if (i && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); changerTon(i); } });
 
   /* ---------- 2. Filtres de la collection ---------- */
-  var f = { mot: '', genre: '', taille: '', ton: '' };
+  var f = { genre: '', taille: '', ton: '' };
   function famille(nom) { return simple(nom).split(/[\s-]+/)[0]; } // « Bleu nuit » et « Bleu ciel » : bleu
   function tailles(p, ton) { // tailles qui restent, dans la couleur choisie s'il y en a une
     var liste = String(p.tailles || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean), cols = (p.couleurs || []).filter(function (c) { return !ton || famille(c.nom) === ton; });
@@ -82,11 +82,10 @@
     if (f.genre && !dansCat(p, f.genre)) return false;
     if (f.ton && !(p.couleurs || []).some(function (c) { return famille(c.nom) === f.ton; })) return false;
     if (f.taille && !tailles(p, f.ton).some(function (t) { return t.toUpperCase() === f.taille; })) return false;
-    var texte = simple([p.nom, p.desc, (p.couleurs || []).map(function (c) { return c.nom; }).join(' ')].join(' '));
-    return simple(f.mot).split(/\s+/).every(function (m) { return texte.indexOf(m) >= 0; });
+    return true;
   }
   var zone = document.createElement('div'); zone.id = 'dl-filtres';
-  zone.innerHTML = '<input type="search" id="dl-chercher" class="inp" placeholder="Rechercher une pièce, une couleur…" aria-label="Rechercher une pièce" autocomplete="off">' +
+  zone.innerHTML = '<h2>La collection</h2>' +
     '<div id="dl-f-carte"><div id="dl-f-tetes"></div>' + [['genre', 'Catégorie'], ['taille', 'Taille'], ['ton', 'Couleur']].map(function (x) {
       return '<div class="dl-pli" id="dl-pli-' + x[0] + '"><div><div class="dl-rang" id="dl-f-' + x[0] + '" role="group" aria-label="' + x[1] + '"></div></div></div>'; }).join('') + '</div>' +
     '<button type="button" id="dl-effacer" hidden>Tout effacer</button>';
@@ -116,7 +115,7 @@
     poser('dl-f-tetes', tete('genre', 'Catégorie', f.genre ? nomCat.split(' et ')[0] : 'Toutes', genres.length > 1 || f.genre) + tete('taille', 'Taille', f.taille || 'Toutes', t.length > 1 || f.taille) +
       tete('ton', 'Couleur', f.ton ? (c[f.ton] ? c[f.ton].nom : capitale(f.ton)) : 'Toutes', Object.keys(c).length > 1 || f.ton, f.ton && c[f.ton] && c[f.ton].hex));
     $('dl-f-carte').style.display = $('dl-f-tetes').children.length ? '' : 'none';
-    $('dl-effacer').hidden = !(f.mot || f.genre || f.taille || f.ton);
+    $('dl-effacer').hidden = !(f.genre || f.taille || f.ton);
   }
   function filtrer() {
     if (!prods.length) return;
@@ -126,7 +125,7 @@
   zone.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.pli) { deplier(ouvert === b.dataset.pli ? '' : b.dataset.pli); return; }
-    if (b.id === 'dl-effacer') { f = { mot: '', genre: '', taille: '', ton: '' }; $('dl-chercher').value = ''; deplier(''); filtrer(); return; }
+    if (b.id === 'dl-effacer') { f = { genre: '', taille: '', ton: '' }; deplier(''); filtrer(); return; }
     var cle = b.dataset.cle, val = b.dataset.val;
     f[cle] = f[cle] === val ? '' : val; filtrer(); // toucher une 2e fois enlève le filtre
     setTimeout(function () { // on laisse voir le choix, puis le volet se referme
@@ -136,7 +135,6 @@
   });
   document.addEventListener('click', function (ev) { if (ouvert && ev.isTrusted && ev.target.isConnected && !$('dl-f-carte').contains(ev.target)) deplier(''); });
   window.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ouvert) { ev.stopImmediatePropagation(); deplier(''); } }, true);
-  $('dl-chercher').addEventListener('input', function () { f.mot = this.value; filtrer(); });
 
   /* ---------- 3. « Vu récemment » sur l'accueil (gardé sur le téléphone) ---------- */
   var vus = getDB('dl_vus', []); if (!Array.isArray(vus)) vus = [];
