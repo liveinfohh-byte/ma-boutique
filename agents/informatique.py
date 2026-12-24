@@ -187,7 +187,7 @@ def controles_renforces(now, prods, commandes, rouges, jaunes, infos):
     pages = re.findall(r"<loc>(.*?)</loc>", sm) if st == 200 else []
     if not pages:
         rouges.append("sitemap.xml illisible ou vide")
-    for extra in ["/", "/404.html", "/script.js", "/style.css", "/retours.js", "/extras.js", "/marketing.js", "/robots.txt"]:
+    for extra in ["/", "/404.html", "/script.js", "/style.css", "/retours.js", "/extras.js", "/marketing.js", "/animations.js", "/plus.js", "/categories.js", "/collection.js", "/robots.txt"]:
         u = SITE_URL + extra
         if u not in pages: pages.append(u)
     deja, casses, lents = set(), [], []
@@ -447,6 +447,7 @@ def main():
     backup = {
         "date": now.isoformat(),
         "produits": prods,
+        "categories": sb_get("categories", "select=*") or [],
         "commandes": commandes,
         "codes_live": codes,
         "avis_clients": avis,

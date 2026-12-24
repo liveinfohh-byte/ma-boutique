@@ -96,7 +96,7 @@ def script_stock_direct(ref):
             "{headers:{apikey:'" + CLE_PUBLIQUE + "',Authorization:'Bearer " + CLE_PUBLIQUE + "'}})"
             ".then(function(r){return r.json()}).then(function(d){if(!d||!d[0])return;var p=d[0],s=Number(p.stock)||0;"
             "try{var c=JSON.parse(p.couleurs||'[]');if(c.length)s=c.reduce(function(a,x){return a+(Number(x.stock)||0)},0)}catch(e){}"
-            "var et=document.querySelector('.pp-etat');if(et)et.textContent=s>3?'En stock':(s>0?'Plus que '+s+' en stock':'Épuisé — revient bientôt en live');"
+            "var et=document.querySelector('.pp-etat');if(et)et.textContent=s>3?'En stock':(s>0?'Dernières pièces':'Épuisé — revient bientôt en live');"
             "var pr=document.querySelector('.pp-prix');if(pr)pr.textContent=Number(p.prix).toFixed(2).replace('.',',')+' €';"
             "}).catch(function(){})})();</script>")
 
@@ -160,7 +160,7 @@ def page_produit(p, ref, slug, img):
     teintes = "".join(
         f'<span class="pp-col"><i style="background:{e(c.get("hex") or "#ccc")}"></i>{e(c.get("nom") or "")}</span>' for c in cs
     )
-    etat = "En stock" if stock > 3 else (f"Plus que {stock} en stock" if stock > 0 else "Épuisé — revient bientôt en live")
+    etat = "En stock" if stock > 3 else (f"Dernières pièces" if stock > 0 else "Épuisé — revient bientôt en live")
     commande = f"/?produit={urllib_quote(ref)}"
     prix_fr = f"{prix:.2f}".replace(".", ",")
     titre = f"{nom} — {prix_fr} € | DISCOUNT LIVE"
