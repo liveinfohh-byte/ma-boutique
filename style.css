@@ -208,7 +208,6 @@
   margin-top: -22px;
   box-shadow: 0 6px 16px rgba(158, 71, 88, 0.35);
 }
-@import url('https://googleapis.com');
 
 :root {
   --bg: #f3e7e3;
@@ -528,4 +527,11 @@ body.dl-en-direct .live-dot { background: #e53935; box-shadow: 0 0 0 0 rgba(229,
 .btn-icon-sq { background: var(--dark); color: var(--beige-txt); border: none; border-radius: 5px; width: 44px; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .btn-full { width: 100%; margin-top: 10px; gap: 6px; padding: 11px; }
 .link-track { background: none; border: none; color: var(--dark); font-size: 12px; font-weight: 700; text-decoration: underline; margin-top: 12px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
-.f-mails svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 
+.f-mails svg { width: 14px; height: 14px; vertical-align: -2px; margin-right:
+
+/* iPhone : pas de zoom automatique quand on touche un champ */
+@supports (-webkit-touch-callout: none) { .inp:focus { font-size: 16px; } }
+/* Navigation au clavier : champ actif visible */
+.inp:focus-visible, .btn:focus-visible, .size-btn:focus-visible, .color-btn:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+#legal-content section, #legal-content p { margin-bottom: 8px; }
+#legal-content a, .pp section.box a { color: var(--rose); font-weight: 700; }

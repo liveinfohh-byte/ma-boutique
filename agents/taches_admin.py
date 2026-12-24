@@ -131,7 +131,7 @@ def main():
            f"🧾 {e(r.get('numero_retour'))} — commande <b>{e(r.get('numero_commande'))}</b>\n"
            f"👤 {e(r.get('client_nom'))} • {e(r.get('email'))} • {e(r.get('telephone'))}\n"
            f"👗 {e(r.get('articles'))}\n💬 Motif : {e(r.get('motif'))}\n\n"
-           "Remboursement à faire sous 14 jours après réception du colis.",
+           "Remboursement à faire au plus tard 14 jours après cette demande (vous pouvez attendre le colis ou la preuve d'envoi).",
            [[{"text": "📦 Colis reçu", "callback_data": f"ret_recu:{r['id']}"},
              {"text": "💶 Remboursé", "callback_data": f"ret_rembourse:{r['id']}"}],
             [{"text": "❌ Refuser", "callback_data": f"ret_refus:{r['id']}"}]])

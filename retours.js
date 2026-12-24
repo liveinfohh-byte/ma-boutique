@@ -7,8 +7,8 @@
 /* ▼▼▼ À REMPLIR : ton adresse de retour (imprimée sur le bon de retour) ▼▼▼ */
 const DL_ADRESSE_RETOUR = {
   nom: 'DISCOUNT LIVE — Service Retours',
-  ligne1: 'Ton adresse',
-  ligne2: '00000 Ta ville',
+  ligne1: '',   // n° et rue
+  ligne2: '',   // code postal et ville
   pays: 'France'
 };
 /* ▲▲▲ ▲▲▲ */
@@ -33,16 +33,17 @@ const DL_ADRESSE_RETOUR = {
     page.id = 'p-retour';
     page.innerHTML =
       '<div class="box" style="max-width:560px;margin:20px auto">' +
-      '<h2>Demander un retour</h2>' +
-      '<p style="color:#555;font-size:13px;margin:8px 0 14px">Vous disposez de 14 jours après réception pour nous retourner un article. ' +
-      'Indiquez votre numéro de commande (ex. TIK-123456) et l\'e-mail utilisé lors de l\'achat.</p>' +
+      '<h2>Renoncer au contrat ou retourner un article</h2>' +
+      '<p style="color:#555;font-size:13px;margin:8px 0 14px">Vous avez 14 jours après la réception pour changer d\'avis, sans donner de raison. ' +
+      'Indiquez votre numéro de commande (ex. TIK-123456) et l\'e-mail utilisé lors de l\'achat : une confirmation vous est envoyée par e-mail.</p>' +
+      '<div id="rt-form">' +
       '<input id="rt-num" class="inp" placeholder="N° de commande *">' +
       '<input id="rt-mail" class="inp" type="email" placeholder="E-mail de la commande *">' +
       '<input id="rt-art" class="inp" placeholder="Article(s) à retourner *">' +
-      '<select id="rt-motif" class="inp">' +
-      '<option>Taille ne convient pas</option><option>Article ne me plaît pas</option>' +
+      '<select id="rt-motif" class="inp" aria-label="Motif (facultatif)">' +
+      '<option value="">Motif (facultatif)</option><option>Taille ne convient pas</option><option>Article ne me plaît pas</option>' +
       '<option>Article défectueux</option><option>Erreur dans la commande</option><option>Autre</option></select>' +
-      '<button class="btn" style="width:100%" onclick="dlDemanderRetour()">Valider ma demande</button>' +
+      '<button class="btn" style="width:100%" onclick="dlVerifierRetour()">Vérifier ma demande</button></div>' +
       '<div id="rt-res" style="margin-top:14px"></div>' +
       '</div>';
     var pages = document.querySelectorAll('.page');
@@ -55,7 +56,7 @@ const DL_ADRESSE_RETOUR = {
     if (legal && !document.getElementById('lnk-retour')) {
       var sep = document.createElement('span'); sep.textContent = ' • ';
       var a = legal.cloneNode(false);
-      a.id = 'lnk-retour'; a.textContent = 'Demander un retour'; a.href = '#retour';
+      a.id = 'lnk-retour'; a.textContent = 'Renoncer au contrat ici'; a.href = '#retour';
       a.removeAttribute('onclick');
       a.addEventListener('click', function (ev) { ev.preventDefault(); showPage('p-retour'); });
       legal.parentNode.insertBefore(sep, legal.nextSibling);
@@ -63,6 +64,20 @@ const DL_ADRESSE_RETOUR = {
     }
     if (location.hash === '#retour') showPage('p-retour');
   }
+
+  /* Étape 1 : la cliente relit sa demande avant de la confirmer */
+  window.dlVerifierRetour = function () {
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    if (!v('rt-num') || !v('rt-mail') || !v('rt-art')) return toast('Remplissez tous les champs');
+    var motif = document.getElementById('rt-motif').value;
+    document.getElementById('rt-form').style.display = 'none';
+    document.getElementById('rt-res').innerHTML = '<div class="box"><p><strong>Votre demande</strong></p>' +
+      '<p style="font-size:14px;line-height:1.6;margin:8px 0">Je renonce à l\'achat de : <strong>' + e(v('rt-art')) + '</strong><br>Commande : <strong>' + e(v('rt-num')) + '</strong><br>' +
+      'Confirmation envoyée à : <strong>' + e(v('rt-mail')) + '</strong>' + (motif ? '<br>Motif : ' + e(motif) : '') + '</p>' +
+      '<button class="btn" id="rt-ok" style="width:100%" onclick="dlDemanderRetour()">Confirmer ma rétractation</button>' +
+      '<button class="btn" style="width:100%;margin-top:8px;background:#fff;color:#161616" onclick="dlModifierRetour()">Modifier</button></div>';
+  };
+  window.dlModifierRetour = function () { document.getElementById('rt-form').style.display = ''; document.getElementById('rt-res').innerHTML = ''; };
 
   window.dlDemanderRetour = async function () {
     var num = document.getElementById('rt-num').value.trim();
@@ -72,23 +87,31 @@ const DL_ADRESSE_RETOUR = {
     var res = document.getElementById('rt-res');
     if (!num || !mail || !art) return toast('Remplissez tous les champs');
     if (!sb) return toast('Erreur de connexion serveur');
+    var ok = document.getElementById('rt-ok'); if (ok) { ok.disabled = true; ok.textContent = 'Envoi…'; }
     var r = await sb.rpc('demander_retour', { p_numero: num, p_email: mail, p_articles: art, p_motif: motif });
+    document.getElementById('rt-form').style.display = '';
     if (r.error) { res.innerHTML = '<p style="color:#c62828">' + e(r.error.message) + '</p>'; return; }
     var n = r.data;
     if (!n) { res.innerHTML = '<p style="color:#c62828">Commande introuvable avec cet e-mail</p>'; return; }
-    res.innerHTML =
-      '<div class="box"><p><strong>Demande enregistrée : <span class="tag">' + e(n) + '</span></strong></p>' +
-      '<p style="font-size:13px;margin-top:8px">Imprimez votre bon de retour, glissez-le dans le colis et envoyez-le à l\'adresse indiquée. ' +
-      'Le remboursement est effectué sous 14 jours après réception.</p>' +
+    document.getElementById('rt-form').style.display = 'none';
+    var suite = '<p style="font-size:13px;margin-top:8px">Vous serez remboursée au plus tard 14 jours après cette demande, dès que nous avons le colis ou la preuve de son envoi.</p></div>';
+    var debut = '<div class="box"><p><strong>Demande enregistrée le ' + new Date().toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) + ' : <span class="tag">' + e(n) + '</span></strong></p>' +
+      '<p style="font-size:13px;margin-top:8px">Une confirmation vous est envoyée par e-mail. Renvoyez l\'article dans les 14 jours.</p>';
+    if (!DL_ADRESSE_RETOUR.ligne1) { // adresse pas encore renseignée : on n'imprime pas un bon incomplet
+      res.innerHTML = debut + '<p style="font-size:13px;margin-top:8px">Nous vous écrivons avec l\'adresse de retour. Une question ? sav@discount-live.fr</p>' + suite; return;
+    }
+    res.innerHTML = debut +
+      '<p style="font-size:13px;margin-top:8px">Imprimez votre bon de retour et glissez-le dans le colis.</p>' +
       '<button class="btn" style="width:100%;margin-top:10px" onclick="dlImprimerBonRetour(' +
-      JSON.stringify({ n: n, c: num, art: art, motif: motif }).replace(/"/g, '&quot;') + ')">🖨️ Imprimer mon bon de retour</button></div>';
+      JSON.stringify({ n: n, c: num, art: art, motif: motif }).replace(/"/g, '&quot;') + ')">🖨️ Imprimer mon bon de retour</button>' + suite;
   };
 
   /* ---------- 3. Bon / étiquette de retour imprimable (format étiquette 100×150) ---------- */
   window.dlImprimerBonRetour = function (r) {
+    var A = DL_ADRESSE_RETOUR;
+    if (!A.ligne1) return toast('Adresse de retour à renseigner d\'abord');
     var w = window.open('', '_blank', 'width=420,height=640');
     if (!w) return toast('Autorisez les pop-up pour imprimer');
-    var A = DL_ADRESSE_RETOUR;
     var html =
       '<html><head><title>' + e(r.n) + '</title><style>@page{size:100mm 150mm;margin:4mm}body{font-family:sans-serif;margin:0}' +
       '.lbl{border:2px solid #111;padding:10px;height:138mm;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}' +

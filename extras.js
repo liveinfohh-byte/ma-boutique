@@ -127,7 +127,7 @@
       enCours = true;
       try { return await origCheckout.apply(this, arguments); }
       catch (e) { /* message déjà affiché */ }
-      finally { setTimeout(function () { enCours = false; }, 3000); }
+      finally { enCours = false; } // une correction du formulaire est reprise tout de suite
     };
   }
 
@@ -820,8 +820,12 @@
     Suisse:     { code: 'CH', cp: '',      seuil: null, modes: [['19.90', 'Colissimo — Domicile (Suisse)']] }
   };
   function paysChoisi() { var s = document.getElementById('o-country'); return LIVRAISON[s && s.value] ? s.value : 'France'; }
+  var dernierPays = null;
   function majModesLivraison() {
     var sel = document.getElementById('ship-mode'); if (!sel) return;
+    var rel = document.getElementById('o-relay'); // un relais français n'est pas valable pour un autre pays
+    if (rel && dernierPays && dernierPays !== paysChoisi()) rel.value = '';
+    dernierPays = paysChoisi();
     var pays = LIVRAISON[paysChoisi()], ancien = (sel.options[sel.selectedIndex] || {}).text || '';
     sel.innerHTML = pays.modes.map(function (m) {
       return '<option value="' + m[0] + '" data-label="' + e(m[1]) + '">' + e(m[1]) + ' (' + Number(m[0]).toFixed(2).replace('.', ',') + ' €' + (m[0] === '0' ? ' — offert' : '') + ')</option>';
@@ -857,9 +861,28 @@
       ['cart-sub', 'cart-disc'].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = String(el.textContent).replace('.', ','); });
       var aide = document.getElementById('relay-helper'), lib = (sel.options[sel.selectedIndex] || {}).text || '';
       if (aide) aide.style.display = /Mondial Relay/.test(lib) ? '' : 'none';
+      var pk = document.getElementById('dl-pickup');
+      if (!pk && aide) {
+        pk = document.createElement('div'); pk.id = 'dl-pickup';
+        pk.innerHTML = '<input type="text" id="o-pickup" class="inp" maxlength="120" aria-label="Relais Pickup souhaité (facultatif)" placeholder="Relais Pickup souhaité (facultatif)">' +
+          '<p style="font-size:12px;color:#5b4a46;margin:4px 0 8px">Sans précision, votre colis est envoyé au relais Pickup le plus proche de votre adresse.</p>';
+        aide.insertAdjacentElement('afterend', pk);
+      }
+      if (pk) pk.style.display = /Chronopost.*Relais/.test(lib) ? '' : 'none';
     };
   }
+  /* Remplissage automatique du téléphone, bon clavier, et nom de chaque champ pour les lecteurs d'écran */
+  function champsFaciles() {
+    var c = { 'o-fname': 'given-name', 'o-lname': 'family-name', 'o-phone': 'tel', 'o-mail': 'email', 'o-addr': 'street-address', 'o-zip': 'postal-code', 'o-city': 'address-level2', 'c-mail': 'email', 'rt-mail': 'email', 'o-pseudo': 'off', 'promo-inp': 'off' };
+    Object.keys(c).forEach(function (id) { var el = document.getElementById(id); if (el) el.setAttribute('autocomplete', c[id]); });
+    var z = document.getElementById('o-zip'); if (z) { z.setAttribute('inputmode', 'numeric'); z.maxLength = 10; }
+    document.querySelectorAll('input.inp, textarea.inp, select.inp').forEach(function (el) {
+      if (el.getAttribute('aria-label') || (el.id && document.querySelector('label[for="' + el.id + '"]'))) return;
+      var t = el.getAttribute('placeholder'); if (t) el.setAttribute('aria-label', t.replace(/\s*\*$/, ' (obligatoire)'));
+    });
+  }
   function brancherLivraison() {
+    setTimeout(champsFaciles, 1600);
     var c = document.getElementById('o-country'); if (!c || c.dataset.dlLiv) return;
     c.dataset.dlLiv = '1';
     c.addEventListener('change', majModesLivraison);

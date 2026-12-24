@@ -33,6 +33,19 @@ def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "produit"
 
 
+ORDRE_TAILLES = ["XXS", "XS", "S", "S/M", "M", "M/L", "L", "L/XL", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL", "5XL"]
+
+
+def trier_tailles(liste):
+    """S, M, L… ou 36, 38, 40…, quel que soit l'ordre de saisie dans l'admin."""
+    def rang(t):
+        if t.upper() in ORDRE_TAILLES:
+            return ORDRE_TAILLES.index(t.upper())
+        m = re.match(r"\d+", t)
+        return 100 + int(m.group()) if m else 9999
+    return sorted(liste, key=rang)
+
+
 def couleurs(p):
     try:
         c = json.loads(p.get("couleurs") or "[]")
@@ -91,7 +104,7 @@ def page_produit(p, ref, slug, img):
     e = html.escape
     nom = p.get("nom") or "Article"
     prix = float(p.get("prix") or 0)
-    tailles = [t.strip() for t in (p.get("tailles") or "Unique").split(",") if t.strip()]
+    tailles = trier_tailles([t.strip() for t in (p.get("tailles") or "Unique").split(",") if t.strip()])
     cs = couleurs(p)
     stock = stock_total(p)
     dispo = "https://schema.org/InStock" if stock > 0 else "https://schema.org/OutOfStock"
@@ -173,11 +186,11 @@ def page_produit(p, ref, slug, img):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=810">
+<link rel="stylesheet" href="/style.css?v=812">
 <link rel="stylesheet" href="/seo.css?v=1">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(fil, ensure_ascii=False)}</script>
-<script src="/attente.js?v=2"></script>
+<script src="/attente.js?v=3"></script>
 </head>
 <body>
 <div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>
@@ -242,10 +255,10 @@ def page_collection(items):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=810">
+<link rel="stylesheet" href="/style.css?v=812">
 <link rel="stylesheet" href="/seo.css?v=1">
 <script type="application/ld+json">{json.dumps(liste, ensure_ascii=False)}</script>
-<script src="/attente.js?v=2"></script>
+<script src="/attente.js?v=3"></script>
 </head>
 <body>
 <div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>

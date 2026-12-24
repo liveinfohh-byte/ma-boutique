@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=811">
+<link rel="stylesheet" href="style.css?v=812">
 <link rel="stylesheet" href="seo.css?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DISCOUNT LIVE — Prêt-à-Porter & Live Shopping TikTok">
@@ -88,7 +88,7 @@
    "name": "Comment récupérer et payer mon panier après un live TikTok ?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Entrez simplement le code Live attribué pendant le direct (ex. 042) ou votre @pseudo TikTok dans la barre « Récupérer mon panier Live » en haut de la page d'accueil, puis validez votre commande en quelques secondes."
+    "text": "Tapez votre @pseudo TikTok suivi du code donné pendant le direct (ex. @sarah 042) dans la barre « Récupérer mon panier Live » en haut de la page d'accueil, puis validez votre commande en quelques secondes."
    }
   },
   {
@@ -104,16 +104,16 @@
    "name": "Puis-je retourner un article s'il ne me convient pas ?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Oui, vous disposez du droit légal de rétractation de 14 jours après réception de votre colis. Faites votre demande en ligne depuis le lien « Demander un retour » en bas de page, ou écrivez à sav@discount-live.fr."
+    "text": "Oui, vous disposez du droit légal de rétractation de 14 jours après réception de votre colis. Faites votre demande en ligne depuis le lien « Renoncer au contrat ici » en bas de page, ou écrivez à sav@discount-live.fr."
    }
   }
  ]
 }
 </script>
-<script src="/attente.js?v=2"></script>
+<script src="/attente.js?v=3"></script>
 </head>
 <body>
-<div class="banner"><span id="b-date">CE SOIR LIVE À 22H</span> • LIVRAISON OFFERTE DÈS 100€</div>
+<div class="banner"><span id="b-date">NOS LIVES SUR TIKTOK</span> • LIVRAISON OFFERTE DÈS 100€</div>
 <header>
 
   <div class="header-top">
@@ -183,7 +183,7 @@
       <h2>Votre Sélection</h2>
       <div id="cart-items" style="margin:15px 0"></div>
       <div style="display:flex;gap:8px;margin:12px 0">
-        <input type="text" id="promo-inp" class="inp" style="margin:0" placeholder="Code promo (LIVE10)">
+        <input type="text" id="promo-inp" class="inp" style="margin:0" placeholder="Code promo">
         <button class="btn" onclick="applyPromo()">Appliquer</button>
       </div>
 
@@ -241,7 +241,7 @@
         <span>J'accepte les <a href="#cgv" onclick="openLegal('cgv');return false;" style="color:var(--dark);font-weight:700">Conditions Générales de Vente</a> et la <a href="#confidentialite" onclick="openLegal('rgpd');return false;" style="color:var(--dark);font-weight:700">Politique de Confidentialité</a> *</span>
       </label>
 
-      <button class="btn" style="width:100%;margin-top:14px;padding:12px" onclick="checkout()">Confirmer la commande</button>
+      <button class="btn" style="width:100%;margin-top:14px;padding:12px" onclick="checkout()">Commander et payer</button>
     </div>
 
     <div id="pay-box" class="box" style="display:none;text-align:center">
@@ -376,7 +376,7 @@
   <h2 style="font-size:14px;color:#111;margin-bottom:10px;text-align:center">Questions Fréquentes — Achats en Live & Livraison</h2>
   <details style="margin-bottom:8px;cursor:pointer">
     <summary style="font-weight:600;color:#111">Comment récupérer et payer mon panier après un live TikTok ?</summary>
-    <p style="margin-top:6px">Entrez simplement le code Live attribué pendant le direct (ex. 042) ou votre @pseudo TikTok dans la barre « Récupérer mon panier Live » en haut de la page d'accueil, puis validez votre commande en quelques secondes.</p>
+    <p style="margin-top:6px">Tapez votre @pseudo TikTok suivi du code donné pendant le direct (ex. @sarah 042) dans la barre « Récupérer mon panier Live » en haut de la page d'accueil, puis validez votre commande en quelques secondes.</p>
   </details>
   <details style="margin-bottom:8px;cursor:pointer">
     <summary style="font-weight:600;color:#111">Dans quels pays livrez-vous et en combien de temps ?</summary>
@@ -384,7 +384,7 @@
   </details>
   <details style="cursor:pointer">
     <summary style="font-weight:600;color:#111">Puis-je retourner un article s'il ne me convient pas ?</summary>
-    <p style="margin-top:6px">Oui, vous disposez du droit légal de rétractation de 14 jours après réception de votre colis. Faites votre demande en ligne depuis le lien « Demander un retour » en bas de page, ou écrivez à sav@discount-live.fr.</p>
+    <p style="margin-top:6px">Oui, vous disposez du droit légal de rétractation de 14 jours après réception de votre colis. Faites votre demande en ligne depuis le lien « Renoncer au contrat ici » en bas de page, ou écrivez à sav@discount-live.fr.</p>
   </details>
 </section>
 <section class="seo-about" style="max-width:760px;margin:8px auto 12px;padding:16px;font-size:12px;line-height:1.6;color:#666;border-top:1px solid #eee;text-align:center">
@@ -393,7 +393,7 @@
 </section>
 
 <footer>
-  <p><strong>DISCOUNT LIVE</strong> — © 2026 • Tous droits réservés</p>
+  <p><strong>DISCOUNT LIVE</strong> — © <span id="dl-annee">2026</span> • Tous droits réservés</p>
   <p class="f-sub">Paiement sécurisé • Droit de rétractation légal de 14 jours • Expédition sous 24h</p>
   <p class="f-mails">
     <i data-lucide="mail"></i> Contact : <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a><br>
@@ -415,20 +415,20 @@
 </footer>
 <script>
   var s1 = document.createElement('script');
-  s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
+  s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
   s1.onload = function() {
     var sc = document.createElement('script');
-    sc.src = 'script.js?v=1031';
+    sc.src = 'script.js?v=1032';
     sc.onload = function() {
       var rt = document.createElement('script');
-      rt.src = 'retours.js?v=3';
+      rt.src = 'retours.js?v=4';
       document.body.appendChild(rt);
       var ex = document.createElement('script');
-      ex.src = 'extras.js?v=38';
+      ex.src = 'extras.js?v=39';
       ex.onload = function() { var mg = document.createElement('script'); mg.src = 'marges.js?v=7'; document.body.appendChild(mg); };
       document.body.appendChild(ex);
       var mk = document.createElement('script');
-      mk.src = 'marketing.js?v=9';
+      mk.src = 'marketing.js?v=10';
       document.body.appendChild(mk);
     };
     document.body.appendChild(sc);
@@ -436,7 +436,7 @@
   document.body.appendChild(s1);
 
   var s2 = document.createElement('script');
-  s2.src = 'https://' + 'unpkg.' + 'com/lucide@0';
+  s2.src = 'https://' + 'unpkg.' + 'com/lucide@0.577.0';
   s2.onload = function() { if (window.lucide) lucide.createIcons(); };
   document.body.appendChild(s2);
 </script>

@@ -174,7 +174,9 @@
       '<div id="an-hist" style="margin-top:10px;font-size:12px;color:#555"></div>';
     var mkt = document.getElementById('dl-admin-mkt');
     if (mkt && mkt.nextSibling) dash.insertBefore(b, mkt.nextSibling); else dash.appendChild(b);
-    dlAnnonceModele(); dlAnnonceInfos();
+    dlAnnonceModele();
+    // Ces chiffres sont réservés à l'admin : rien n'est demandé tant que personne n'est connecté
+    var c0 = client(); if (c0) c0.auth.onAuthStateChange(function (ev, s) { if (s) setTimeout(dlAnnonceInfos, 0); });
   }
   window.dlAnnonceModele = function () {
     var t = document.getElementById('an-type').value, h = (document.getElementById('an-heure').value || '20:30').replace(/:00$/, 'h').replace(':', 'h');

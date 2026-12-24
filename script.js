@@ -4,14 +4,10 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 const HERO_DEF = '';
 const PROD_DEF = 'https://' + 'placehold.co' + '/600x600/e8d5cf/9e4758?text=DISCOUNT+LIVE';
 
-const DEFAULT_PRODS = [
-  { id: 'LIVE-101', nom: 'Robe de Soiree Satinee', prix: 89, image: PROD_DEF, tailles: 'S,M,L', stock: 12, en_live: true, desc: 'Coupe fluide en satin de soie.' },
-  { id: 'LIVE-102', nom: 'Tailleur Emeraude Couture', prix: 129, image: PROD_DEF, tailles: 'S,M,L', stock: 2, en_live: true, desc: 'Ensemble veste cintree et pantalon.' },
-  { id: 'COL-201', nom: 'Blouse Dentelle Doree', prix: 65, image: PROD_DEF, tailles: 'S,M,L,XL', stock: 15, en_live: false, desc: 'Finitions brodees main.' }
-];
+const DEFAULT_PRODS = [];
 
 function getDB(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
-function setDB(k, val) { try { localStorage.setItem(k, JSON.stringify(val)); } catch (e) { toast('Memoire pleine'); } }
+function setDB(k, val) { try { localStorage.setItem(k, JSON.stringify(val)); } catch (e) { toast('Mémoire pleine'); } }
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
 function parseColors(v) {
@@ -47,11 +43,13 @@ async function syncFromSupabase() {
       sb.from('codes_live').select('*').eq('utilise', false).order('created_at', { ascending: false }),
       sb.from('commandes').select('*').order('created_at', { ascending: false })
     ]);
+    if (resP.data) catalogueCharge = true;
     if (resP.data && resP.data.length > 0) {
       prods = resP.data.map(function(p) {
         return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: p.stock == null ? 10 : p.stock, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs) };
       });
       setDB('dl_prods', prods);
+      actualiserPrixPanier();
     }
     if (resC.data) {
       liveCodes = resC.data.map(function(c) {
@@ -77,24 +75,54 @@ function toast(msg) {
   setTimeout(function() { el.classList.remove('show'); }, 2800);
 }
 
+const hauteurs = {}; // position de défilement de chaque page, pour le bouton « retour »
+try { if (!history.state || !history.state.dlPage) history.replaceState({ dlPage: 'p-live' }, ''); } catch (e) {}
 function showPage(id) {
+  hauteurs[pageHistory[pageHistory.length - 1]] = window.scrollY;
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
   const target = document.getElementById(id);
-  if (target) { target.classList.add('active'); if (pageHistory[pageHistory.length - 1] !== id) pageHistory.push(id); }
+  if (target) {
+    target.classList.add('active');
+    if (pageHistory[pageHistory.length - 1] !== id) {
+      pageHistory.push(id);
+      try {
+        const url = location.pathname + location.search; // sans l'ancre (#panier…), sinon le retour rouvrirait la même page
+        if (location.hash || !history.state || !history.state.dlPage) history.replaceState({ dlPage: pageHistory[pageHistory.length - 2] || 'p-live' }, '', url);
+        history.pushState({ dlPage: id }, '', url);
+      } catch (e) {}
+    }
+  }
   window.scrollTo(0, 0);
 }
 
 function goBack() {
   if (pageHistory.length > 1) {
-    pageHistory.pop(); const prev = pageHistory[pageHistory.length - 1];
-    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
-    document.getElementById(prev).classList.add('active');
+    if (history.state && history.state.dlPage) { history.back(); return; } // la suite se passe dans « popstate »
+    pageHistory.pop(); afficherPageSeule(pageHistory[pageHistory.length - 1]);
   } else { showPage('p-live'); }
 }
+function afficherPageSeule(id) {
+  const cible = document.getElementById(id) || document.getElementById('p-live'); if (!cible) return;
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  cible.classList.add('active');
+}
+/* Bouton « retour » du téléphone ou du navigateur : page précédente du site, à la même hauteur */
+window.addEventListener('popstate', function(ev) {
+  const id = ev.state && ev.state.dlPage; if (!id) return;
+  const guide = document.getElementById('dl-guide');
+  if (guide && guide.style.display !== 'none') { // le guide des tailles est ouvert : on le ferme, sans changer de page
+    guide.style.display = 'none';
+    const ici = pageHistory[pageHistory.length - 1]; history.pushState({ dlPage: ici }, ''); return;
+  }
+  if (pageHistory.length > 1 && pageHistory[pageHistory.length - 2] === id) pageHistory.pop();
+  else if (pageHistory[pageHistory.length - 1] !== id) pageHistory.push(id);
+  afficherPageSeule(id);
+  const h = hauteurs[id] || 0; window.scrollTo(0, h); setTimeout(function() { window.scrollTo(0, h); }, 30);
+});
 
 function handleLogoTap() {
   tapCount++; clearTimeout(tapTimer);
-  if (tapCount >= 5) { tapCount = 0; showPage('p-admin'); toast('Acces Back-Office'); }
+  if (tapCount >= 5) { tapCount = 0; showPage('p-admin'); toast('Accès Back-Office'); }
   else { tapTimer = setTimeout(function() { tapCount = 0; showPage('p-live'); }, 800); }
 }
 
@@ -102,8 +130,9 @@ function validImg(url, fallback) { if (!url || url.indexOf('unsplash.com') >= 0 
 
 function prixFR(n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; }
 
+let catalogueCharge = false; // vrai dès que la base a répondu
 function renderAll() {
-  const cfg = getDB('dl_cfg', { banner: 'Ce soir a 20h30', heroTitle: "L'Elegance en Direct", heroImg: HERO_DEF });
+  const cfg = getDB('dl_cfg', { banner: 'NOS LIVES SUR TIKTOK', heroTitle: "L'Élégance en Direct", heroImg: HERO_DEF });
   const bDate = document.getElementById('b-date'); const hTitle = document.getElementById('hero-title-display'); const hb = document.getElementById('hero-banner');
   if (bDate) bDate.textContent = cfg.banner;
   if (hTitle) hTitle.textContent = cfg.heroTitle;
@@ -113,8 +142,9 @@ function renderAll() {
     else hb.style.backgroundImage = 'linear-gradient(135deg, #2c221e 0%, #5c3a3e 50%, #161616 100%)';
   }
   const liveGrid = document.getElementById('live-list'); const shopGrid = document.getElementById('shop-grid');
-  if (liveGrid) liveGrid.innerHTML = prods.filter(function(p) { return p.en_live; }).map(cardHTML).join('');
-  if (shopGrid) shopGrid.innerHTML = prods.map(cardHTML).join('');
+  const attente = prods.length ? '' : '<p style="grid-column:1/-1;color:#666;font-size:14px">' + (catalogueCharge ? 'Les prochaines pièces arrivent bientôt.' : 'Chargement des pièces…') + '</p>';
+  if (liveGrid) liveGrid.innerHTML = attente || prods.filter(function(p) { return p.en_live; }).map(cardHTML).join('');
+  if (shopGrid) shopGrid.innerHTML = attente || prods.map(cardHTML).join('');
   updateCartUI();
 }
 
@@ -123,7 +153,7 @@ function cardHTML(p) {
   const imgUrl = validImg(p.image || (cols[0] && cols[0].image), PROD_DEF);
   const sw = cols.length ? '<div class="card-swatches">' + cols.map(function(c) { return '<i title="' + esc(c.nom) + '" class="' + (Number(c.stock) <= 0 ? 'soldout' : '') + '" style="background:' + esc(c.hex || '#ccc') + '"></i>'; }).join('') + '</div>' : '';
   return '<div class="card" onclick="openDetail(\'' + p.id + '\')">' + (p.en_live ? '<span class="badge-live">EN LIVE</span>' : '') +
-    '<div class="card-img"><img src="' + imgUrl + '" alt="' + esc(p.nom) + '"></div>' +
+    '<div class="card-img"><img src="' + imgUrl + '" alt="' + esc(p.nom) + '" loading="lazy" decoding="async"></div>' +
     '<div style="padding:12px 12px 0"><h3 style="font-size:16px;margin-bottom:4px">' + esc(p.nom) + '</h3>' +
     '<p style="font-weight:700;color:var(--rose)">' + prixFR(p.prix) + '</p>' + sw +
     '<button class="btn" style="width:100%;margin-top:10px">Voir l\'article</button></div></div>';
@@ -132,14 +162,20 @@ function cardHTML(p) {
 let currentProd = null;
 let selectedColorIdx = 0;
 
+const ORDRE_TAILLES = ['XXS', 'XS', 'S', 'S/M', 'M', 'M/L', 'L', 'L/XL', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL'];
+function trierTailles(liste) { // S, M, L… ou 36, 38, 40…, quel que soit l'ordre de saisie
+  const rang = function(t) { const i = ORDRE_TAILLES.indexOf(String(t).toUpperCase()); return i >= 0 ? i : (/^\d+/.test(t) ? 100 + parseInt(t, 10) : 9999); };
+  return liste.map(function(t, i) { return [t, i]; }).sort(function(a, b) { return rang(a[0]) - rang(b[0]) || a[1] - b[1]; }).map(function(x) { return x[0]; });
+}
 function openDetail(id) {
   const p = prods.find(function(x) { return x.id === id; }); if (!p) return;
+  if (!document.getElementById('prod-detail-box')) { location.href = '/?produit=' + encodeURIComponent(id); return; } // depuis la page des lives
   currentProd = p;
   const cols = p.couleurs || [];
   const firstAvail = cols.findIndex(function(c) { return Number(c.stock) > 0; });
   selectedColorIdx = cols.length ? (firstAvail >= 0 ? firstAvail : 0) : 0;
   const imgUrl = validImg(cols.length && cols[selectedColorIdx].image ? cols[selectedColorIdx].image : (p.image || ''), PROD_DEF);
-  const sizeArr = (p.tailles || 'Unique').split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+  const sizeArr = trierTailles((p.tailles || 'Unique').split(',').map(function(s) { return s.trim(); }).filter(Boolean));
   selectedSize = sizeArr[0] || 'Unique';
   const sizeBtns = sizeArr.map(function(s, idx) { return '<button type="button" class="size-btn ' + (idx === 0 ? 'active' : '') + '" onclick="selectSize(this, \'' + s + '\')">' + s + '</button>'; }).join('');
   const colorBlock = cols.length
@@ -149,6 +185,7 @@ function openDetail(id) {
     : '';
   document.getElementById('prod-detail-box').innerHTML = '<div class="prod-detail"><img id="detail-img" src="' + imgUrl + '" alt="' + esc(p.nom) + '"><div><span class="tag">' + p.id + '</span><h2 style="margin-top:10px">' + esc(p.nom) + '</h2><h3 style="color:var(--rose);margin:8px 0">' + prixFR(p.prix) + '</h3><p style="color:#555;margin-bottom:14px">' + esc(p.desc || 'Pièce exclusive sélectionnée pour nos lives.') + '</p>' + colorBlock + '<p style="font-size:13px;font-weight:700">Choisir la taille :</p><div class="size-group">' + sizeBtns + '</div><button id="btn-add-cart" class="btn" style="width:100%" onclick="addToCart(\'' + p.id + '\')">Ajouter au panier</button></div></div>';
   if (cols.length) updateColorUI();
+  else if (Number(p.stock) <= 0) { const b = document.getElementById('btn-add-cart'); if (b) { b.disabled = true; b.textContent = 'Épuisé'; } }
   showPage('p-detail');
 }
 
@@ -199,8 +236,16 @@ function addToCart(id) {
     const already = cart.filter(function(x) { return x.id === p.id && x.color === col.nom && (!col.tailles || x.size === item.size); }).length;
     if (already >= dispo) return toast('Stock insuffisant pour cette taille');
     item.color = col.nom;
-  }
-  cart.push(item); setDB('dl_cart', cart); updateCartUI(); toast('Ajoute au panier !');
+  } else if (cart.filter(function(x) { return x.id === p.id; }).length >= Number(p.stock)) return toast(Number(p.stock) > 0 ? 'Stock insuffisant pour cet article' : 'Cet article est épuisé');
+  cart.push(item); setDB('dl_cart', cart); updateCartUI(); toast('Ajouté au panier !');
+}
+function actualiserPrixPanier() { // le panier gardé sur le téléphone suit les prix du moment
+  let change = false;
+  cart.forEach(function(it) {
+    const p = prods.find(function(x) { return x.id === it.id; });
+    if (p && Number(p.prix) !== Number(it.prix)) { it.prix = Number(p.prix); change = true; }
+  });
+  if (change) { setDB('dl_cart', cart); toast('Le prix d\'un article de votre panier a été mis à jour'); }
 }
 function removeFromCart(idx) { cart.splice(idx, 1); setDB('dl_cart', cart); updateCartUI(); }
 function addExpressItem() { const ref = document.getElementById('exp-ref').value.trim().toLowerCase(); const pos = liveCodes.findIndex(item => item.code.toLowerCase() === ref); if (pos === -1) return toast('Code Live introuvable ou déjà utilisé'); recoverLiveItem(pos); }
@@ -215,7 +260,7 @@ async function applyPromo() {
 function updateCartUI() {
   const cnt = document.getElementById('c-cnt'); if (cnt) cnt.textContent = cart.length;
   const box = document.getElementById('cart-items'); if (!box) return;
-  box.innerHTML = cart.length ? cart.map(function(it, idx) { return '<div class="row"><span><strong>' + esc(it.nom) + '</strong> (' + esc(it.size) + (it.color ? ' / ' + esc(it.color) : '') + ') — ' + prixFR(it.prix) + '</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="removeFromCart(' + idx + ')">✕</button></div>'; }).join('') : '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
+  box.innerHTML = cart.length ? cart.map(function(it, idx) { return '<div class="row"><span><strong>' + esc(it.nom) + '</strong> (' + esc(it.size) + (it.color ? ' / ' + esc(it.color) : '') + ') — ' + prixFR(it.prix) + '</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" aria-label="Retirer du panier" onclick="removeFromCart(' + idx + ')">✕</button></div>'; }).join('') : '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
   const sub = cart.reduce(function(s, it) { return s + Number(it.prix); }, 0);
   const disc = activePromo ? (sub * activePromo.pct / 100) : 0;
   const shipSel = document.getElementById('ship-mode');
@@ -228,17 +273,26 @@ function updateCartUI() {
   document.getElementById('cart-tot').textContent = Math.max(0, sub - disc + ship).toFixed(2);
 }
 
+let commandeEnCours = false;
 async function checkout() {
+  if (commandeEnCours) return; // double appui sur le bouton
   if (!cart.length) return toast('Votre panier est vide');
   if (!document.getElementById('o-cgv').checked) return toast('Veuillez accepter les CGV');
   const fname = document.getElementById('o-fname').value.trim(); const lname = document.getElementById('o-lname').value.trim();
   const pseudo = document.getElementById('o-pseudo').value.trim(); const phone = document.getElementById('o-phone').value.trim();
   const mail = document.getElementById('o-mail').value.trim(); const addr = document.getElementById('o-addr').value.trim();
   const zip = document.getElementById('o-zip').value.trim(); const city = document.getElementById('o-city').value.trim();
-  const country = document.getElementById('o-country').value; const relay = document.getElementById('o-relay').value.trim();
-  if (!fname || !lname || !pseudo || !phone || !mail || !addr || !zip || !city) return toast('Remplissez tous les champs obligatoires (*)');
+  const country = document.getElementById('o-country').value;
+  const premierVide = ['o-fname', 'o-lname', 'o-pseudo', 'o-phone', 'o-mail', 'o-addr', 'o-zip', 'o-city'].map(function(i) { return document.getElementById(i); }).find(function(el) { return !el.value.trim(); });
+  if (premierVide) { premierVide.focus(); return toast('Remplissez tous les champs obligatoires (*)'); }
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(mail)) { document.getElementById('o-mail').focus(); return toast('Vérifiez votre adresse e-mail'); }
+  if (phone.replace(/\D/g, '').length < 8) { document.getElementById('o-phone').focus(); return toast('Vérifiez votre numéro de téléphone'); }
   const shipSel = document.getElementById('ship-mode');
   const shipLabel = shipSel.options[shipSel.selectedIndex].getAttribute('data-label') || 'Livraison';
+  // Point relais : obligatoire avec Mondial Relay, jamais envoyé avec un autre transporteur
+  const mondial = /Mondial Relay/i.test(shipLabel), pickup = /Chronopost.*Relais/i.test(shipLabel);
+  const relay = mondial ? document.getElementById('o-relay').value.trim() : (pickup ? ((document.getElementById('o-pickup') || {}).value || '').trim().slice(0, 120) : '');
+  if (mondial && !relay) { document.getElementById('relay-helper').scrollIntoView({ behavior: 'smooth' }); return toast('Choisissez votre point relais sur la carte'); }
   const totEl = document.getElementById('cart-tot');
   const total = Number(totEl.dataset.v || String(totEl.textContent).replace(',', '.'));
   let cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
@@ -246,11 +300,15 @@ async function checkout() {
   const newOrder = { id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname, pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr, shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''), items: cart.slice(), total: total, status: 'En attente de paiement', tracking: '' };
   if (sb) {
     let error = null;
+    commandeEnCours = true;
+    try {
     for (let essai = 0; essai < 4; essai++) {
     ({ error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement', code_promo: activePromo ? activePromo.code : null }]));
       if (!error || error.code !== '23505') break; // numéro déjà pris : on en tire un autre
       cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000); newOrder.id = cmdId;
     }
+    } catch (e) { error = { message: 'Connexion interrompue. Vérifiez votre réseau et réessayez.' }; }
+    commandeEnCours = false;
     if (error) { toast('⚠️ ' + error.message); return; }
   }
   orders.unshift(newOrder); setDB('dl_orders', orders);
@@ -269,10 +327,10 @@ function searchCodeFromPage() { const q = document.getElementById('q-code-page')
 function runSearch(q, container) {
   if (!q) { container.innerHTML = '<p>Veuillez saisir un pseudo ou un code.</p>'; return; }
   const codeIdx = liveCodes.findIndex(function(c) { return c.code.toLowerCase() === q || c.pseudo.toLowerCase() === q; });
-  if (codeIdx >= 0) { const fc = liveCodes[codeIdx]; container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>' + fc.code + ' (' + fc.pseudo + ') :</strong> ' + fc.prod + ' (Taille ' + fc.size + ') — <strong>' + fc.price + ' €</strong></p><button class="btn" style="margin-top:10px" onclick="recoverLiveItem(' + codeIdx + ')">Recuperer dans mon panier</button></div>'; return; }
+  if (codeIdx >= 0) { const fc = liveCodes[codeIdx]; container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>' + fc.code + ' (' + fc.pseudo + ') :</strong> ' + fc.prod + ' (Taille ' + fc.size + ') — <strong>' + fc.price + ' €</strong></p><button class="btn" style="margin-top:10px" onclick="recoverLiveItem(' + codeIdx + ')">Récupérer dans mon panier</button></div>'; return; }
   const fo = orders.find(function(o) { return o.id.toLowerCase() === q || o.name.toLowerCase().indexOf(q) >= 0 || (o.tracking && o.tracking.toLowerCase() === q); });
   if (fo) { container.innerHTML = '<div class="box" style="margin-top:10px"><p><strong>Commande ' + fo.id + '</strong> — Statut : <span class="tag">' + fo.status + '</span></p>' + (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') + '</div>'; return; }
-  container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouve pour cette recherche.</p>';
+  container.innerHTML = '<p style="color:#666">Aucun panier Live ou commande trouvé pour cette recherche.</p>';
 }
 async function recoverLiveItem(idx) {
   const fc = liveCodes[idx]; if (!fc) return;
@@ -280,14 +338,14 @@ async function recoverLiveItem(idx) {
   setDB('dl_cart', cart);
   if (!document.getElementById('o-pseudo').value) document.getElementById('o-pseudo').value = fc.pseudo;
   if (sb && fc.db_id) { await sb.from('codes_live').update({ utilise: true }).eq('id', fc.db_id); }
-  liveCodes.splice(idx, 1); setDB('dl_codes', liveCodes); updateCartUI(); showPage('p-cart'); toast('Article Live recupere dans votre panier !');
+  liveCodes.splice(idx, 1); setDB('dl_codes', liveCodes); updateCartUI(); showPage('p-cart'); toast('Article Live récupéré dans votre panier !');
 }
 function loginClient() {
   const mail = document.getElementById('c-mail').value.trim().toLowerCase(); if (!mail) return toast('Entrez votre e-mail');
   const myOrders = orders.filter(function(o) { return o.mail.toLowerCase() === mail; });
   document.getElementById('c-login').style.display = 'none'; document.getElementById('c-dash').style.display = 'block';
   document.getElementById('c-user-mail').textContent = mail;
-  document.getElementById('c-orders').innerHTML = myOrders.length ? myOrders.map(function(o) { return '<div class="box" style="margin-bottom:10px"><strong>' + o.id + '</strong> (' + o.date + ') — ' + o.total + ' € — Statut : <span class="tag">' + o.status + '</span>' + (o.tracking ? '<p style="margin-top:6px">N° Suivi : <strong>' + o.tracking + '</strong></p>' : '') + '</div>'; }).join('') : '<p style="color:#666">Aucune commande associee a cet e-mail.</p>';
+  document.getElementById('c-orders').innerHTML = myOrders.length ? myOrders.map(function(o) { return '<div class="box" style="margin-bottom:10px"><strong>' + o.id + '</strong> (' + o.date + ') — ' + o.total + ' € — Statut : <span class="tag">' + o.status + '</span>' + (o.tracking ? '<p style="margin-top:6px">N° Suivi : <strong>' + o.tracking + '</strong></p>' : '') + '</div>'; }).join('') : '<p style="color:#666">Aucune commande associée à cet e-mail.</p>';
 }
 function logoutClient() { document.getElementById('c-login').style.display = 'block'; document.getElementById('c-dash').style.display = 'none'; }
 
@@ -311,7 +369,7 @@ function refreshAdmin() {
   const nextPreview = document.getElementById('next-code-preview');
   if (nextPreview) nextPreview.textContent = getNextSequentialCode();
 
-  const cfg = getDB('dl_cfg', { banner: 'Ce soir a 20h30', heroTitle: "L'Elegance en Direct", heroImg: HERO_DEF });
+  const cfg = getDB('dl_cfg', { banner: 'NOS LIVES SUR TIKTOK', heroTitle: "L'Élégance en Direct", heroImg: HERO_DEF });
   document.getElementById('adm-banner-txt').value = cfg.banner;
   document.getElementById('adm-hero-title').value = cfg.heroTitle;
   document.getElementById('adm-hero-img').value = cfg.heroImg.indexOf('data:') === 0 ? '' : cfg.heroImg;
@@ -322,7 +380,7 @@ function refreshAdmin() {
       return '<div class="row"><span style="font-size:13px"><span class="tag">' + esc(c.code) + '</span> <strong>' + esc(c.pseudo) + '</strong> — ' + esc(c.prod) + ' (' + esc(c.size) + ') • ' + esc(c.price) + ' €</span>' +
         '<span style="display:flex;gap:6px;flex-shrink:0"><button class="btn" style="padding:4px 8px" title="Réimprimer l\'étiquette" aria-label="Réimprimer l\'étiquette" onclick="imprimerEtiquetteLive(liveCodes[' + idx + '])">🖨️</button>' +
         '<button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" title="Supprimer (la pièce revient en stock)" aria-label="Supprimer le code" onclick="deleteLiveCode(' + idx + ')">✕</button></span></div>';
-    }).join('') : '<p style="font-size:12px;color:#666">Aucun code Live genere.</p>';
+    }).join('') : '<p style="font-size:12px;color:#666">Aucun code Live généré.</p>';
   }
 
   document.getElementById('a-prods').innerHTML = prods.map(function(p, i) {
@@ -438,7 +496,7 @@ async function saveProduct() {
     else { const { data, error } = await sb.from('produits').insert([payload]).select(); if (!error && data && data.length > 0) prodObj.db_id = data[0].id; }
   }
 
-  if (editProdIndex >= 0) { prods[editProdIndex] = prodObj; editProdIndex = -1; toast('Produit mis a jour en ligne'); }
+  if (editProdIndex >= 0) { prods[editProdIndex] = prodObj; editProdIndex = -1; toast('Produit mis à jour en ligne'); }
   else { prods.unshift(prodObj); toast('Produit enregistre en ligne'); }
 
   ['np-id', 'np-name', 'np-price', 'np-desc', 'np-img', 'np-sizes', 'np-stock'].forEach(function(id) { document.getElementById(id).value = ''; });
@@ -534,13 +592,13 @@ async function deleteProd(i) {
   const target = prods[i];
   if (sb && target && target.db_id) { await sb.from('produits').delete().eq('id', target.db_id); }
   prods.splice(i, 1); editProdIndex = -1; setDB('dl_prods', prods);
-  renderAll(); refreshAdmin(); toast('Produit supprime');
+  renderAll(); refreshAdmin(); toast('Produit supprimé');
 }
 
 async function setOrderStatus(i, val) {
   orders[i].status = val;
   if (sb && orders[i].db_id) { await sb.from('commandes').update({ statut: val }).eq('id', orders[i].db_id); }
-  setDB('dl_orders', orders); refreshAdmin(); toast('Statut mis a jour en ligne');
+  setDB('dl_orders', orders); refreshAdmin(); toast('Statut mis à jour en ligne');
 }
 
 async function setTracking(i, val) {
@@ -548,7 +606,7 @@ async function setTracking(i, val) {
   orders[i].tracking = trk;
   if (trk) orders[i].status = 'Expediee';
   if (sb && orders[i].db_id) { await sb.from('commandes').update({ tracking: trk, statut: orders[i].status }).eq('id', orders[i].db_id); }
-  setDB('dl_orders', orders); refreshAdmin(); toast('Numero de suivi enregistre');
+  setDB('dl_orders', orders); refreshAdmin(); toast('Numéro de suivi enregistré');
 }
 
 function compressPhoto(inp, outId) {
@@ -575,7 +633,7 @@ async function addPromoCode() {
 
 
 async function saveAppearance() {
-  const b = document.getElementById('adm-banner-txt').value.trim() || 'Ce soir à 20h30';
+  const b = document.getElementById('adm-banner-txt').value.trim() || 'NOS LIVES SUR TIKTOK';
   const t = document.getElementById('adm-hero-title').value.trim() || "L'Élégance en Direct";
   const im = document.getElementById('adm-hero-img').value.trim() || getDB('dl_cfg', {}).heroImg || HERO_DEF;
   const p = document.getElementById('adm-new-pin').value.trim();
@@ -585,15 +643,17 @@ async function saveAppearance() {
   renderAll(); toast('Réglages enregistrés en ligne');
 }
 
-function openLegal(type) {
-  const map = {
-    mentions: '<h3>Mentions Légales</h3><p>DISCOUNT LIVE — Prix TTC, TVA 20 % incluse.</p>',
-    cgv: '<h3>CGV</h3><p>Prix TTC hors livraison. Les articles d\'un live (code live ou panier) sont réservés 2 heures : sans paiement dans ce délai, la réservation est annulée et l\'article remis en vente.</p>',
-    rgpd: '<h3>Confidentialité</h3><p>Données utilisées uniquement pour vos commandes.</p>',
-    retours: '<h3>Livraison & Retours</h3><p>Expédition sous 24 h (hors dimanches et jours fériés). Livraison en France, Belgique, Luxembourg, Allemagne, Espagne et Suisse.</p><p>Mondial Relay (point relais ou consigne) : 4,90 € en France, 5,90 € en Belgique et au Luxembourg, 7,90 € en Allemagne et en Espagne. Livraison offerte dès 100 € en France et dès 150 € en Belgique, au Luxembourg, en Allemagne et en Espagne. Suisse : Colissimo à domicile, 19,90 €.</p><p>Retour sous 14 jours : demande en ligne depuis le lien « Demander un retour » en bas de page.</p>'
-  };
-  document.getElementById('legal-content').innerHTML = map[type] || '';
-  showPage('p-legal');
+/* Textes légaux : une seule source, la page /legal.html (lisible aussi depuis la page d'attente) */
+const LEGAL = { mentions: 'mentions-legales', cgv: 'cgv', rgpd: 'confidentialite', retours: 'livraison-retours' };
+async function openLegal(type) {
+  const ancre = LEGAL[type], zone = document.getElementById('legal-content'); if (!ancre) return;
+  if (!zone) { location.href = '/legal.html#' + ancre; return; }
+  zone.innerHTML = '<p>Chargement…</p>'; showPage('p-legal');
+  try {
+    const r = await fetch('/legal.html?v=1'); if (!r.ok) throw new Error(r.status);
+    const sec = new DOMParser().parseFromString(await r.text(), 'text/html').getElementById(ancre);
+    zone.innerHTML = sec.innerHTML;
+  } catch (e) { location.href = '/legal.html#' + ancre; }
 }
 
 function loadScriptAsync(url) { return new Promise((resolve) => { const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = resolve; document.head.appendChild(s); }); }
@@ -601,7 +661,12 @@ function loadScriptAsync(url) { return new Promise((resolve) => { const s = docu
 async function initMondialRelayWidget() {
   if (typeof window.jQuery === 'undefined') await loadScriptAsync('https://' + 'code.' + 'jquery.com' + '/jquery-3.7.1.min.js');
   if (window.jQuery && !window.jQuery.fn.MR_ParcelShopPicker) await loadScriptAsync('https://' + 'widget.' + 'mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
-  if (!window.jQuery || !window.jQuery.fn.MR_ParcelShopPicker) return;
+  if (!window.jQuery || !window.jQuery.fn.MR_ParcelShopPicker) { // carte indisponible : la cliente écrit son relais
+    const champ = document.getElementById('o-relay');
+    if (champ) { champ.readOnly = false; champ.placeholder = 'Nom et adresse de votre point relais Mondial Relay'; champ.maxLength = 160; }
+    const zone = document.getElementById('mr-widget-zone'); if (zone) zone.style.display = 'none';
+    return;
+  }
   const zipVal = (document.getElementById('o-zip')?.value || '').trim() || '75001';
   const countryMap = { France: 'FR', Belgique: 'BE', Luxembourg: 'LU', Allemagne: 'DE', Espagne: 'ES', Suisse: 'CH' };
   const countryVal = countryMap[document.getElementById('o-country')?.value] || 'FR';
@@ -1056,12 +1121,16 @@ window.refreshAll = function() {
 };
 
 window.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') goBack();
+  if (e.key !== 'Escape') return;
+  const guide = document.getElementById('dl-guide');
+  if (guide && guide.style.display !== 'none') { guide.style.display = 'none'; return; }
+  if (pageHistory.length > 1) goBack();
 });
 
 window.addEventListener('online', function() { toast('Connexion rétablie'); });
 window.addEventListener('offline', function() { toast('Mode hors-ligne'); });
 /* === FIN DU FICHIER === */
+(function() { const a = document.getElementById('dl-annee'); if (a) a.textContent = new Date().getFullYear(); })();
 (function() {
   function boot() {
     if (typeof window.initProUI === 'function') window.initProUI();
