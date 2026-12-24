@@ -46,7 +46,7 @@ async function syncFromSupabase() {
     if (resP.data) catalogueCharge = true;
     if (resP.data && resP.data.length > 0) {
       prods = resP.data.map(function(p) {
-        return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: p.stock == null ? 10 : p.stock, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs) };
+        return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: Number(p.stock) || 0, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs) };
       });
       setDB('dl_prods', prods);
       actualiserPrixPanier();
@@ -442,7 +442,7 @@ function editProd(i) {
   document.getElementById('np-price').value = p.prix || '';
   document.getElementById('np-img').value = p.image.indexOf('data:') === 0 ? '' : p.image;
   document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
-  document.getElementById('np-stock').value = p.stock == null ? 10 : p.stock;
+  document.getElementById('np-stock').value = Number(p.stock) || 0;
   document.getElementById('np-live').checked = !!p.en_live;
   document.getElementById('np-colors').innerHTML = '';
   (p.couleurs || []).forEach(function(c) { addColorRow(c); });
@@ -481,23 +481,25 @@ async function generateLiveCode() {
 async function saveProduct() {
   const nom = document.getElementById('np-name').value.trim();
   const prix = Number(document.getElementById('np-price').value);
-  if (!nom || !prix) return toast('Nom et prix obligatoires');
+  if (!nom || !prix) { toast('Nom et prix obligatoires'); return false; }
 
   const colors = readColorRows();
-  if (colors.some(function(c) { return !c.nom; })) return toast('Donnez un nom à chaque couleur');
-  if (new Set(colors.map(function(c) { return c.nom.toLowerCase(); })).size !== colors.length) return toast('Deux couleurs ont le même nom');
+  if (colors.some(function(c) { return !c.nom; })) { toast('Donnez un nom à chaque couleur'); return false; }
+  if (new Set(colors.map(function(c) { return c.nom.toLowerCase(); })).size !== colors.length) { toast('Deux couleurs ont le même nom'); return false; }
+  const stockSaisi = document.getElementById('np-stock').value.trim();
+  if (!colors.length && stockSaisi === '') { toast('Indiquez le stock (0 si épuisé)'); return false; }
   const existingImg = editProdIndex >= 0 ? prods[editProdIndex].image : PROD_DEF;
   const existingDbId = editProdIndex >= 0 ? prods[editProdIndex].db_id : null;
-  const prodObj = { db_id: existingDbId, id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(), nom: nom, prix: prix, image: document.getElementById('np-img').value.trim() || (colors[0] && colors[0].image) || existingImg, tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L', stock: colors.length ? colors.reduce(function(s, c) { return s + c.stock; }, 0) : (Number(document.getElementById('np-stock').value) || 10), couleurs: colors, en_live: document.getElementById('np-live').checked, desc: (document.getElementById('np-desc') ? document.getElementById('np-desc').value.trim() : (editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : '')) };
+  const prodObj = { db_id: existingDbId, id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(), nom: nom, prix: prix, image: document.getElementById('np-img').value.trim() || (colors[0] && colors[0].image) || existingImg, tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L', stock: colors.length ? colors.reduce(function(s, c) { return s + c.stock; }, 0) : Math.max(0, parseInt(stockSaisi, 10) || 0), couleurs: colors, en_live: document.getElementById('np-live').checked, desc: (document.getElementById('np-desc') ? document.getElementById('np-desc').value.trim() : (editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : '')) };
 
   if (sb) {
     const payload = { ref_code: prodObj.id, nom: prodObj.nom, prix: prodObj.prix, image_url: prodObj.image, tailles: prodObj.tailles, stock: prodObj.stock, en_vedette: prodObj.en_live, description: prodObj.desc, couleurs: JSON.stringify(prodObj.couleurs) };
-    if (existingDbId) { await sb.from('produits').update(payload).eq('id', existingDbId); }
-    else { const { data, error } = await sb.from('produits').insert([payload]).select(); if (!error && data && data.length > 0) prodObj.db_id = data[0].id; }
+    if (existingDbId) { const { error } = await sb.from('produits').update(payload).eq('id', existingDbId); if (error) { toast('Produit non enregistré : ' + error.message); return false; } }
+    else { const { data, error } = await sb.from('produits').insert([payload]).select(); if (error) { toast('Produit non enregistré : ' + error.message); return false; } if (data && data.length > 0) prodObj.db_id = data[0].id; }
   }
 
   if (editProdIndex >= 0) { prods[editProdIndex] = prodObj; editProdIndex = -1; toast('Produit mis à jour en ligne'); }
-  else { prods.unshift(prodObj); toast('Produit enregistre en ligne'); }
+  else { prods.unshift(prodObj); toast('Produit enregistré en ligne'); }
 
   ['np-id', 'np-name', 'np-price', 'np-desc', 'np-img', 'np-sizes', 'np-stock'].forEach(function(id) { document.getElementById(id).value = ''; });
   document.getElementById('np-live').checked = false;
@@ -720,49 +722,19 @@ async function markOrderPaid(orderId) {
 }
 
 async function cancelAndRestockOrder(orderId) {
-  if (!confirm('Annuler cette commande et remettre les articles en stock ?')) return;
-  const ordList = getDB('dl_orders', []);
-  const idx = ordList.findIndex(o => String(o.id) === String(orderId) || String(o.db_id) === String(orderId));
-  if (idx === -1) return;
-  const ord = ordList[idx];
-  if (ord.status === 'Annulée') return toast('Commande déjà annulée');
-
-  for (const it of (ord.items || [])) {
-    const p = prods.find(x => x.id === it.id);
-    if (!p) continue;
-    const q = Number(it.qty) || 1;
-    if (it.color && p.couleurs && p.couleurs.length) {
-      const col = p.couleurs.find(c => c.nom === it.color);
-      if (col) {
-        if (col.tailles && Object.prototype.hasOwnProperty.call(col.tailles, it.size)) col.tailles[it.size] = (Number(col.tailles[it.size]) || 0) + q;
-        col.stock = (Number(col.stock) || 0) + q;
-      }
-      p.stock = totalStock(p);
-    } else {
-      p.stock = (Number(p.stock) || 0) + q;
-    }
-    if (sb && p.db_id) await sb.from('produits').update({ stock: p.stock, couleurs: JSON.stringify(p.couleurs || []) }).eq('id', p.db_id);
-  }
-  setDB('dl_prods', prods);
-
-  const codes = getDB('dl_codes', []);
-  (ord.items || []).forEach(it => {
-    const c = codes.find(x => x.code === it.id || x.code === it.ref);
-    if (c) {
-      c.used = false;
-      if (sb && c.db_id) sb.from('codes_live').update({ utilise: false }).eq('id', c.db_id);
-    }
-  });
-  setDB('dl_codes', codes);
-
-  ord.status = 'Annulée';
-  setDB('dl_orders', ordList);
-  if (sb && ord.db_id) {
-    await sb.from('commandes').update({ statut: 'Annulée' }).eq('id', ord.db_id);
-  }
-  renderAll();
-  refreshAdmin();
-  toast('Commande annulée & stock remis à jour ❌');
+  const ord = orders.find(o => String(o.id) === String(orderId) || String(o.db_id) === String(orderId));
+  if (!ord) return;
+  if (/^annul/i.test(ord.status || '')) return toast('Commande déjà annulée');
+  const payee = /pay|exp[ée]di|livr/i.test(ord.status || '');
+  if (!confirm('Annuler cette commande et remettre les articles en stock ?' + (payee ? '\n\nAttention : le remboursement de la cliente se fait à part, dans Stripe.' : ''))) return;
+  if (!sb || !ord.db_id) return toast('Connexion impossible : rien n\'a été annulé');
+  // Tout est fait par la base en une seule fois : stock, codes du live, code promo et statut
+  const { data, error } = await sb.rpc('annuler_commande_admin', { p_id: ord.db_id });
+  if (error) return toast('Annulation impossible : ' + error.message);
+  await syncFromSupabase();
+  const oublis = (data && data.non_rendus) || [];
+  if (oublis.length) alert('Commande annulée. À remettre en stock à la main :\n• ' + oublis.join('\n• '));
+  else toast('Commande annulée et stock remis à jour');
 }
 
 function exportPaidOrdersCSV() {

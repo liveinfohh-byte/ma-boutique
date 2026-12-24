@@ -72,7 +72,7 @@
       try {
         var r = await fetch(API, { method: 'POST', headers: { apikey: CLE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_email: mail, p_source: 'attente' }) });
         if (!r.ok) throw new Error((await r.json().catch(function () { return {}; })).message || '');
-        f.remove(); dire('C\'est noté ! Vous serez prévenue avant tout le monde.', true);
+        f.remove(); dire('C\'est noté ! Un e-mail de bienvenue arrive dans quelques minutes. Pensez à regarder vos spams.', true);
       } catch (e) { b.disabled = false; dire(e.message && !/fetch|load|network/i.test(e.message) ? e.message : 'L\'inscription n\'a pas marché. Réessayez dans un instant.'); }
     };
   }

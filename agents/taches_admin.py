@@ -149,7 +149,7 @@ def main():
 
     # 3. Newsletter
     nouvelles = []
-    for n in sb("GET", "newsletter?select=id,email&desinscrit=eq.false&order=created_at.asc&limit=100") or []:
+    for n in sb("GET", "newsletter?select=id,email&desinscrit=eq.false&order=created_at.desc&limit=100") or []:
         if nouveau(f"NEWS-{n['id']}"):
             nouvelles.append(n["email"])
     if nouvelles:

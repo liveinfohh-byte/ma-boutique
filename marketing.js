@@ -68,7 +68,7 @@
     var r = await c.from('avis_clients').select('pseudo,note,commentaire,created_at,achat_verifie').eq('approuve', true).order('created_at', { ascending: false }).limit(9);
     var liste = document.getElementById('dl-avis-liste'), moy = document.getElementById('dl-avis-moy');
     var a = (r.data || []);
-    if (!a.length) { liste.innerHTML = '<p style="text-align:center;color:#6b5a55;font-size:14px;grid-column:1/-1">Soyez la première à donner votre avis !</p>'; return; }
+    if (!a.length) { var t0 = document.querySelector('#dl-avis h2'); if (t0) t0.textContent = 'Vos avis'; liste.innerHTML = '<p style="text-align:center;color:#6b5a55;font-size:14px;grid-column:1/-1">Soyez la première à donner votre avis !</p>'; return; }
     var m = a.reduce(function (s, x) { return s + (Number(x.note) || 0); }, 0) / a.length;
     var nv = a.filter(function (x) { return x.achat_verifie; }).length;
     moy.innerHTML = '<span class="dl-etoiles">' + '★'.repeat(Math.round(m)) + '</span> ' + m.toFixed(1).replace('.', ',') + '/5 • ' + a.length + ' avis' + (nv ? ' dont ' + nv + ' achat' + (nv > 1 ? 's' : '') + ' vérifié' + (nv > 1 ? 's' : '') : '');

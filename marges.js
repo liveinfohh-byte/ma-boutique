@@ -121,7 +121,7 @@
       var idx = typeof editProdIndex !== 'undefined' ? editProdIndex : -1;
       var dbId = idx >= 0 && prods[idx] ? prods[idx].db_id : null;
       var avant = prods.length;
-      await saveOrig.apply(this, arguments);
+      if (await saveOrig.apply(this, arguments) === false) return false; // rien enregistré : on garde la saisie
       if (!dbId && prods.length > avant) dbId = prods[0].db_id;
       if (achat != null && dbId) {
         var r = await sb.from('produits_couts').upsert({ produit_id: dbId, prix_achat_ht: achat, frais_ht: frais, fournisseur: four || null, maj_le: new Date().toISOString() });
