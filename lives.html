@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"></noscript>
   <link rel="stylesheet" href="style.css?v=812">
   <meta name="description" content="Les lives Discount Live : retrouvez les pièces mode présentées en direct sur TikTok et récupérez votre panier en ligne.">
   <link rel="canonical" href="https://discount-live.fr/lives.html">
@@ -31,9 +31,9 @@
 <div class="banner"><span id="b-date">NOS LIVES SUR TIKTOK</span> • LIVRAISON OFFERTE DÈS 100€</div>
 <header>
   <div class="header-top">
-    <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><i data-lucide="user"></i></button>
+    <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
     <div class="logo" onclick="location.href='/'">DISCOUNT LIVE</div>
-    <button class="icon-btn cart-btn" onclick="location.href='/#panier'" aria-label="Panier"><i data-lucide="shopping-bag"></i><span id="c-cnt" class="cart-badge">0</span></button>
+    <button class="icon-btn cart-btn" onclick="location.href='/#panier'" aria-label="Panier"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span id="c-cnt" class="cart-badge">0</span></button>
   </div>
   <nav class="nav-row">
     <button class="btn" onclick="location.href='/#code'">Code Live</button>
@@ -64,6 +64,5 @@
 <!-- Chargement en parallèle : tous les fichiers se téléchargent en même temps et s'exécutent dans l'ordre -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script defer src="script.js?v=1032"></script>
-<script defer src="https://unpkg.com/lucide@0.577.0" onload="window.lucide&&lucide.createIcons()"></script>
 </body>
 </html>

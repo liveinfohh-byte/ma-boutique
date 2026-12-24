@@ -277,7 +277,7 @@ def page_collection(items):
 
 def sitemap(items):
     jour = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    urls = [(f"{SITE}/", "daily", "1.0"), (f"{SITE}/collection.html", "daily", "0.9"), (f"{SITE}/lives.html", "weekly", "0.6")]
+    urls = [(f"{SITE}/", "daily", "1.0"), (f"{SITE}/collection.html", "daily", "0.9"), (f"{SITE}/lives.html", "weekly", "0.6"), (f"{SITE}/legal.html", "monthly", "0.3")]
     urls += [(f"{SITE}/produit/{s}.html", "weekly", "0.8") for p, ref, s, img in items]
     corps = "".join(
         f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{jour}</lastmod>\n    <changefreq>{f}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n"
