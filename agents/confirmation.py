@@ -150,7 +150,7 @@ def main():
                 sb_request("PATCH", f"commandes?id=eq.{c['id']}", {"confirmation_envoyee": True})
                 envoyees.append(c.get("numero_commande"))
             except Exception as ex:
-                print("Erreur confirmation", c.get("numero_commande"), ex)
+                print("Erreur confirmation", c.get("numero_commande"), type(ex).__name__)  # journal public : pas d'e-mail
     if envoyees:
         send_tg("📧 Confirmation de commande envoyée :\n" + "\n".join(f"• {n}" for n in envoyees))
     print(f"{len(envoyees)} confirmation(s) envoyée(s).")

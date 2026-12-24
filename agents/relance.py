@@ -93,7 +93,7 @@ def main():
             sb_request("PATCH", f"commandes?id=eq.{c['id']}", {"relance_envoyee": True})
             relances.append(c.get("numero_commande"))
         except Exception as e:
-            print("Erreur relance:", c.get("numero_commande"), e)
+            print("Erreur relance:", c.get("numero_commande"), type(e).__name__)  # journal public : pas d'e-mail
 
     if relances:
         send_tg("⏰ Relance panier envoyée :\n" + "\n".join(f"• {n}" for n in relances))

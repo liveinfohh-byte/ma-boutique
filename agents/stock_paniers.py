@@ -52,108 +52,10 @@ def parse_date(s):
         return None
 
 def main():
-    maintenant = datetime.now(timezone.utc)
-    annulees = []
+    # L'annulation après 2 h (commandes et codes live) est faite chaque minute par la base
+    # (fonction liberer_reservations). Ne pas la refaire ici : le stock serait rendu deux fois.
 
-    # 1. Annuler les commandes en attente > 2 h et remettre le stock
-    commandes = sb_request(
-        "GET",
-        "commandes?select=*&statut=eq." + urllib.parse.quote(STATUT_ATTENTE)
-    ) or []
-
-    for c in commandes:
-        cree = parse_date(c.get("created_at") or "")
-        if not cree:
-            continue
-        if maintenant - cree < timedelta(minutes=DELAI_MINUTES):
-            continue
-
-        articles = c.get("articles") or []
-        if isinstance(articles, str):
-            try:
-                articles = json.loads(articles)
-            except Exception:
-                articles = []
-
-        # Remise en stock des produits catalogue
-        for it in articles:
-            ref = it.get("id") or it.get("ref")
-            if not ref:
-                continue
-            qty = int(it.get("qty") or it.get("quantite") or 1)
-
-            prods = sb_request(
-                "GET",
-                "produits?select=id,stock,couleurs&ref_code=eq." + urllib.parse.quote(str(ref))
-            ) or []
-
-            if not prods:
-                id_clean = str(ref).replace("PRD-", "")
-                if id_clean.isdigit():
-                    prods = sb_request(
-                        "GET",
-                        "produits?select=id,stock,couleurs&id=eq." + id_clean
-                    ) or []
-
-            for p in prods:
-                cols = []
-                try:
-                    cols = json.loads(p.get("couleurs") or "[]") or []
-                except Exception:
-                    cols = []
-                if cols and it.get("color"):
-                    for col in cols:
-                        if col.get("nom") == it.get("color"):
-                            col["stock"] = int(col.get("stock") or 0) + qty
-                            t = col.get("tailles")
-                            if isinstance(t, dict) and str(it.get("size")) in t:
-                                t[str(it.get("size"))] = int(t.get(str(it.get("size"))) or 0) + qty
-                    new_stock = sum(int(col.get("stock") or 0) for col in cols)
-                    sb_request("PATCH", f"produits?id=eq.{p['id']}", {"stock": new_stock, "couleurs": json.dumps(cols, ensure_ascii=False)})
-                else:
-                    new_stock = int(p.get("stock") or 0) + qty
-                    sb_request("PATCH", f"produits?id=eq.{p['id']}", {"stock": new_stock})
-
-        # Remise en disponibilité des codes Live associés
-        for it in articles:
-            ref = it.get("id") or it.get("ref")
-            if not ref:
-                continue
-            codes_lies = sb_request(
-                "GET",
-                "codes_live?select=id&code=eq." + urllib.parse.quote(str(ref))
-            ) or []
-            for cc in codes_lies:
-                sb_request("PATCH", f"codes_live?id=eq.{cc['id']}", {"utilise": False})
-
-        # Passage en Annulée
-        sb_request("PATCH", f"commandes?id=eq.{c['id']}", {"statut": STATUT_ANNULE})
-        annulees.append(c.get("numero_commande"))
-
-    if annulees:
-        txt = "🧺 <b>Paniers annulés automatiquement</b>\n" + "\n".join(
-            f"• {n} (2 h sans paiement, stock remis)" for n in annulees
-        )
-        send_tg(txt)
-
-    # 2. Suppression des codes Live non utilisés > 2 h
-    codes = sb_request("GET", "codes_live?select=*&utilise=eq.false") or []
-    supprimes = []
-    for c in codes:
-        cree = parse_date(c.get("created_at") or "")
-        if not cree:
-            continue
-        if maintenant - cree > timedelta(minutes=DELAI_MINUTES):
-            sb_request("DELETE", f"codes_live?id=eq.{c['id']}")
-            supprimes.append(c.get("code"))
-
-    if supprimes:
-        txt = "🧹 <b>Code(s) Live supprimé(s)</b>\n" + "\n".join(
-            f"• {code} (2 h sans utilisation)" for code in supprimes
-        )
-        send_tg(txt)
-
-    # 3. Alerte stock faible
+    # Alerte stock faible
     prods_all = sb_request("GET", "produits?select=id,nom,stock") or []
     faibles = [p for p in prods_all if int(p.get("stock") or 0) <= 2
                and not deja_signale(f"ALERTE-STOCK-{p['id']}-{int(p.get('stock') or 0)}")]
@@ -162,7 +64,7 @@ def main():
             f"• {p['nom']} : reste {p['stock']}" for p in faibles
         ))
 
-    print(f"{len(annulees)} panier(s) annulé(s), {len(supprimes)} code(s) supprimé(s).")
+    print(f"{len(faibles)} alerte(s) de stock faible.")
 
 if __name__ == "__main__":
     main()

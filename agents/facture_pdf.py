@@ -217,7 +217,7 @@ def main():
             sb_request("PATCH", f"commandes?id=eq.{cmd['id']}", {"facture_envoyee": True})
             envoyees.append(num)
         except Exception as e:
-            print("Erreur facture:", num, e)
+            print("Erreur facture:", num, type(e).__name__)  # journal public : pas d'e-mail
 
     if envoyees:
         send_tg("🧾 Facture(s) envoyée(s) :\n" + "\n".join(f"• {n}" for n in envoyees))

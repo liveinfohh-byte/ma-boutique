@@ -370,7 +370,7 @@
   window.checkSameLiveFreeShipping = async function () {
     var pseudo = ((document.getElementById('o-pseudo') || {}).value || '').trim();
     var mail = ((document.getElementById('o-mail') || {}).value || '').trim();
-    if ((!pseudo && !mail) || typeof sb === 'undefined' || !sb) return;
+    if (!pseudo || !mail || typeof sb === 'undefined' || !sb) return;
     var pays = ((document.getElementById('o-country') || {}).value || 'France');
     var r = pays === 'France' ? await sb.rpc('meme_live_recent', { p_pseudo: pseudo, p_email: mail, p_pays: pays }) : { data: false };
     var found = r.data === true, avant = window._dlPortLive;
@@ -586,6 +586,7 @@
     if (!mail || !num) return toast('Entrez votre e-mail et un numéro de commande');
     var r = await sb.rpc('mes_commandes', { p_email: mail, p_numero: num });
     if (r.error) return toast(r.error.message);
+    if (!r.data || !r.data.length) return toast('Aucune commande ne correspond à cet e-mail et ce numéro');
     document.getElementById('c-login').style.display = 'none';
     document.getElementById('c-dash').style.display = 'block';
     document.getElementById('c-user-mail').textContent = mail;
@@ -645,6 +646,19 @@
     };
   }
 
+
+  /* ---------- 12 bis. Déconnexion de l'admin (efface aussi les commandes gardées sur cet appareil) ---------- */
+  window.dlDeconnexionAdmin = async function () {
+    try { await sb.auth.signOut(); } catch (er) {}
+    ['dl_orders', 'dl_codes'].forEach(function (k) { try { localStorage.removeItem(k); } catch (er) {} });
+    location.reload();
+  };
+  setInterval(function () {
+    var dash = document.getElementById('a-dash'); if (!dash || dash.style.display !== 'block' || document.getElementById('dl-deconnexion')) return;
+    var b = document.createElement('button'); b.id = 'dl-deconnexion'; b.type = 'button'; b.className = 'btn';
+    b.style.cssText = 'width:100%;margin:14px 0 0;background:#fff;color:#161616;font-size:12px';
+    b.textContent = 'Se déconnecter de l\'admin'; b.onclick = window.dlDeconnexionAdmin; dash.appendChild(b);
+  }, 1500);
 
   /* ---------- 13. Double authentification (code à 6 chiffres) sur l'admin ---------- */
   function afficherDashboard() {

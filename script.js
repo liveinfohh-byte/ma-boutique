@@ -49,7 +49,7 @@ async function syncFromSupabase() {
     ]);
     if (resP.data && resP.data.length > 0) {
       prods = resP.data.map(function(p) {
-        return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: p.stock || 10, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs) };
+        return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: p.stock == null ? 10 : p.stock, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs) };
       });
       setDB('dl_prods', prods);
     }
@@ -241,11 +241,16 @@ async function checkout() {
   const shipLabel = shipSel.options[shipSel.selectedIndex].getAttribute('data-label') || 'Livraison';
   const totEl = document.getElementById('cart-tot');
   const total = Number(totEl.dataset.v || String(totEl.textContent).replace(',', '.'));
-  const cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
+  let cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
   const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')';
   const newOrder = { id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname, pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr, shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''), items: cart.slice(), total: total, status: 'En attente de paiement', tracking: '' };
   if (sb) {
-    const { error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement', code_promo: activePromo ? activePromo.code : null }]);
+    let error = null;
+    for (let essai = 0; essai < 4; essai++) {
+    ({ error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement', code_promo: activePromo ? activePromo.code : null }]));
+      if (!error || error.code !== '23505') break; // numéro déjà pris : on en tire un autre
+      cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000); newOrder.id = cmdId;
+    }
     if (error) { toast('⚠️ ' + error.message); return; }
   }
   orders.unshift(newOrder); setDB('dl_orders', orders);
@@ -379,7 +384,7 @@ function editProd(i) {
   document.getElementById('np-price').value = p.prix || '';
   document.getElementById('np-img').value = p.image.indexOf('data:') === 0 ? '' : p.image;
   document.getElementById('np-sizes').value = p.tailles || 'S,M,L';
-  document.getElementById('np-stock').value = p.stock || 10;
+  document.getElementById('np-stock').value = p.stock == null ? 10 : p.stock;
   document.getElementById('np-live').checked = !!p.en_live;
   document.getElementById('np-colors').innerHTML = '';
   (p.couleurs || []).forEach(function(c) { addColorRow(c); });
@@ -706,7 +711,7 @@ function exportPaidOrdersCSV() {
     const prodTxt = (x.items || []).map(a => (a.qty || 1) + 'x ' + itemLabel(a)).join(' | ');
     lignes.push([x.id, x.pseudo, x.name, x.phone, x.mail, x.shipping, x.addr, x.total, prodTxt]);
   });
-  const csv = lignes.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';')).join('\n');
+  const csv = lignes.map(r => r.map(v => '"' + String(v || '').replace(/^(?=[=+\-@\t])/, "'").replace(/"/g, '""') + '"').join(';')).join('\n');
   const lien = document.createElement('a');
   lien.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
   lien.download = 'colis-payes.csv';
@@ -756,7 +761,7 @@ function sendCardWhatsApp(btn, type, realIdx) {
 function exportOrdersCSV() {
   const list = getDB('dl_orders', []);
   if (!list.length) return toast('Aucune commande à exporter');
-  const esc = v => '"' + String(v || '').replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+  const esc = v => '"' + String(v || '').replace(/^(?=[=+\-@\t])/, "'").replace(/"/g, '""').replace(/\n/g, ' ') + '"';
   let csv = '\uFEFFDate;N_Commande;Client;Pseudo;Email;Telephone;Mode_Livraison;Adresse_Ou_Relais;Articles;Total_EUR;Statut\n';
   list.forEach(o => {
     const arts = (o.items || []).map(i => (i.qty || 1) + 'x ' + itemLabel(i)).join(' | ');

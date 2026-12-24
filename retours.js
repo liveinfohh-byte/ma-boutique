@@ -75,6 +75,7 @@ const DL_ADRESSE_RETOUR = {
     var r = await sb.rpc('demander_retour', { p_numero: num, p_email: mail, p_articles: art, p_motif: motif });
     if (r.error) { res.innerHTML = '<p style="color:#c62828">' + e(r.error.message) + '</p>'; return; }
     var n = r.data;
+    if (!n) { res.innerHTML = '<p style="color:#c62828">Commande introuvable avec cet e-mail</p>'; return; }
     res.innerHTML =
       '<div class="box"><p><strong>Demande enregistrée : <span class="tag">' + e(n) + '</span></strong></p>' +
       '<p style="font-size:13px;margin-top:8px">Imprimez votre bon de retour, glissez-le dans le colis et envoyez-le à l\'adresse indiquée. ' +

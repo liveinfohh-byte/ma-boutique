@@ -118,21 +118,8 @@ def main():
                 "montant_ttc": total_ttc
             })
 
-        msg = (
-            "💰 <b>Nouveau paiement reçu !</b>\n\n"
-            f"🧾 Commande : <b>{num}</b>\n"
-            f"🧾 Facture : <b>{facture_num}</b>\n"
-            f"👤 Client : {c.get('client_nom') or '—'}\n"
-            f"🎵 Pseudo TikTok : @{c.get('pseudo_tiktok') or '—'}\n"
-            f"💶 TTC : <b>{total_ttc:.2f} €</b>\n"
-            f"🧮 HT : {montant_ht:.2f} € | TVA : {tva:.2f} €\n"
-            f"📦 Livraison : {c.get('livraison_mode') or '—'}\n"
-            f"📅 Date : {c.get('created_at', '')[:16].replace('T', ' ')}\n"
-            f"📧 Email : {c.get('email') or '—'}\n"
-            f"📞 Téléphone : {c.get('telephone') or '—'}"
-        )
-        # Notification instantanée faite par la fonction Supabase « notify-payment » : pas de doublon ici.
-        print(msg.replace("<b>", "").replace("</b>", ""))
+        # Notification Telegram faite par la fonction Supabase « notify-payment ».
+        # Ne JAMAIS afficher ici de nom, e-mail ou téléphone : les journaux GitHub de ce dépôt sont publics.
 
         sb_request("POST", NOTIF_TABLE, {"numero_commande": num})
 

@@ -237,7 +237,7 @@
     var f = function (v) {
       if (v === null || v === undefined) return '';
       if (typeof v === 'number') return String(v.toFixed(2)).replace('.', ',');
-      return '"' + String(v).replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
+      return '"' + String(v).replace(/^(?=[=+\-@\t])/, "'").replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
     };
     var csv = '\uFEFF' + entetes.join(';') + '\n' + lignes.map(function (l) { return l.map(f).join(';'); }).join('\n');
     var a = document.createElement('a');

@@ -94,7 +94,7 @@ def main():
     msg.append("")
     msg.append(f"🟢 {len(ok)} contrôles OK")
     send_tg("\n".join(msg))
-    print("\n".join(rouges) or "OK")
+    print(f"{len(rouges)} alerte(s), détail sur Telegram" if rouges else "OK")  # journal public : ne pas décrire une faille ici
 
 
 if __name__ == "__main__":

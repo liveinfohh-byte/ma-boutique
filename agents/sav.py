@@ -156,7 +156,7 @@ def main():
                 envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon)
             mail.store(num, "+FLAGS", "\\Seen")
         except Exception as e:
-            print("Erreur:", e)
+            print("Erreur:", type(e).__name__)  # journal public
 
     mail.logout()
     print("Agent SAV terminé.")

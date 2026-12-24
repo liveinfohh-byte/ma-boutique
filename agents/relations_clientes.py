@@ -97,7 +97,7 @@ def alertes_stock():
             sb("PATCH", f"alertes_stock?id=eq.{a['id']}", {"envoye_le": datetime.now(timezone.utc).isoformat()})
             n += 1
         except Exception as ex:
-            print("Alerte stock :", ex)
+            print("Alerte stock :", type(ex).__name__)  # journal public : pas d'e-mail
     return n
 
 
@@ -120,7 +120,7 @@ def demandes_avis():
             sb("PATCH", f"commandes?id=eq.{c['id']}", {"avis_demande_le": datetime.now(timezone.utc).isoformat()})
             n += 1
         except Exception as ex:
-            print("Demande d'avis :", ex)
+            print("Demande d'avis :", type(ex).__name__)
     return n
 
 
@@ -150,7 +150,7 @@ def fidelite():
                             "J'en profite", SITE))
             n += 1
         except Exception as ex:
-            print("Fidélité :", ex)
+            print("Fidélité :", type(ex).__name__)
     return n
 
 
