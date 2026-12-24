@@ -31,6 +31,7 @@ let cart = getDB('dl_cart', []);
 let activePromo = null;
 let selectedSize = '';
 let editProdIndex = -1;
+let editProdRef = null; // produit en cours de modification : { db_id, stock lu à l'ouverture }
 let pageHistory = ['p-live'];
 let tapCount = 0;
 let tapTimer = null;
@@ -48,6 +49,7 @@ async function syncFromSupabase() {
       prods = resP.data.map(function(p) {
         return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: Number(p.stock) || 0, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs) };
       });
+      if (editProdIndex >= 0 && editProdRef) editProdIndex = prods.findIndex(function(p) { return p.db_id === editProdRef.db_id; });
       setDB('dl_prods', prods);
       actualiserPrixPanier();
     }
@@ -435,7 +437,7 @@ function printOrderSlip(i) {
 
 function editProd(i) {
   const p = prods[i]; if (!p) return;
-  editProdIndex = i;
+  editProdIndex = i; editProdRef = { db_id: p.db_id, stock: Number(p.stock) || 0 };
   document.getElementById('np-id').value = p.id || '';
   document.getElementById('np-name').value = p.nom || '';
   if (document.getElementById('np-desc')) document.getElementById('np-desc').value = p.desc || '';
@@ -482,6 +484,7 @@ async function saveProduct() {
   const nom = document.getElementById('np-name').value.trim();
   const prix = Number(document.getElementById('np-price').value);
   if (!nom || !prix) { toast('Nom et prix obligatoires'); return false; }
+  if (/^\d{1,3}$/.test(document.getElementById('np-id').value.trim())) { toast('Référence : 4 caractères minimum (3 chiffres = code live)'); return false; }
 
   const colors = readColorRows();
   if (colors.some(function(c) { return !c.nom; })) { toast('Donnez un nom à chaque couleur'); return false; }
@@ -494,7 +497,10 @@ async function saveProduct() {
 
   if (sb) {
     const payload = { ref_code: prodObj.id, nom: prodObj.nom, prix: prodObj.prix, image_url: prodObj.image, tailles: prodObj.tailles, stock: prodObj.stock, en_vedette: prodObj.en_live, description: prodObj.desc, couleurs: JSON.stringify(prodObj.couleurs) };
-    if (existingDbId) { const { error } = await sb.from('produits').update(payload).eq('id', existingDbId); if (error) { toast('Produit non enregistré : ' + error.message); return false; } }
+    if (existingDbId) { // si une vente a eu lieu pendant la modification, on n'écrase pas le stock
+      const { data, error } = await sb.from('produits').update(payload).eq('id', existingDbId).eq('stock', editProdRef ? editProdRef.stock : prodObj.stock).select('id');
+      if (error) { toast('Produit non enregistré : ' + error.message); return false; }
+      if (!data || !data.length) { await syncFromSupabase(); alert('Produit non enregistré : le stock a changé pendant que vous le modifiiez (une vente ou un code live).\n\nTouchez « Modifier » à nouveau pour repartir du bon stock.'); return false; } }
     else { const { data, error } = await sb.from('produits').insert([payload]).select(); if (error) { toast('Produit non enregistré : ' + error.message); return false; } if (data && data.length > 0) prodObj.db_id = data[0].id; }
   }
 
@@ -592,22 +598,36 @@ function compressColorPhoto(inp) {
 
 async function deleteProd(i) {
   const target = prods[i];
-  if (sb && target && target.db_id) { await sb.from('produits').delete().eq('id', target.db_id); }
+  if (!target || !confirm('Supprimer définitivement « ' + target.nom + ' » ?')) return;
+  if (sb && target && target.db_id) { const { error } = await sb.from('produits').delete().eq('id', target.db_id); if (error) return toast('Produit non supprimé : ' + error.message); }
   prods.splice(i, 1); editProdIndex = -1; setDB('dl_prods', prods);
   renderAll(); refreshAdmin(); toast('Produit supprimé');
 }
 
+// Enregistre un changement de commande ; en cas d'échec rien n'est affiché comme fait
+async function majCommande(o, champs) {
+  if (!sb || !o.db_id) { toast('Connexion impossible : rien n\'a été enregistré'); return false; }
+  let r;
+  try { r = await sb.from('commandes').update(champs).eq('id', o.db_id).select('id'); }
+  catch (e) { r = { error: { message: 'connexion interrompue' } }; }
+  if (r.error || !(r.data || []).length) { toast('Non enregistré : ' + (r.error ? r.error.message : 'commande introuvable, reconnectez-vous')); refreshAdmin(); return false; }
+  return true;
+}
 async function setOrderStatus(i, val) {
-  orders[i].status = val;
-  if (sb && orders[i].db_id) { await sb.from('commandes').update({ statut: val }).eq('id', orders[i].db_id); }
+  const o = orders[i]; if (!o || o.status === val) return;
+  if (val === 'Annulée') { await cancelAndRestockOrder(o.id); refreshAdmin(); return; } // le stock est rendu en même temps
+  if (!await majCommande(o, { statut: val })) return;
+  o.status = val;
   setDB('dl_orders', orders); refreshAdmin(); toast('Statut mis à jour en ligne');
 }
 
 async function setTracking(i, val) {
-  const trk = val.trim();
-  orders[i].tracking = trk;
-  if (trk) orders[i].status = 'Expediee';
-  if (sb && orders[i].db_id) { await sb.from('commandes').update({ tracking: trk, statut: orders[i].status }).eq('id', orders[i].db_id); }
+  const trk = val.trim(), o = orders[i];
+  if (!o || trk === (o.tracking || '')) return false; // champ touché sans rien changer
+  if (/^annul/i.test(o.status || '')) { toast('Commande annulée : numéro de suivi non enregistré'); refreshAdmin(); return false; }
+  const statut = trk ? 'Expediee' : o.status;
+  if (!await majCommande(o, { tracking: trk, statut: statut })) return false;
+  o.tracking = trk; o.status = statut;
   setDB('dl_orders', orders); refreshAdmin(); toast('Numéro de suivi enregistré');
 }
 
@@ -700,24 +720,11 @@ async function checkSameLiveFreeShipping() {
 }
 async function markOrderPaid(orderId) {
   if (!confirm('Les paiements par carte sont validés automatiquement par Stripe.\nNe marquez « Payée » à la main que si l\'argent est réellement encaissé : la facture partira tout de suite. Continuer ?')) return;
-  const liste = getDB('dl_orders', []);
-  const cmd = liste.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
-  if (!cmd) return;
-  cmd.status = 'Payée';
-  setDB('dl_orders', liste);
-  if (typeof orders !== 'undefined') {
-    const m = orders.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
-    if (m) m.status = 'Payée';
-  }
-  if (sb && cmd.db_id) {
-    try {
-      await sb.from('commandes').update({ statut: 'Payée' }).eq('id', cmd.db_id);
-    } catch (e) {
-      toast('Erreur Supabase : ' + e.message);
-      return;
-    }
-  }
-  refreshAdmin();
+  const o = orders.find(x => String(x.id) === String(orderId) || String(x.db_id) === String(orderId));
+  if (!o) return;
+  if (!await majCommande(o, { statut: 'Payée' })) return;
+  o.status = 'Payée';
+  setDB('dl_orders', orders); refreshAdmin();
   toast('Commande marquée Payée ✅');
 }
 

@@ -421,7 +421,7 @@
   var suiviOrig = window.setTracking;
   if (typeof suiviOrig === 'function') {
     window.setTracking = async function (i, val) {
-      await suiviOrig(i, val);
+      if (await suiviOrig(i, val) === false) return;
       var o = orders[i]; if (!o || !String(val || '').trim()) return;
       var mates = memeColis(o).filter(function (m) { return !m.tracking && /pay/i.test((m.status || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')); });
       for (var j = 0; j < mates.length; j++) await suiviOrig(orders.indexOf(mates[j]), val);
