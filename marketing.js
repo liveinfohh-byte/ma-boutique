@@ -258,18 +258,18 @@
     var re = await c.rpc('export_retours', { p_debut: debut, p_fin: fin });
     if (ve.error || re.error) { res.textContent = 'Erreur : ' + ((ve.error || re.error).message); return; }
     var n = function (x) { return x === null || x === undefined || x === '' ? null : Number(x); };
-    var tot = { art: 0, port: 0, ht: 0, tva: 0, ttc: 0, enc: 0, frais: 0, net: 0 }, add = function (k, v) { if (v !== null) tot[k] += v; };
+    var tot = { art: 0, remise: 0, port: 0, ht: 0, tva: 0, ttc: 0, enc: 0, frais: 0, net: 0 }, add = function (k, v) { if (v !== null) tot[k] += v; };
     var lignes = (ve.data || []).map(function (x) {
       var payee = !!x.date_encaissement;
-      if (payee) { add('art', n(x.articles_ttc)); add('port', n(x.port_ttc)); add('ht', n(x.total_ht)); add('tva', n(x.tva_20)); add('ttc', n(x.total_ttc)); }
+      if (payee) { add('art', n(x.articles_ttc)); add('remise', n(x.remise_ttc)); add('port', n(x.port_ttc)); add('ht', n(x.total_ht)); add('tva', n(x.tva_20)); add('ttc', n(x.total_ttc)); }
       add('enc', n(x.montant_encaisse)); add('frais', n(x.frais_paiement)); add('net', n(x.net_encaisse));
-      return [x.date_commande, x.commande, x.client, x.email, x.pays, x.livraison, n(x.articles_ttc), x.code_promo || '', n(x.port_ttc),
+      return [x.date_commande, x.commande, x.client, x.email, x.pays, x.livraison, n(x.articles_ttc), x.code_promo || '', n(x.remise_ttc), n(x.port_ttc),
         n(x.total_ht), n(x.tva_20), n(x.total_ttc), x.statut, x.facture || '', x.date_facture || '',
         x.date_encaissement || '', x.moyen_paiement || '', x.ref_paiement || '', n(x.montant_encaisse), n(x.frais_paiement), n(x.net_encaisse), n(x.ecart)];
     });
-    lignes.push(['', 'TOTAL ENCAISSÉ', '', '', '', '', tot.art, '', tot.port, tot.ht, tot.tva, tot.ttc, '', '', '', '', '', '', tot.enc, tot.frais, tot.net, null]);
+    lignes.push(['', 'TOTAL ENCAISSÉ', '', '', '', '', tot.art, '', tot.remise, tot.port, tot.ht, tot.tva, tot.ttc, '', '', '', '', '', '', tot.enc, tot.frais, tot.net, null]);
     telechargerCSV('commandes-encaissements-discount-live-' + etiquette + '.csv',
-      ['Date commande', 'N° commande', 'Client', 'E-mail', 'Pays', 'Livraison', 'Articles TTC', 'Code promo', 'Frais de port TTC',
+      ['Date commande', 'N° commande', 'Client', 'E-mail', 'Pays', 'Livraison', 'Articles TTC', 'Code promo', 'Remise TTC', 'Frais de port TTC',
        'Total HT', 'TVA 20 %', 'Total TTC', 'Statut', 'N° facture', 'Date facture',
        'Date encaissement', 'Moyen de paiement', 'Référence paiement (Stripe)', 'Montant encaissé', 'Frais Stripe', 'Net reçu', 'Écart commande / encaissement'], lignes);
     setTimeout(function () {
