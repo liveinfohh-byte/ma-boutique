@@ -186,7 +186,7 @@ def page_produit(p, ref, slug, img):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=812">
+<link rel="stylesheet" href="/style.css?v=813">
 <link rel="stylesheet" href="/seo.css?v=1">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(fil, ensure_ascii=False)}</script>
@@ -194,7 +194,18 @@ def page_produit(p, ref, slug, img):
 </head>
 <body>
 <div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>
-<header><div class="header-top" style="justify-content:center"><a class="logo" href="/" style="text-decoration:none;color:inherit">DISCOUNT LIVE</a></div></header>
+<header>
+  <div class="header-top">
+    <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+    <a class="logo" href="/" style="text-decoration:none;color:inherit">DISCOUNT LIVE</a>
+    <button class="icon-btn cart-btn" onclick="location.href='/#panier'" aria-label="Panier"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></button>
+  </div>
+  <nav class="nav-row">
+    <button class="btn" onclick="location.href='/#code'">Code Live</button>
+    <button class="btn" onclick="location.href='/collection.html'">Collection</button>
+    <a href="https://tiktok.com/@discountlive.fr" target="_blank" class="btn"><span class="live-dot"></span>Rejoindre le Live</a>
+  </nav>
+</header>
 <main class="pp">
   <nav class="pp-fil" aria-label="Fil d'Ariane"><a href="/">Boutique</a> › <a href="/collection.html">Collection</a> › <span>{e(nom)}</span></nav>
   <div class="pp-grid">
@@ -255,14 +266,25 @@ def page_collection(items):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=812">
+<link rel="stylesheet" href="/style.css?v=813">
 <link rel="stylesheet" href="/seo.css?v=1">
 <script type="application/ld+json">{json.dumps(liste, ensure_ascii=False)}</script>
 <script src="/attente.js?v=4"></script>
 </head>
 <body>
 <div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>
-<header><div class="header-top" style="justify-content:center"><a class="logo" href="/" style="text-decoration:none;color:inherit">DISCOUNT LIVE</a></div></header>
+<header>
+  <div class="header-top">
+    <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+    <a class="logo" href="/" style="text-decoration:none;color:inherit">DISCOUNT LIVE</a>
+    <button class="icon-btn cart-btn" onclick="location.href='/#panier'" aria-label="Panier"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></button>
+  </div>
+  <nav class="nav-row">
+    <button class="btn" onclick="location.href='/#code'">Code Live</button>
+    <button class="btn" onclick="location.href='/collection.html'">Collection</button>
+    <a href="https://tiktok.com/@discountlive.fr" target="_blank" class="btn"><span class="live-dot"></span>Rejoindre le Live</a>
+  </nav>
+</header>
 <main class="pp">
   <nav class="pp-fil" aria-label="Fil d'Ariane"><a href="/">Boutique</a> › <span>Collection</span></nav>
   <h1 class="pc-titre">La collection</h1>
