@@ -61,20 +61,9 @@
   <div class="grid" id="live-list"></div>
 </section>
 
-<script>
-  var s1 = document.createElement('script');
-  s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
-  s1.onload = function() {
-    var sc = document.createElement('script');
-    sc.src = 'script.js?v=1032';
-    document.body.appendChild(sc);
-  };
-  document.body.appendChild(s1);
-
-  var s2 = document.createElement('script');
-  s2.src = 'https://' + 'unpkg.' + 'com/lucide@0.577.0';
-  s2.onload = function() { if (window.lucide) lucide.createIcons(); };
-  document.body.appendChild(s2);
-</script>
+<!-- Chargement en parallèle : tous les fichiers se téléchargent en même temps et s'exécutent dans l'ordre -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script defer src="script.js?v=1032"></script>
+<script defer src="https://unpkg.com/lucide@0.577.0" onload="window.lucide&&lucide.createIcons()"></script>
 </body>
 </html>

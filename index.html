@@ -413,32 +413,13 @@
 <nav class="seo-liens" aria-label="Nos pièces"><a href="/collection.html"><strong>Toute la collection</strong></a> • <a href="/produit/pull.html">Pull</a> • <a href="/produit/robe.html">Robe</a> • <a href="/produit/jean.html">Jean</a> • <a href="/produit/robe-pull-perlee-noir-intense.html">Robe Pull Perlée Noir Intense</a> • <a href="/produit/robe-portefeuille-velours-bordeaux.html">Robe Portefeuille Velours Bordeaux</a> • <a href="/produit/blouse-dentelle-doree.html">Blouse Dentelle Dorée</a> • <a href="/produit/robe-de-soiree-satinee.html">Robe de Soirée Satinée</a></nav>
 <!--SEO-PRODUITS-FIN-->
 </footer>
-<script>
-  var s1 = document.createElement('script');
-  s1.src = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
-  s1.onload = function() {
-    var sc = document.createElement('script');
-    sc.src = 'script.js?v=1032';
-    sc.onload = function() {
-      var rt = document.createElement('script');
-      rt.src = 'retours.js?v=4';
-      document.body.appendChild(rt);
-      var ex = document.createElement('script');
-      ex.src = 'extras.js?v=39';
-      ex.onload = function() { var mg = document.createElement('script'); mg.src = 'marges.js?v=7'; document.body.appendChild(mg); };
-      document.body.appendChild(ex);
-      var mk = document.createElement('script');
-      mk.src = 'marketing.js?v=10';
-      document.body.appendChild(mk);
-    };
-    document.body.appendChild(sc);
-  };
-  document.body.appendChild(s1);
-
-  var s2 = document.createElement('script');
-  s2.src = 'https://' + 'unpkg.' + 'com/lucide@0.577.0';
-  s2.onload = function() { if (window.lucide) lucide.createIcons(); };
-  document.body.appendChild(s2);
-</script>
+<!-- Chargement en parallèle : tous les fichiers se téléchargent en même temps et s'exécutent dans l'ordre -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script defer src="script.js?v=1032"></script>
+<script defer src="retours.js?v=4"></script>
+<script defer src="extras.js?v=39"></script>
+<script defer src="marges.js?v=7"></script>
+<script defer src="marketing.js?v=10"></script>
+<script defer src="https://unpkg.com/lucide@0.577.0" onload="window.lucide&&lucide.createIcons()"></script>
 </body>
 </html>
