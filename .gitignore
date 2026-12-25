@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+site-en-ligne/
+.wrangler/
+node_modules/
