@@ -113,8 +113,8 @@
     var n = cart.length, b = $('btn-add-cart');
     enVol = true; try { ajoutOrig.apply(this, arguments); } finally { enVol = false; }
     if (cart.length <= n) return secousse(b);
-    envoler($('detail-img'), sacContent);
-    if (!b) return;
+    envoler(window.dlDepartVol || $('detail-img'), sacContent); // rapide.js : départ depuis la carte
+    if (!b || window.dlDepartVol) return;
     clearTimeout(b._dlT); b.textContent = '✓ Ajouté';
     b._dlT = setTimeout(function () { b.textContent = 'Ajouter au panier'; }, 1500);
   };

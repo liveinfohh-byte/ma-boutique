@@ -169,6 +169,9 @@ def page_produit(p, ref, slug, img):
     if video:
         galerie += f'<video src="{e(video)}" poster="{e(apercu)}" controls muted loop playsinline preload="none" aria-label="Vidéo : {e(nom)}" style="display:block;width:100%;height:auto;margin-top:10px;border-radius:14px"></video>'
     precisions = "".join(f'<p class="pp-desc"><strong>{l} :</strong> {e(str(det[k]))}</p>' for k, l in (("mannequin", "Mannequin"), ("matiere", "Matière"), ("longueur", "Longueur")) if det.get(k))
+    coupe = {"petit": "taille petit, prenez une taille au-dessus", "normal": "taille normalement", "grand": "taille grand, prenez une taille en dessous"}.get(str(det.get("coupe")))
+    if coupe and tailles and [t.lower() for t in tailles] != ["unique"]:
+        precisions += f'<p class="pp-desc"><strong>Coupe :</strong> {coupe}</p>'
     etat = "En stock" if stock > 3 else (f"Dernières pièces" if stock > 0 else "Épuisé — revient bientôt en live")
     commande = f"/?produit={urllib_quote(ref)}"
     prix_fr = f"{prix:.2f}".replace(".", ",")

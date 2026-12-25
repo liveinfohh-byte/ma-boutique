@@ -827,6 +827,7 @@
     Espagne:    { code: 'ES', cp: '28001', seuil: 150, modes: [['7.90', 'Mondial Relay — Point Relais ou consigne (Espagne)']] },
     Suisse:     { code: 'CH', cp: '',      seuil: null, modes: [['19.90', 'Colissimo — Domicile (Suisse)']] }
   };
+  window.dlTarifFrance = { mini: Math.min.apply(null, LIVRAISON.France.modes.map(function (m) { return Number(m[0]); })), seuil: LIVRAISON.France.seuil }; // affiché sur la fiche
   function paysChoisi() { var s = document.getElementById('o-country'); return LIVRAISON[s && s.value] ? s.value : 'France'; }
   var dernierPays = null;
   function majModesLivraison() {
@@ -912,6 +913,7 @@
     cadenas: icone('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
     cadeau: icone('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')
   };
+  window.dlIcones = IC; // utilisés par rapide.js
   function bandeauConfiance() {
     if (document.getElementById('dl-confiance')) return;
     var st = document.createElement('style');

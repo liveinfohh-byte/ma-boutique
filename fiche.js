@@ -21,6 +21,7 @@
     '.dl-vignettes .lire::after{content:"";position:absolute;inset:0;margin:auto;width:28px;height:28px;border-radius:50%;background:rgba(22,22,22,.72) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'white\'%3E%3Cpath d=\'M9 7v10l8-5z\'/%3E%3C/svg%3E") center/20px no-repeat}' +
     '.dl-infos{margin:0 0 14px;font-size:14px;line-height:1.5}.dl-infos div{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--border)}.dl-infos div:last-child{border-bottom:1px solid var(--border)}' +
     '.dl-infos dt{flex:0 0 88px;color:#6b5a55}.dl-infos dd{margin:0;min-width:0;overflow-wrap:anywhere;font-weight:700}' +
+    '#dl-coupe{font-size:14px;line-height:1.45;margin:-6px 0 14px;color:#5b4a46}' +
     '#dl-ma-taille{display:inline-flex;align-items:center;min-height:40px;margin:0 0 14px;padding:0 15px;border:1px solid var(--dark);border-radius:999px;background:var(--dark);color:var(--beige-txt);font:700 13px Lato,sans-serif;cursor:pointer}' +
     '#prod-detail-box #dl-lien-guide{background:var(--dark)!important;border-color:var(--dark)!important;color:var(--beige-txt)!important}#prod-detail-box #dl-lien-guide svg{stroke:currentColor!important}' +
     '.dl-vignettes button:focus-visible,#dl-ma-taille:focus-visible{outline:2px solid var(--rose);outline-offset:3px}' +
@@ -73,6 +74,9 @@
   }
   window.dlPhotos = function () { var p = liste.filter(function (m) { return !m.video; }).map(function (m) { return m.photo; }); return { photos: p, rang: Math.min(rang, p.length - 1) }; }; // utilisés par zoom.js
   window.dlVoirPhoto = voir;
+  window.dlPhotosDe = function (p) { var l = details(p).photos; return (Array.isArray(l) ? l : []).map(lienSur).filter(Boolean); }; // utilisé par rapide.js
+  var COUPES = { petit: 'Cette pièce taille petit : prenez une taille au-dessus de votre taille habituelle.', normal: 'Cette pièce taille normalement : prenez votre taille habituelle.', grand: 'Cette pièce taille grand : prenez une taille en dessous de votre taille habituelle.' };
+  window.dlConseilCoupe = function (p) { return /^unique$/i.test(String(p && p.tailles).trim()) ? '' : (COUPES[details(p).coupe] || ''); };
   window.dlFermerTaille = function () { if (!fond || !fond.classList.contains('ouvert')) return false; fermer(); return true; };
   window.dlGalerie = function () { return liste.length > 1; };
   function installer() {
@@ -92,6 +96,8 @@
       var b = document.createElement('button'); b.type = 'button'; b.id = 'dl-ma-taille'; b.textContent = 'Quelle est ma taille ?'; b.onclick = ouvrirTaille;
       tailles.insertAdjacentElement('afterend', b);
     }
+    var coupe = dlConseilCoupe(currentProd), bt = $('dl-ma-taille');
+    if (coupe && bt && !$('dl-coupe')) { var pc = document.createElement('p'); pc.id = 'dl-coupe'; pc.textContent = coupe; bt.insertAdjacentElement('beforebegin', pc); }
     var ast = document.querySelector('.dl-astuce'); if (ast && liste.length > 1) ast.textContent = 'Glissez la photo pour voir les autres';
   }
   var ficheOrig = window.openDetail;
@@ -183,7 +189,7 @@
     if (unique) texte = '<p>Cette pièce est en taille unique, qui va en général du 36 au 42. ' + (k >= 1 && k <= 4 ? 'Elle devrait vous aller.' : 'Elle risque de ne pas vous aller. ' + contact) + '</p>';
     else if (b && !b.disabled) texte = '<button type="button" class="btn btn-full" data-choisir="' + k + '">Choisir cette taille</button>';
     else texte = '<p>Cette taille n\'est pas disponible' + (b && (currentProd.couleurs || []).length > 1 ? ' dans cette couleur. Essayez-en une autre.' : ' pour cette pièce.') + '</p>';
-    res.innerHTML = '<p style="margin-bottom:8px">Nous vous conseillons</p><b>' + esc(l[0]) + ' / ' + esc(l[1]) + '</b>' + texte;
+    res.innerHTML = '<p style="margin-bottom:8px">Nous vous conseillons</p><b>' + esc(l[0]) + ' / ' + esc(l[1]) + '</b>' + (!unique && dlConseilCoupe(currentProd) && details(currentProd).coupe !== 'normal' ? '<p>D\'après vos mesures. ' + esc(dlConseilCoupe(currentProd)) + '</p>' : '') + texte;
     res.scrollIntoView({ block: 'nearest' });
   }
 
@@ -194,7 +200,8 @@
   zone.innerHTML = '<h4>📸 Autres photos et petite vidéo</h4><p>Jusqu\'à ' + MAX + ' photos en plus de la photo principale, et une vidéo de ' + DUREE + ' secondes maximum (le son est retiré).</p><div class="dl-medias"></div>' +
     '<label class="btn dl-fichier">Ajouter des photos<input type="file" accept="image/*" multiple data-type="photos" aria-label="Ajouter des photos"></label>' +
     '<label class="btn dl-fichier">Ajouter la vidéo<input type="file" accept="video/*" data-type="video" aria-label="Ajouter la vidéo"></label><p id="dl-envoi" aria-live="polite" style="font-weight:700;margin:0"></p>' +
-    '<input type="text" id="np-mannequin" class="inp" maxlength="120" placeholder="Mannequin (ex : 1,72 m, porte du S)"><input type="text" id="np-matiere" class="inp" maxlength="120" placeholder="Matière (ex : 95 % coton, 5 % élasthanne)"><input type="text" id="np-longueur" class="inp" maxlength="120" placeholder="Longueur (ex : 120 cm en taille S)">';
+    '<input type="text" id="np-mannequin" class="inp" maxlength="120" placeholder="Mannequin (ex : 1,72 m, porte du S)"><input type="text" id="np-matiere" class="inp" maxlength="120" placeholder="Matière (ex : 95 % coton, 5 % élasthanne)"><input type="text" id="np-longueur" class="inp" maxlength="120" placeholder="Longueur (ex : 120 cm en taille S)">' +
+    '<label for="np-coupe" style="display:block;font-weight:700;font-size:14px;margin:4px 0">Cette pièce taille comment ?</label><select id="np-coupe" class="inp"><option value="">Ne rien afficher</option><option value="petit">Taille petit</option><option value="normal">Taille normalement</option><option value="grand">Taille grand</option></select>';
   $('np-img').insertAdjacentElement('afterend', zone);
   function dessiner() {
     zone.querySelector('.dl-medias').innerHTML = photos.map(function (u, i) { return '<figure><img src="' + esc(u) + '" alt=""><button type="button" data-oter="' + i + '" aria-label="Retirer la photo ' + (i + 1) + '">✕</button></figure>'; }).join('') +
@@ -203,11 +210,12 @@
   function etat(t) { $('dl-envoi').textContent = t; }
   function remplir(d) {
     photos = (Array.isArray(d.photos) ? d.photos : []).map(lienSur).filter(Boolean); video = lienSur(d.video); apercu = lienSur(d.apercu);
-    ['mannequin', 'matiere', 'longueur'].forEach(function (k) { $('np-' + k).value = d[k] || ''; }); etat(''); dessiner();
+    ['mannequin', 'matiere', 'longueur'].forEach(function (k) { $('np-' + k).value = d[k] || ''; }); $('np-coupe').value = COUPES[d.coupe] ? d.coupe : ''; etat(''); dessiner();
   }
   window.dlDetailsChoisis = function () { // lu par saveProduct
     var d = {}; if (photos.length) d.photos = photos.slice(); if (video) { d.video = video; if (apercu) d.apercu = apercu; }
     ['mannequin', 'matiere', 'longueur'].forEach(function (k) { var v = $('np-' + k).value.trim(); if (v) d[k] = v; });
+    if ($('np-coupe').value) d.coupe = $('np-coupe').value;
     return d;
   };
   zone.addEventListener('click', function (ev) {

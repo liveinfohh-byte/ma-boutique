@@ -60,7 +60,7 @@ async function syncFromSupabase() {
     if (resP.data) catalogueCharge = true;
     if (resP.data && resP.data.length > 0) {
       prods = resP.data.map(function(p) {
-        return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: Number(p.stock) || 0, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs), cats: (p.categorie_ids || []).map(Number), details: p.details || {} };
+        return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: Number(p.stock) || 0, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs), cats: (p.categorie_ids || []).map(Number), details: p.details || {}, cree: p.created_at || '' };
       });
       if (editProdIndex >= 0 && editProdRef) editProdIndex = prods.findIndex(function(p) { return p.db_id === editProdRef.db_id; });
       setDB('dl_prods', prods);
@@ -124,7 +124,7 @@ function afficherPageSeule(id) {
 /* Bouton « retour » du téléphone ou du navigateur : page précédente du site, à la même hauteur */
 window.addEventListener('popstate', function(ev) {
   const id = ev.state && ev.state.dlPage; if (!id) return;
-  if ((window.dlFermerZoom && dlFermerZoom()) || (window.dlFermerTaille && dlFermerTaille())) { // photo en grand ou conseil de taille : on ferme, sans changer de page
+  if ((window.dlFermerZoom && dlFermerZoom()) || (window.dlFermerVite && dlFermerVite()) || (window.dlFermerTaille && dlFermerTaille())) { // photo en grand ou conseil de taille : on ferme, sans changer de page
     history.pushState({ dlPage: pageHistory[pageHistory.length - 1] }, ''); return;
   }
   const guide = document.getElementById('dl-guide');
