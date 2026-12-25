@@ -170,13 +170,13 @@ function renderAll() {
 function poserGrille(grille, codes) {
   const avant = {}, photos = {};
   Array.from(grille.children).forEach(function(n) {
-    if (n._code && codes.indexOf(n._code) >= 0) (avant[n._code] = avant[n._code] || []).push(n);
-    else { n.querySelectorAll('.card-img img').forEach(function(im) { if (im.complete && im.naturalWidth) { const u = im.getAttribute('src'); (photos[u] = photos[u] || []).push(im); } }); }
+    if (n._code && !n.dataset.dlPart && codes.indexOf(n._code) >= 0) (avant[n._code] = avant[n._code] || []).push(n);
+    else { n.querySelectorAll('.card-img img, .photo-panier img').forEach(function(im) { if (im.complete && im.naturalWidth) { const u = im.getAttribute('src'); (photos[u] = photos[u] || []).push(im); } }); }
   });
   const apres = codes.map(function(code) {
     if (avant[code] && avant[code].length) return avant[code].shift();
     const t = document.createElement('template'); t.innerHTML = code; const n = t.content.firstElementChild; n._code = code;
-    n.querySelectorAll('.card-img img').forEach(function(im) { const l = photos[im.getAttribute('src')]; if (l && l.length) { const g = l.shift(); g.alt = im.alt; im.replaceWith(g); } });
+    n.querySelectorAll('.card-img img, .photo-panier img').forEach(function(im) { const l = photos[im.getAttribute('src')]; if (l && l.length) { const g = l.shift(); g.alt = im.alt; im.replaceWith(g); } });
     return n;
   });
   if (apres.length !== grille.childNodes.length || apres.some(function(n, i) { return grille.childNodes[i] !== n; })) grille.replaceChildren.apply(grille, apres);
@@ -300,10 +300,31 @@ async function applyPromo() {
   activePromo = { code: code, pct: Number(r.data) }; updateCartUI(); toast('Code promo appliqué : -' + Number(r.data) + '%');
 }
 
+function photoPanier(it) { // la photo de la pièce du panier, dans la couleur choisie
+  let p = prods.find(function(x) { return x.id === it.id; }), couleur = it.color;
+  if (!p) { // pièce du live : son nom est « Pièce – Couleur (042) »
+    const nom = String(it.nom || '').replace(/ \([^()]*\)$/, '').trim(), memes = [];
+    prods.forEach(function(x) {
+      if (x.nom === nom) memes.push([x, '']);
+      (x.couleurs || []).forEach(function(c) { if (x.nom + ' – ' + c.nom === nom) memes.push([x, c.nom]); });
+    });
+    if (memes.length !== 1) return catalogueCharge ? PROD_DEF : '';
+    p = memes[0][0]; couleur = memes[0][1];
+  }
+  const cols = p.couleurs || [], col = cols.find(function(c) { return c.nom === couleur; });
+  return validImg((col && col.image) || p.image || (cols[0] && cols[0].image), PROD_DEF);
+}
+function lignePanierHTML(it, idx) {
+  const photo = photoPanier(it);
+  return '<div class="row"><span class="photo-panier">' + (photo ? '<img src="' + esc(photo) + '" alt="" decoding="sync">' : '') + '</span>' +
+    '<span style="flex:1;min-width:0"><strong>' + esc(it.nom) + '</strong> (' + esc(it.size) + (it.color ? ' / ' + esc(it.color) : '') + ') — ' + prixFR(it.prix) + (ligneEpuisee(idx) ? '<br><strong style="color:var(--rose);font-size:12px">Plus disponible : retirez-la pour commander</strong>' : '') + '</span>' +
+    '<button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" aria-label="Retirer du panier" onclick="removeFromCart(' + idx + ')">✕</button></div>';
+}
 function updateCartUI() {
   const cnt = document.getElementById('c-cnt'); if (cnt) cnt.textContent = cart.length;
   const box = document.getElementById('cart-items'); if (!box) return;
-  box.innerHTML = cart.length ? cart.map(function(it, idx) { return '<div class="row"><span><strong>' + esc(it.nom) + '</strong> (' + esc(it.size) + (it.color ? ' / ' + esc(it.color) : '') + ') — ' + prixFR(it.prix) + (ligneEpuisee(idx) ? '<br><strong style="color:var(--rose);font-size:12px">Plus disponible : retirez-la pour commander</strong>' : '') + '</span><button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" aria-label="Retirer du panier" onclick="removeFromCart(' + idx + ')">✕</button></div>'; }).join('') : '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
+  if (cart.length) poserGrille(box, cart.map(lignePanierHTML)); // les photos déjà affichées restent en place
+  else box.innerHTML = '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
   const sub = cart.reduce(function(s, it) { return s + Number(it.prix); }, 0);
   const disc = activePromo ? (sub * activePromo.pct / 100) : 0;
   const shipSel = document.getElementById('ship-mode');

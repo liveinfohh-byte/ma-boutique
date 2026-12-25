@@ -416,6 +416,8 @@ nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
   border-bottom: 1px solid var(--border);
   gap: 10px;
 }
+.photo-panier { flex: none; width: 60px; height: 76px; border-radius: 8px; overflow: hidden; background: #f3ece8; }
+.photo-panier img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .prod-detail { display: grid; grid-template-columns: 1fr; gap: 22px; }
 @media (min-width: 768px) { .prod-detail { grid-template-columns: 1fr 1fr; } }
