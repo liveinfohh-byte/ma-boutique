@@ -60,6 +60,7 @@
     choix[id] = n;
     document.querySelectorAll('.card').forEach(function (k) { // la même pièce peut être sur l'accueil et dans la collection
       var h = k.querySelector('.dl-coeur'); if (!h || h.dataset.id !== id) return;
+      k._code = '';
       k.querySelectorAll('.card-swatches i').forEach(function (x, m) { x.classList.toggle('on', m === n); });
       var im = k.querySelector('.card-img img'), u = validImg(c.image || p.image, PROD_DEF), neuve = new Image();
       function poser() { if (choix[id] === n) im.src = u; } // l'ancienne photo reste tant que la nouvelle n'est pas prête
@@ -120,7 +121,8 @@
   function filtrer() {
     if (!prods.length) return;
     dessinerFiltres();
-    $('shop-grid').innerHTML = prods.filter(garde).map(function (p) { return cardHTML(p, f.ton); }).join('') || '<p class="dl-vide">Aucune pièce avec ces choix pour le moment.</p>';
+    var l = prods.filter(garde).map(function (p) { return cardHTML(p, f.ton); });
+    poserGrille($('shop-grid'), l.length ? l : ['<p class="dl-vide">Aucune pièce avec ces choix pour le moment.</p>']);
   }
   zone.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;

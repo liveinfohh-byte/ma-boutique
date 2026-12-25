@@ -161,11 +161,26 @@ function renderAll() {
   }
   const liveGrid = document.getElementById('live-list'); const shopGrid = document.getElementById('shop-grid');
   const attente = prods.length ? '' : '<p style="grid-column:1/-1;color:#666;font-size:14px">' + (catalogueCharge ? 'Les prochaines pièces arrivent bientôt.' : 'Chargement des pièces…') + '</p>';
-  if (liveGrid) liveGrid.innerHTML = attente || prods.filter(function(p) { return p.en_live; }).map(cardHTML).join('');
-  if (shopGrid) shopGrid.innerHTML = attente || prods.map(cardHTML).join('');
+  if (liveGrid) { if (attente) liveGrid.innerHTML = attente; else poserGrille(liveGrid, prods.filter(function(p) { return p.en_live; }).map(function(p) { return cardHTML(p); })); }
+  if (shopGrid && (attente || !window.dlCollection)) { if (attente) shopGrid.innerHTML = attente; else poserGrille(shopGrid, prods.map(function(p) { return cardHTML(p); })); } // ensuite, collection.js s'en charge (filtres)
   updateCartUI();
 }
 
+// Met à jour une grille sans clignotement : les cartes inchangées restent en place, les photos déjà chargées sont gardées
+function poserGrille(grille, codes) {
+  const avant = {}, photos = {};
+  Array.from(grille.children).forEach(function(n) {
+    if (n._code && codes.indexOf(n._code) >= 0) (avant[n._code] = avant[n._code] || []).push(n);
+    else { n.querySelectorAll('.card-img img').forEach(function(im) { if (im.complete && im.naturalWidth) { const u = im.getAttribute('src'); (photos[u] = photos[u] || []).push(im); } }); }
+  });
+  const apres = codes.map(function(code) {
+    if (avant[code] && avant[code].length) return avant[code].shift();
+    const t = document.createElement('template'); t.innerHTML = code; const n = t.content.firstElementChild; n._code = code;
+    n.querySelectorAll('.card-img img').forEach(function(im) { const l = photos[im.getAttribute('src')]; if (l && l.length) { const g = l.shift(); g.alt = im.alt; im.replaceWith(g); } });
+    return n;
+  });
+  if (apres.length !== grille.childNodes.length || apres.some(function(n, i) { return grille.childNodes[i] !== n; })) grille.replaceChildren.apply(grille, apres);
+}
 function cardHTML(p) {
   const cols = p.couleurs || [];
   const imgUrl = validImg(p.image || (cols[0] && cols[0].image), PROD_DEF);

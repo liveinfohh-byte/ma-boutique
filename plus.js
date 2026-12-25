@@ -81,8 +81,8 @@
   }
   function majFavoris() {
     var l = visibles();
-    $('fav-grid').innerHTML = l.length ? l.map(function (p) { return cardHTML(p); }).join('') :
-      '<div class="dl-fav-vide"><p>Touchez le cœur sur une pièce pour la retrouver ici.</p><button class="btn" onclick="showPage(\'p-shop\')">Voir la collection</button></div>';
+    poserGrille($('fav-grid'), l.length ? l.map(function (p) { return cardHTML(p); }) :
+      ['<div class="dl-fav-vide"><p>Touchez le cœur sur une pièce pour la retrouver ici.</p><button class="btn" onclick="showPage(\'p-shop\')">Voir la collection</button></div>']);
     majRond();
   }
   document.addEventListener('click', function (ev) {
@@ -91,7 +91,7 @@
     var id = b.dataset.id, i = favoris.indexOf(id), on = i < 0;
     if (on) favoris.unshift(id); else favoris.splice(i, 1);
     setDB('dl_favoris', favoris);
-    document.querySelectorAll('.dl-coeur').forEach(function (x) { if (x.dataset.id === id) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); } });
+    document.querySelectorAll('.dl-coeur').forEach(function (x) { if (x.dataset.id === id) { var k = x.closest('.card'); if (k) k._code = ''; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); } });
     if (on) { saut(b.firstChild); toast('Ajouté à vos coups de cœur'); }
     majFavoris(); if (on) saut(rond);
   }, true);
