@@ -5,6 +5,29 @@
 <link>https://discount-live.fr</link>
 <description>Prêt-à-porter féminin en live TikTok</description>
 <item>
+<g:id>2401</g:id>
+<g:title>Robe</g:title>
+<g:description>Robes Évènement long satin</g:description>
+<g:link>https://discount-live.fr/produit/robe.html</g:link>
+<g:image_link>https://gkubrzlkurovvrhjsbwt.supabase.co/storage/v1/object/public/photos/2026-12/1798228126612-493rr.jpg</g:image_link>
+<g:availability>in_stock</g:availability>
+<g:price>45.00 EUR</g:price>
+<g:brand>DISCOUNT LIVE</g:brand>
+<g:condition>new</g:condition>
+<g:identifier_exists>no</g:identifier_exists>
+<g:google_product_category>1604</g:google_product_category>
+<g:gender>female</g:gender>
+<g:age_group>adult</g:age_group>
+<g:color>Multicolore</g:color>
+<g:size>S</g:size>
+<g:shipping><g:country>FR</g:country><g:price>4.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>BE</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>LU</g:country><g:price>5.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>DE</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>ES</g:country><g:price>7.90 EUR</g:price></g:shipping>
+<g:shipping><g:country>CH</g:country><g:price>19.90 EUR</g:price></g:shipping>
+</item>
+<item>
 <g:id>0103</g:id>
 <g:title>Pull</g:title>
 <g:description>Pull, prêt-à-porter féminin présenté en live TikTok. Expédition 24 h, retours 14 jours.</g:description>
@@ -31,7 +54,7 @@
 <g:id>0102</g:id>
 <g:title>Robe</g:title>
 <g:description>Robe, prêt-à-porter féminin présenté en live TikTok. Expédition 24 h, retours 14 jours.</g:description>
-<g:link>https://discount-live.fr/produit/robe.html</g:link>
+<g:link>https://discount-live.fr/produit/robe-0102.html</g:link>
 <g:image_link>https://gkubrzlkurovvrhjsbwt.supabase.co/storage/v1/object/public/photos/2026-12/1797891637355-aop9t.jpg</g:image_link>
 <g:availability>in_stock</g:availability>
 <g:price>45.00 EUR</g:price>

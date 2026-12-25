@@ -25,13 +25,19 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://discount-live.fr/produit/robe.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://discount-live.fr/produit/pull.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://discount-live.fr/produit/robe.html</loc>
+    <loc>https://discount-live.fr/produit/robe-0102.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
