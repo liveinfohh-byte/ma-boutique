@@ -46,7 +46,7 @@
     var s = document.createElement('section');
     s.id = 'dl-avis';
     s.innerHTML =
-      '<h2>Elles ont commandé en live</h2><div class="dl-avis-moy" id="dl-avis-moy"></div>' +
+      '<h2>Vos avis</h2><div class="dl-avis-moy" id="dl-avis-moy"></div>' +
       '<div class="dl-avis-liste" id="dl-avis-liste"></div>' +
       '<details class="box dl-avis-form"><summary>Laisser un avis</summary>' +
       '<input id="av-pseudo" class="inp" maxlength="60" placeholder="Votre @pseudo TikTok ou prénom *">' +
@@ -68,7 +68,8 @@
     var r = await c.from('avis_clients').select('pseudo,note,commentaire,created_at,achat_verifie').eq('approuve', true).order('created_at', { ascending: false }).limit(9);
     var liste = document.getElementById('dl-avis-liste'), moy = document.getElementById('dl-avis-moy');
     var a = (r.data || []);
-    if (!a.length) { var t0 = document.querySelector('#dl-avis h2'); if (t0) t0.textContent = 'Vos avis'; liste.innerHTML = '<p style="text-align:center;color:#6b5a55;font-size:14px;grid-column:1/-1">Soyez la première à donner votre avis !</p>'; return; }
+    if (!a.length) { liste.innerHTML = '<p style="text-align:center;color:#6b5a55;font-size:14px;grid-column:1/-1">Soyez la première à donner votre avis !</p>'; return; }
+    document.querySelector('#dl-avis h2').textContent = 'Elles ont commandé en live';
     var m = a.reduce(function (s, x) { return s + (Number(x.note) || 0); }, 0) / a.length;
     var nv = a.filter(function (x) { return x.achat_verifie; }).length;
     moy.innerHTML = '<span class="dl-etoiles">' + '★'.repeat(Math.round(m)) + '</span> ' + m.toFixed(1).replace('.', ',') + '/5 • ' + a.length + ' avis' + (nv ? ' dont ' + nv + ' achat' + (nv > 1 ? 's' : '') + ' vérifié' + (nv > 1 ? 's' : '') : '');
