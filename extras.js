@@ -136,10 +136,17 @@
   /* ---------- 6. Codes live : il faut le code ET le pseudo TikTok ---------- */
   function e(x) { return (typeof esc === 'function') ? esc(x) : String(x == null ? '' : x); }
   async function recupererCode(code, pseudo, errEl) {
-    if (typeof sb === 'undefined' || !sb) return;
+    if (typeof sb === 'undefined' || !sb) { errEl.textContent = 'Connexion impossible : rechargez la page et réessayez.'; return; }
+    var dejaLa = function (c) { // déjà dans le panier de ce téléphone (double appui, retour en arrière…)
+      c = /^\d{1,3}$/.test(c) ? ('00' + c).slice(-3) : c;
+      if (!cart.some(function (x) { return String(x.id) === c && x.expire && new Date(x.expire).getTime() > Date.now(); })) return false;
+      showPage('p-cart'); toast('Cette pièce est déjà dans votre panier'); return true;
+    };
+    if (dejaLa(code)) return;
     var r = await sb.rpc('recuperer_code_live', { p_code: code, p_pseudo: pseudo });
-    if (r.error || !r.data || !r.data.length) { errEl.textContent = r.error ? r.error.message : 'Code introuvable'; return; }
+    if (r.error || !r.data || !r.data.length) { errEl.textContent = !r.error ? 'Code introuvable' : r.error.code === 'P0001' ? r.error.message : 'Connexion interrompue. Vérifiez votre réseau et réessayez.'; return; }
     var it = r.data[0];
+    if (dejaLa(String(it.code))) return;
     cart.push({ id: it.code, nom: it.description + ' (' + it.code + ')', prix: Number(it.montant), size: it.taille || 'Unique', qty: 1, expire: it.expire_le || null });
     setDB('dl_cart', cart);
     var ps = document.getElementById('o-pseudo'); if (ps) ps.value = it.pseudo;
