@@ -75,6 +75,7 @@
     toast('Photo optimisée (' + kb + ' Ko)');
     return c.canvas.toDataURL(c.ext === 'webp' ? 'image/webp' : 'image/jpeg', 0.8);
   }
+  window.dlEnvoyerPhoto = envoyerPhoto; // utilisé par fiche.js
   window.compressPhoto = async function (inp, outId) {
     var f = inp.files && inp.files[0]; if (!f) return;
     toast('Optimisation de la photo…');
@@ -986,6 +987,7 @@
     ['L', '40', '92–96', '74–78', '100–104'], ['XL', '42', '96–100', '78–82', '104–108'], ['XXL', '44', '100–104', '82–86', '108–112'],
     ['3XL', '46', '104–110', '86–92', '112–118'], ['4XL', '48', '110–116', '92–98', '118–124']
   ];
+  window.dlTableTailles = GUIDE_TAILLES; // utilisé par « Quelle est ma taille ? »
   window.dlGuideTailles = function () {
     var f = document.getElementById('dl-guide'); if (f) { f.style.display = 'flex'; return; }
     f = document.createElement('div'); f.id = 'dl-guide'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Guide des tailles');

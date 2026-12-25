@@ -23,7 +23,7 @@
     '.dl-coeur span{width:36px;height:36px;border-radius:50%;background:rgba(250,242,239,.9);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(22,22,22,.14)}' +
     '.dl-coeur.on{color:var(--rose)}.dl-coeur.on svg{fill:currentColor}' +
     '.dl-coeur:focus-visible,#dl-favoris:focus-visible,.dl-look button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}' +
-    '#prod-detail-box .prod-detail{position:relative}#btn-add-cart{display:none}' + // la barre du bas le remplace
+    '#prod-detail-box .prod-detail{position:relative}body.dl-achat-vu #btn-add-cart{display:none}' + // la barre du bas le remplace ; sans barre, il reste visible
     '@media(min-width:768px){#prod-detail-box .dl-coeur{right:calc(50% + 15px)}}' +
     '#dl-favoris{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:98;width:52px;height:52px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--rose);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(22,22,22,.18)}' +
     '#dl-favoris svg{fill:currentColor}#dl-favoris.vu{display:flex}' +
@@ -109,7 +109,7 @@
     GENRES.forEach(function (x) { var k = n.search(x[1]); if (k >= 0 && k < ou) { ou = k; g = x[0]; } }); // le premier mot compte : « Robe Pull » est une robe
     return g;
   }
-  window.dlGenreNom = genreNom; // utilisé par les catégories
+  window.dlGenreNom = genreNom; window.dlGenre = genre; // utilisés par les catégories et le conseil de taille
   function genre(p) { return (window.dlRoleCategorie && dlRoleCategorie(p)) || genreNom(p.nom); } // la catégorie choisie dans l'admin passe avant le nom
   function suggestions(bases) {
     var pris = bases.map(function (p) { return p.id; }).concat(cart.map(function (x) { return x.id; })), genres = bases.map(genre), look = false;

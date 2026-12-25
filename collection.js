@@ -176,4 +176,7 @@
   var direct = !!window.dlEnDirect;
   ajoute('dlMajBoutonLive', function () { if (!!window.dlEnDirect !== direct) { direct = !!window.dlEnDirect; renderAll(); } });
   renderAll();
+  // arrivée directe sur une pièce (Google, lien partagé) : la fiche s'est ouverte avant ce fichier, on la complète
+  var fiche = $('p-detail');
+  if (fiche && fiche.classList.contains('active') && currentProd && !$('dl-partager')) openDetail(currentProd.id);
 })();

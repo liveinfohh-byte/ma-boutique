@@ -35,7 +35,7 @@ const DL_ADRESSE_RETOUR = {
       '<div class="box" style="max-width:560px;margin:20px auto">' +
       '<h2>Renoncer au contrat ou retourner un article</h2>' +
       '<p style="color:#555;font-size:13px;margin:8px 0 14px">Vous avez 14 jours après la réception pour changer d\'avis, sans donner de raison. ' +
-      'Indiquez votre numéro de commande (ex. TIK-123456) et l\'e-mail utilisé lors de l\'achat : une confirmation vous est envoyée par e-mail.</p>' +
+      'Indiquez votre numéro de commande (ex. TIK-123456) et l\'e-mail utilisé lors de l\'achat : une confirmation vous est envoyée par e-mail. Si vous changez d\'avis, les frais de renvoi sont à votre charge. En cas de défaut ou d\'erreur, ils sont à la nôtre.</p>' +
       '<div id="rt-form">' +
       '<input id="rt-num" class="inp" placeholder="N° de commande *">' +
       '<input id="rt-mail" class="inp" type="email" placeholder="E-mail de la commande *">' +

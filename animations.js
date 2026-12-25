@@ -73,6 +73,7 @@
   var boite = $('prod-detail-box'), dx0 = null, dy0 = 0;
   if (boite) {
     boite.addEventListener('touchstart', function (ev) {
+      if (window.dlGalerie && dlGalerie()) { dx0 = null; return; } // plusieurs photos : fiche.js s'en occupe
       dx0 = ev.target.id === 'detail-img' && ev.touches.length === 1 ? ev.touches[0].clientX : null; dy0 = ev.touches[0].clientY;
     }, { passive: true });
     boite.addEventListener('touchend', function (ev) {
