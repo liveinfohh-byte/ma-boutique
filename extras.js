@@ -827,9 +827,11 @@
     if (rel && dernierPays && dernierPays !== paysChoisi()) rel.value = '';
     dernierPays = paysChoisi();
     var pays = LIVRAISON[paysChoisi()], ancien = (sel.options[sel.selectedIndex] || {}).text || '';
+    var choisi = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].getAttribute('data-label') : ''; // gardé quand on tape le code postal
     sel.innerHTML = pays.modes.map(function (m) {
       return '<option value="' + m[0] + '" data-label="' + e(m[1]) + '">' + e(m[1]) + ' (' + Number(m[0]).toFixed(2).replace('.', ',') + ' €' + (m[0] === '0' ? ' — offert' : '') + ')</option>';
     }).join('');
+    Array.from(sel.options).forEach(function (o, i) { if (o.getAttribute('data-label') === choisi) sel.selectedIndex = i; });
     var memeLive = /même Live/.test(ancien);
     Array.from(sel.options).forEach(function (o, i) { if (memeLive && /même Live/.test(o.text)) sel.selectedIndex = i; });
     var info = document.getElementById('dl-seuil-info');
