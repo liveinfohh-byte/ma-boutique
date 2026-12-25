@@ -71,6 +71,9 @@
     function poser() { if (rang === i && liste[i] === m) im.src = m.photo; }
     if (n.decode) n.decode().then(poser, poser); else poser();
   }
+  window.dlPhotos = function () { var p = liste.filter(function (m) { return !m.video; }).map(function (m) { return m.photo; }); return { photos: p, rang: Math.min(rang, p.length - 1) }; }; // utilisés par zoom.js
+  window.dlVoirPhoto = voir;
+  window.dlFermerTaille = function () { if (!fond || !fond.classList.contains('ouvert')) return false; fermer(); return true; };
   window.dlGalerie = function () { return liste.length > 1; };
   function installer() {
     var im = $('detail-img'); if (!im || !currentProd) return;
@@ -97,7 +100,7 @@
   var vue = '';
   function resume(p) { return p ? JSON.stringify([p.id, p.nom, p.prix, p.desc, p.image, p.tailles, details(p), (p.couleurs || []).map(function (c) { return [c.nom, c.hex, c.image, Object.keys(c.tailles || {})]; })]) : ''; }
   function actualiserFiche() {
-    if (!currentProd || !$('p-detail').classList.contains('active') || (fond && fond.classList.contains('ouvert'))) return;
+    if (!currentProd || !$('p-detail').classList.contains('active') || (fond && fond.classList.contains('ouvert')) || document.querySelector('#dl-zoom.ouvert')) return;
     var p = prods.find(function (x) { return x.id === currentProd.id; }); if (!p || resume(p) === vue) return;
     var y = window.scrollY, t = selectedSize, c = (currentProd.couleurs || [])[selectedColorIdx];
     openDetail(p.id);

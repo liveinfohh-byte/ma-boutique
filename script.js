@@ -124,6 +124,9 @@ function afficherPageSeule(id) {
 /* Bouton « retour » du téléphone ou du navigateur : page précédente du site, à la même hauteur */
 window.addEventListener('popstate', function(ev) {
   const id = ev.state && ev.state.dlPage; if (!id) return;
+  if ((window.dlFermerZoom && dlFermerZoom()) || (window.dlFermerTaille && dlFermerTaille())) { // photo en grand ou conseil de taille : on ferme, sans changer de page
+    history.pushState({ dlPage: pageHistory[pageHistory.length - 1] }, ''); return;
+  }
   const guide = document.getElementById('dl-guide');
   if (guide && guide.style.display !== 'none') { // le guide des tailles est ouvert : on le ferme, sans changer de page
     guide.style.display = 'none';
