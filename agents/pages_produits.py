@@ -104,6 +104,10 @@ def page_produit(p, ref, slug, img):
     e = html.escape
     nom = p.get("nom") or "Article"
     prix = float(p.get("prix") or 0)
+    det = p.get("details") if isinstance(p.get("details"), dict) else {}
+    sur = lambda u: u if isinstance(u, str) and u.startswith("https://") else ""
+    plus = [u for u in (det.get("photos") or []) if sur(u) and u != img][:6]
+    video, apercu = sur(det.get("video")), sur(det.get("apercu"))
     tailles = trier_tailles([t.strip() for t in (p.get("tailles") or "Unique").split(",") if t.strip()])
     cs = couleurs(p)
     stock = stock_total(p)
@@ -118,7 +122,7 @@ def page_produit(p, ref, slug, img):
         "@context": "https://schema.org",
         "@type": "Product",
         "name": nom,
-        "image": [img],
+        "image": [img] + plus,
         "description": desc[:500],
         "sku": ref,
         "brand": {"@type": "Brand", "name": "DISCOUNT LIVE"},
@@ -161,6 +165,10 @@ def page_produit(p, ref, slug, img):
     teintes = "".join(
         f'<span class="pp-col"><i style="background:{e(c.get("hex") or "#ccc")}"></i>{e(c.get("nom") or "")}</span>' for c in cs
     )
+    galerie = "".join(f'<img src="{e(u)}" alt="{e(nom)}, photo {i + 2}" loading="lazy" style="display:block;width:100%;height:auto;margin-top:10px">' for i, u in enumerate(plus))
+    if video:
+        galerie += f'<video src="{e(video)}" poster="{e(apercu)}" controls muted loop playsinline preload="none" aria-label="Vidéo : {e(nom)}" style="display:block;width:100%;height:auto;margin-top:10px;border-radius:14px"></video>'
+    precisions = "".join(f'<p class="pp-desc"><strong>{l} :</strong> {e(str(det[k]))}</p>' for k, l in (("mannequin", "Mannequin"), ("matiere", "Matière"), ("longueur", "Longueur")) if det.get(k))
     etat = "En stock" if stock > 3 else (f"Dernières pièces" if stock > 0 else "Épuisé — revient bientôt en live")
     commande = f"/?produit={urllib_quote(ref)}"
     prix_fr = f"{prix:.2f}".replace(".", ",")
@@ -210,12 +218,12 @@ def page_produit(p, ref, slug, img):
 <main class="pp">
   <nav class="pp-fil" aria-label="Fil d'Ariane"><a href="/">Boutique</a> › <a href="/collection.html">Collection</a> › <span>{e(nom)}</span></nav>
   <div class="pp-grid">
-    <div class="pp-img"><img src="{e(img)}" alt="{e(nom)}" width="650" height="650"></div>
+    <div class="pp-img"><img src="{e(img)}" alt="{e(nom)}" width="650" height="650">{galerie}</div>
     <div class="pp-info">
       <h1>{e(nom)}</h1>
       <p class="pp-prix">{prix_fr} €</p>
       <p class="pp-etat">{e(etat)}</p>
-      <p class="pp-desc">{e(desc)}</p>
+      <p class="pp-desc">{e(desc)}</p>{precisions}
       <p class="pp-lbl">Tailles</p><div class="pp-sizes">{pastilles}</div>
       {('<p class="pp-lbl">Couleurs</p><div class="pp-cols">' + teintes + '</div>') if cs else ''}
       <a class="btn btn-full pp-cta" href="{commande}">Commander sur la boutique</a>

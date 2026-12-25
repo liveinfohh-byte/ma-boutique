@@ -21,7 +21,8 @@
     '.dl-vignettes .lire::after{content:"";position:absolute;inset:0;margin:auto;width:28px;height:28px;border-radius:50%;background:rgba(22,22,22,.72) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'white\'%3E%3Cpath d=\'M9 7v10l8-5z\'/%3E%3C/svg%3E") center/20px no-repeat}' +
     '.dl-infos{margin:0 0 14px;font-size:14px;line-height:1.5}.dl-infos div{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--border)}.dl-infos div:last-child{border-bottom:1px solid var(--border)}' +
     '.dl-infos dt{flex:0 0 88px;color:#6b5a55}.dl-infos dd{margin:0;min-width:0;overflow-wrap:anywhere;font-weight:700}' +
-    '#dl-ma-taille{display:inline-flex;align-items:center;min-height:40px;margin:0 0 14px;padding:0 15px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--rose);font:700 13px Lato,sans-serif;cursor:pointer}' +
+    '#dl-ma-taille{display:inline-flex;align-items:center;min-height:40px;margin:0 0 14px;padding:0 15px;border:1px solid var(--dark);border-radius:999px;background:var(--dark);color:var(--beige-txt);font:700 13px Lato,sans-serif;cursor:pointer}' +
+    '#prod-detail-box #dl-lien-guide{background:var(--dark)!important;border-color:var(--dark)!important;color:var(--beige-txt)!important}#prod-detail-box #dl-lien-guide svg{stroke:currentColor!important}' +
     '.dl-vignettes button:focus-visible,#dl-ma-taille:focus-visible{outline:2px solid var(--rose);outline-offset:3px}' +
     '#dl-taille-fond{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:14px}#dl-taille-fond.ouvert{display:flex}' +
     '#dl-taille-boite{background:var(--card);border-radius:14px;width:100%;max-width:420px;max-height:90vh;overflow:auto;padding:18px}' +
@@ -91,7 +92,23 @@
     var ast = document.querySelector('.dl-astuce'); if (ast && liste.length > 1) ast.textContent = 'Glissez la photo pour voir les autres';
   }
   var ficheOrig = window.openDetail;
-  window.openDetail = function () { ficheOrig.apply(this, arguments); installer(); };
+  window.openDetail = function () { ficheOrig.apply(this, arguments); installer(); vue = resume(currentProd); };
+  // La fiche s'ouvre avec le catalogue gardé sur le téléphone : si la pièce a changé entre-temps (photos, vidéo, prix…), elle se remet à jour sur place
+  var vue = '';
+  function resume(p) { return p ? JSON.stringify([p.id, p.nom, p.prix, p.desc, p.image, p.tailles, details(p), (p.couleurs || []).map(function (c) { return [c.nom, c.hex, c.image, Object.keys(c.tailles || {})]; })]) : ''; }
+  function actualiserFiche() {
+    if (!currentProd || !$('p-detail').classList.contains('active') || (fond && fond.classList.contains('ouvert'))) return;
+    var p = prods.find(function (x) { return x.id === currentProd.id; }); if (!p || resume(p) === vue) return;
+    var y = window.scrollY, t = selectedSize, c = (currentProd.couleurs || [])[selectedColorIdx];
+    openDetail(p.id);
+    var i = c ? (p.couleurs || []).findIndex(function (x) { return x.nom === c.nom; }) : -1;
+    if (i >= 0 && i !== selectedColorIdx) selectColor(i);
+    var b = Array.from(document.querySelectorAll('#prod-detail-box .size-btn')).find(function (x) { return x.textContent.trim() === t; });
+    if (b && !b.disabled && t !== selectedSize) b.click();
+    window.scrollTo(0, y);
+  }
+  var renduOrig = window.renderAll;
+  window.renderAll = function () { var r = renduOrig.apply(this, arguments); actualiserFiche(); return r; };
   var majOrig = window.updateColorUI;
   window.updateColorUI = function () {
     var im = $('detail-img'), garde = im && im.closest('.dl-galerie') && selectedColorIdx === couleurVue && rang > 0 ? im.src : '';
