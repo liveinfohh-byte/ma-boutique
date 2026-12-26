@@ -6,7 +6,11 @@
   "routes": [{ "pattern": "discount-live.fr/*", "zone_name": "discount-live.fr" }],
   "workers_dev": true,
   "build": { "command": "bash preparer-site.sh" },
+  "main": "cloudflare/https.js",
   "assets": {
+    "binding": "ASSETS",
+    // seules les pages passent par https.js (les images et scripts sont servis directement)
+    "run_worker_first": ["/", "/*.html"],
     "directory": "./site-en-ligne",
     "html_handling": "none",
     "not_found_handling": "404-page"
