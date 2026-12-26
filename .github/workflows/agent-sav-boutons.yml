@@ -4,6 +4,10 @@ name: Agent SAV Boutons
 # Ici : simple vérification, une fois par heure.
 on:
   workflow_dispatch:
+    inputs:
+      essai_mail:
+        description: "Numéro d'un mail à ignorer, pour envoyer un message d'essai (vide = simple vérification)"
+        default: ""
   schedule:
     - cron: "40 * * * *"
 
@@ -20,4 +24,5 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ESSAI_MAIL: ${{ github.event.inputs.essai_mail }}
         run: python agents/sav_boutons.py

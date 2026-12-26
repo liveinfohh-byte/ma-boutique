@@ -10,8 +10,11 @@ from datetime import datetime, timedelta, timezone
 URL = os.environ["SUPABASE_URL"].rstrip("/") + "/functions/v1/telegram-boutons?installer=1"
 
 
-def prevenir(texte):
-    data = urllib.parse.urlencode({"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": texte}).encode()
+def prevenir(texte, boutons=None):
+    champs = {"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": texte}
+    if boutons:
+        champs["reply_markup"] = json.dumps({"inline_keyboard": [boutons]})
+    data = urllib.parse.urlencode(champs).encode()
     urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage", data=data, timeout=20)
 
 
@@ -42,6 +45,11 @@ def main():
         print("PANNE :", probleme)
         sys.exit(1)
     print("Boutons Telegram : branchés, tout va bien.")
+    essai = os.environ.get("ESSAI_MAIL", "")
+    if essai.isdigit():  # lancement à la main : message d'essai avec un vrai bouton
+        prevenir("🧪 ESSAI des boutons\nAppuie sur « Ignorer » : le bouton doit devenir « ❌ Ignoré » en quelques secondes.",
+                 [{"text": "❌ Ignorer", "callback_data": f"ignore:{essai}"}])
+        print("Message d'essai envoyé.")
 
 
 if __name__ == "__main__":
