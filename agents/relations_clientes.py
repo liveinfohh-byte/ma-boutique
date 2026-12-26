@@ -33,7 +33,8 @@ def sb(method, path, data=None):
 
 def tg(texte):
     if not TG_TOKEN or not TG_CHAT: return
-    data = urllib.parse.urlencode({"chat_id": TG_CHAT, "text": texte[:4000], "parse_mode": "HTML"}).encode()
+    data = urllib.parse.urlencode({"chat_id": TG_CHAT, "text": texte[:4000], "parse_mode": "HTML",
+                                   "link_preview_options": json.dumps({"is_disabled": True})}).encode()
     try: urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data), timeout=15)
     except Exception as ex: print("Telegram :", ex)
 
@@ -56,6 +57,7 @@ def envoyer(to, sujet, texte, corps_html):
     msg.attach(MIMEText(texte, "plain", "utf-8")); msg.attach(MIMEText(corps_html, "html", "utf-8"))
     with smtplib.SMTP_SSL("ssl0.ovh.net", 465, timeout=30) as s:
         s.login(SMTP_USER, SMTP_PASS); s.sendmail(SMTP_USER, [to], msg.as_string())
+    tg(f"📤 <b>E-mail parti</b>\nÀ : {e(to)}\nObjet : {e(sujet)}\n\n<blockquote expandable>{e(texte)}</blockquote>")
 
 
 def parse(d):
@@ -158,8 +160,6 @@ def main():
     if not SMTP_USER or not SMTP_PASS:
         print("SMTP non configuré"); return
     a, b, c = alertes_stock(), demandes_avis(), fidelite()
-    if a or b or c:
-        tg(f"💌 <b>Relations clientes</b>\n• {a} alerte(s) « retour en stock » envoyée(s)\n• {b} demande(s) d'avis\n• {c} code(s) fidélité offert(s)")
     print(f"{a} alertes, {b} avis, {c} fidélité")
 
 
