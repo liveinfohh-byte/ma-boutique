@@ -2,6 +2,9 @@
   // Hébergement de discount-live.fr chez Cloudflare (fichiers du site uniquement)
   "name": "discount-live",
   "compatibility_date": "2026-12-01",
+  // Le domaine passe par Cloudflare. En cas de souci : retirer la ligne "routes", GitHub Pages reprend la main
+  "routes": [{ "pattern": "discount-live.fr/*", "zone_name": "discount-live.fr" }],
+  "workers_dev": true,
   "build": { "command": "bash preparer-site.sh" },
   "assets": {
     "directory": "./site-en-ligne",
