@@ -769,6 +769,17 @@ async function openLegal(type) {
 
 function loadScriptAsync(url) { return new Promise((resolve) => { const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = resolve; document.head.appendChild(s); }); }
 
+// La carte des relais ne se charge que lorsque la cliente arrive devant, dans le panier (et une seule fois)
+function preparerCarteRelais() {
+  const zone = document.getElementById('mr-widget-zone'); if (!zone) return;
+  if (!('IntersectionObserver' in window)) return initMondialRelayWidget();
+  const guet = new IntersectionObserver(function (vus) {
+    if (!vus.some(v => v.isIntersecting)) return;
+    guet.disconnect(); initMondialRelayWidget();
+  }, { rootMargin: '600px 0px' });
+  guet.observe(zone);
+}
+
 async function initMondialRelayWidget() {
   if (typeof window.jQuery === 'undefined') await loadScriptAsync('https://' + 'code.' + 'jquery.com' + '/jquery-3.7.1.min.js');
   if (window.jQuery && !window.jQuery.fn.MR_ParcelShopPicker) await loadScriptAsync('https://' + 'widget.' + 'mondialrelay.com' + '/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
@@ -778,7 +789,8 @@ async function initMondialRelayWidget() {
     const zone = document.getElementById('mr-widget-zone'); if (zone) zone.style.display = 'none';
     return;
   }
-  const zipVal = (document.getElementById('o-zip')?.value || '').trim() || '75001';
+  const cpDefaut = { Belgique: '1000', Luxembourg: '1611', Allemagne: '10115', Espagne: '28001' };
+  const zipVal = (document.getElementById('o-zip')?.value || '').trim() || cpDefaut[document.getElementById('o-country')?.value] || '75001';
   const countryMap = { France: 'FR', Belgique: 'BE', Luxembourg: 'LU', Allemagne: 'DE', Espagne: 'ES', Suisse: 'CH' };
   const countryVal = countryMap[document.getElementById('o-country')?.value] || 'FR';
   window.jQuery('#mr-widget-zone').MR_ParcelShopPicker({
@@ -1108,7 +1120,7 @@ setInterval(window.updateKPIs, 1000);
   }
   renderAll();
   syncFromSupabase();
-  initMondialRelayWidget();
+  preparerCarteRelais();
   setTimeout(function() { if (window.lucide) lucide.createIcons(); }, 400);
 })();
 /* === FONCTIONS SECONDAIRES === */
