@@ -981,7 +981,8 @@ function imprimerEtiquetteLive(item) {
     if (codeIdx >= 0) return origRunSearch(q, container);
 
     if (sb) {
-      const { data } = await sb.rpc("get_order_tracking", { p_query: q });
+      const { data, error } = await sb.rpc("get_order_tracking", { p_query: q });
+      if (error) { container.innerHTML = '<p style="color:#c62828">' + esc(error.code === 'P0001' ? error.message : 'Recherche impossible pour le moment, réessayez.') + '</p>'; return; }
       if (data && data.length > 0) {
         var fo = data[0];
         container.innerHTML = '<div class="box" style="margin-top:10px">' +
