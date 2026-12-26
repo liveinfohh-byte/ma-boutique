@@ -15,12 +15,22 @@ def prevenir(texte):
     urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage", data=data, timeout=20)
 
 
+def bon_robot():
+    """Le robot qui envoie les mails (secret GitHub) est-il celui qui est branché (secret Supabase) ?"""
+    with urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/getWebhookInfo", timeout=20) as r:
+        i = json.loads(r.read().decode())["result"]
+    print("Clics en attente :", i.get("pending_update_count"), "| erreur :", i.get("last_error_message"), "| types :", i.get("allowed_updates"))
+    return i.get("url") == URL.split("?")[0]
+
+
 def main():
     try:
         req = urllib.request.Request(URL, data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=30) as r:
             etat = json.loads(r.read().decode())
         probleme = None if etat.get("branche") else "les boutons ne sont plus branchés"
+        if not probleme and not bon_robot():
+            probleme = "les mails partent d'un autre robot que celui qui est branché"
         derniere = etat.get("derniere_erreur")
         if not probleme and derniere and etat.get("en_attente"):
             if datetime.now(timezone.utc) - datetime.fromisoformat(derniere.replace("Z", "+00:00")) < timedelta(hours=1):
