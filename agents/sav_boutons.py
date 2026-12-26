@@ -23,6 +23,11 @@ def bon_robot():
     with urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/getWebhookInfo", timeout=20) as r:
         i = json.loads(r.read().decode())["result"]
     print("Clics en attente :", i.get("pending_update_count"), "| erreur :", i.get("last_error_message"), "| types :", i.get("allowed_updates"))
+    # « Modifier » a besoin de lire les messages écrits : toujours possible en discussion privée, pas toujours en groupe
+    with urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/getMe", timeout=20) as r:
+        moi = json.loads(r.read().decode())["result"]
+    groupe = os.environ["TELEGRAM_CHAT_ID"].startswith("-")
+    print("Discussion :", "groupe" if groupe else "privée", "| lit tous les messages d'un groupe :", moi.get("can_read_all_group_messages"))
     return i.get("url") == URL.split("?")[0]
 
 
