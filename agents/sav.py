@@ -1,5 +1,13 @@
-import os, json, imaplib, email, urllib.request, urllib.parse
+# Robot des mails : prévient sur Telegram pour CHAQUE mail reçu.
+# - clientes : alerte + brouillon de réponse avec boutons (comme avant)
+# - publicités, rapports Google, mails revenus, ses propres mails, médiateur, comptable :
+#   alerte simple, sans réponse toute faite
+# - publicités et mails techniques sont rangés dans leur dossier, jamais supprimés
+# Le dépôt et ses journaux sont publics : ne jamais écrire ici ni afficher une adresse ou un contenu.
+import os, re, json, html, hashlib, imaplib, email, urllib.request, urllib.parse
+from datetime import datetime, timedelta, timezone
 from email.header import decode_header
+from email.utils import parseaddr
 
 IMAP_HOST = os.environ.get("OVH_IMAP_HOST", "ssl0.ovh.net")
 IMAP_PORT = int(os.environ.get("OVH_IMAP_PORT", "993"))
@@ -57,20 +65,27 @@ def decode_mime(s):
             out += part
     return out
 
+def texte_partie(part):
+    brut = part.get_payload(decode=True) or b""
+    try:
+        return brut.decode(part.get_content_charset() or "utf-8", errors="ignore")
+    except LookupError:
+        return brut.decode("utf-8", errors="ignore")
+
 def get_body(msg):
-    if msg.is_multipart():
-        for part in msg.walk():
-            if part.get_content_type() == "text/plain":
-                try:
-                    return part.get_payload(decode=True).decode(errors="ignore")
-                except Exception:
-                    pass
-    else:
-        try:
-            return msg.get_payload(decode=True).decode(errors="ignore")
-        except Exception:
-            pass
-    return ""
+    page = ""
+    for part in msg.walk():
+        if part.is_multipart() or part.get_filename():
+            continue
+        if part.get_content_type() == "text/plain":
+            t = texte_partie(part).strip()
+            if t:
+                return t
+        elif part.get_content_type() == "text/html" and not page:
+            page = texte_partie(part)
+    page = re.sub(r"(?is)<(style|script|head)\b.*?</\1>", " ", page)
+    page = html.unescape(re.sub(r"(?s)<[^>]+>", " ", page))
+    return re.sub(r"\s+", " ", page).strip()
 
 def classer(objet, contenu):
     txt = (objet + " " + contenu).lower()
@@ -95,13 +110,14 @@ def brouillon_simple(categorie):
         return ("Bonjour,\n\nMerci pour votre intérêt. Nous vous répondons dès que possible." + SIGNATURE)
     return "Bonjour,\n\nMerci pour votre message, nous revenons vers vous rapidement." + SIGNATURE
 
-def envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon):
+def envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon, contenu):
     prefix = "🚨 URGENT — " if urgent else ""
     texte = (
         f"{prefix}📧 Nouveau mail\n"
         f"De : {de}\n"
         f"Objet : {objet}\n"
         f"Catégorie : {categorie}\n\n"
+        f"{extrait(contenu) if contenu else '(mail vide)'}\n\n"
         f"💬 Brouillon proposé :\n{brouillon}"
     )
     boutons = {
@@ -113,53 +129,195 @@ def envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon):
     }
     send_tg(texte, boutons)
 
+# --- Tri des mails ---
+JOURS = 14          # on relit les 14 derniers jours : un mail déjà ouvert est signalé quand même
+MAX_PAR_PASSAGE = 30
+DOSSIER_PUB = "Démarchages"
+DOSSIER_SITE = "Site et sécurité"
+
+# Un seul de ces mots suffit : on traite le mail comme celui d'une cliente
+MOTS_CLIENTE = re.compile(
+    r"\btik-\d|\bma commande|\bmon colis|\bma robe|\bmon code|\bcode live|\bpas re[çc]u|\bjamais re[çc]u"
+    r"|\bsuivi (de|du) (mon |ma )?(colis|commande)|\bnum[ée]ro de commande|\brembours|\br[ée]tract|\bretourner"
+    r"|\bma taille|\bquelle taille|\ben taille|\bmon paiement|\bma facture|\bj'ai command[ée]|\bmondial relay|\bpoint relais", re.I)
+
+MOTS_PUB = [r"\bseo\b|\bse0\b", r"r[ée]f[ée]rencement", r"votre (site|domaine)", r"cr[ée]ation de site|refonte",
+            r"prospection|communication commerciale", r"ne plus recevoir|d[ée]sinscri|unsubscribe",
+            r"visibilit[ée]|online presence", r"\bagence\b|we specialize|we offer|our services",
+            r"acheteurs|chiffre d'affaires|booste", r"dev3?e?lopment|automation|ai solutions",
+            r"rendez-vous|appel de \d+ min|dernier e-?mail", r"discount-live\.fr (peut|est r[ée]serv)"]
+
+def type_mail(de, objet, contenu, msg, contacts):
+    adresse = parseaddr(de)[1].lower()
+    domaine = adresse.rsplit("@", 1)[-1]
+    local = adresse.split("@")[0]
+    def du(d):
+        return domaine == d or domaine.endswith("." + d)
+    if contacts.get(adresse) == "mediateur" or du("cm2c.net"):
+        return "mediateur"
+    if contacts.get(adresse) == "comptable":
+        return "comptable"
+    if local in ("mailer-daemon", "postmaster") or msg.get_content_type() == "multipart/report":
+        return "revenu"
+    if contacts.get(adresse) == "moi" or du("discount-live.fr"):
+        return "moi"
+    if "dmarc" in local or objet.lower().startswith("report domain:"):
+        return "rapport"
+    if du("cloudflare.com"):
+        return "technique"
+    texte = f"{objet} {contenu}"
+    if MOTS_CLIENTE.search(texte):
+        return "cliente"
+    if re.match(r"(no-?_?reply|ne-?pas-?repondre|donotreply)", local) or du("ovh.com") or du("ovh.net") or du("ovhcloud.com"):
+        return "service"
+    points = sum(bool(re.search(m, texte, re.I)) for m in MOTS_PUB)
+    if points >= 2 or (points >= 1 and msg.get("List-Unsubscribe")):
+        return "pub"
+    return "cliente"
+
+TITRES = {
+    "mediateur": "⚖️ Le MÉDIATEUR t'a répondu",
+    "comptable": "🧾 Mail de ta comptable",
+    "revenu": "↩️ Un mail n'est pas arrivé",
+    "moi": "📝 Mail venant de toi ou du site",
+    "rapport": "🛡️ Rapport de protection des mails",
+    "technique": "🛠️ Mail technique",
+    "service": "📄 Mail automatique",
+    "pub": "📢 Publicité",
+}
+CONSEILS = {
+    "mediateur": "👉 À lire. Ne signe rien et ne paie rien avant d'avoir vérifié.",
+    "comptable": "👉 À lire et à répondre toi-même.",
+    "moi": "Rien à faire.",
+    "rapport": "Rien à faire.",
+    "service": "⚠️ Ne clique pas sur un lien de ce mail sans être sûre de qui l'envoie.",
+    "pub": "Rien à faire.",
+}
+DOSSIERS = {"rapport": DOSSIER_SITE, "technique": DOSSIER_SITE, "pub": DOSSIER_PUB}
+
+def alerte_simple(genre, mail_id, de, objet, contenu, dossier, indesirable):
+    lignes = [TITRES.get(genre, "📧 Nouveau mail")]
+    if indesirable:
+        lignes.append("⚠️ Rangé par OVH dans les indésirables (Spam)")
+    lignes += [f"De : {de}", f"Objet : {objet}"]
+    if genre == "revenu":
+        perdu = re.search(r"<([^<>\s]+@[^<>\s]+)>\s*:", contenu)
+        lignes.append(f"👉 L'adresse {perdu.group(1)} n'a pas marché : la personne n'a rien reçu." if perdu
+                      else "👉 La personne n'a peut-être rien reçu.")
+    elif contenu and genre != "rapport":
+        lignes += ["", extrait(contenu)]
+    if CONSEILS.get(genre):
+        lignes += ["", CONSEILS[genre]]
+    if dossier:
+        lignes.append(f"📁 À retrouver dans « {dossier} »")
+    boutons = None
+    if genre in ("pub", "service", "cliente") and mail_id:
+        boutons = {"inline_keyboard": [[{"text": "✏️ Répondre quand même", "callback_data": f"edit:{mail_id}"}]]}
+    send_tg("\n".join(lignes), boutons)
+
+def extrait(contenu):
+    t = re.sub(r"\s+", " ", contenu).strip()
+    return "« " + (t[:400] + "…" if len(t) > 400 else t) + " »"
+
+def nom_imap(nom):
+    """Nom de dossier au format IMAP (les accents y sont codés)."""
+    import base64
+    code = re.sub(r"[^\x20-\x7e]+", lambda m: "&" + base64.b64encode(m.group().encode("utf-16-be"))
+                  .decode().rstrip("=").replace("/", ",") + "-", nom.replace("&", "&-"))
+    return f'"{code}"'
+
+def ranger(mail, uid, dossier):
+    """Déplace un mail. Au moindre doute il reste dans la boîte de réception ; rien n'est supprimé."""
+    if "MOVE" not in mail.capabilities:
+        return False
+    try:
+        typ, _ = mail.uid("MOVE", uid, nom_imap(dossier))
+        return typ == "OK"
+    except imaplib.IMAP4.error:
+        return False
+
+def lire_contacts():
+    try:
+        return {c["adresse"]: c["genre"] for c in sb_request("GET", "mail_contacts?select=adresse,genre") or []}
+    except Exception as e:
+        print("Contacts illisibles :", type(e).__name__)
+        return {}
+
+def traiter(mail, uid, contacts, indesirable=False):
+    """Signale un mail. Renvoie True s'il était nouveau."""
+    # PEEK : le mail n'est marqué « lu » qu'une fois l'alerte partie
+    typ, tete = mail.uid("FETCH", uid, "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
+    message_id = (email.message_from_bytes(tete[0][1]).get("Message-ID") or "").strip()
+    msg = None
+    if not message_id:
+        typ, d = mail.uid("FETCH", uid, "(BODY.PEEK[])")
+        msg = email.message_from_bytes(d[0][1])
+        message_id = "sans-id-" + hashlib.sha256(d[0][1]).hexdigest()[:32]
+
+    if sb_request("GET", f"{TABLE}?message_id=eq.{urllib.parse.quote(message_id, safe='')}&select=id"):
+        return False
+    if msg is None:
+        typ, d = mail.uid("FETCH", uid, "(BODY.PEEK[])")
+        msg = email.message_from_bytes(d[0][1])
+
+    de = decode_mime(msg.get("From"))
+    objet = decode_mime(msg.get("Subject"))
+    contenu = get_body(msg)[:2000].replace("\x00", "")
+    genre = type_mail(de, objet, contenu, msg, contacts)
+    simple = genre != "cliente" or indesirable
+    categorie, urgent = (genre, False) if simple else classer(objet, contenu)
+    brouillon = "" if simple else brouillon_simple(categorie)
+
+    rec = sb_request("POST", TABLE, {
+        "message_id": message_id, "de": de, "objet": objet, "contenu": contenu,
+        "categorie": categorie, "urgent": urgent, "brouillon": brouillon,
+        "statut": "sans_reponse" if simple else "en_attente"})
+    mail_id = rec[0]["id"]
+
+    dossier = None
+    try:
+        if simple:
+            prevu = None if indesirable else DOSSIERS.get(genre)
+            alerte_simple(genre, mail_id, de, objet, contenu, prevu, indesirable)
+            dossier = prevu
+        else:
+            envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon, contenu)
+    except Exception:
+        # l'alerte n'est pas partie : on oublie ce mail pour réessayer au prochain passage
+        sb_request("DELETE", f"{TABLE}?id=eq.{mail_id}")
+        raise
+
+    if not indesirable:
+        mail.uid("STORE", uid, "+FLAGS", "(\\Seen)")
+        if dossier:
+            ranger(mail, uid, dossier)
+    return True
+
 def main():
+    contacts = lire_contacts()
     mail = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT)
     mail.login(IMAP_USER, IMAP_PASS)
-    mail.select("INBOX")
+    jour = datetime.now(timezone.utc) - timedelta(days=JOURS)
+    mois = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][jour.month - 1]
+    depuis = f"{jour.day:02d}-{mois}-{jour.year}"
 
-    typ, data = mail.search(None, "UNSEEN")
-    ids = data[0].split()
-
-    for num in ids[:10]:
-        typ, msg_data = mail.fetch(num, "(RFC822)")
-        raw = msg_data[0][1]
-        msg = email.message_from_bytes(raw)
-
-        message_id = msg.get("Message-ID") or f"no-id-{num.decode()}"
-        de = decode_mime(msg.get("From"))
-        objet = decode_mime(msg.get("Subject"))
-        contenu = get_body(msg)[:2000]
-
-        deja = sb_request("GET", f"{TABLE}?message_id=eq.{urllib.parse.quote(message_id)}&select=id") or []
-        if deja:
-            mail.store(num, "+FLAGS", "\\Seen")
+    nouveaux = erreurs = 0
+    for boite in ("INBOX", "Junk"):
+        typ, _ = mail.select(f'"{boite}"')
+        if typ != "OK":
             continue
-
-        categorie, urgent = classer(objet, contenu)
-        brouillon = brouillon_simple(categorie)
-
-        try:
-            rec = sb_request("POST", TABLE, {
-                "message_id": message_id,
-                "de": de,
-                "objet": objet,
-                "contenu": contenu,
-                "categorie": categorie,
-                "urgent": urgent,
-                "brouillon": brouillon,
-                "statut": "en_attente"
-            })
-            row = rec[0] if isinstance(rec, list) and rec else rec
-            mail_id = row.get("id") if row else None
-            if mail_id:
-                envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon)
-            mail.store(num, "+FLAGS", "\\Seen")
-        except Exception as e:
-            print("Erreur:", type(e).__name__)  # journal public
+        typ, data = mail.uid("SEARCH", None, f"(SINCE {depuis})")
+        for uid in (data[0] or b"").split():
+            if nouveaux >= MAX_PAR_PASSAGE:
+                break
+            try:
+                nouveaux += traiter(mail, uid.decode(), contacts, indesirable=(boite == "Junk"))
+            except Exception as e:
+                erreurs += 1
+                print("Erreur:", type(e).__name__)  # journal public
 
     mail.logout()
-    print("Agent SAV terminé.")
+    print(f"Agent SAV terminé : {nouveaux} nouveau(x), {erreurs} erreur(s).")
 
 if __name__ == "__main__":
     main()

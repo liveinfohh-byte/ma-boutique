@@ -48,7 +48,7 @@ def main():
     rouges, ok = [], []
 
     # 1. Tables privées : un visiteur ne doit RIEN voir
-    for t in ["commandes", "factures", "journal_comptable", "mails_a_valider", "newsletter",
+    for t in ["commandes", "factures", "journal_comptable", "mails_a_valider", "mail_contacts", "newsletter",
               "retours", "notifications_envoyees", "telegram_offset", "admins"]:
         code, rows = public("GET", f"{t}?select=*&limit=1")
         if isinstance(rows, list) and rows:
