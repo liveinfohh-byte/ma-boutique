@@ -132,6 +132,8 @@ def envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon, conte
 # --- Tri des mails ---
 JOURS = 14          # on relit les 14 derniers jours : un mail déjà ouvert est signalé quand même
 MAX_PAR_PASSAGE = 30
+LONGUEUR_MAX = 50000   # mail enregistré en entier
+ANCIENNE_COUPE = 2000
 DOSSIER_PUB = "Démarchages"
 DOSSIER_SITE = "Site et sécurité"
 
@@ -254,7 +256,16 @@ def traiter(mail, uid, contacts, indesirable=False):
         msg = email.message_from_bytes(d[0][1])
         message_id = "sans-id-" + hashlib.sha256(d[0][1]).hexdigest()[:32]
 
-    if sb_request("GET", f"{TABLE}?message_id=eq.{urllib.parse.quote(message_id, safe='')}&select=id"):
+    connu = sb_request("GET", f"{TABLE}?message_id=eq.{urllib.parse.quote(message_id, safe='')}&select=id,contenu")
+    if connu:
+        # anciens mails enregistrés coupés à 2000 caractères : on récupère la suite, sans nouvelle alerte
+        if len(connu[0].get("contenu") or "") == ANCIENNE_COUPE:
+            if msg is None:
+                typ, d = mail.uid("FETCH", uid, "(BODY.PEEK[])")
+                msg = email.message_from_bytes(d[0][1])
+            entier = get_body(msg).replace("\x00", "")[:LONGUEUR_MAX]
+            if len(entier) > ANCIENNE_COUPE:
+                sb_request("PATCH", f"{TABLE}?id=eq.{connu[0]['id']}", {"contenu": entier})
         return False
     if msg is None:
         typ, d = mail.uid("FETCH", uid, "(BODY.PEEK[])")
@@ -262,10 +273,11 @@ def traiter(mail, uid, contacts, indesirable=False):
 
     de = decode_mime(msg.get("From"))
     objet = decode_mime(msg.get("Subject"))
-    contenu = get_body(msg)[:2000].replace("\x00", "")
-    genre = type_mail(de, objet, contenu, msg, contacts)
+    contenu = get_body(msg).replace("\x00", "")[:LONGUEUR_MAX]
+    debut = contenu[:2000]  # le tri se fait sur le début du mail
+    genre = type_mail(de, objet, debut, msg, contacts)
     simple = genre != "cliente" or indesirable
-    categorie, urgent = (genre, False) if simple else classer(objet, contenu)
+    categorie, urgent = (genre, False) if simple else classer(objet, debut)
     brouillon = "" if simple else brouillon_simple(categorie)
 
     rec = sb_request("POST", TABLE, {
