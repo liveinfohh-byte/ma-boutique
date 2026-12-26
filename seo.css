@@ -28,10 +28,6 @@
 .pc-card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
 .pc-nom{font-family:'Playfair Display',serif;font-weight:700;font-size:15px;padding:10px 11px 0;line-height:1.25}
 .pc-prix{color:var(--rose);font-weight:900;padding:4px 11px 12px}
-/* Liens produits en pied de page de l'accueil */
-.seo-liens{max-width:900px;margin:12px auto 0;padding:0 14px;font-size:11px;line-height:1.7;text-align:center;color:#9a8984}
-.seo-liens a{color:#8a7772;text-decoration:none}
-.seo-liens a:hover{text-decoration:underline}
 
 footer a[href^="mailto:"]{color:var(--rose,#9e4758);text-decoration:none;font-weight:700}
 footer a[href^="mailto:"]:hover{text-decoration:underline}

@@ -12,7 +12,6 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIVRAISON_MIN = 4.90
 # Tarif le moins cher par pays (même grille que la boutique, section 15 de extras.js)
 TARIFS_PAYS = [("FR", 4.90), ("BE", 5.90), ("LU", 5.90), ("DE", 7.90), ("ES", 7.90), ("CH", 19.90)]
-DEBUT, FIN = "<!--SEO-PRODUITS-DEBUT-->", "<!--SEO-PRODUITS-FIN-->"
 
 
 def charger_produits():
@@ -320,12 +319,6 @@ def sitemap(items):
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{corps}</urlset>\n'
 
 
-def bloc_accueil(items):
-    e = html.escape
-    liens = " • ".join(f'<a href="/produit/{s}.html">{e(p.get("nom") or "")}</a>' for p, ref, s, img in items)
-    return f'{DEBUT}\n<nav class="seo-liens" aria-label="Nos pièces"><a href="/collection.html"><strong>Toute la collection</strong></a> • {liens}</nav>\n{FIN}'
-
-
 def ecrire(chemin, contenu):
     chemin = os.path.join(RACINE, chemin)
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
@@ -390,11 +383,6 @@ def main():
     ecrire("sitemap.xml", sitemap(items))
     ecrire("google-shopping.xml", flux_google(items))
 
-    idx_path = os.path.join(RACINE, "index.html")
-    idx = open(idx_path, encoding="utf-8").read()
-    if DEBUT in idx and FIN in idx:
-        idx = idx[: idx.index(DEBUT)] + bloc_accueil(items) + idx[idx.index(FIN) + len(FIN):]
-        ecrire("index.html", idx)
     print(f"{len(items)} page(s) produit générée(s).")
 
 
