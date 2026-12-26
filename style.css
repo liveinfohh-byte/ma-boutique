@@ -478,8 +478,8 @@ footer {
   border-top: 1px solid var(--border);
   color: var(--dark);
   text-align: center;
-  padding: 28px 5%;
-  margin-top: 40px;
+  padding: 14px 5% 28px;
+  margin-top: 12px;
   font-size: 12px;
 }
 
