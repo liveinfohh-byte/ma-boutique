@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       essai_mail:
-        description: "Numéro d'un mail à ignorer, pour envoyer un message d'essai (vide = simple vérification)"
+        description: "Numéro d'un faux mail, pour envoyer un message d'essai (vide = simple vérification)"
         default: ""
   schedule:
     - cron: "40 * * * *"

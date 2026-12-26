@@ -47,8 +47,12 @@ def main():
     print("Boutons Telegram : branchés, tout va bien.")
     essai = os.environ.get("ESSAI_MAIL", "")
     if essai.isdigit():  # lancement à la main : message d'essai avec un vrai bouton
-        prevenir("🧪 ESSAI des boutons\nAppuie sur « Ignorer » : le bouton doit devenir « ❌ Ignoré » en quelques secondes.",
-                 [{"text": "❌ Ignorer", "callback_data": f"ignore:{essai}"}])
+        prevenir("🧪 ESSAI des boutons (faux mail, aucune cliente ne reçoit rien)\n\n"
+                 "1. Appuie sur « Modifier »\n2. Écris un mot dans ce chat\n"
+                 "3. Appuie sur « Envoyer » sous le nouveau message",
+                 [{"text": "✅ Envoyer", "callback_data": f"send:{essai}"},
+                  {"text": "✏️ Modifier", "callback_data": f"edit:{essai}"},
+                  {"text": "❌ Ignorer", "callback_data": f"ignore:{essai}"}])
         print("Message d'essai envoyé.")
 
 
