@@ -91,7 +91,13 @@ function toast(msg) {
 }
 
 const hauteurs = {}; // position de défilement de chaque page, pour le bouton « retour »
-try { if (!history.state || !history.state.dlPage) history.replaceState({ dlPage: 'p-live' }, ''); } catch (e) {}
+// après la fin du chargement : fait plus tôt, la barre bleue de Safari (iPhone) peut rester bloquée
+function declarerPageDepart() {
+  setTimeout(function() {
+    try { if (pageHistory.length === 1 && (!history.state || !history.state.dlPage)) history.replaceState({ dlPage: pageHistory[0] }, ''); } catch (e) {}
+  }, 300);
+}
+if (document.readyState === 'complete') declarerPageDepart(); else window.addEventListener('load', declarerPageDepart);
 function showPage(id) {
   hauteurs[pageHistory[pageHistory.length - 1]] = window.scrollY;
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
