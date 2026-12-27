@@ -81,6 +81,7 @@
   $('np-name').addEventListener('input', deviner);
   window.dlCatsChoisies = function () { return choisies.filter(function (id) { return cats.some(function (c) { return c.id === id; }); }); }; // lu par saveProduct
   function viderFiche() { choisies = []; aLaMain = false; saisieNeuve = false; if (fiche.contains(document.activeElement)) document.activeElement.blur(); dessinerFiche(); }
+  window.dlCatsVider = viderFiche;
   var editOrig = window.editProd;
   window.editProd = function (i) {
     var r = editOrig.apply(this, arguments), p = prods[i]; if (!p) return r;

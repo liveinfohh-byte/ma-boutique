@@ -289,6 +289,7 @@
     apercu = b.error ? '' : sb.storage.from('photos').getPublicUrl(base + '-video.jpg').data.publicUrl;
     etat(''); dessiner(); toast('Vidéo ajoutée. Touchez « Enregistrer » pour la mettre en ligne.');
   }
+  window.dlDetailsVider = function () { remplir({}); };
   var editOrig = window.editProd;
   window.editProd = function (i) { var r = editOrig.apply(this, arguments); remplir(details(prods[i])); return r; };
   var saveOrig = window.saveProduct;

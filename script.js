@@ -49,6 +49,7 @@ let pageHistory = ['p-live'];
 let tapCount = 0;
 let tapTimer = null;
 
+let anciennesCommandes = null; // au-delà des 1 000 dernières
 async function syncFromSupabase() {
   if (!sb) return;
   try {
@@ -73,10 +74,27 @@ async function syncFromSupabase() {
       setDB('dl_codes', liveCodes);
     }
     if (resO.data) {
-      orders = resO.data.map(function(o) {
-        return { db_id: o.id, id: o.numero_commande, date: new Date(o.created_at).toLocaleDateString('fr-FR'), name: o.client_nom || o.pseudo_tiktok, pseudo: o.pseudo_tiktok, mail: o.email || '', phone: o.telephone || '', addr: o.adresse || '', shipping: (o.livraison_mode || '') + (o.point_relais ? ' (' + o.point_relais + ')' : ''), items: o.articles || [], total: o.total, status: o.statut, tracking: o.tracking || '' };
-      });
-      setDB('dl_orders', orders);
+      const lire = function(o) {
+        return { db_id: o.id, id: o.numero_commande, date: new Date(o.created_at).toLocaleDateString('fr-FR'), name: o.client_nom || o.pseudo_tiktok, pseudo: o.pseudo_tiktok, mail: o.email || '', phone: o.telephone || '', addr: o.adresse || '', shipping: (o.livraison_mode || '') + (o.point_relais ? ' (' + o.point_relais + ')' : ''), items: o.articles || [], total: o.total, status: o.statut, tracking: o.tracking || '', cree: o.created_at, imprime: o.picking_imprime_le || null, colis: o.colis_ref || '' };
+      };
+      // La base donne les 1 000 dernières : les plus anciennes sont lues une fois, puis gardées
+      const recentes = resO.data.map(lire), limite = recentes.length ? recentes[recentes.length - 1].db_id : 0;
+      if (recentes.length < 1000) anciennesCommandes = null;
+      else if (!anciennesCommandes) {
+        const vieilles = [];
+        for (let p = 1; p < 60; p++) {
+          const r = await sb.from('commandes').select('*').order('created_at', { ascending: false }).range(p * 1000, p * 1000 + 999);
+          if (r.error) break;
+          (r.data || []).forEach(function(o) { vieilles.push(lire(o)); });
+          if ((r.data || []).length < 1000) { anciennesCommandes = vieilles; break; }
+        }
+      } else {
+        const connues = new Set(anciennesCommandes.map(function(o) { return o.db_id; }));
+        anciennesCommandes = orders.filter(function(o) { return o.db_id < limite && !connues.has(o.db_id); }).concat(anciennesCommandes);
+      }
+      const vues = new Set(recentes.map(function(o) { return o.db_id; }));
+      orders = recentes.concat((anciennesCommandes || []).filter(function(o) { return !vues.has(o.db_id); }));
+      setDB('dl_orders', orders.slice(0, 200));
     }
     renderAll();
     if (document.getElementById('a-dash') && document.getElementById('a-dash').style.display === 'block') refreshAdmin();
@@ -406,7 +424,7 @@ async function checkout() {
     commandeEnCours = false;
     if (error) { toast('⚠️ ' + error.message); return; }
   }
-  orders.unshift(newOrder); setDB('dl_orders', orders);
+  orders.unshift(newOrder); setDB('dl_orders', orders.slice(0, 200));
   cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
   document.getElementById('pay-id').textContent = cmdId;
   document.getElementById('pay-amt').textContent = prixFR(total);
@@ -454,12 +472,17 @@ function switchTab(id, btn) {
 }
 
 function getNextSequentialCode() { const seq = Number(localStorage.getItem('dl_seq') || 0) + 1; return 'LIVE-' + String(seq).padStart(3, '0'); }
+function commandeEncaissee(st) {
+  const s = String(st || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return /pay|prepar|exped|livr/.test(s) && !/attente|annul/.test(s);
+}
 function refreshAdmin() {
-  const ca = orders.reduce(function(s, o) { return s + Number(o.total); }, 0);
+  const encaissees = orders.filter(function(o) { return commandeEncaissee(o.status); }); // ni annulées, ni en attente, ni essais
+  const ca = encaissees.reduce(function(s, o) { return s + Number(o.total); }, 0);
   document.getElementById('k-ca').textContent = ca.toFixed(2) + ' €';
-  document.getElementById('k-ord').textContent = orders.length;
+  document.getElementById('k-ord').textContent = encaissees.length;
   document.getElementById('k-cod').textContent = liveCodes.length;
-  document.getElementById('k-cli').textContent = new Set(orders.map(function(o) { return o.mail; })).size;
+  document.getElementById('k-cli').textContent = new Set(encaissees.map(function(o) { return o.mail; })).size;
 
   const nextPreview = document.getElementById('next-code-preview');
   if (nextPreview) nextPreview.textContent = getNextSequentialCode();
@@ -494,15 +517,15 @@ function refreshAdmin() {
       || (o.pseudo || '').toLowerCase().indexOf(qSearch) >= 0;
   });
 
-  document.getElementById('a-orders').innerHTML = filteredOrders.length ? filteredOrders.map(function(o) {
+  document.getElementById('a-orders').innerHTML = filteredOrders.length ? filteredOrders.slice(0, 200).map(function(o) {
     const realIdx = orders.indexOf(o);
-    const itemsTxt = (o.items || []).map(itemLabel).join(', ');
+    const itemsTxt = esc((o.items || []).map(itemLabel).join(', '));
     const statutNorm = (o.status || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const isPaid = statutNorm.indexOf('pay') !== -1;
     return '<div class="box" style="margin-bottom:10px">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><strong>' + o.id + ' — ' + o.name + '</strong><strong style="color:var(--rose)">' + o.total + ' €</strong></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><strong>' + esc(o.id) + ' — ' + esc(o.name) + '</strong><strong style="color:var(--rose)">' + esc(o.total) + ' €</strong></div>' +
       '<p style="font-size:12px;color:#555;margin:4px 0">Articles : ' + itemsTxt + '</p>' +
-      '<p style="font-size:12px;color:#555">Livraison : ' + (o.shipping || 'Standard') + ' | ' + o.addr + ' | Tel: ' + o.phone + '</p>' +
+      '<p style="font-size:12px;color:#555">Livraison : ' + esc(o.shipping || 'Standard') + ' | ' + esc(o.addr) + ' | Tel: ' + esc(o.phone) + '</p>' +
       '<div class="form-row-2" style="margin-top:6px">' +
         '<select class="inp" style="margin:0" onchange="setOrderStatus(' + realIdx + ', this.value)">' +
           '<option value="En attente de paiement" ' + (o.status === 'En attente de paiement' ? 'selected' : '') + '>En attente paiement</option>' +
@@ -511,7 +534,7 @@ function refreshAdmin() {
           '<option value="Expediee" ' + (o.status === 'Expediee' ? 'selected' : '') + '>Expediee</option>' +
           '<option value="Annulée" ' + (o.status === 'Annulée' ? 'selected' : '') + '>Annulée</option>' +
         '</select>' +
-        '<input type="text" class="inp" style="margin:0" placeholder="N° Suivi colis" value="' + (o.tracking || '') + '" onblur="setTracking(' + realIdx + ', this.value)">' +
+        '<input type="text" class="inp" style="margin:0" placeholder="N° Suivi colis" value="' + esc(o.tracking || '') + '" onblur="setTracking(' + realIdx + ', this.value)">' +
       '</div>' +
       '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" style="background:#2e7d32;color:#fff;padding:6px 10px;font-size:11px;flex:1" onclick="markOrderPaid(\'' + o.id + '\')">✅ Marquer Payée</button><button class="btn" style="background:#c62828;color:#fff;padding:6px 10px;font-size:11px;flex:1" onclick="cancelAndRestockOrder(\'' + o.id + '\')">❌ Annuler & Stock</button></div>' +
       '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" style="padding:5px 8px;font-size:11px;background:#111;color:#fff;flex:1" onclick="printOrderSlip(' + realIdx + ')">🖨️ Bon Colis</button><button class="btn" style="padding:5px 8px;font-size:11px;background:#25D366;color:#fff;flex:1" onclick="sendCardWhatsApp(this, \'track\', ' + realIdx + ')">📲 Suivi WA</button><button class="btn" style="padding:5px 8px;font-size:11px;background:#f59e0b;color:#fff;flex:1" onclick="sendCardWhatsApp(this, \'remind\', ' + realIdx + ')">⏰ Relance WA</button></div>' +
@@ -523,8 +546,8 @@ function printOrderSlip(i) {
   const cmd = orders[i]; if (!cmd) return;
   const popup = window.open('', '_blank', 'width=420,height=560');
   if (!popup) return toast('Autorisez les pop-up pour imprimer');
-  const liste = (cmd.items || []).map(x => '<li>' + (x.qty || 1) + 'x ' + itemLabel(x) + '</li>').join('');
-  popup.document.write('<div style="font-family:sans-serif;padding:16px;border:2px solid #111"><h2>' + cmd.id + '</h2><p><strong>' + (cmd.name || '') + '</strong> (' + (cmd.pseudo || '') + ')<br>Tél : ' + (cmd.phone || '') + '</p><p>' + (cmd.shipping || cmd.addr || '') + '</p><ul>' + liste + '</ul><h3>Total : ' + Number(cmd.total || 0).toFixed(2) + ' €</h3></div><script>window.print();<\/script>');
+  const liste = (cmd.items || []).map(x => '<li>' + (x.qty || 1) + 'x ' + esc(itemLabel(x)) + '</li>').join('');
+  popup.document.write('<div style="font-family:sans-serif;padding:16px;border:2px solid #111"><h2>' + esc(cmd.id) + '</h2><p><strong>' + esc(cmd.name) + '</strong> (' + esc(cmd.pseudo) + ')<br>Tél : ' + esc(cmd.phone) + '</p><p>' + esc(cmd.shipping || cmd.addr) + '</p><ul>' + liste + '</ul><h3>Total : ' + Number(cmd.total || 0).toFixed(2) + ' €</h3></div><script>window.print();<\/script>');
   popup.document.close();
 }
 
@@ -713,7 +736,7 @@ async function setOrderStatus(i, val) {
   if (val === 'Annulée') { await cancelAndRestockOrder(o.id); refreshAdmin(); return; } // le stock est rendu en même temps
   if (!await majCommande(o, { statut: val })) return;
   o.status = val;
-  setDB('dl_orders', orders); refreshAdmin(); toast('Statut mis à jour en ligne');
+  setDB('dl_orders', orders.slice(0, 200)); refreshAdmin(); toast('Statut mis à jour en ligne');
 }
 
 async function setTracking(i, val) {
@@ -723,7 +746,7 @@ async function setTracking(i, val) {
   const statut = trk ? 'Expediee' : o.status;
   if (!await majCommande(o, { tracking: trk, statut: statut })) return false;
   o.tracking = trk; o.status = statut;
-  setDB('dl_orders', orders); refreshAdmin(); toast('Numéro de suivi enregistré');
+  setDB('dl_orders', orders.slice(0, 200)); refreshAdmin(); toast('Numéro de suivi enregistré');
 }
 
 function compressPhoto(inp, outId) {
@@ -831,7 +854,7 @@ async function markOrderPaid(orderId) {
   if (!o) return;
   if (!await majCommande(o, { statut: 'Payée' })) return;
   o.status = 'Payée';
-  setDB('dl_orders', orders); refreshAdmin();
+  setDB('dl_orders', orders.slice(0, 200)); refreshAdmin();
   toast('Commande marquée Payée ✅');
 }
 
@@ -845,6 +868,7 @@ async function cancelAndRestockOrder(orderId) {
   // Tout est fait par la base en une seule fois : stock, codes du live, code promo et statut
   const { data, error } = await sb.rpc('annuler_commande_admin', { p_id: ord.db_id });
   if (error) return toast('Annulation impossible : ' + error.message);
+  anciennesCommandes = null;
   await syncFromSupabase();
   const oublis = (data && data.non_rendus) || [];
   if (oublis.length) alert('Commande annulée. À remettre en stock à la main :\n• ' + oublis.join('\n• '));
@@ -944,9 +968,9 @@ function imprimerEtiquetteLive(item) {
   if (!w) return toast('Autorisez les fenetres pop-up pour imprimer');
   w.document.write(
     '<div style="font-family:sans-serif;text-align:center;padding:16px;border:2px dashed #111">' +
-    '<h2 style="margin:0 0 8px">' + (item.code || '') + '</h2>' +
-    '<p style="font-size:16px;font-weight:bold;margin:4px 0">' + (item.pseudo || '') + '</p>' +
-    '<p style="margin:6px 0">' + (item.prod || '') + ' — Taille : <strong>' + (item.size || 'Unique') + '</strong></p>' +
+    '<h2 style="margin:0 0 8px">' + esc(item.code) + '</h2>' +
+    '<p style="font-size:16px;font-weight:bold;margin:4px 0">' + esc(item.pseudo) + '</p>' +
+    '<p style="margin:6px 0">' + esc(item.prod) + ' — Taille : <strong>' + esc(item.size || 'Unique') + '</strong></p>' +
     '<h3 style="margin:10px 0 0">' + Number(item.price || 0).toFixed(2) + ' €</h3>' +
     '</div><script>window.print();<\/script>'
   );
@@ -1042,7 +1066,7 @@ window.renderHourlyStats = async function() {
     sb.from('codes_live').select('utilise')
   ]);
 
-  var list = (resO.data || []).filter(function(o) { return (o.statut || '').toLowerCase().indexOf('annul') === -1; });
+  var list = (resO.data || []).filter(function(o) { return commandeEncaissee(o.statut); });
   if (!list.length) { sum.textContent = 'Aucune vente enregistrée pour le moment.'; return; }
 
   var totalCodes = (resC.data || []).length;
@@ -1080,7 +1104,7 @@ window.renderHourlyStats = async function() {
   var html = '<div style="background:#FAF8F5;border:1px solid #EAE3DA;border-radius:14px;padding:12px;margin-bottom:12px">' +
     '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#78716C;margin-bottom:8px">🔥 Top 3 meilleures ventes</div>' +
     (topItems.length ? topItems.map(function(n, idx) {
-      return '<div style="display:flex;justify-content:space-between;font-size:0.84rem;padding:4px 0"><span>' + (idx + 1) + '. ' + n + '</span><strong>' + itemsMap[n] + ' vendu(s)</strong></div>';
+      return '<div style="display:flex;justify-content:space-between;font-size:0.84rem;padding:4px 0"><span>' + (idx + 1) + '. ' + esc(n) + '</span><strong>' + itemsMap[n] + ' vendu(s)</strong></div>';
     }).join('') : '<div style="font-size:0.82rem;color:#78716C">Pas encore d’articles détaillés</div>') + '</div>';
 
   html += '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#78716C;margin:10px 0 8px">⏰ Répartition par créneau</div>';
@@ -1105,7 +1129,7 @@ window.updateKPIs = function() {
   var today = new Date().toLocaleDateString('fr-FR'), tCA = 0, vOrd = 0, totCA = 0;
   (orders || []).forEach(function(o) {
     var st = (o.status || '').toLowerCase(), a = Number(o.total || 0);
-    if (st.indexOf('annul') === -1) { vOrd++; totCA += a; if (o.date === today) tCA += a; }
+    if (commandeEncaissee(st)) { vOrd++; totCA += a; if (o.date === today) tCA += a; }
   });
   var set = function(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
   set('dl-today-ca', tCA.toFixed(2) + ' €');
@@ -1186,7 +1210,7 @@ window.printLiveLabels = function() {
   const win = window.open('', '_blank');
   let html = '<html><body style="font-family:sans-serif;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px">';
   liveCodes.forEach(function(c) {
-    html += '<div style="border:2px dashed #111;padding:10px;text-align:center;border-radius:8px"><b style="font-size:18px">' + c.code + '</b><br>' + c.pseudo + '<br><small>' + c.prod + ' (' + c.size + ')</small><br><b>' + c.price + ' €</b></div>';
+    html += '<div style="border:2px dashed #111;padding:10px;text-align:center;border-radius:8px"><b style="font-size:18px">' + esc(c.code) + '</b><br>' + esc(c.pseudo) + '<br><small>' + esc(c.prod) + ' (' + esc(c.size) + ')</small><br><b>' + esc(c.price) + ' €</b></div>';
   });
   win.document.write(html + '</body></html>');
   win.document.close();

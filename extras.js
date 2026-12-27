@@ -420,7 +420,7 @@
         var b = document.createElement('div');
         b.className = 'dl-colis';
         b.style.cssText = 'margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:12px;font-weight:700';
-        b.textContent = '📦 Même colis que ' + mates.map(function (m) { return m.id + (/pay/i.test((m.status || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '' : ' (non payée)'); }).join(', ');
+        b.textContent = '📦 Même colis que ' + mates.map(function (m) { return m.id + (commandeEncaissee(m.status) ? '' : ' (non payée)'); }).join(', ');
         st.parentNode.insertAdjacentElement('afterend', b);
       });
     };
@@ -429,7 +429,8 @@
   var suiviOrig = window.setTracking;
   if (typeof suiviOrig === 'function') {
     window.setTracking = async function (i, val) {
-      if (await suiviOrig(i, val) === false) return;
+      if (await suiviOrig(i, val) === false) return false;
+      if (window.boAller) return; // le back-office réunit déjà les commandes d'un même colis : on ne touche pas à celles qui ne sont pas prêtes
       var o = orders[i]; if (!o || !String(val || '').trim()) return;
       var mates = memeColis(o).filter(function (m) { return !m.tracking && /pay/i.test((m.status || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')); });
       for (var j = 0; j < mates.length; j++) await suiviOrig(orders.indexOf(mates[j]), val);
@@ -754,13 +755,13 @@
   ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { dernierGeste = Date.now(); }, { passive: true, capture: true }); });
   function occupe() {
     var a = document.activeElement;
-    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;      // en train de taper / choisir
-    if (Date.now() - dernierGeste < 2500) return true;                          // vient de cliquer / défiler
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.id !== 'adm-order-search') return true;      // en train de taper / choisir
+    if (Date.now() - dernierGeste < (adminOuvert() ? 900 : 2500)) return true;                          // vient de cliquer / défiler
     if (document.querySelector('.modal.active, .modal.show, dialog[open]')) return true;
     if (document.querySelector('#p-admin [data-dl-modifie]')) return true;      // un champ admin modifié pas encore enregistré
     return false;
   }
-  document.addEventListener('input', function (ev) { var t = ev.target; if (t && t.closest && t.closest('#p-admin')) t.setAttribute('data-dl-modifie', '1'); }, true);
+  document.addEventListener('input', function (ev) { var t = ev.target; if (t && t.closest && t.closest('#p-admin') && t.id !== 'adm-order-search' && !t.closest('#t-orders .bo-sortir, .bo-etape')) t.setAttribute('data-dl-modifie', '1'); }, true);
   document.addEventListener('click', function (ev) { var t = ev.target; if (t && t.closest && t.closest('#p-admin button')) setTimeout(function () { document.querySelectorAll('#p-admin [data-dl-modifie]').forEach(function (x) { x.removeAttribute('data-dl-modifie'); }); }, 1500); }, true);
   function rafraichirDirect() {
     if (directCoupe()) return;
@@ -776,8 +777,9 @@
         if (np) { currentProd = np; if ((np.couleurs || []).length && typeof updateColorUI === 'function') updateColorUI(); }
       }
       if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);               // on ne bouge jamais la page
-    }, 400);
+    }, adminOuvert() ? 150 : 400);
   }
+  window.dlDirectRecu = rafraichirDirect;
   function brancherDirect() {
     if (directCoupe() || typeof sb === 'undefined' || !sb || !sb.channel || window._dlDirect) return;
     window._dlDirect = sb.channel('dl-direct')
@@ -785,8 +787,8 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'codes_live' }, rafraichirDirect)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'commandes' }, function (ch) {
         if (ch.eventType === 'INSERT' && adminOuvert()) toast('🛍️ Nouvelle commande ' + ((ch.new || {}).numero_commande || '') + ' !');
-        if (ch.eventType === 'UPDATE' && adminOuvert() && /pay/i.test(String((ch.new || {}).statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) &&
-            !/pay/i.test(String((ch.old || {}).statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) toast('💰 Paiement reçu : ' + (ch.new.numero_commande || ''));
+        var avant = orders.find(function (o) { return o.db_id === (ch.new || {}).id; });
+        if (ch.eventType === 'UPDATE' && adminOuvert() && commandeEncaissee((ch.new || {}).statut) && avant && /attente/i.test(avant.status || '')) toast('💰 Paiement reçu : ' + (ch.new.numero_commande || ''));
         rafraichirDirect();
       })
       .subscribe(function (etat, err) {
@@ -800,12 +802,17 @@
   brancherDirect();
   // Au chargement : on remplace tout de suite les données en cache par les vraies
   setTimeout(rafraichirDirect, 1200);
-  // Filet de sécurité : si la connexion directe tombe, on revérifie toutes les 45 s (seulement onglet visible)
+  // Filet de sécurité : si la connexion directe tombe, on revérifie toutes les 10 s dans l'admin, 45 s côté boutique (onglet visible)
+  var secours = 0;
   setInterval(function () {
     if (document.hidden) return;
     var ok = window._dlDirect && window._dlDirect.state === 'joined';
-    if (!ok) { if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } brancherDirect(); rafraichirDirect(); }
-  }, 45000);
+    if (ok) { secours = 0; return; }
+    secours += 10; if (!adminOuvert() && secours < 45) return;
+    var refaire = secours >= 30 || !adminOuvert(); // la liaison a le temps de se rétablir seule avant d'en ouvrir une autre
+    if (refaire) { secours = 0; if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } brancherDirect(); }
+    rafraichirDirect();
+  }, 10000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) rafraichirDirect(); });
   setInterval(function () {
     var dash = document.getElementById('a-dash'); if (!dash || dash.style.display !== 'block' || document.getElementById('dl-direct-btn')) return;
