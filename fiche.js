@@ -14,6 +14,8 @@
   st.textContent =
     '.dl-scene{position:relative}.dl-galerie{min-width:0}.dl-galerie.multi #detail-img{height:480px;max-height:none}@media(max-width:400px){.dl-galerie.multi #detail-img{height:430px}}' +
     '.dl-scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--card);border-radius:8px;z-index:1}' +
+    '#dl-pause{position:absolute;right:8px;bottom:8px;z-index:2;width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer;background:rgba(247,242,238,.92) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23161616\'%3E%3Cpath d=\'M7 6h3.5v12H7zM13.500 6H17v12h-3.500z\'/%3E%3C/svg%3E") center/20px no-repeat;-webkit-tap-highlight-color:transparent}' +
+    '#dl-pause.arret{background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23161616\'%3E%3Cpath d=\'M8 5.500v13l10.500-6.500z\'/%3E%3C/svg%3E")}#dl-pause:focus-visible{outline:2px solid var(--rose);outline-offset:3px}' +
     '.dl-vignettes{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 5px 6px;margin:0 -5px}.dl-vignettes::-webkit-scrollbar{display:none}' +
     '.dl-vignettes button{position:relative;flex:none;width:58px;height:74px;padding:0;border:0;border-radius:8px;background:var(--dark);cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#prod-detail-box .dl-vignettes img{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:8px;display:block}' +
@@ -52,7 +54,7 @@
       return '<button type="button" data-rang="' + i + '" aria-pressed="' + (i === rang) + '" aria-label="' + (m.video ? 'Voir la vidéo' : 'Photo ' + (i + 1)) + '"' + (m.video ? ' class="lire"' : '') + '><img src="' + esc(m.photo) + '" alt="" loading="lazy" decoding="async"></button>';
     }).join('');
   }
-  function retirerVideo() { var v = document.querySelector('.dl-scene video'); if (v) { v.pause(); v.remove(); } }
+  function retirerVideo() { var v = document.querySelector('.dl-scene video'); if (v) { v.pause(); v.remove(); } var p = $('dl-pause'); if (p) p.remove(); }
   function voir(i) {
     var m = liste[i], im = $('detail-img'); if (!m || !im) return;
     rang = i; retirerVideo();
@@ -62,10 +64,17 @@
     });
     if (m.video) {
       var v = document.createElement('video');
-      v.controls = true; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.poster = m.photo; v.src = m.video;
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.poster = m.photo; v.src = m.video;
       v.setAttribute('aria-label', 'Vidéo : ' + currentProd.nom);
       v.onerror = function () { if (v.isConnected) { voir(0); toast('Vidéo indisponible pour le moment'); } };
-      im.parentNode.appendChild(v); var j = v.play(); if (j) j.catch(function () {});
+      im.parentNode.appendChild(v);
+      // Pas de son : un petit bouton pause suffit, les grands boutons du téléphone cachaient la pièce
+      var p = document.createElement('button'); p.type = 'button'; p.id = 'dl-pause';
+      function etatPause() { p.className = v.paused ? 'arret' : ''; p.setAttribute('aria-label', v.paused ? 'Lire la vidéo' : 'Mettre la vidéo en pause'); }
+      function basculer() { if (v.paused) { var l = v.play(); if (l) l.catch(function () {}); } else v.pause(); }
+      v.addEventListener('play', etatPause); v.addEventListener('pause', etatPause); p.onclick = basculer; v.onclick = basculer;
+      im.parentNode.appendChild(p); etatPause();
+      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { var j = v.play(); if (j) j.catch(function () {}); }
       return;
     }
     var n = new Image(); n.src = m.photo; // la photo change une fois chargée, sur place
