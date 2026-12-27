@@ -36,7 +36,7 @@
   st.textContent =
     '.dl-appli-haut{position:sticky;top:0;z-index:101;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:6px 12px 6px 4px}' +
     '@media (max-width:360px){.dl-appli-haut span{display:none}}' +
-    'body:not(:has(#p-cart.active)):not(:has(#p-admin.active)):has(.dl-appli-haut) header{top:56px}' +
+    'body:not(:has(#p-cart.active)):not(:has(#p-admin.active)):has(.dl-appli-haut){--dl-appli:56px}' +
     '.dl-appli-haut img{width:42px;height:42px;border-radius:10px;flex:none}' +
     '.dl-appli-haut div{flex:1;min-width:0}' +
     '.dl-appli-haut strong{display:block;font-size:14px;line-height:1.25;color:#161616}' +

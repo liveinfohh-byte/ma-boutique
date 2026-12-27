@@ -1,14 +1,8 @@
 /* =====================================================================
    DISCOUNT LIVE — accueil : titre, tailles sur les cartes, présentation
    de la boutique, carte « Avis » cachée tant qu'il n'y a pas d'avis.
-   APERÇU : visible seulement avec le lien /?apercu=1
-   POUR METTRE EN LIGNE POUR TOUTES : remplacer « false » par « true ».
    ===================================================================== */
 (function () {
-  var EN_LIGNE = false;
-  if (!EN_LIGNE) {
-    try { if (/[?&]apercu=1/.test(location.search)) sessionStorage.setItem('dl_apercu', '1'); if (sessionStorage.getItem('dl_apercu') !== '1') return; } catch (e) { return; }
-  }
   var accueil = document.getElementById('p-live'); if (!accueil || window.dlAccueil) return; window.dlAccueil = true;
 
   var st = document.createElement('style');
@@ -24,11 +18,11 @@
     '#dl-qui li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:#5b4a46}#dl-qui li b{display:block;font-size:15px;color:var(--text,#161616)}' +
     '#dl-qui svg{flex:none;width:24px;height:24px;margin-top:2px;color:var(--rose,#9e4758);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
     '@media(min-width:700px){#dl-qui ul{grid-template-columns:repeat(3,1fr)}#dl-qui li{flex-direction:column;align-items:center;text-align:center}}' +
-    '#dl-confiance-avis:not(.dl-a-des-avis),.seo-about{display:none!important}';
+    '#dl-confiance-avis:not(.dl-a-des-avis){display:none!important}';
   document.head.appendChild(st);
 
-  /* 1. Titre */
-  function titre() { var h = document.getElementById('hero-title-display'); if (h && !EN_LIGNE) h.textContent = 'L\'élégance à\u00a0petits\u00a0prix, en\u00a0direct'; }
+  /* 1. Titre : « à petits prix » et « en direct » ne sont jamais coupés en deux */
+  function titre() { var h = document.getElementById('hero-title-display'); if (h) h.textContent = h.textContent.replace(/(à) (petits?) (prix)/gi, '$1\u00a0$2\u00a0$3').replace(/(en) (direct)/gi, '$1\u00a0$2'); }
 
   /* 2. Tailles qui restent, sur chaque carte (jamais la quantité) */
   function taillesRestantes(p) {
@@ -51,21 +45,15 @@
   window.renderAll = function () { var r = renduAvant.apply(this, arguments); titre(); return r; };
 
   /* 3. Qui est derrière la boutique (sans nom, ni photo, ni ville) */
-  var s = document.createElement('section'); s.id = 'dl-qui';
-  s.innerHTML = '<h2>Qui est derrière Discount Live ?</h2>' +
-    '<p>Une petite équipe qui aime la mode, et qui vous parle vraiment. Nous choisissons les pièces, nous vous les montrons en direct sur TikTok, puis nous préparons vos colis nous-mêmes. Robes, tops, pantalons, vestes : retrouvez tout dans <a href="/collection.html" onclick="showPage(\'p-shop\');return false;">notre collection</a>.</p>' +
-    '<ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.500l6-3v9l-6-3"/></svg><span><b>Vous voyez avant d\'acheter</b>Chaque pièce est montrée et portée en direct.</span></li>' +
-    '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500V4h7.500L21 14.500 13.500 22z"/><circle cx="7.500" cy="8.500" r="1.300"/></svg><span><b>Des petits prix</b>De petites quantités, sans loyer de boutique.</span></li>' +
-    '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.700 7.100L4 20l1-4.100A8 8 0 1 1 20 12z"/></svg><span><b>Quelqu\'un vous répond</b>Une question ? Une vraie personne répond sous 24 h.</span></li></ul>';
-  accueil.appendChild(s);
+  var qui = document.getElementById('dl-qui'); if (qui) accueil.appendChild(qui); // après « Vu récemment » (le texte est dans index.html)
 
   /* 4. Carte « Avis clientes » : seulement avec de vrais avis */
   function avis() { var a = document.getElementById('dl-confiance-avis'), r = window.dlAvisResume; if (a) a.classList.toggle('dl-a-des-avis', !!(r && r.nombre)); window.dispatchEvent(new Event('resize')); }
   document.addEventListener('dl-avis-charges', avis); avis();
 
-  if (!EN_LIGNE) {
-    var b = document.createElement('p'); b.style.cssText = 'margin:0;padding:8px 12px;background:#9e4758;color:#fff;font:700 13px Lato,sans-serif;text-align:center'; b.textContent = 'Aperçu : vous seule voyez cette version';
-    document.body.insertBefore(b, document.body.firstChild);
-  }
+  /* 5. Le bandeau noir reste en haut avec la barre : sa hauteur exacte, même si le texte passe sur deux lignes */
+  var bandeau = document.querySelector('body>.banner');
+  function hauteur() { if (bandeau && bandeau.offsetHeight) document.documentElement.style.setProperty('--dl-bandeau', bandeau.offsetHeight + 'px'); }
+  if (bandeau) { hauteur(); if (window.ResizeObserver) new ResizeObserver(hauteur).observe(bandeau); }
   try { renderAll(); } catch (e) {}
 })();

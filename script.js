@@ -185,7 +185,7 @@ function prixFR(n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' �
 
 let catalogueCharge = false; // vrai dès que la base a répondu
 function renderAll() {
-  const cfg = getDB('dl_cfg', { banner: 'NOS LIVES SUR TIKTOK', heroTitle: "L'Élégance en Direct", heroImg: HERO_DEF });
+  const cfg = getDB('dl_cfg', { banner: 'NOS LIVES SUR TIKTOK', heroTitle: "L'élégance à petits prix, en direct", heroImg: HERO_DEF });
   const bDate = document.getElementById('b-date'); const hTitle = document.getElementById('hero-title-display'); const hb = document.getElementById('hero-banner');
   if (bDate) bDate.textContent = cfg.banner;
   if (hTitle) hTitle.textContent = cfg.heroTitle;
@@ -502,7 +502,7 @@ function refreshAdmin() {
   const nextPreview = document.getElementById('next-code-preview');
   if (nextPreview) nextPreview.textContent = getNextSequentialCode();
 
-  const cfg = getDB('dl_cfg', { banner: 'NOS LIVES SUR TIKTOK', heroTitle: "L'Élégance en Direct", heroImg: HERO_DEF });
+  const cfg = getDB('dl_cfg', { banner: 'NOS LIVES SUR TIKTOK', heroTitle: "L'élégance à petits prix, en direct", heroImg: HERO_DEF });
   document.getElementById('adm-banner-txt').value = cfg.banner;
   document.getElementById('adm-hero-title').value = cfg.heroTitle;
   document.getElementById('adm-hero-img').value = cfg.heroImg.indexOf('data:') === 0 ? '' : cfg.heroImg;
@@ -789,7 +789,7 @@ async function addPromoCode() {
 
 async function saveAppearance() {
   const b = document.getElementById('adm-banner-txt').value.trim() || 'NOS LIVES SUR TIKTOK';
-  const t = document.getElementById('adm-hero-title').value.trim() || "L'Élégance en Direct";
+  const t = document.getElementById('adm-hero-title').value.trim() || "L'élégance à petits prix, en direct";
   const im = document.getElementById('adm-hero-img').value.trim() || getDB('dl_cfg', {}).heroImg || HERO_DEF;
   const p = document.getElementById('adm-new-pin').value.trim();
   setDB('dl_cfg', { banner: b, heroTitle: t, heroImg: im });

@@ -10,7 +10,7 @@
   var q = new URLSearchParams(location.search), acces = false;
   try { acces = localStorage.getItem('dl_acces') === '1'; } catch (e) {}
   // Les liens reçus par e-mail (paiement, désinscription, avis) continuent de marcher
-  if (acces || q.has('apercu') || q.has('payer') || q.has('paiement') || q.has('avis') || q.has('desinscription')) return;
+  if (acces || q.has('payer') || q.has('paiement') || q.has('avis') || q.has('desinscription')) return;
   // Collection, lives et fiches produits : retour à la page d'attente
   if (!/^\/(index\.html)?$/.test(location.pathname)) { location.replace('/'); return; }
 

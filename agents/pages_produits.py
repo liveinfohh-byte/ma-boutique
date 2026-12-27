@@ -199,11 +199,11 @@ def page_produit(p, ref, slug, img):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=813">
+<link rel="stylesheet" href="/style.css?v=816">
 <link rel="stylesheet" href="/seo.css?v=1">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(fil, ensure_ascii=False)}</script>
-<script src="/attente.js?v=5"></script>
+<script src="/attente.js?v=6"></script>
 </head>
 <body>
 <div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>
@@ -281,10 +281,10 @@ def page_collection(items):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=813">
+<link rel="stylesheet" href="/style.css?v=816">
 <link rel="stylesheet" href="/seo.css?v=1">
 <script type="application/ld+json">{json.dumps(liste, ensure_ascii=False)}</script>
-<script src="/attente.js?v=5"></script>
+<script src="/attente.js?v=6"></script>
 </head>
 <body>
 <div class="banner">LIVRAISON OFFERTE DÈS 100€ • EXPÉDITION 24 H</div>
