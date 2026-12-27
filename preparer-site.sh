@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf site-en-ligne
 mkdir site-en-ligne
+shopt -s nullglob # un type de fichier absent ne bloque pas la mise en ligne
 cp -- *.html *.js *.css *.xml *.txt *.png *.ico *.jpg *.jpeg *.webmanifest _headers _redirects site-en-ligne/
 cp -r css img produit site-en-ligne/
 for f in index.html collection.html lives.html legal.html 404.html script.js style.css sitemap.xml robots.txt; do
