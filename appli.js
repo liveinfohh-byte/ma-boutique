@@ -20,6 +20,16 @@
   window.addEventListener('appinstalled', function () { try { localStorage.setItem('dl_appli', '1'); } catch (e) {} enlever(); });
   // fermé avec la croix : on ne le repropose pas avant 30 jours
   function fermeRecemment() { try { return Date.now() - Number(localStorage.getItem('dl_appli_ferme') || 0) < 30 * 864e5; } catch (e) { return false; } }
+  // l'iPhone ne dit pas quand l'icône est ajoutée, mais il quitte la page pour montrer l'écran d'accueil :
+  // si la page est quittée peu après le guide, on retire la barre (30 jours, au cas où l'ajout n'aurait pas été fait)
+  var guideVu = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'hidden' || !guideVu || Date.now() - guideVu > 3 * 6e4) return;
+    guideVu = 0;
+    try { localStorage.setItem('dl_appli_ferme', String(Date.now())); } catch (e) {}
+    enlever();
+    document.querySelectorAll('.dl-appli-etapes').forEach(function (x) { var d = x.closest('[role=dialog]'); if (d) d.remove(); });
+  });
   function enlever() { document.querySelectorAll('.dl-appli-haut,.dl-appli-lien').forEach(function (x) { x.remove(); }); }
 
   var st = document.createElement('style');
@@ -59,6 +69,7 @@
     d.addEventListener('click', function (e) { if (e.target === d) fermer(); });
     d.querySelector('button').onclick = fermer;
     document.body.appendChild(d); d.querySelector('button').focus();
+    if (!dansAppli) guideVu = Date.now();
   };
 
   function poser() {
