@@ -30,6 +30,7 @@
   function etapes() {
     if (dansAppli) return ['Touchez les <b>trois points</b> (•••) en haut de l\'écran.', 'Choisissez <b>Ouvrir dans le navigateur</b>.', 'Sur la boutique, touchez à nouveau <b>Ajouter</b>.'];
     if (iphone) return ['Touchez <b>Partager</b> ' + PARTAGER + ' dans votre navigateur (parfois rangé derrière les trois points •••).', 'Faites défiler et choisissez <b>Sur l\'écran d\'accueil</b>.', 'Touchez <b>Ajouter</b>, en haut à droite.'];
+    if (/SamsungBrowser/i.test(ua)) return ['Touchez le <b>menu ☰</b>, en bas à droite de l\'écran.', 'Choisissez <b>Ajouter la page à</b>, puis <b>Écran d\'accueil</b>.', 'Confirmez avec <b>Ajouter</b>.'];
     return ['Touchez le <b>menu ⋮</b> de votre navigateur.', 'Choisissez <b>Ajouter à l\'écran d\'accueil</b>.', 'Confirmez avec <b>Ajouter</b>.'];
   }
   window.dlAppli = function () {
