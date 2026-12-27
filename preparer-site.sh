@@ -10,4 +10,5 @@ cp -r css img produit site-en-ligne/
 for f in index.html collection.html lives.html legal.html 404.html script.js style.css sitemap.xml robots.txt; do
   test -s "site-en-ligne/$f" || { echo "Fichier manquant : $f"; exit 1; }
 done
+node cloudflare/copier-medias.mjs site-en-ligne
 echo "Site prêt : $(find site-en-ligne -type f | wc -l) fichiers"

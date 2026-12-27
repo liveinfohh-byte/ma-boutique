@@ -40,9 +40,9 @@
   var liste = [], rang = 0, couleurVue = -1;
   function construire() {
     var p = currentProd, d = details(p), c = (p.couleurs || [])[selectedColorIdx], vus = {};
-    liste = [validImg((c && c.image) || p.image, PROD_DEF)].concat((Array.isArray(d.photos) ? d.photos : []).map(lienSur).filter(Boolean))
+    liste = [validImg((c && c.image) || p.image, PROD_DEF)].concat((Array.isArray(d.photos) ? d.photos : []).map(lienSur).filter(Boolean).map(mediaSite))
       .filter(function (u) { if (vus[u]) return false; vus[u] = 1; return true; }).map(function (u) { return { photo: u }; });
-    if (lienSur(d.video)) liste.push({ video: lienSur(d.video), photo: lienSur(d.apercu) || liste[0].photo });
+    if (lienSur(d.video)) liste.push({ video: mediaSite(lienSur(d.video)), photo: mediaSite(lienSur(d.apercu)) || liste[0].photo });
   }
   function dessinerVignettes() {
     var g = document.querySelector('.dl-galerie'), v = g && g.querySelector('.dl-vignettes'); if (!g) return;
@@ -74,7 +74,7 @@
   }
   window.dlPhotos = function () { var p = liste.filter(function (m) { return !m.video; }).map(function (m) { return m.photo; }); return { photos: p, rang: Math.min(rang, p.length - 1) }; }; // utilisés par zoom.js
   window.dlVoirPhoto = voir;
-  window.dlPhotosDe = function (p) { var l = details(p).photos; return (Array.isArray(l) ? l : []).map(lienSur).filter(Boolean); }; // utilisé par rapide.js
+  window.dlPhotosDe = function (p) { var l = details(p).photos; return (Array.isArray(l) ? l : []).map(lienSur).filter(Boolean).map(mediaSite); }; // utilisé par rapide.js
   var COUPES = { petit: 'Cette pièce taille petit : prenez une taille au-dessus de votre taille habituelle.', normal: 'Cette pièce taille normalement : prenez votre taille habituelle.', grand: 'Cette pièce taille grand : prenez une taille en dessous de votre taille habituelle.' };
   window.dlConseilCoupe = function (p) { return /^unique$/i.test(String(p && p.tailles).trim()) ? '' : (COUPES[details(p).coupe] || ''); };
   window.dlFermerTaille = function () { if (!fond || !fond.classList.contains('ouvert')) return false; fermer(); return true; };

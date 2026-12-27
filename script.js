@@ -4,6 +4,13 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 const HERO_DEF = '';
 const PROD_DEF = '/img/photo-a-venir.svg';
 // Une photo qui ne se charge pas est remplacée, jamais d'image cassée
+document.addEventListener('error', function(e) { // secours : si Cloudflare ne répond pas, on reprend le fichier à la source
+  const el = e.target, u = el && /^(IMG|VIDEO)$/.test(el.tagName || '') ? el.getAttribute('src') || '' : '';
+  if (u.indexOf('/medias/') === 0) {
+    e.stopImmediatePropagation(); el.src = SUPABASE_URL + '/storage/v1/object/public/' + u.slice(8);
+    if (el.tagName === 'VIDEO') { const l = el.play(); if (l && l.catch) l.catch(function() {}); }
+  }
+}, true);
 document.addEventListener('error', function(ev) {
   const im = ev.target; if (!im || im.tagName !== 'IMG' || im.dataset.secours || !im.closest('.card, .prod-detail, .dl-vignettes')) return;
   im.dataset.secours = '1'; im.src = PROD_DEF;
@@ -168,7 +175,11 @@ function handleLogoTap() {
   else { tapTimer = setTimeout(function() { tapCount = 0; showPage('p-live'); }, 800); }
 }
 
-function validImg(url, fallback) { if (!url || url.indexOf('unsplash.com') >= 0 || url.length < 15) return fallback; return url; }
+// Photos et vidéos servies par Cloudflare (allumé à la mise en ligne par cloudflare/copier-medias.mjs)
+const MEDIAS_CLOUDFLARE = false;
+const MEDIAS_SOURCE = SUPABASE_URL + '/storage/v1/object/public/';
+function mediaSite(u) { return MEDIAS_CLOUDFLARE && typeof u === 'string' && u.indexOf(MEDIAS_SOURCE) === 0 ? '/medias/' + u.slice(MEDIAS_SOURCE.length) : u; }
+function validImg(url, fallback) { if (!url || url.indexOf('unsplash.com') >= 0 || url.length < 15) return fallback; return mediaSite(url); }
 
 function prixFR(n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; }
 
