@@ -13,7 +13,7 @@
   var st = document.createElement('style');
   st.textContent =
     '.dl-scene{position:relative}.dl-galerie{min-width:0}.dl-galerie.multi #detail-img{height:480px;max-height:none}@media(max-width:400px){.dl-galerie.multi #detail-img{height:430px}}' +
-    '.dl-scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#161616;border-radius:8px;z-index:1}' +
+    '.dl-scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--card);border-radius:8px;z-index:1}' +
     '.dl-vignettes{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 5px 6px;margin:0 -5px}.dl-vignettes::-webkit-scrollbar{display:none}' +
     '.dl-vignettes button{position:relative;flex:none;width:58px;height:74px;padding:0;border:0;border-radius:8px;background:var(--dark);cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#prod-detail-box .dl-vignettes img{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:8px;display:block}' +
