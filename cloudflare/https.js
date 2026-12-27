@@ -1,5 +1,5 @@
 // Renvoie toujours les visiteuses vers la version sécurisée (https) du site,
-// et sert les vidéos et les toutes nouvelles photos depuis la mémoire de Cloudflare.
+// et sert les vidéos depuis la mémoire de Cloudflare (les photos sont copiées par copier-medias.mjs).
 const RESERVE = "https://gkubrzlkurovvrhjsbwt.supabase.co/storage/v1/object/public/";
 const MEDIA = /^\/medias\/((?:photos|videos)\/[\w-]+(?:\/[\w-]+)*\.(?:jpe?g|png|webp|gif|avif|mp4|webm|mov))$/i;
 

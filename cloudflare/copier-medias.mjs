@@ -1,5 +1,5 @@
 // Au moment de la mise en ligne : copie les photos des produits avec le site (gratuit et illimité chez Cloudflare)
-// et remplace leurs adresses. En cas de souci, la mise en ligne continue : la photo passe alors par https.js.
+// et remplace leurs adresses. En cas de souci, la mise en ligne continue : la boutique reprend alors la photo à la source (script.js).
 import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
 import path from "node:path";
 

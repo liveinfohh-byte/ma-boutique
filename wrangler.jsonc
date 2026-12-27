@@ -10,7 +10,8 @@
   "assets": {
     "binding": "ASSETS",
     // seules les pages passent par https.js (les images et scripts sont servis directement)
-    "run_worker_first": ["/", "/*.html"],
+    // et les vidéos (lecture par morceaux obligatoire sur iPhone) ; les photos, elles, sont copiées avec le site
+    "run_worker_first": ["/", "/*.html", "/medias/videos/*"],
     "directory": "./site-en-ligne",
     "html_handling": "none",
     "not_found_handling": "404-page"
