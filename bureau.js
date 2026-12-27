@@ -63,7 +63,14 @@
     '#bo-promo hr{display:none}#t-apparence>.btn{margin:0 0 10px!important}',
     '#p-admin #a-codes-list .row button{min-width:42px;min-height:42px}',
     '#p-admin .bo-vue button.btn{min-height:44px}',
-    '@media(min-width:900px){#bo-nav button{flex-direction:row;justify-content:center;font-size:14px;gap:8px}#bo-nav em{position:static}#t-codes.active,#t-clientes.active{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#t-clientes .bo-h{grid-column:1/-1}}'
+    '#p-admin #dl-hero-cards,#t-stats .kpi-grid{display:none!important}',
+    '.bo-gros{font-size:38px;line-height:1.1;font-weight:700;letter-spacing:-.5px;color:#161616;margin:2px 0 6px;font-variant-numeric:tabular-nums}.bo-petit{font-size:13.5px;color:#6b6460}.bo-evo{display:inline-block;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:700;margin-right:6px}',
+    '.bo-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}.bo-duo .bo-carte{margin:0!important;padding:14px!important}.bo-duo b{display:block;font-size:21px;font-variant-numeric:tabular-nums;margin-top:3px}.bo-duo button.bo-carte{font:inherit;text-align:left;cursor:pointer}',
+    '.bo-graf{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:16px;border-bottom:1px solid #d9cec7}.bo-graf button{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end;cursor:pointer}.bo-graf i{display:block;width:100%;border-radius:4px 4px 0 0;background:#dba9b2}.bo-graf button[aria-pressed=true] i{background:var(--rose)}',
+    '.bo-axe{display:flex;justify-content:space-between;font-size:12px;color:#6b6460;margin-top:6px}.bo-lu{min-height:22px;font-size:14px;font-weight:600;margin-top:10px}',
+    '.bo-tab{width:100%;border-collapse:collapse;font-size:14.5px}.bo-tab td{padding:9px 0;border-top:1px solid #F0EAE1;vertical-align:top}.bo-tab tr:first-child td{border-top:0}.bo-tab td:last-child{text-align:right;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}.bo-tab .tot td{font-weight:700;border-top:2px solid #161616}.bo-tab small{display:block;color:#6b6460;font-size:12.5px}',
+    '.bo-esp{height:12px}@media(min-width:900px){.bo-esp{display:none}}#t-stats details.bo-carte summary::after{content:"▾";margin-left:auto}#t-stats details.bo-carte summary{justify-content:flex-start;color:#161616;font-size:15px}',
+    '@media(min-width:900px){#bo-chiffres{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#bo-chiffres>.plein{grid-column:1/-1}#bo-chiffres .bo-duo{margin:0;grid-template-columns:repeat(4,minmax(0,1fr))}#bo-chiffres .bo-carte{margin:0!important}#bo-nav button{flex-direction:row;justify-content:center;font-size:14px;gap:8px}#bo-nav em{position:static}#t-codes.active,#t-clientes.active{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#t-clientes .bo-h{grid-column:1/-1}}'
   ].join('');
   document.head.appendChild(st);
 
@@ -79,7 +86,7 @@
   function vue(id, titre) { var d = document.createElement('div'); d.id = id; d.className = 'adm-pane bo-vue'; if (titre) d.innerHTML = '<h2 class="bo-h">' + titre + '</h2>'; dash.appendChild(d); return d; }
   function carte(id, titre) { var d = document.createElement('div'); d.className = 'bo-carte'; if (id) d.id = id; if (titre) d.innerHTML = '<h3 style="margin-bottom:10px">' + titre + '</h3>'; return d; }
   var accueil = vue('t-accueil'), clientes = vue('t-clientes', 'Clientes');
-  accueil.innerHTML = '<h2 class="bo-h">À faire aujourd\'hui</h2><div id="bo-faire" class="bo-carte bo-faire"></div><div id="bo-resume"></div>';
+  accueil.innerHTML = '<h2 class="bo-h">À faire aujourd\'hui</h2><div id="bo-faire" class="bo-carte bo-faire"></div><div id="bo-ca" class="bo-duo"></div><div id="bo-resume"></div>';
   ['t-codes', 't-orders', 't-prods', 't-stats', 't-apparence'].forEach(function (id) { $(id).classList.add('bo-vue'); $(id).classList.remove('box'); });
 
   /* ---------- Rangement (une seule fois par bloc) ---------- */
@@ -126,7 +133,8 @@
   // Chiffres et réglages
   var chiffres = $('t-stats'), stats = carte('bo-pics'); while (chiffres.firstChild) stats.appendChild(chiffres.firstChild);
   var reg = $('t-apparence'), app = carte('bo-app'); while (reg.firstChild) app.appendChild(reg.firstChild);
-  chiffres.appendChild(stats); reg.innerHTML = '<h2 class="bo-h">Réglages</h2>'; reg.appendChild(app);
+  var moments = document.createElement('details'); moments.className = 'bo-carte'; moments.innerHTML = '<summary>Meilleurs moments de vente, depuis l\'ouverture</summary>'; moments.appendChild(stats); stats.className = '';
+  var vueCA = document.createElement('div'); vueCA.id = 'bo-chiffres'; chiffres.appendChild(vueCA); chiffres.appendChild(moments); reg.innerHTML = '<h2 class="bo-h">Réglages</h2>'; reg.appendChild(app);
 
   // Blocs créés par les autres fichiers, parfois plus tard : chacun est rangé dans son onglet
   var PLACE = { 'dl-live-admin': [codes, 1], 'dl-hero-cards': [$('bo-resume')], 'a-2fa-offre': [accueil, 1], 'dl-retours': [clientes], 'dl-admin-mkt': [clientes], 'dl-annonce': [clientes], 'dl-compta': [chiffres], 'dl-direct-btn': [reg], 'dl-deconnexion': [reg] };
@@ -152,9 +160,9 @@
     if (haut !== false) window.scrollTo(0, 0);
     if (!ouvert()) return;
     if (haut !== false && typeof syncFromSupabase === 'function') syncFromSupabase();
-    if (actif === 'chiffres' && window.renderHourlyStats) window.renderHourlyStats();
+    if (actif === 'chiffres') { chargerVentes(true); if (window.renderHourlyStats) window.renderHourlyStats(); }
     if (actif === 'clientes') { if (window.dlChargerRetours) window.dlChargerRetours(); if (window.dlAdminAvis) window.dlAdminAvis(); if (window.dlAnnonceInfos) window.dlAnnonceInfos(); }
-    if (actif === 'accueil') compter();
+    if (actif === 'accueil') { compter(); chargerVentes(); }
   }
   window.boAller = aller;
   tete.addEventListener('click', function (ev) { var b = ev.target.closest('[data-o]'); if (b) aller(b.dataset.o); });
@@ -170,9 +178,9 @@
   }
   var ETAPE = { payer: ['Pas encore payée', '#fff4d6', '#7a5200'], preparer: ['Payée, à préparer', '#f6e3e6', '#7a2e3b'], expedier: ['En préparation', '#e4ecf7', '#27466f'], expediee: ['Expédiée', '#e3f0e4', '#24602a'], annulee: ['Annulée', '#eeeae7', '#6b6460'], autre: ['', '#eeeae7', '#6b6460'] };
   var FILTRES = [['preparer', 'À préparer'], ['expedier', 'À expédier'], ['payer', 'Pas payées'], ['expediee', 'Expédiées'], ['toutes', 'Toutes']];
-  var filtre = null, plis = {}, badges = {};
+  var filtre = null, plis = {}, badges = {}, montrees = 40;
   function compte(k) { return k === 'toutes' ? orders.length : orders.filter(function (o) { return etape(o) === k; }).length; }
-  window.boFiltre = function (k) { filtre = k; dessiner(); };
+  window.boFiltre = function (k) { filtre = k; montrees = 40; dessiner(); };
   filtres.addEventListener('click', function (ev) { var b = ev.target.closest('[data-f]'); if (b) window.boFiltre(b.dataset.f); });
 
   function carteCommande(o) {
@@ -199,12 +207,13 @@
     var l = orders.filter(function (o) { return q ? norme([o.id, o.name, o.mail, o.pseudo, o.addr, o.shipping, o.phone].join(' ')).indexOf(q) >= 0 : (f === 'toutes' || etape(o) === f); });
     // on ne redessine pas pendant que quelqu'un tape un numéro de suivi
     if (document.activeElement && liste.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
-    liste.innerHTML = l.length ? l.map(carteCommande).join('') : '<div class="bo-carte" style="text-align:center;color:#6b6460">' + (q ? 'Aucune commande ne correspond.' : 'Rien ici pour le moment.') + '</div>';
+    liste.innerHTML = l.length ? l.slice(0, montrees).map(carteCommande).join('') + (l.length > montrees ? '<button type="button" class="bo-sec" data-plus style="width:100%">Voir les suivantes (' + (l.length - montrees) + ')</button>' : '') : '<div class="bo-carte" style="text-align:center;color:#6b6460">' + (q ? 'Aucune commande ne correspond.' : 'Rien ici pour le moment.') + '</div>';
   }
   liste.addEventListener('toggle', function (ev) { var a = ev.target.closest('[data-i]'); if (a) plis[orders[+a.dataset.i].id] = ev.target.open; }, true);
   liste.addEventListener('change', function (ev) { if (ev.target.classList.contains('bo-etape')) { var i = +ev.target.closest('[data-i]').dataset.i, v = ev.target.value; ev.target.blur(); if (v === 'Payée' && etape(orders[i]) === 'payer') window.markOrderPaid(orders[i].id).then(dessiner); else window.setOrderStatus(i, v); } });
   var occupe = false;
   liste.addEventListener('click', async function (ev) {
+    if (ev.target.closest('[data-plus]')) { montrees += 40; return dessiner(); }
     var b = ev.target.closest('[data-a]'); if (!b || occupe) return;
     var c = b.closest('[data-i]'), i = +c.dataset.i, o = orders[i]; if (!o) return;
     occupe = true;
@@ -225,6 +234,83 @@
     } finally { occupe = false; }
   });
 
+  /* ---------- Chiffre d'affaires : uniquement l'argent encaissé ---------- */
+  // Une vente compte à la date où elle est payée. Annulées, impayées et essais ne comptent jamais.
+  var ventes = null, luLe = 0, lecture = false, periode = '7j', choisi = -1;
+  async function chargerVentes(force) {
+    if (typeof sb === 'undefined' || !sb || lecture || (!force && Date.now() - luLe < 15000)) return;
+    lecture = true;
+    try {
+      var tout = [], n = new Date(), depuis = new Date(n.getFullYear() - 1, 0, 1).toISOString();
+      for (var p = 0; p < 40; p++) { // la base donne 1 000 lignes à la fois
+        var r = await sb.from('commandes').select('id,numero_commande,client_nom,pseudo_tiktok,statut,total,created_at,paye_le,encaisse_le,encaisse_ttc,frais_paiement,net_encaisse,port_ttc,remise_ttc,articles').gte('created_at', depuis).order('id').range(p * 1000, p * 1000 + 999);
+        if (r.error) throw r.error; tout = tout.concat(r.data || []); if ((r.data || []).length < 1000) break;
+      }
+      ventes = tout.filter(function (o) { return !/^test/i.test(o.statut || '') && !/^test/i.test(o.numero_commande || ''); }).map(function (o) {
+        var s = norme(o.statut), annulee = /annul/.test(s), payee = !annulee && !/attente/.test(s) && /pay|prepar|exped|livr/.test(s);
+        return { o: o, payee: payee, rembourser: annulee && !!(o.encaisse_ttc || o.paye_le), le: new Date(o.encaisse_le || o.paye_le || o.created_at), ttc: Number(o.encaisse_ttc != null ? o.encaisse_ttc : o.total) || 0 };
+      });
+      luLe = Date.now(); peindreVentes(); accueilMaj();
+    } catch (e) { if (!ventes) vueCA.innerHTML = '<div class="bo-carte plein">Les chiffres n\'ont pas pu être lus. Vérifiez la connexion, puis touchez à nouveau « Chiffres ».</div>'; }
+    lecture = false;
+  }
+  function jour(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n || 0)); }
+  // début, fin, puis la même durée juste avant pour comparer
+  function bornes(k) {
+    var n = new Date(), a = jour(n), m = n.getMonth(), y = n.getFullYear();
+    function moisAvant(d) { var x = new Date(d.getFullYear(), d.getMonth() - 1, 1), max = new Date(d.getFullYear(), d.getMonth(), 0).getDate(); return new Date(x.getFullYear(), x.getMonth(), Math.min(d.getDate(), max), d.getHours(), d.getMinutes()); }
+    if (k === 'jour') return [a, n, jour(n, -7), new Date(n - 7 * 864e5), n.toLocaleDateString('fr-FR', { weekday: 'long' }) + ' dernier à la même heure'];
+    if (k === '7j') return [jour(n, -6), n, jour(n, -13), new Date(n - 7 * 864e5), 'les 7 jours d\'avant'];
+    if (k === 'mois') return [new Date(y, m, 1), n, new Date(y, m - 1, 1), moisAvant(n), 'le mois dernier à la même date'];
+    if (k === 'avant') return [new Date(y, m - 1, 1), new Date(y, m, 1), new Date(y, m - 2, 1), new Date(y, m - 1, 1), 'le mois d\'avant'];
+    return [new Date(y, 0, 1), n, new Date(y - 1, 0, 1), new Date(y - 1, m, n.getDate(), n.getHours()), 'l\'année dernière à la même date'];
+  }
+  function entre(a, b, f) { return (ventes || []).filter(function (v) { return v[f || 'payee'] && v.le >= a && v.le < b; }); }
+  function somme(l, f) { return l.reduce(function (s, v) { return s + (Number(f(v)) || 0); }, 0); }
+  function ttc(v) { return v.ttc; }
+  function encaisse(k) { var b = bornes(k); return somme(entre(b[0], new Date(+b[1] + 1000)), ttc); }
+  var MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  function barres(k, l, b) {
+    var B = [], i, d;
+    if (k === 'jour') for (i = 0; i < 24; i++) B.push([i + ' h', 0, 0]);
+    else if (k === 'an') for (i = 0; i <= b[1].getMonth(); i++) B.push([MOIS[i], 0, 0]);
+    else for (d = b[0]; d < b[1]; d = jour(d, 1)) B.push([d.toLocaleDateString('fr-FR', { weekday: k === '7j' ? 'short' : undefined, day: 'numeric', month: 'short' }), 0, 0]);
+    l.forEach(function (v) { var x = k === 'jour' ? v.le.getHours() : k === 'an' ? v.le.getMonth() : Math.round((jour(v.le) - b[0]) / 864e5); if (B[x]) { B[x][1] += v.ttc; B[x][2]++; } });
+    return B;
+  }
+  function peindreVentes() {
+    if (!ventes) return;
+    var b = bornes(periode), l = entre(b[0], b[1]), ca = somme(l, ttc), av = somme(entre(b[2], b[3]), ttc), B = barres(periode, l, b), max = Math.max.apply(null, B.map(function (x) { return x[1]; }).concat([1]));
+    var evo = av > 0 ? Math.round((ca / av - 1) * 100) : null, pieces = 0, top = {};
+    l.forEach(function (v) { (Array.isArray(v.o.articles) ? v.o.articles : []).forEach(function (a) { var q = Number(a.qty || 1), n = a.nom || a.prod || 'Article'; pieces += q; top[n] = top[n] || [0, 0]; top[n][0] += q; top[n][1] += q * (Number(a.prix) || 0); }); });
+    var att = (ventes || []).filter(function (v) { return /attente/.test(norme(v.o.statut)); }), remb = entre(b[0], b[1], 'rembourser');
+    var port = somme(l, function (v) { return v.o.port_ttc; }), avecFrais = l.filter(function (v) { return v.o.frais_paiement != null; }), frais = somme(avecFrais, function (v) { return v.o.frais_paiement; });
+    var s = choisi >= 0 && B[choisi] ? B[choisi] : null, pas = periode === 'jour' ? 'heure' : periode === 'an' ? 'mois' : 'jour';
+    var T = Object.keys(top).sort(function (x, y) { return top[y][0] - top[x][0] || top[y][1] - top[x][1]; }).slice(0, 5);
+    var der = l.slice().sort(function (x, y) { return y.le - x.le; }).slice(0, 6);
+    vueCA.innerHTML = '<div class="bo-filtres plein" role="group" aria-label="Période" style="margin-bottom:0">' + [['jour', 'Aujourd\'hui'], ['7j', '7 jours'], ['mois', 'Ce mois'], ['avant', 'Mois dernier'], ['an', 'Année']].map(function (x) { return '<button type="button" data-p="' + x[0] + '" aria-pressed="' + (x[0] === periode) + '">' + x[1] + '</button>'; }).join('') + '</div><div class="bo-esp"></div>' +
+      '<div class="bo-carte plein"><div class="bo-petit">Chiffre d\'affaires encaissé, TTC</div><div class="bo-gros">' + euro(ca) + '</div>' +
+        (evo === null ? '<span class="bo-petit">Pas encore de période précédente à comparer.</span>' : '<span class="bo-evo" style="' + (evo >= 0 ? 'background:#e3f0e4;color:#24602a' : 'background:#fbe6e4;color:#a3261d') + '">' + (evo > 0 ? '+' : evo < 0 ? '−' : '') + Math.abs(evo) + ' %</span><span class="bo-petit">par rapport à ' + b[4] + ' (' + euro(av) + ')</span>').replace('à le mois', 'au mois').replace('à les 7', 'aux 7') +
+        '<div class="bo-graf" role="group" aria-label="Encaissé par ' + pas + '">' + B.map(function (x, i) { return '<button type="button" data-b="' + i + '" aria-pressed="' + (i === choisi) + '" aria-label="' + h(x[0]) + ' : ' + euro(x[1]) + '"><i style="height:' + (x[1] ? Math.max(2, x[1] / max * 100) : 0) + '%"></i></button>'; }).join('') + '</div>' +
+        '<div class="bo-axe"><span>' + h(B[0][0]) + '</span><span>' + h(B[Math.floor((B.length - 1) / 2)][0]) + '</span><span>' + h(B[B.length - 1][0]) + '</span></div>' +
+        '<div class="bo-lu" aria-live="polite">' + (s ? h(s[0]) + ' : ' + euro(s[1]) + ' · ' + s[2] + (s[2] > 1 ? ' commandes' : ' commande') : '<span class="bo-petit" style="font-weight:400">Touchez une barre pour voir le détail.</span>') + '</div></div>' +
+      '<div class="bo-duo plein"><div class="bo-carte"><span class="bo-petit">Commandes payées</span><b>' + l.length + '</b></div><div class="bo-carte"><span class="bo-petit">Panier moyen</span><b>' + euro(l.length ? ca / l.length : 0) + '</b></div><div class="bo-carte"><span class="bo-petit">Pièces vendues</span><b>' + pieces + '</b></div>' +
+        '<button type="button" class="bo-carte" data-v="commandes:payer"><span class="bo-petit">Pas encore payé (' + att.length + ')</span><b>' + euro(somme(att, function (v) { return v.o.total; })) + '</b></button></div>' +
+      '<div class="bo-carte"><h3 style="margin-bottom:6px">Le détail</h3><table class="bo-tab"><tr><td>Pièces' + (somme(l, function (v) { return v.o.remise_ttc; }) ? '<small>remises déjà déduites</small>' : '') + '</td><td>' + euro(ca - port) + '</td></tr><tr><td>Livraison payée par les clientes</td><td>' + euro(port) + '</td></tr><tr class="tot"><td>Encaissé TTC</td><td>' + euro(ca) + '</td></tr>' +
+        '<tr><td>Dont TVA (20 %)</td><td>' + euro(ca - ca / 1.2) + '</td></tr><tr><td>Chiffre d\'affaires hors taxes</td><td>' + euro(ca / 1.2) + '</td></tr>' +
+        (avecFrais.length ? '<tr><td>Frais de carte bancaire</td><td>− ' + euro(frais) + '</td></tr>' : '') + (remb.length ? '<tr><td>Annulées après paiement (' + remb.length + ')<small>non comptées, à vérifier dans Stripe</small></td><td>' + euro(somme(remb, ttc)) + '</td></tr>' : '') + '</table></div>' +
+      '<div class="bo-carte"><h3 style="margin-bottom:6px">Meilleures ventes</h3>' + (T.length ? '<table class="bo-tab">' + T.map(function (n) { return '<tr><td>' + h(n) + '<small>' + top[n][0] + (top[n][0] > 1 ? ' vendues' : ' vendue') + '</small></td><td>' + euro(top[n][1]) + '</td></tr>'; }).join('') + '</table>' : '<p class="bo-petit">Aucune vente sur cette période.</p>') + '</div>' +
+      '<div class="bo-carte plein"><h3 style="margin-bottom:6px">Derniers paiements</h3>' + (der.length ? '<table class="bo-tab">' + der.map(function (v) { return '<tr><td>' + h(v.o.client_nom || v.o.pseudo_tiktok) + '<small>' + h(v.o.numero_commande) + ' · ' + v.le.toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</small></td><td><strong>' + euro(v.ttc) + '</strong></td></tr>'; }).join('') + '</table>' : '<p class="bo-petit">Aucun paiement sur cette période.</p>') + '</div>' +
+      '<p class="bo-petit plein" style="margin:0 4px 14px">Une vente compte le jour où elle est payée. Les commandes annulées, impayées ou de test ne comptent pas. Les remboursements de retours partiels se déduisent dans Stripe.</p>';
+  }
+  vueCA.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-p],[data-b],[data-v]'); if (!b) return;
+    if (b.dataset.v) return versCommandes(b.dataset.v);
+    if (b.dataset.p) { periode = b.dataset.p; choisi = -1; } else choisi = choisi === +b.dataset.b ? -1 : +b.dataset.b;
+    var f = vueCA.querySelector('.bo-filtres'), x = f ? f.scrollLeft : 0; peindreVentes(); vueCA.querySelector('.bo-filtres').scrollLeft = x;
+  });
+  function versCommandes(s) { var v = s.split(':'); if (v[1]) filtre = v[1]; if (rech && v[1]) rech.value = ''; aller(v[0]); dessiner(); }
+
   /* ---------- Accueil ---------- */
   var autres = { retours: null, avis: null }, dernier = 0;
   async function compter() {
@@ -241,12 +327,15 @@
       [c, pl(c, 'commande pas encore payée', 'commandes pas encore payées'), 'À relancer si besoin', 'commandes:payer'], [autres.retours, pl(autres.retours, 'retour à traiter', 'retours à traiter'), '', 'clientes'],
       [autres.avis, 'avis à valider', '', 'clientes'], [bas.length, pl(bas.length, 'pièce bientôt épuisée', 'pièces bientôt épuisées'), bas.slice(0, 2).map(function (p) { return p.nom; }).join(', '), 'produits']];
     $('bo-faire').innerHTML = L.map(function (x) { return '<button type="button" data-v="' + x[3] + '"' + (x[0] ? '' : ' class="zero"') + '><span class="n">' + (x[0] === null ? '–' : x[0] || '✓') + '</span><span class="t">' + (x[0] === 0 ? 'Aucun' + (/^(commande|pièce)/.test(x[1]) ? 'e ' : ' ') + x[1] : x[1]) + (x[2] && x[0] ? '<small>' + h(x[2]) + '</small>' : '') + '</span>' + svg('<path d="M9 5l7 7-7 7"/>') + '</button>'; }).join('');
+    if (ventes) $('bo-ca').innerHTML = [['jour', 'Encaissé aujourd\'hui'], ['mois', 'Encaissé ce mois']].map(function (x) { return '<button type="button" class="bo-carte" data-p="' + x[0] + '"><span class="bo-petit">' + x[1] + '</span><b>' + euro(encaisse(x[0])) + '</b></button>'; }).join('');
     [['commandes', a + b], ['clientes', (autres.retours || 0) + (autres.avis || 0)]].forEach(function (x) {
       var t = tete.querySelector('[data-o=' + x[0] + ']'), e = t.querySelector('em'); if (e) e.remove();
       if (x[1]) t.insertAdjacentHTML('beforeend', '<em aria-label="' + x[1] + ' à traiter">' + x[1] + '</em>');
     });
   }
-  $('bo-faire').addEventListener('click', function (ev) { var b = ev.target.closest('[data-v]'); if (!b) return; var v = b.dataset.v.split(':'); if (v[1]) filtre = v[1]; if (rech && v[1]) rech.value = ''; aller(v[0]); dessiner(); });
+  $('bo-faire').addEventListener('click', function (ev) { var b = ev.target.closest('[data-v]'); if (b) versCommandes(b.dataset.v); });
+
+  $('bo-ca').addEventListener('click', function (ev) { var b = ev.target.closest('[data-p]'); if (b) { periode = b.dataset.p; choisi = -1; aller('chiffres'); peindreVentes(); } });
 
   /* ---------- Branchement sur l'existant ---------- */
   var refreshOrig = window.refreshAdmin;
@@ -254,7 +343,7 @@
     var r = refreshOrig.apply(this, arguments);
     badges = {}; document.querySelectorAll('#a-orders>.box').forEach(function (c) { var b = c.querySelector('.dl-colis'), s = c.querySelector('strong'); if (b && s) badges[s.textContent.split(' — ')[0].trim()] = b.textContent; });
     $('a-prods').querySelectorAll(':scope>.row').forEach(function (row, i) { if (prods[i] && !row.querySelector('.bo-ph')) { var im = new Image(); im.className = 'bo-ph'; im.alt = ''; im.loading = 'lazy'; im.src = prods[i].image; row.insertBefore(im, row.firstChild); } });
-    dessiner(); accueilMaj(); return r;
+    dessiner(); accueilMaj(); if (ouvert()) chargerVentes(); return r;
   };
   var etait = false;
   function etat() {
