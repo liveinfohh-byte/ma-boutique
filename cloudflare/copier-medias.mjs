@@ -9,7 +9,7 @@ const BASE = "https://gkubrzlkurovvrhjsbwt.supabase.co";
 const PUBLIC = BASE + "/storage/v1/object/public/";
 const CLE = "sb_publishable_nhSAmYZw3Lq6yZRQ--OlGw_BBZhvQzG"; // déjà publique dans script.js
 const PHOTO = /https:\/\/gkubrzlkurovvrhjsbwt\.supabase\.co\/storage\/v1\/object\/public\/((?:photos|videos)\/[\w-]+(?:\/[\w-]+)*\.(?:jpe?g|png|webp|gif|avif|mp4|webm|mov))/gi;
-const MAX_FICHIERS = 4000, MAX_TAILLE = 24 * 1024 * 1024, MAX_TOTAL = 800 * 1024 * 1024;
+const MAX_FICHIERS = 8000, MAX_TAILLE = 24 * 1024 * 1024, MAX_TOTAL = 1200 * 1024 * 1024;
 const chemins = new Set();
 const relever = (t) => { for (const m of t.matchAll(PHOTO)) chemins.add(m[1]); };
 const lire = (u, o = {}) => fetch(u, { ...o, signal: AbortSignal.timeout(60000) });
