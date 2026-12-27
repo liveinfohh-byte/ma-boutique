@@ -297,14 +297,16 @@ for (var t = 0; t < g.length; t++) { var z = orders.findIndex(function (y) { ret
 
   /* ---------- Chiffre d'affaires : uniquement l'argent encaissé ---------- */
   // Mêmes lignes et mêmes règles que l'export de la comptable (fonction export_comptable) : une seule source, un seul total.
-  var ventes = null, luLe = 0, lecture = false, periode = '7j', choisi = -1;
+  var ventes = null, luLe = 0, lecture = false, rappel = 0, periode = '7j', choisi = -1;
   async function parPages(requete) { // la base donne 1 000 lignes à la fois
     var tout = [];
     for (var p = 0; p < 60; p++) { var r = await requete().range(p * 1000, p * 1000 + 999); if (r.error) throw r.error; tout = tout.concat(r.data || []); if ((r.data || []).length < 1000) break; }
     return tout;
   }
   async function chargerVentes(force) {
-    if (typeof sb === 'undefined' || !sb || lecture || (!force && Date.now() - luLe < 15000)) return;
+    if (typeof sb === 'undefined' || !sb) return;
+    // au plus une lecture toutes les 4 s, sans jamais oublier la dernière
+    if (lecture || (!force && Date.now() - luLe < 4000)) { clearTimeout(rappel); rappel = setTimeout(function () { if (ouvert()) chargerVentes(true); }, 4000); return; }
     lecture = true;
     try {
       var n = new Date(), y = n.getFullYear() - 1;

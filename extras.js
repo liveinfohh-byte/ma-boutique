@@ -755,13 +755,13 @@
   ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { dernierGeste = Date.now(); }, { passive: true, capture: true }); });
   function occupe() {
     var a = document.activeElement;
-    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;      // en train de taper / choisir
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.id !== 'adm-order-search') return true;      // en train de taper / choisir
     if (Date.now() - dernierGeste < 2500) return true;                          // vient de cliquer / défiler
     if (document.querySelector('.modal.active, .modal.show, dialog[open]')) return true;
     if (document.querySelector('#p-admin [data-dl-modifie]')) return true;      // un champ admin modifié pas encore enregistré
     return false;
   }
-  document.addEventListener('input', function (ev) { var t = ev.target; if (t && t.closest && t.closest('#p-admin')) t.setAttribute('data-dl-modifie', '1'); }, true);
+  document.addEventListener('input', function (ev) { var t = ev.target; if (t && t.closest && t.closest('#p-admin') && t.id !== 'adm-order-search' && !t.closest('#t-orders .bo-sortir, .bo-etape')) t.setAttribute('data-dl-modifie', '1'); }, true);
   document.addEventListener('click', function (ev) { var t = ev.target; if (t && t.closest && t.closest('#p-admin button')) setTimeout(function () { document.querySelectorAll('#p-admin [data-dl-modifie]').forEach(function (x) { x.removeAttribute('data-dl-modifie'); }); }, 1500); }, true);
   function rafraichirDirect() {
     if (directCoupe()) return;
@@ -779,6 +779,7 @@
       if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);               // on ne bouge jamais la page
     }, 400);
   }
+  window.dlDirectRecu = rafraichirDirect;
   function brancherDirect() {
     if (directCoupe() || typeof sb === 'undefined' || !sb || !sb.channel || window._dlDirect) return;
     window._dlDirect = sb.channel('dl-direct')
@@ -786,8 +787,8 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'codes_live' }, rafraichirDirect)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'commandes' }, function (ch) {
         if (ch.eventType === 'INSERT' && adminOuvert()) toast('🛍️ Nouvelle commande ' + ((ch.new || {}).numero_commande || '') + ' !');
-        if (ch.eventType === 'UPDATE' && adminOuvert() && /pay/i.test(String((ch.new || {}).statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) &&
-            !/pay/i.test(String((ch.old || {}).statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) toast('💰 Paiement reçu : ' + (ch.new.numero_commande || ''));
+        var avant = orders.find(function (o) { return o.db_id === (ch.new || {}).id; });
+        if (ch.eventType === 'UPDATE' && adminOuvert() && commandeEncaissee((ch.new || {}).statut) && avant && /attente/i.test(avant.status || '')) toast('💰 Paiement reçu : ' + (ch.new.numero_commande || ''));
         rafraichirDirect();
       })
       .subscribe(function (etat, err) {
