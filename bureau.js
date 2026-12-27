@@ -60,7 +60,7 @@
     '.bo-sortir summary{justify-content:space-between!important;font-size:15px!important;color:#161616!important;gap:8px}.bo-sortir summary::after{content:"▾"}.bo-sortir{padding:4px 16px!important;margin:0 0 12px!important}.bo-sortir[open]{padding-bottom:16px!important}',
     '.bo-piece{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #F0EAE1;cursor:pointer;min-height:60px}.bo-piece input{width:24px;height:24px;flex:none;accent-color:#2f6b34;margin:0}.bo-piece img{width:40px;height:50px;object-fit:cover;border-radius:6px;background:#eee4df;flex:none}.bo-piece span{flex:1;font-size:15px;font-weight:600}.bo-piece small{display:block;font-weight:400;font-size:14px;color:#4c413d;margin-top:1px}.bo-piece b{font-size:19px}.bo-piece:has(input:checked) span{text-decoration:line-through;color:#8a817c}',
     '.bo-num{display:block;font-size:12.5px;color:#6b6460;margin-top:8px}.bo-mac{font-size:13px;color:#24602a;margin-top:9px}.bo-mac.att{color:#7a5200}',
-    '.bo-tete-prod{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.bo-tete-prod .bo-h{margin:0 2px}.bo-tete-prod .bo-go{width:auto;margin:0;padding:0 18px;min-height:46px}',
+    '.bo-tete-prod{margin-bottom:12px}.bo-tete-prod .bo-h{margin:4px 2px 12px}.bo-tete-prod .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bo-tete-prod .bo-go{margin:0;padding:6px 8px;min-height:50px;font-size:14px;line-height:1.2}#dl-cat-gerer[hidden]{display:none!important}',
     '#bo-form[hidden]{display:none!important}',
     '#p-admin #a-prods>.row{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap}#p-admin #a-prods .bo-ph{width:52px;height:64px;border-radius:8px;object-fit:cover;flex:none;background:#eee4df}#p-admin #a-prods>.row>span{min-width:130px}#p-admin #a-prods>.row button{min-height:40px}',
     '#bo-promo hr{display:none}#t-apparence>.btn{margin:0 0 10px!important}',
@@ -108,13 +108,20 @@
   // Produits : la liste d'abord, le formulaire s'ouvre à la demande
   var prodsVue = $('t-prods'), form = carte('bo-form'); form.hidden = true;
   Array.prototype.slice.call(prodsVue.children).forEach(function (n) { if (n.id !== 'a-prods' && n.id !== 'dl-cat-gerer') form.appendChild(n); });
-  var tp = document.createElement('div'); tp.className = 'bo-tete-prod'; tp.innerHTML = '<h2 class="bo-h">Produits</h2><button type="button" class="bo-go" id="bo-ajout">+ Ajouter une pièce</button>';
+  var tp = document.createElement('div'); tp.className = 'bo-tete-prod'; tp.innerHTML = '<h2 class="bo-h">Produits</h2><div class="duo"><button type="button" class="bo-go" id="bo-ajout">+ Ajouter une pièce</button><button type="button" class="bo-go" id="bo-ajout-cat" aria-expanded="false">+ Ajouter une catégorie</button></div>';
   prodsVue.insertBefore(form, prodsVue.firstChild); prodsVue.insertBefore(tp, form);
-  if ($('dl-cat-gerer')) { prodsVue.appendChild($('dl-cat-gerer')); $('dl-cat-gerer').classList.add('bo-carte'); }
+  // Catégories : le bloc s'ouvre juste sous les boutons
+  var blocCat = $('dl-cat-gerer');
+  function ouvrirCat(oui) {
+    blocCat.hidden = !oui; var bt = $('bo-ajout-cat'); bt.textContent = oui ? 'Fermer les catégories' : '+ Ajouter une catégorie'; bt.setAttribute('aria-expanded', oui);
+    if (oui) { ouvrirForm(false); var n = $('dl-cat-nom'); if (n) n.focus({ preventScroll: true }); }
+  }
+  if (blocCat) { prodsVue.insertBefore(blocCat, form); blocCat.classList.add('bo-carte'); blocCat.hidden = true; $('bo-ajout-cat').onclick = function () { ouvrirCat(blocCat.hidden); }; }
+  else $('bo-ajout-cat').remove();
   [['np-id', 'Référence'], ['np-name', 'Nom de la pièce'], ['np-sizes', 'Tailles, séparées par une virgule'], ['np-price', 'Prix de vente (€)'], ['np-desc', 'Description'], ['np-file', 'Photo principale'], ['np-stock', 'Stock total']].forEach(function (x) {
     var el = $(x[0]); if (!el) return; var l = document.createElement('label'); l.className = 'bo-lab'; l.htmlFor = x[0]; l.textContent = x[1]; el.parentNode.insertBefore(l, el);
   });
-  function ouvrirForm(oui) { form.hidden = !oui; $('bo-ajout').textContent = oui ? 'Fermer' : '+ Ajouter une pièce'; }
+  function ouvrirForm(oui) { form.hidden = !oui; $('bo-ajout').textContent = oui ? 'Fermer la pièce' : '+ Ajouter une pièce'; if (oui && blocCat && !blocCat.hidden) ouvrirCat(false); }
   $('bo-ajout').onclick = function () {
     var ouvrir = form.hidden;
     if (typeof editProdIndex !== 'undefined' && editProdIndex >= 0) { // on quitte une modification : formulaire vidé
