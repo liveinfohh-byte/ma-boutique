@@ -368,7 +368,7 @@
         : 'Votre commande ' + num + ' reste réservée 2 h. Vous pouvez payer depuis « Compte » (votre e-mail + ' + num + ').') + '</p>' +
       '<button class="btn" style="margin-top:12px;width:100%" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
     document.body.appendChild(d);
-    if (ok) { try { localStorage.removeItem('dl_cart'); } catch (x) {} }
+    if (ok) { window._dlPaiementOk = true; try { localStorage.removeItem('dl_cart'); } catch (x) {} }
     history.replaceState(null, '', location.pathname);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', retourPaiement); else retourPaiement();
