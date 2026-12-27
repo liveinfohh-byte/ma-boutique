@@ -251,6 +251,7 @@
       <p style="margin:8px 0">Montant total : <strong id="pay-amt" style="color:var(--rose)"></strong></p>
       <p id="pay-msg" style="font-size:13px;color:#555;margin-bottom:10px">Vos pièces sont réservées 2 h. Réglez maintenant par carte bancaire sur la page sécurisée.</p>
       <button id="btn-cb" type="button" class="btn" style="width:100%" onclick="dlPayer()">💳 Payer par carte bancaire</button>
+      <button type="button" style="display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--rose);text-decoration:underline;cursor:pointer" onclick="dlAnnulerCommande()">Annuler ma commande</button>
       <p style="font-size:11px;color:#777;margin-top:8px">Paiement 100 % sécurisé par Stripe. Votre facture est envoyée par e-mail dès que le paiement est confirmé.</p>
     </div>
     </div>
@@ -411,7 +412,7 @@
 <script defer src="/supabase-js-2.121.0.js"></script>
 <script defer src="script.js?v=1049"></script>
 <script defer src="retours.js?v=5"></script>
-<script defer src="extras.js?v=49"></script>
+<script defer src="extras.js?v=50"></script>
 <script defer src="marges.js?v=8"></script>
 <script defer src="marketing.js?v=14"></script>
 <script defer src="animations.js?v=4"></script>

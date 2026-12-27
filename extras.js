@@ -338,6 +338,33 @@
     if (msg) msg.textContent = txt; else toast(txt);
     if (btn) { btn.disabled = code !== 'paiement_non_configure' && code !== ''; btn.textContent = '💳 Payer par carte bancaire'; }
   };
+  // Annuler une commande pas encore payée : les pièces reviennent tout de suite en vente (vérifié par le serveur)
+  window.dlAnnulerCommande = function (numero, email) {
+    var p = window._dlPaiement || {}, ecran = !numero; // ecran : bouton sous « Payer », juste après la commande
+    numero = numero || p.numero; email = email || p.email;
+    if (!numero || !email || typeof sb === 'undefined' || !sb) return;
+    var d = document.createElement('div'); d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'dl-annul-t');
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML = '<div class="box" style="max-width:380px;width:100%;margin:0;text-align:center"><h3 id="dl-annul-t" style="margin:0 0 8px">Annuler la commande ' + e(numero) + ' ?</h3>' +
+      '<p style="font-size:15px;line-height:1.5;margin:0 0 16px">Vos pièces seront tout de suite remises en vente. Rien n\'a été débité.</p>' +
+      '<button type="button" class="btn" data-r="" style="width:100%;min-height:46px">Garder ma commande</button><button type="button" class="btn" data-r="1" style="width:100%;min-height:46px;margin-top:8px;background:transparent;color:var(--dark)">Oui, annuler</button></div>';
+    d.addEventListener('click', async function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (!b.dataset.r) { d.remove(); return; }
+      d.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); b.textContent = 'Annulation…';
+      var r; try { r = await sb.rpc('annuler_ma_commande', { p_numero: numero, p_email: email }); } catch (x) { r = { error: { message: 'reseau' } }; }
+      d.remove();
+      if (r.error) { toast(/essais/.test(r.error.message || '') ? r.error.message : 'L\'annulation n\'a pas pu se faire. Vérifiez votre réseau et réessayez.'); return; }
+      if (r.data === 'deja_payee') { toast('Cette commande est déjà payée. Écrivez-nous à sav@discount-live.fr.'); return; }
+      if (r.data !== 'annulee' && r.data !== 'deja_annulee') { toast('Commande introuvable'); return; }
+      toast('Commande ' + numero + ' annulée. Vos pièces sont remises en vente.');
+      var o = typeof orders !== 'undefined' && orders.find(function (x) { return x.id === numero; }); if (o) o.status = 'Annulée';
+      if (p.numero === numero) { window._dlPaiement = null; var z = document.getElementById('pay-box'); if (z) z.style.display = 'none'; }
+      if (ecran) showPage('p-live'); else loginClient();
+      if (typeof syncFromSupabase === 'function') syncFromSupabase();
+    });
+    document.body.appendChild(d); d.querySelector('button').focus();
+  };
   // Lien « Payer maintenant » de l'e-mail de rappel : ?payer=<jeton>
   async function payerParLien() {
     var j = new URLSearchParams(location.search).get('payer'); if (!j || !/^[0-9a-f-]{36}$/i.test(j)) return;
@@ -365,7 +392,7 @@
     d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
     d.innerHTML = '<div class="box" style="max-width:380px;text-align:center"><h3 style="margin-bottom:8px">' + (ok ? 'Merci, paiement reçu ! 💗' : 'Paiement non effectué') + '</h3>' +
       '<p style="font-size:14px;color:#555">' + (ok ? 'Votre commande ' + num + ' est confirmée. Votre facture arrive par e-mail dans quelques instants, et votre colis part sous 24 h.'
-        : 'Votre commande ' + num + ' reste réservée 2 h. Vous pouvez payer depuis « Compte » (votre e-mail + ' + num + ').') + '</p>' +
+        : 'Votre commande ' + num + ' reste réservée 2 h. Vous pouvez la payer ou l\'annuler depuis « Compte » (votre e-mail + ' + num + ').') + '</p>' +
       '<button class="btn" style="margin-top:12px;width:100%" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
     document.body.appendChild(d);
     if (ok) { window._dlPaiementOk = true; try { localStorage.removeItem('dl_cart'); } catch (x) {} }
@@ -605,7 +632,7 @@
       return '<div class="box" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>' + e(o.numero_commande) + '</strong><span class="tag">' + e(statutClair(o.statut)) + '</span></div>' +
         '<p style="font-size:12px;color:#555;margin:4px 0">' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' — ' + Number(o.total).toFixed(2).replace('.', ',') + ' € — ' + e(o.livraison_mode || '') + '</p>' +
         '<p style="font-size:13px;margin:6px 0">' + arts + '</p>' +
-        (/^en attente/i.test(o.statut || '') ? '<button class="btn" style="width:100%;margin:6px 0" onclick="dlPayer(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">💳 Payer cette commande par carte</button>' : '') +
+        (/^en attente/i.test(o.statut || '') ? '<button class="btn" style="width:100%;margin:6px 0" onclick="dlPayer(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">💳 Payer cette commande par carte</button><button type="button" style="display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--rose);text-decoration:underline;cursor:pointer" onclick="dlAnnulerCommande(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">Annuler cette commande</button>' : '') +
         (o.tracking ? '<p style="font-size:13px">📦 Suivi : <strong>' + e(o.tracking) + '</strong></p>' : '') +
         (o.facture_num ? '<p style="font-size:12px;color:#555">🧾 Facture ' + e(o.facture_num) + ' (envoyée par e-mail)</p>' : '') +
         (o.retour ? '<p style="font-size:12px">↩️ Retour ' + e(o.retour) + '</p>' : (/pay|exp|livr/i.test((o.statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '<a href="#retour" onclick="showPage(\'p-retour\');return false;" style="font-size:12px;font-weight:700;color:inherit">Demander un retour</a>' : '')) +
