@@ -4,7 +4,7 @@
   "description": "Mode femme à petits prix, en live sur TikTok",
   "lang": "fr",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/?appli=1",
   "scope": "/",
   "display": "minimal-ui",
   "background_color": "#f2e7e3",

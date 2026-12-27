@@ -4,22 +4,37 @@
   var iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
   var dansAppli = /musical_ly|Bytedance|BytedanceWebview|TikTok|trill_|Instagram|FBAN|FBAV|Snapchat/i.test(ua); // navigateur interne de TikTok, Instagram…
+  // ouverte depuis l'icône (adresse de départ du manifeste) : c'est donc déjà ajouté
+  if (/[?&]appli=1(&|$)/.test(location.search)) {
+    try { localStorage.setItem('dl_appli', '1'); } catch (e) {}
+    // on retire la marque de l'adresse, pour qu'un lien partagé ne la transmette pas
+    window.addEventListener('load', function () { setTimeout(function () {
+      if (/[?&]appli=1/.test(location.search)) history.replaceState(history.state, '', location.pathname + location.hash);
+    }, 900); });
+  }
   function dejaFait() {
     try { if (localStorage.getItem('dl_appli') === '1') return true; } catch (e) {}
     return navigator.standalone === true || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches));
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installe = e; });
   window.addEventListener('appinstalled', function () { try { localStorage.setItem('dl_appli', '1'); } catch (e) {} enlever(); });
-  function enlever() { document.querySelectorAll('.dl-appli-carte,.dl-appli-lien').forEach(function (x) { x.remove(); }); }
+  // fermé avec la croix : on ne le repropose pas avant 30 jours
+  function fermeRecemment() { try { return Date.now() - Number(localStorage.getItem('dl_appli_ferme') || 0) < 30 * 864e5; } catch (e) { return false; } }
+  function enlever() { document.querySelectorAll('.dl-appli-haut,.dl-appli-lien').forEach(function (x) { x.remove(); }); }
 
   var st = document.createElement('style');
   st.textContent =
-    '.dl-appli-carte{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:24px 0 4px}' +
-    '.dl-appli-carte img{width:54px;height:54px;border-radius:12px;flex:none}' +
-    '.dl-appli-carte strong{display:block;font-size:15px;color:#161616}' +
-    '.dl-appli-carte span{display:block;font-size:13px;line-height:1.4;color:#5b4a46;margin-top:2px}' +
-    '.dl-appli-carte div{flex:1;min-width:0}' +
-    '.dl-appli-carte .btn{flex:none;padding:12px 16px}' +
+    '.dl-appli-haut{position:sticky;top:0;z-index:101;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:6px 12px 6px 4px}' +
+    '@media (max-width:360px){.dl-appli-haut span{display:none}}' +
+    'body:not(:has(#p-cart.active)):not(:has(#p-admin.active)):has(.dl-appli-haut) header{top:56px}' +
+    '.dl-appli-haut img{width:42px;height:42px;border-radius:10px;flex:none}' +
+    '.dl-appli-haut div{flex:1;min-width:0}' +
+    '.dl-appli-haut strong{display:block;font-size:14px;line-height:1.25;color:#161616}' +
+    '.dl-appli-haut span{display:block;font-size:12px;line-height:1.3;color:#5b4a46;margin-top:1px}' +
+    '.dl-appli-haut .btn{flex:none;padding:12px 16px}' +
+    '.dl-appli-haut .x{flex:none;width:40px;height:44px;background:none;border:0;padding:0;color:#161616;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+    '.dl-appli-haut .x svg{width:16px;height:16px}' +
+    'body:has(#p-cart.active) .dl-appli-haut,body:has(#p-admin.active) .dl-appli-haut{display:none}' +
     '.dl-appli-etapes{list-style:none;padding:0;margin:14px 0 0;text-align:left}' +
     '.dl-appli-etapes li{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;color:#161616;padding:10px 0;border-top:1px solid var(--border)}' +
     '.dl-appli-etapes b.n{flex:none;width:28px;height:28px;border-radius:50%;background:#161616;color:#faf2ef;display:flex;align-items:center;justify-content:center;font-size:14px}' +
@@ -48,12 +63,12 @@
 
   function poser() {
     if (dejaFait() || !(iphone || android)) return;
-    var accueil = document.getElementById('p-live');
-    if (accueil && !accueil.querySelector('.dl-appli-carte')) {
-      var c = document.createElement('div'); c.className = 'dl-appli-carte';
-      c.innerHTML = '<img src="/apple-touch-icon.png" alt="" width="54" height="54" loading="lazy"><div><strong>La boutique sur votre téléphone</strong><span>Retrouvez les lives et les nouveautés en un geste.</span></div><button type="button" class="btn">Ajouter</button>';
-      c.querySelector('button').onclick = window.dlAppli;
-      accueil.appendChild(c);
+    if (!fermeRecemment() && !document.querySelector('.dl-appli-haut')) {
+      var c = document.createElement('div'); c.className = 'dl-appli-haut';
+      c.innerHTML = '<button type="button" class="x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button><img src="/apple-touch-icon.png" alt="" width="42" height="42"><div><strong>Discount Live</strong><span>La boutique sur votre téléphone</span></div><button type="button" class="btn">Ajouter</button>';
+      c.querySelector('.btn').onclick = window.dlAppli;
+      c.querySelector('.x').onclick = function () { try { localStorage.setItem('dl_appli_ferme', String(Date.now())); } catch (e) {} c.remove(); };
+      document.body.insertBefore(c, document.body.firstChild);
     }
     // après un paiement réussi : le bon moment pour le proposer
     if (window._dlPaiementOk) {
@@ -65,5 +80,6 @@
       }
     }
   }
-  if (document.readyState === 'complete') poser(); else window.addEventListener('load', poser);
+  poser(); // tout de suite, pour que la page ne saute pas après coup
+  window.addEventListener('load', poser);
 })();
