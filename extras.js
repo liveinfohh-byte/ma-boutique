@@ -844,7 +844,7 @@
     var memeLive = /même Live/.test(ancien);
     Array.from(sel.options).forEach(function (o, i) { if (memeLive && /même Live/.test(o.text)) sel.selectedIndex = i; });
     var info = document.getElementById('dl-seuil-info');
-    if (!info) { info = document.createElement('p'); info.id = 'dl-seuil-info'; info.style.cssText = 'font-size:12px;color:#5b4a46;margin:-4px 0 8px'; sel.insertAdjacentElement('afterend', info); }
+    if (!info) { info = document.createElement('p'); info.id = 'dl-seuil-info'; info.style.cssText = 'font-size:12px;color:#5b4a46;margin:6px 0 12px'; sel.insertAdjacentElement('afterend', info); }
     info.textContent = pays.seuil ? '🚚 Livraison offerte dès ' + pays.seuil + ' € d\'achat (' + paysChoisi() + ').' : 'Livraison en Suisse : frais de douane éventuels à la charge du destinataire.';
     if (typeof updateCartUI === 'function') updateCartUI();
     // Carte Mondial Relay sur le bon pays
