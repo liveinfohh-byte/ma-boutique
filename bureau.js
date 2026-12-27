@@ -118,7 +118,7 @@
   $('bo-ajout').onclick = function () {
     var ouvrir = form.hidden;
     if (typeof editProdIndex !== 'undefined' && editProdIndex >= 0) { // on quitte une modification : formulaire vidé
-      editProdIndex = -1; ['np-id', 'np-name', 'np-sizes', 'np-price', 'np-desc', 'np-img', 'np-stock'].forEach(function (i) { if ($(i)) $(i).value = ''; }); $('np-live').checked = false; $('np-colors').innerHTML = '';
+      editProdIndex = -1; editProdRef = null; ['np-id', 'np-name', 'np-sizes', 'np-price', 'np-desc', 'np-img', 'np-stock', 'np-file', 'np-achat', 'np-frais', 'np-fournisseur'].forEach(function (i) { if ($(i)) { $(i).value = ''; $(i).removeAttribute('data-dl-modifie'); } }); $('np-live').checked = false; if (window.dlCatsVider) dlCatsVider(); if (window.dlDetailsVider) dlDetailsVider(); if ($('np-achat')) $('np-achat').dispatchEvent(new Event('input')); $('np-colors').innerHTML = '';
       if (typeof syncStockField === 'function') syncStockField();
     }
     ouvrirForm(ouvrir);
