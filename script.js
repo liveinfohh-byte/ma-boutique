@@ -472,6 +472,10 @@ function switchTab(id, btn) {
 }
 
 function getNextSequentialCode() { const seq = Number(localStorage.getItem('dl_seq') || 0) + 1; return 'LIVE-' + String(seq).padStart(3, '0'); }
+// Ce que lit la cliente (la base garde « En preparation » et « Expediee » sans accents)
+function statutClair(st) {
+  return { 'En preparation': 'En préparation', 'Expediee': 'Expédiée' }[st] || st || 'En cours';
+}
 function commandeEncaissee(st) {
   const s = String(st || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   return /pay|prepar|exped|livr/.test(s) && !/attente|annul/.test(s);
@@ -1028,7 +1032,7 @@ function imprimerEtiquetteLive(item) {
       if (data && data.length > 0) {
         var fo = data[0];
         container.innerHTML = '<div class="box" style="margin-top:10px">' +
-          '<p><strong>Commande ' + fo.numero_commande + '</strong> — Statut : <span class="tag">' + (fo.statut || 'En cours') + '</span></p>' +
+          '<p><strong>Commande ' + fo.numero_commande + '</strong> — Statut : <span class="tag">' + esc(statutClair(fo.statut)) + '</span></p>' +
           (fo.tracking ? '<p style="margin-top:6px">Suivi colis : <strong>' + fo.tracking + '</strong></p>' : '') +
           '</div>';
         return;

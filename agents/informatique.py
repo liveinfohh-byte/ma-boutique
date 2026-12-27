@@ -254,11 +254,12 @@ def controles_renforces(now, prods, commandes, rouges, jaunes, infos):
         # 24 h pour expédier, dimanche non compté (jour ajouté si un dimanche tombe dans le délai)
         delai = timedelta(hours=24)
         if paye and any((paye + timedelta(days=j)).weekday() == 6 for j in (0, 1)): delai += timedelta(hours=24)
-        if "pay" in statut and not c.get("tracking") and paye and now - paye > delai:
+        encaissee = statut.startswith(("pay", "en pr", "exp", "livr"))  # payée, colis prêt, expédiée
+        if encaissee and not c.get("tracking") and paye and now - paye > delai:
             rouges.append(f"{num} payée depuis plus de {int(delai.total_seconds() // 3600)} h sans n° de suivi (promesse « expédié sous 24 h »)")
         if "attente" in statut and cree and now - cree > timedelta(hours=3):
             rouges.append(f"{num} en attente depuis plus de 3 h : l'agent stock/paniers ne l'a pas annulée")
-        if "pay" in statut and not c.get("facture_envoyee", True) and paye and now - paye > timedelta(hours=1):
+        if encaissee and not c.get("facture_envoyee", True) and paye and now - paye > timedelta(hours=1):
             jaunes.append(f"{num} payée sans facture envoyée depuis plus d'1 h")
     try:
         for r in sb_get("retours", "select=numero_retour,statut,created_at&statut=in.(%22Demand%C3%A9%22,%22Re%C3%A7u%22)") or []:
@@ -361,7 +362,7 @@ def main():
         statut = (c.get("statut") or "").lower()
         cree = parse_date(c.get("created_at") or "")
         if "attente" in statut and cree and now - cree > timedelta(hours=2): bloques += 1
-        if "pay" in statut:
+        if statut.startswith(("pay", "en pr", "exp", "livr")):
             if not c.get("tracking"): payees_sans_suivi += 1
             try: ca_paye += float(str(c.get("total") or 0).replace("€","").replace(",",".").strip())
             except Exception: pass

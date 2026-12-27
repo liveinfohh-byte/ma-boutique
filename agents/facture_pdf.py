@@ -183,7 +183,7 @@ def envoyer_facture(email, cmd, pdf_bytes):
 def main():
     commandes = sb_request(
         "GET",
-        "commandes?select=*&facture_envoyee=eq.false&or=(statut.eq." + urllib.parse.quote("Payée") + ",statut.eq.Payee)&limit=100"
+        "commandes?select=*&facture_envoyee=eq.false&or=(statut.ilike.pay*,statut.ilike.en%20pr*,statut.ilike.exp*)&limit=100"  # payée, colis prêt ou déjà expédiée
     ) or []
 
     deja = set()

@@ -64,7 +64,7 @@ def main():
 
     payees = [
         c for c in commandes
-        if str(c.get("statut", "")).strip().lower().startswith("pay")
+        if str(c.get("statut", "")).strip().lower().startswith(("pay", "en pr", "exp", "livr"))
     ]
 
     deja = sb_request("GET", f"{NOTIF_TABLE}?select=numero_commande") or []

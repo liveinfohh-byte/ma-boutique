@@ -40,8 +40,8 @@ def main():
 
     aujourd_hui = datetime.now(timezone.utc).date()
     cmd_jour = [c for c in commandes if (c.get("created_at") or "")[:10] == str(aujourd_hui)]
-    payees = [c for c in commandes if str(c.get("statut", "")).lower().startswith("pay")]
-    non_payees = [c for c in commandes if not str(c.get("statut", "")).lower().startswith("pay")]
+    payees = [c for c in commandes if str(c.get("statut", "")).lower().startswith(("pay", "en pr", "exp", "livr"))]  # payée, colis prêt, expédiée
+    non_payees = [c for c in commandes if str(c.get("statut", "")).lower().startswith("en attente")]
 
     ca = 0
     for c in payees:

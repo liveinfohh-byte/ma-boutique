@@ -70,7 +70,7 @@ def bilan_live():
             except Exception: arts = []
         if not any(str(a.get("id")) in codes_txt for a in arts):
             continue
-        if str(c.get("statut", "")).lower().startswith("pay"):
+        if str(c.get("statut", "")).lower().startswith(("pay", "en pr", "exp", "livr")):
             payees += 1; ca += float(c.get("total") or 0)
     for c in codes:
         ventes[c["description"]] = ventes.get(c["description"], 0) + 1
