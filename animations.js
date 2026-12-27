@@ -139,7 +139,7 @@
     var sous = cart.reduce(function (s, it) { return s + Number(it.prix); }, 0);
     if (typeof activePromo !== 'undefined' && activePromo) sous -= sous * activePromo.pct / 100;
     var info = /dès (\d+) €/.exec(($('dl-seuil-info') || {}).textContent || ''); // seuil du pays choisi, écrit par extras.js
-    return { n: cart.length, sous: sous, seuil: info ? Number(info[1]) : 0, total: ($('cart-tot') || {}).textContent };
+    return { n: cart.length, sous: sous, seuil: info ? Number(info[1]) : 0, total: ($('cart-tot') || {}).textContent, port: Number(String(($('cart-ship') || {}).textContent || '').replace(',', '.')) || 0 };
   }
   function barre(e) {
     var liste = $('cart-items'); if (!liste) return;
@@ -151,7 +151,7 @@
     z.style.display = e.n && e.seuil ? '' : 'none';
     if (!e.n || !e.seuil) return;
     var gagne = e.sous >= e.seuil || window._dlPortLive;
-    z.firstChild.textContent = gagne ? '🎉 La livraison est offerte !' : 'Plus que ' + (e.seuil - e.sous).toFixed(2).replace('.', ',') + ' € pour la livraison offerte';
+    z.firstChild.textContent = gagne ? (e.port ? '🎉 ' + (window._dlPortOffert || 0).toFixed(2).replace('.', ',') + ' € de livraison offerts : vous payez seulement la différence' : '🎉 La livraison est offerte !') : 'Plus que ' + (e.seuil - e.sous).toFixed(2).replace('.', ',') + ' € pour le point relais offert';
     z.querySelector('i').style.transform = 'scaleX(' + (gagne ? 1 : Math.max(.03, e.sous / e.seuil)) + ')';
   }
   var dernier = null;

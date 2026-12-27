@@ -364,7 +364,7 @@ function updateCartUI() {
   const disc = activePromo ? (sub * activePromo.pct / 100) : 0;
   const shipSel = document.getElementById('ship-mode');
   let ship = shipSel ? Number(shipSel.value) : 4.90;
-  if (sub - disc >= 100 && ship > 0) ship = 0;
+  if (sub - disc >= 100) ship = Math.max(0, ship - 4.90); // le point relais est offert ; un autre mode : la différence
   document.getElementById('cart-sub').textContent = sub.toFixed(2);
   const discRow = document.getElementById('cart-disc-row');
   if (disc > 0) { discRow.style.display = 'block'; document.getElementById('cart-disc').textContent = disc.toFixed(2); } else { discRow.style.display = 'none'; }

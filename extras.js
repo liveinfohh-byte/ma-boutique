@@ -374,15 +374,15 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', retourPaiement); else retourPaiement();
 
   /* ---------- 7. Port offert si même live (vérifié par le serveur, sans révéler d'info) ---------- */
-  window._dlPortLive = false;
+  window._dlPortLive = 0;
   window.checkSameLiveFreeShipping = async function () {
     var pseudo = ((document.getElementById('o-pseudo') || {}).value || '').trim();
     var mail = ((document.getElementById('o-mail') || {}).value || '').trim();
     if (!pseudo || !mail || typeof sb === 'undefined' || !sb) return;
     var pays = ((document.getElementById('o-country') || {}).value || 'France');
-    var r = pays === 'France' ? await sb.rpc('meme_live_recent', { p_pseudo: pseudo, p_email: mail, p_pays: pays }) : { data: false };
-    var found = r.data === true, avant = window._dlPortLive;
-    window._dlPortLive = found;
+    var r = pays === 'France' ? await sb.rpc('port_meme_live', { p_pseudo: pseudo, p_email: mail }) : { data: null };
+    var deja = Number(r.data) || 0, found = deja > 0, avant = window._dlPortLive; // port déjà réglé sur ce live
+    window._dlPortLive = deja;
     var badge = document.getElementById('same-live-badge');
     if (badge) badge.style.display = found ? 'block' : 'none';
     if (found && !avant) toast('🎁 Frais de port offerts : vous avez déjà commandé sur ce live !');
@@ -852,7 +852,7 @@
     Array.from(sel.options).forEach(function (o, i) { if (memeLive && /même Live/.test(o.text)) sel.selectedIndex = i; });
     var info = document.getElementById('dl-seuil-info');
     if (!info) { info = document.createElement('p'); info.id = 'dl-seuil-info'; info.style.cssText = 'font-size:12px;color:#5b4a46;margin:6px 0 12px'; sel.insertAdjacentElement('afterend', info); }
-    info.textContent = pays.seuil ? '🚚 Livraison offerte dès ' + pays.seuil + ' € d\'achat (' + paysChoisi() + ').' : 'Livraison en Suisse : frais de douane éventuels à la charge du destinataire.';
+    info.textContent = pays.seuil ? '🚚 Point relais offert dès ' + pays.seuil + ' € d\'achat (' + paysChoisi() + ').' + (pays.modes.length > 1 ? ' Pour un autre mode, vous payez seulement la différence.' : '') : 'Livraison en Suisse : frais de douane éventuels à la charge du destinataire.';
     if (typeof updateCartUI === 'function') updateCartUI();
     // Carte Mondial Relay sur le bon pays
     var mr = window.jQuery && window.jQuery('#mr-widget-zone');
@@ -870,8 +870,15 @@
       var sub = cart.reduce(function (s2, it) { return s2 + Number(it.prix); }, 0);
       var disc = (typeof activePromo !== 'undefined' && activePromo) ? sub * activePromo.pct / 100 : 0;
       var pays = LIVRAISON[paysChoisi()], ship = Number(sel.value) || 0;
-      if (pays.seuil && sub - disc >= pays.seuil && ship > 0) ship = 0;
-      if (window._dlPortLive) ship = 0;
+      // Même calcul que le serveur (frais_port) : le mode le moins cher est offert dès le seuil, sinon on paie la différence
+      var offert = pays.seuil && sub - disc >= pays.seuil ? Math.min.apply(null, pays.modes.map(function (m) { return Number(m[0]); })) : 0;
+      if (paysChoisi() === 'France') offert = Math.max(offert, window._dlPortLive || 0);
+      function reste(prix) { return Math.max(0, Math.round((Number(prix) - offert) * 100) / 100); }
+      ship = reste(ship); window._dlPortOffert = offert;
+      Array.from(sel.options).forEach(function (o) {
+        var r = reste(o.value), t = o.getAttribute('data-label') + ' (' + (r ? (offert ? '+ ' : '') + r.toFixed(2).replace('.', ',') + ' €' : 'offert') + ')';
+        if (o.textContent !== t) o.textContent = t;
+      });
       var tot = Math.max(0, sub - disc + ship);
       shipEl.textContent = ship.toFixed(2).replace('.', ',');
       totEl.dataset.v = tot.toFixed(2);
@@ -946,7 +953,7 @@
       '<a href="mailto:sav@discount-live.fr">' + IC.bulle + '<span>Réponse<br>sous 24 h</span></a>' +
       '<a href="#dl-avis" id="dl-confiance-avis">' + IC.etoile + '<span>Avis<br>clientes</span></a>' +
       '<div>' + IC.cadenas + '<span>Paiement<br>sécurisé</span></div>' +
-      '<a href="#livraison-retours" onclick="if(window.openLegal){openLegal(\'retours\');return false;}">' + IC.cadeau + '<span>Livraison offerte<br>dès 100 €</span><small>en France</small></a>';
+      '<a href="#livraison-retours" onclick="if(window.openLegal){openLegal(\'retours\');return false;}">' + IC.cadeau + '<span>Point relais<br>offert dès 100 €</span><small>en France</small></a>';
     var titre = Array.from(document.querySelectorAll('#p-live h2')).find(function (h) { return /Pi.ces Pr.sent.es/i.test(h.textContent); });
     if (titre) titre.parentNode.insertBefore(b, titre); else { var live = document.getElementById('p-live'); if (live) live.appendChild(b); }
     defilement(b);

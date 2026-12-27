@@ -119,7 +119,7 @@
   function envoiRetour() {
     var apres = $('dl-partager'); if (!apres || $('dl-envoi-retour') || !window.dlIcones || !window.dlTarifFrance) return;
     var u = document.createElement('ul'); u.id = 'dl-envoi-retour';
-    u.innerHTML = '<li>' + dlIcones.camion + '<span>Livraison dès ' + prixFR(dlTarifFrance.mini) + ', offerte dès ' + dlTarifFrance.seuil + ' €<small>En France. Colis expédié sous 24 h, hors dimanches et jours fériés.</small></span></li>' +
+    u.innerHTML = '<li>' + dlIcones.camion + '<span>Livraison dès ' + prixFR(dlTarifFrance.mini) + ', point relais offert dès ' + dlTarifFrance.seuil + ' €<small>En France. Colis expédié sous 24 h, hors dimanches et jours fériés.</small></span></li>' +
       '<li>' + dlIcones.retour + '<span>Vous avez 14 jours pour changer d\'avis<small>Le renvoi est à votre charge, sauf défaut ou erreur de notre part. <a href="#livraison-retours">En savoir plus</a></small></span></li>';
     u.querySelector('a').onclick = function () { if (window.openLegal) { openLegal('retours'); return false; } };
     apres.insertAdjacentElement('afterend', u);

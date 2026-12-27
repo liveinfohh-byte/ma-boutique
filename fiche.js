@@ -306,4 +306,40 @@
     if (enCours) { toast('Attendez la fin de l\'envoi des photos ou de la vidéo'); return false; }
     var r = await saveOrig.apply(this, arguments); if (r !== false && editProdIndex < 0 && !$('np-name').value) remplir({}); return r;
   };
+
+  /* ---------- 4. Admin : prévenir si les quantités par taille manquent ---------- */
+  function demander(texte) {
+    return new Promise(function (ok) {
+      var d = document.createElement('div'); d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'dl-alerte-t');
+      d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px';
+      d.innerHTML = '<div class="box" style="max-width:380px;width:100%;margin:0"><h3 id="dl-alerte-t" style="margin:0 0 8px">Il manque les tailles</h3><p style="font-size:15px;line-height:1.5;margin:0 0 16px">' + esc(texte) + '</p>' +
+        '<button type="button" class="btn" data-r="1" style="width:100%;min-height:46px">Compléter les tailles</button><button type="button" class="btn" data-r="" style="width:100%;min-height:46px;margin-top:8px;background:transparent;color:var(--dark)">Enregistrer quand même</button></div>';
+      d.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; d.remove(); ok(!!b.dataset.r); });
+      document.body.appendChild(d); d.querySelector('button').focus();
+    });
+  }
+  function manqueTailles() {
+    var tailles = adminSizes(), cols = readColorRows();
+    if (!$('np-name').value.trim() || !Number($('np-price').value)) return ''; // le message habituel s'en charge
+    if (tailles.length === 1) return '';
+    if (!cols.length) return Number($('np-stock').value) > 0 ? 'Sans couleur, le site connaît seulement le total\u00a0: il peut vendre un M alors qu\'il ne reste que du S. Ajoutez au moins une couleur, puis la quantité de chaque taille.' : '';
+    var sans = cols.filter(function (c) { return !c.tailles && c.stock > 0; }).map(function (c) { return c.nom || 'sans nom'; });
+    return sans.length ? 'Pour ' + sans.join(', ') + ', vous avez mis le total mais pas la quantité de chaque taille. Le site peut vendre une taille que vous n\'avez plus.' : '';
+  }
+  var saveFinal = window.saveProduct, demandeOuverte = false;
+  window.saveProduct = async function () {
+    if (demandeOuverte) return false;
+    var m = manqueTailles();
+    if (m) {
+      demandeOuverte = true; var completer = await demander(m); demandeOuverte = false;
+      if (completer) {
+        if (!document.querySelector('#np-colors .color-row')) addColorRow();
+        else document.querySelectorAll('#np-colors .color-row').forEach(function (r) { if (!r.querySelector('.cr-sz-q')) refreshColorSizes(); });
+        var l = document.querySelector('#np-colors .color-row'), c = l && (l.querySelector('.cr-name').value ? l.querySelector('.cr-sz-q') : l.querySelector('.cr-name'));
+        if (l) l.scrollIntoView({ block: 'center' }); if (c) c.focus();
+        return false;
+      }
+    }
+    return saveFinal.apply(this, arguments);
+  };
 })();
