@@ -3,11 +3,12 @@
    de la boutique, carte « Avis » cachée tant qu'il n'y a pas d'avis.
    ===================================================================== */
 (function () {
-  var accueil = document.getElementById('p-live'); if (!accueil || window.dlAccueil) return; window.dlAccueil = true;
+  var accueil = document.getElementById('p-live'), pageLives = document.getElementById('live-list'); // la page Lives n'utilise que les tailles sur les cartes
+  if (!(accueil || pageLives) || window.dlAccueil) return; window.dlAccueil = true;
 
   var st = document.createElement('style');
   st.textContent =
-    '#hero-title-display{text-wrap:balance}' +
+    '#hero-title-display{text-wrap:balance}' + (accueil ? '' : '#live-list .badge-live{display:none}') +
     '.dl-tailles{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0;padding:0;list-style:none}' +
     '.dl-tailles li{min-width:24px;padding:2px 6px;border:1px solid var(--border,#dec8c1);border-radius:6px;background:var(--bg,#f3e7e3);font-size:12px;line-height:1.4;font-weight:700;text-align:center;color:var(--text,#161616)}' +
     '.dl-tailles .plus,.dl-tailles .fini{border-color:transparent;background:none;padding-left:0;font-weight:400;color:#6b5a55}' +
@@ -45,7 +46,7 @@
   window.renderAll = function () { var r = renduAvant.apply(this, arguments); titre(); return r; };
 
   /* 3. Qui est derrière la boutique (sans nom, ni photo, ni ville) */
-  var qui = document.getElementById('dl-qui'); if (qui) accueil.appendChild(qui); // après « Vu récemment » (le texte est dans index.html)
+  var qui = document.getElementById('dl-qui'); if (qui && accueil) accueil.appendChild(qui); // après « Vu récemment » (le texte est dans index.html)
 
   /* 4. Carte « Avis clientes » : seulement avec de vrais avis */
   function avis() { var a = document.getElementById('dl-confiance-avis'), r = window.dlAvisResume; if (a) a.classList.toggle('dl-a-des-avis', !!(r && r.nombre)); window.dispatchEvent(new Event('resize')); }
