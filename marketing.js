@@ -255,8 +255,17 @@
     var fin = toute ? an + '-12-31' : new Date(Date.UTC(an, m, 0)).toISOString().slice(0, 10);
     var etiquette = toute ? String(an) : v;
     var res = document.getElementById('cp-res'); res.textContent = 'Préparation…';
-    var ve = await c.rpc('export_comptable', { p_debut: debut, p_fin: fin });
-    var re = await c.rpc('export_retours', { p_debut: debut, p_fin: fin });
+    // la base donne 1 000 lignes à la fois : on lit toutes les pages, sinon une grosse année serait coupée
+    async function complet(nom, tri) {
+      var tout = [];
+      for (var p = 0; p < 60; p++) {
+        var r = await c.rpc(nom, { p_debut: debut, p_fin: fin }).order(tri[0]).order(tri[1]).range(p * 1000, p * 1000 + 999);
+        if (r.error) return r; tout = tout.concat(r.data || []); if ((r.data || []).length < 1000) break;
+      }
+      return { data: tout };
+    }
+    var ve = await complet('export_comptable', ['date_commande', 'commande']);
+    var re = await complet('export_retours', ['date_demande', 'retour']);
     if (ve.error || re.error) { res.textContent = 'Erreur : ' + ((ve.error || re.error).message); return; }
     var n = function (x) { return x === null || x === undefined || x === '' ? null : Number(x); };
     var tot = { art: 0, remise: 0, port: 0, ht: 0, tva: 0, ttc: 0, enc: 0, frais: 0, net: 0 }, add = function (k, v) { if (v !== null) tot[k] += v; };

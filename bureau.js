@@ -235,20 +235,26 @@
   });
 
   /* ---------- Chiffre d'affaires : uniquement l'argent encaissé ---------- */
-  // Une vente compte à la date où elle est payée. Annulées, impayées et essais ne comptent jamais.
+  // Mêmes lignes et mêmes règles que l'export de la comptable (fonction export_comptable) : une seule source, un seul total.
   var ventes = null, luLe = 0, lecture = false, periode = '7j', choisi = -1;
+  async function parPages(requete) { // la base donne 1 000 lignes à la fois
+    var tout = [];
+    for (var p = 0; p < 60; p++) { var r = await requete().range(p * 1000, p * 1000 + 999); if (r.error) throw r.error; tout = tout.concat(r.data || []); if ((r.data || []).length < 1000) break; }
+    return tout;
+  }
   async function chargerVentes(force) {
     if (typeof sb === 'undefined' || !sb || lecture || (!force && Date.now() - luLe < 15000)) return;
     lecture = true;
     try {
-      var tout = [], n = new Date(), depuis = new Date(n.getFullYear() - 1, 0, 1).toISOString();
-      for (var p = 0; p < 40; p++) { // la base donne 1 000 lignes à la fois
-        var r = await sb.from('commandes').select('id,numero_commande,client_nom,pseudo_tiktok,statut,total,created_at,paye_le,encaisse_le,encaisse_ttc,frais_paiement,net_encaisse,port_ttc,remise_ttc,articles').gte('created_at', depuis).order('id').range(p * 1000, p * 1000 + 999);
-        if (r.error) throw r.error; tout = tout.concat(r.data || []); if ((r.data || []).length < 1000) break;
-      }
-      ventes = tout.filter(function (o) { return !/^test/i.test(o.statut || '') && !/^test/i.test(o.numero_commande || ''); }).map(function (o) {
-        var s = norme(o.statut), annulee = /annul/.test(s), payee = !annulee && !/attente/.test(s) && /pay|prepar|exped|livr/.test(s);
-        return { o: o, payee: payee, rembourser: annulee && !!(o.encaisse_ttc || o.paye_le), le: new Date(o.encaisse_le || o.paye_le || o.created_at), ttc: Number(o.encaisse_ttc != null ? o.encaisse_ttc : o.total) || 0 };
+      var n = new Date(), y = n.getFullYear() - 1;
+      var lus = await Promise.all([
+        parPages(function () { return sb.rpc('export_comptable', { p_debut: y + '-01-01', p_fin: (y + 1) + '-12-31' }).order('date_commande').order('commande'); }),
+        parPages(function () { return sb.from('commandes').select('id,numero_commande,statut,created_at,articles').gte('created_at', new Date(y, 0, 1).toISOString()).order('id'); })
+      ]);
+      var par = {}; lus[1].forEach(function (o) { par[o.numero_commande] = o; });
+      ventes = lus[0].map(function (x) {
+        var o = par[x.commande] || {}, s = norme(x.statut), payee = !!x.date_encaissement;
+        return { x: x, articles: Array.isArray(o.articles) ? o.articles : [], payee: payee, attente: !payee && /attente/.test(s), rembourser: payee && /annul/.test(s), le: o.created_at ? new Date(o.created_at) : new Date(x.date_commande + 'T12:00'), ttc: Number(x.total_ttc) || 0 };
       });
       luLe = Date.now(); peindreVentes(); accueilMaj();
     } catch (e) { if (!ventes) vueCA.innerHTML = '<div class="bo-carte plein">Les chiffres n\'ont pas pu être lus. Vérifiez la connexion, puis touchez à nouveau « Chiffres ».</div>'; }
@@ -282,9 +288,9 @@
     if (!ventes) return;
     var b = bornes(periode), l = entre(b[0], b[1]), ca = somme(l, ttc), av = somme(entre(b[2], b[3]), ttc), B = barres(periode, l, b), max = Math.max.apply(null, B.map(function (x) { return x[1]; }).concat([1]));
     var evo = av > 0 ? Math.round((ca / av - 1) * 100) : null, pieces = 0, top = {};
-    l.forEach(function (v) { (Array.isArray(v.o.articles) ? v.o.articles : []).forEach(function (a) { var q = Number(a.qty || 1), n = a.nom || a.prod || 'Article'; pieces += q; top[n] = top[n] || [0, 0]; top[n][0] += q; top[n][1] += q * (Number(a.prix) || 0); }); });
-    var att = (ventes || []).filter(function (v) { return /attente/.test(norme(v.o.statut)); }), remb = entre(b[0], b[1], 'rembourser');
-    var port = somme(l, function (v) { return v.o.port_ttc; }), avecFrais = l.filter(function (v) { return v.o.frais_paiement != null; }), frais = somme(avecFrais, function (v) { return v.o.frais_paiement; });
+    l.forEach(function (v) { v.articles.forEach(function (a) { var q = Number(a.qty || 1), n = a.nom || a.prod || 'Article'; pieces += q; top[n] = top[n] || [0, 0]; top[n][0] += q; top[n][1] += q * (Number(a.prix) || 0); }); });
+    var att = (ventes || []).filter(function (v) { return v.attente; }), remb = entre(b[0], b[1], 'rembourser');
+    var port = somme(l, function (v) { return v.x.port_ttc; }), ht = somme(l, function (v) { return v.x.total_ht; }), tva = somme(l, function (v) { return v.x.tva_20; }), avecFrais = l.filter(function (v) { return v.x.frais_paiement != null; }), frais = somme(avecFrais, function (v) { return v.x.frais_paiement; });
     var s = choisi >= 0 && B[choisi] ? B[choisi] : null, pas = periode === 'jour' ? 'heure' : periode === 'an' ? 'mois' : 'jour';
     var T = Object.keys(top).sort(function (x, y) { return top[y][0] - top[x][0] || top[y][1] - top[x][1]; }).slice(0, 5);
     var der = l.slice().sort(function (x, y) { return y.le - x.le; }).slice(0, 6);
@@ -295,13 +301,13 @@
         '<div class="bo-axe"><span>' + h(B[0][0]) + '</span><span>' + h(B[Math.floor((B.length - 1) / 2)][0]) + '</span><span>' + h(B[B.length - 1][0]) + '</span></div>' +
         '<div class="bo-lu" aria-live="polite">' + (s ? h(s[0]) + ' : ' + euro(s[1]) + ' · ' + s[2] + (s[2] > 1 ? ' commandes' : ' commande') : '<span class="bo-petit" style="font-weight:400">Touchez une barre pour voir le détail.</span>') + '</div></div>' +
       '<div class="bo-duo plein"><div class="bo-carte"><span class="bo-petit">Commandes payées</span><b>' + l.length + '</b></div><div class="bo-carte"><span class="bo-petit">Panier moyen</span><b>' + euro(l.length ? ca / l.length : 0) + '</b></div><div class="bo-carte"><span class="bo-petit">Pièces vendues</span><b>' + pieces + '</b></div>' +
-        '<button type="button" class="bo-carte" data-v="commandes:payer"><span class="bo-petit">Pas encore payé (' + att.length + ')</span><b>' + euro(somme(att, function (v) { return v.o.total; })) + '</b></button></div>' +
-      '<div class="bo-carte"><h3 style="margin-bottom:6px">Le détail</h3><table class="bo-tab"><tr><td>Pièces' + (somme(l, function (v) { return v.o.remise_ttc; }) ? '<small>remises déjà déduites</small>' : '') + '</td><td>' + euro(ca - port) + '</td></tr><tr><td>Livraison payée par les clientes</td><td>' + euro(port) + '</td></tr><tr class="tot"><td>Encaissé TTC</td><td>' + euro(ca) + '</td></tr>' +
-        '<tr><td>Dont TVA (20 %)</td><td>' + euro(ca - ca / 1.2) + '</td></tr><tr><td>Chiffre d\'affaires hors taxes</td><td>' + euro(ca / 1.2) + '</td></tr>' +
-        (avecFrais.length ? '<tr><td>Frais de carte bancaire</td><td>− ' + euro(frais) + '</td></tr>' : '') + (remb.length ? '<tr><td>Annulées après paiement (' + remb.length + ')<small>non comptées, à vérifier dans Stripe</small></td><td>' + euro(somme(remb, ttc)) + '</td></tr>' : '') + '</table></div>' +
+        '<button type="button" class="bo-carte" data-v="commandes:payer"><span class="bo-petit">Pas encore payé (' + att.length + ')</span><b>' + euro(somme(att, ttc)) + '</b></button></div>' +
+      '<div class="bo-carte"><h3 style="margin-bottom:6px">Le détail</h3><table class="bo-tab"><tr><td>Pièces' + (somme(l, function (v) { return v.x.remise_ttc; }) ? '<small>remises déjà déduites</small>' : '') + '</td><td>' + euro(ca - port) + '</td></tr><tr><td>Livraison payée par les clientes</td><td>' + euro(port) + '</td></tr><tr class="tot"><td>Encaissé TTC</td><td>' + euro(ca) + '</td></tr>' +
+        '<tr><td>Dont TVA (20 %)</td><td>' + euro(tva) + '</td></tr><tr><td>Chiffre d\'affaires hors taxes</td><td>' + euro(ht) + '</td></tr>' +
+        (avecFrais.length ? '<tr><td>Frais de carte bancaire</td><td>− ' + euro(frais) + '</td></tr>' : '') + (remb.length ? '<tr><td>Dont annulées, à rembourser (' + remb.length + ')<small>encore comptées ici et chez la comptable</small></td><td>' + euro(somme(remb, ttc)) + '</td></tr>' : '') + '</table></div>' +
       '<div class="bo-carte"><h3 style="margin-bottom:6px">Meilleures ventes</h3>' + (T.length ? '<table class="bo-tab">' + T.map(function (n) { return '<tr><td>' + h(n) + '<small>' + top[n][0] + (top[n][0] > 1 ? ' vendues' : ' vendue') + '</small></td><td>' + euro(top[n][1]) + '</td></tr>'; }).join('') + '</table>' : '<p class="bo-petit">Aucune vente sur cette période.</p>') + '</div>' +
-      '<div class="bo-carte plein"><h3 style="margin-bottom:6px">Derniers paiements</h3>' + (der.length ? '<table class="bo-tab">' + der.map(function (v) { return '<tr><td>' + h(v.o.client_nom || v.o.pseudo_tiktok) + '<small>' + h(v.o.numero_commande) + ' · ' + v.le.toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</small></td><td><strong>' + euro(v.ttc) + '</strong></td></tr>'; }).join('') + '</table>' : '<p class="bo-petit">Aucun paiement sur cette période.</p>') + '</div>' +
-      '<p class="bo-petit plein" style="margin:0 4px 14px">Une vente compte le jour où elle est payée. Les commandes annulées, impayées ou de test ne comptent pas. Les remboursements de retours partiels se déduisent dans Stripe.</p>';
+      '<div class="bo-carte plein"><h3 style="margin-bottom:6px">Derniers paiements</h3>' + (der.length ? '<table class="bo-tab">' + der.map(function (v) { return '<tr><td>' + h(v.x.client) + '<small>' + h(v.x.commande) + ' · ' + v.le.toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</small></td><td><strong>' + euro(v.ttc) + '</strong></td></tr>'; }).join('') + '</table>' : '<p class="bo-petit">Aucun paiement sur cette période.</p>') + '</div>' +
+      '<p class="bo-petit plein" style="margin:0 4px 14px">Mêmes chiffres que l\'export pour la comptable : commandes payées, à la date de la commande. Les impayées et les essais ne comptent pas. Les remboursements se font dans Stripe et ne sont pas encore déduits.</p>';
   }
   vueCA.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-p],[data-b],[data-v]'); if (!b) return;
