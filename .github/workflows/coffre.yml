@@ -1,0 +1,26 @@
+name: Coffre (création de la clé)
+
+# À lancer une seule fois, ou après un changement de la phrase secrète (en supprimant d'abord coffre/cle.enc)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  creer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -f coffre/cle.enc ]; then echo "Le coffre a déjà sa clé"; exit 0; fi
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "Phrase secrète absente"; exit 1; }
+          K="$RUNNER_TEMP/cle.pem"; trap 'rm -f "$K"' EXIT
+          openssl req -x509 -newkey rsa:3072 -nodes -keyout "$K" -out coffre/certificat.pem -days 7300 -subj "/CN=Coffre Discount Live" 2>/dev/null
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSPHRASE -in "$K" -out coffre/cle.enc
+          git config user.name "agent-coffre"; git config user.email "agent-coffre@users.noreply.github.com"
+          git add coffre/certificat.pem coffre/cle.enc
+          git commit -qm "Coffre : clé créée"; git pull -q --rebase; git push -q
