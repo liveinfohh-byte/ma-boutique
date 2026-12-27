@@ -112,7 +112,8 @@ function toast(msg) {
   let el = document.querySelector('.toast-notif');
   if (!el) { el = document.createElement('div'); el.className = 'toast-notif'; document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('show');
-  setTimeout(function() { el.classList.remove('show'); }, 2800);
+  clearTimeout(el._fin); // un nouveau message n'est plus caché par la fin du précédent
+  el._fin = setTimeout(function() { el.classList.remove('show'); }, Math.max(2800, String(msg).length * 60)); // le temps de lire
 }
 
 const hauteurs = {}; // position de défilement de chaque page, pour le bouton « retour »

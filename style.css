@@ -516,7 +516,12 @@ footer {
   z-index: 9999;
   opacity: 0;
   transition: all 0.3s ease;
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  text-align: center;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 
 .toast-notif.show { transform: translateX(-50%) translateY(0); opacity: 1; }
