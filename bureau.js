@@ -57,6 +57,9 @@
     '.bo-det{border-top:1px solid #F0EAE1;padding-top:12px;font-size:13.5px;line-height:1.55}.bo-det .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}',
     '.bo-sec{min-height:46px;padding:0 8px;border:1px solid #d9cec7;border-radius:10px;background:#fff;color:#161616;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.bo-stop{width:100%;margin-top:20px;color:#b3261e;border-color:#e7b9b5}',
     '.bo-lab{display:block;font-size:13px;font-weight:600;color:#4c413d;margin:12px 0 -2px}',
+    '.bo-sortir summary{justify-content:space-between!important;font-size:15px!important;color:#161616!important;gap:8px}.bo-sortir summary::after{content:"▾"}.bo-sortir{padding:4px 16px!important;margin:0 0 12px!important}.bo-sortir[open]{padding-bottom:16px!important}',
+    '.bo-piece{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #F0EAE1;cursor:pointer;min-height:60px}.bo-piece input{width:24px;height:24px;flex:none;accent-color:#2f6b34;margin:0}.bo-piece img{width:40px;height:50px;object-fit:cover;border-radius:6px;background:#eee4df;flex:none}.bo-piece span{flex:1;font-size:15px;font-weight:600}.bo-piece small{display:block;font-weight:400;font-size:14px;color:#4c413d;margin-top:1px}.bo-piece b{font-size:19px}.bo-piece:has(input:checked) span{text-decoration:line-through;color:#8a817c}',
+    '.bo-num{display:block;font-size:12.5px;color:#6b6460;margin-top:8px}.bo-mac{font-size:13px;color:#24602a;margin-top:9px}.bo-mac.att{color:#7a5200}',
     '.bo-tete-prod{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.bo-tete-prod .bo-h{margin:0 2px}.bo-tete-prod .bo-go{width:auto;margin:0;padding:0 18px;min-height:46px}',
     '#bo-form[hidden]{display:none!important}',
     '#p-admin #a-prods>.row{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap}#p-admin #a-prods .bo-ph{width:52px;height:64px;border-radius:8px;object-fit:cover;flex:none;background:#eee4df}#p-admin #a-prods>.row>span{min-width:130px}#p-admin #a-prods>.row button{min-height:40px}',
@@ -176,27 +179,44 @@
     if (/annul/.test(s)) return 'annulee'; if (/exp|livr/.test(s)) return 'expediee'; if (/prepar/.test(s)) return 'expedier';
     if (/pay/.test(s) && !/attente/.test(s)) return 'preparer'; if (/attente/.test(s)) return 'payer'; return 'autre';
   }
-  var ETAPE = { payer: ['Pas encore payée', '#fff4d6', '#7a5200'], preparer: ['Payée, à préparer', '#f6e3e6', '#7a2e3b'], expedier: ['En préparation', '#e4ecf7', '#27466f'], expediee: ['Expédiée', '#e3f0e4', '#24602a'], annulee: ['Annulée', '#eeeae7', '#6b6460'], autre: ['', '#eeeae7', '#6b6460'] };
+  var ETAPE = { payer: ['Pas encore payée', '#fff4d6', '#7a5200'], preparer: ['Payée, à préparer', '#f6e3e6', '#7a2e3b'], expedier: ['Prêt, à expédier', '#e4ecf7', '#27466f'], expediee: ['Expédiée', '#e3f0e4', '#24602a'], annulee: ['Annulée', '#eeeae7', '#6b6460'], autre: ['', '#eeeae7', '#6b6460'] };
   var FILTRES = [['preparer', 'À préparer'], ['expedier', 'À expédier'], ['payer', 'Pas payées'], ['expediee', 'Expédiées'], ['toutes', 'Toutes']];
-  var filtre = null, plis = {}, badges = {}, montrees = 40;
-  function compte(k) { return k === 'toutes' ? orders.length : orders.filter(function (o) { return etape(o) === k; }).length; }
+  var filtre = null, plis = {}, montrees = 40;
+  // Un colis = même pseudo, même e-mail et même livraison (même règle que l'agent du Mac), sur 3 jours
+  function cleColis(o) { return norme(o.pseudo).replace(/[@\s]/g, '') + '|' + norme(o.mail).trim() + '|' + norme(o.addr).trim() + '|' + norme(o.shipping).replace(/[—-]?\s*\(?port offert[^)]*\)?/g, '').trim(); }
+  function groupes(l) {
+    var G = [], par = {};
+    l.forEach(function (o) { var k = cleColis(o), g = par[k]; if (g && Math.abs(g[0].db_id && new Date(g[0].cree) - new Date(o.cree)) < 3 * 864e5) g.push(o); else { par[k] = [o]; G.push(par[k]); } });
+    return G;
+  }
+  function aLEtape(k) { return orders.filter(function (o) { return etape(o) === k; }); }
+  function compte(k) { if (k === 'preparer' || k === 'expedier') return groupes(aLEtape(k)).length;  return k === 'toutes' ? orders.length : orders.filter(function (o) { return etape(o) === k; }).length; }
   window.boFiltre = function (k) { filtre = k; montrees = 40; dessiner(); };
   filtres.addEventListener('click', function (ev) { var b = ev.target.closest('[data-f]'); if (b) window.boFiltre(b.dataset.f); });
 
-  function carteCommande(o) {
-    var i = orders.indexOf(o), e = etape(o), x = ETAPE[e], b = badges[o.id];
-    var go = { payer: ['relancer', 'Relancer sur WhatsApp'], preparer: ['preparer', 'Préparer ce colis'], expedier: ['expedier', 'Marquer comme expédiée'], expediee: ['suivi', 'Envoyer le suivi sur WhatsApp'] }[e];
-    var arts = (o.items || []).map(function (a) { return h((a.qty || 1) + ' × ' + itemLabel(a)); }).join('<br>');
-    return '<article class="bo-carte" data-i="' + i + '"><div class="bo-l"><strong>' + h(o.name) + '</strong><strong>' + euro(o.total) + '</strong></div>' +
-      '<div class="bo-meta">' + h(o.id) + ' · ' + h(o.date) + (o.pseudo ? ' · ' + h(o.pseudo) : '') + '</div>' +
+  // l'autre commande récente de la même cliente, avec son étape : pour ne pas envoyer deux colis par erreur
+  function autresDe(g) {
+    var o = g[0], e = etape(o); if (['preparer', 'expedier', 'payer'].indexOf(e) < 0) return '';
+    var p = norme(o.pseudo).replace(/[@\s]/g, ''), m = norme(o.mail).trim(), mot = { payer: 'pas encore payée', preparer: 'à préparer', expedier: 'prête, à expédier', expediee: 'déjà expédiée' };
+    var l = orders.filter(function (y) { return g.indexOf(y) < 0 && mot[etape(y)] && norme(y.mail).trim() === m && norme(y.pseudo).replace(/[@\s]/g, '') === p && Math.abs(new Date(y.cree) - new Date(o.cree)) < 3 * 864e5; }).slice(0, 3);
+    return l.length ? 'Même cliente : ' + l.map(function (y) { return y.id + ' (' + mot[etape(y)] + ')'; }).join(', ') : '';
+  }
+  function carteCommande(g) {
+    var o = g[0], n = g.length, i = orders.indexOf(o), e = etape(o), x = ETAPE[e], b = autresDe(g), somme = g.reduce(function (s, y) { return s + (Number(y.total) || 0); }, 0);
+    var mac = orders.some(function (y) { return y.imprime; }), sansFiche = g.filter(function (y) { return !y.imprime; }), actives = e === 'preparer' || e === 'expedier';
+    var go = { payer: ['relancer', 'Relancer sur WhatsApp'], preparer: ['preparer', 'Colis prêt'], expedier: ['expedier', 'Colis déposé'], expediee: ['suivi', 'Envoyer le suivi sur WhatsApp'] }[e];
+    var arts = g.map(function (y) { return (n > 1 ? '<span class="bo-num">' + h(y.id) + '</span>' : '') + (y.items || []).map(function (a) { return h((a.qty || 1) + ' × ' + itemLabel(a)); }).join('<br>'); }).join('');
+    return '<article class="bo-carte" data-i="' + i + '" data-ids="' + g.map(function (y) { return Number(y.db_id); }).join(',') + '"><div class="bo-l"><strong>' + h(o.name) + '</strong><strong>' + euro(somme) + '</strong></div>' +
+      '<div class="bo-meta">' + (n > 1 ? n + ' commandes, un seul colis' : h(o.id)) + ' · ' + h(o.date) + (o.pseudo ? ' · ' + h(o.pseudo) : '') + '</div>' +
       '<span class="bo-puce" style="background:' + x[1] + ';color:' + x[2] + '">' + h(x[0] || o.status) + '</span>' +
       '<p class="bo-art">' + arts + '</p>' +
       (b ? '<div style="margin-top:9px;padding:8px 11px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:13px;font-weight:600">' + h(b) + '</div>' : '') +
+      (mac && actives ? '<div class="bo-mac' + (sansFiche.length ? ' att' : '') + '">' + (sansFiche.length ? 'Le Mac n\'a pas encore imprimé la fiche' : 'Fiche imprimée par le Mac' + (o.colis ? ' · colis ' + h(o.colis) : '')) + '</div>' : '') +
       (e === 'expedier' ? '<label class="bo-lab" for="bo-s' + i + '">Numéro de suivi du colis</label><input id="bo-s' + i + '" class="inp bo-suivi" style="width:100%" autocomplete="off" placeholder="Exemple : 12345678" value="' + h(o.tracking) + '">' : '') +
       (go ? '<button type="button" class="bo-go" data-a="' + go[0] + '">' + go[1] + '</button>' : '') +
       '<details' + (plis[o.id] ? ' open' : '') + '><summary>Détails et autres actions</summary><div class="bo-det">' + h(o.shipping || 'Livraison standard') + '<br>' + h(o.addr) + '<br>' + h(o.phone) + ' · ' + h(o.mail) + (o.tracking ? '<br>Suivi : <strong>' + h(o.tracking) + '</strong>' : '') +
-      '<div class="duo"><button type="button" class="bo-sec" data-a="bon">Imprimer le bon</button><button type="button" class="bo-sec" data-a="' + (e === 'payer' ? 'payee' : 'suivi') + '">' + (e === 'payer' ? 'Payée à la main' : 'Suivi WhatsApp') + '</button></div>' +
-      (e === 'annulee' ? '' : '<label class="bo-lab">Changer l\'étape<select class="inp bo-etape" style="width:100%">' + [['En attente de paiement', 'payer'], ['Payée', 'preparer'], ['En preparation', 'expedier'], ['Expediee', 'expediee']].map(function (v) { return '<option value="' + v[0] + '"' + (v[1] === e ? ' selected' : '') + '>' + ETAPE[v[1]][0] + '</option>'; }).join('') + (e === 'autre' ? '<option selected disabled>' + h(o.status) + '</option>' : '') + '</select></label>' +
+      (n > 1 ? '<br><span class="bo-petit">Pour modifier ou annuler une seule des commandes, cherchez son numéro.</span>' : '') + '<div class="duo"><button type="button" class="bo-sec" data-a="' + (o.imprime ? 'refaire' : 'bon') + '">' + (o.imprime ? 'Réimprimer sur le Mac' : 'Imprimer le bon') + '</button><button type="button" class="bo-sec" data-a="' + (e === 'payer' ? 'payee' : 'suivi') + '">' + (e === 'payer' ? 'Payée à la main' : 'Suivi WhatsApp') + '</button></div>' +
+      (e === 'annulee' || n > 1 ? '' : '<label class="bo-lab">Changer l\'étape<select class="inp bo-etape" style="width:100%">' + [['En attente de paiement', 'payer'], ['Payée', 'preparer'], ['En preparation', 'expedier'], ['Expediee', 'expediee']].map(function (v) { return '<option value="' + v[0] + '"' + (v[1] === e ? ' selected' : '') + '>' + ETAPE[v[1]][0] + '</option>'; }).join('') + (e === 'autre' ? '<option selected disabled>' + h(o.status) + '</option>' : '') + '</select></label>' +
         '<button type="button" class="bo-sec bo-stop" data-a="annuler">Annuler la commande</button>') + '</div></details></article>';
   }
   function dessiner() {
@@ -207,29 +227,70 @@
     var l = orders.filter(function (o) { return q ? norme([o.id, o.name, o.mail, o.pseudo, o.addr, o.shipping, o.phone].join(' ')).indexOf(q) >= 0 : (f === 'toutes' || etape(o) === f); });
     // on ne redessine pas pendant que quelqu'un tape un numéro de suivi
     if (document.activeElement && liste.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+    var reunir = !q && (f === 'preparer' || f === 'expedier');
+    dessinerPieces(!q && f === 'preparer' ? l : []);
+    l = reunir ? groupes(l) : l.map(function (o) { return [o]; });
     liste.innerHTML = l.length ? l.slice(0, montrees).map(carteCommande).join('') + (l.length > montrees ? '<button type="button" class="bo-sec" data-plus style="width:100%">Voir les suivantes (' + (l.length - montrees) + ')</button>' : '') : '<div class="bo-carte" style="text-align:center;color:#6b6460">' + (q ? 'Aucune commande ne correspond.' : 'Rien ici pour le moment.') + '</div>';
   }
+  /* Pièces à sortir : tout ce qu'il faut prendre en rayon, additionné */
+  var pieces = document.createElement('div'); cmd.insertBefore(pieces, liste);
+  var coche = {}, deplie = false; try { coche = JSON.parse(sessionStorage.getItem('bo_pieces') || '{}'); } catch (e) {}
+  function additionner(l) {
+    var P = {};
+    l.forEach(function (o) { (o.items || []).forEach(function (a) { var n = a.nom || a.prod || 'Article', q = Number(a.qty || 1), v = [a.color, a.size || 'Unique'].filter(Boolean).join(' '); P[n] = P[n] || { nom: n, n: 0, v: {} }; P[n].n += q; P[n].v[v] = (P[n].v[v] || 0) + q; }); });
+    return Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); });
+  }
+  function detail(p) { return Object.keys(p.v).sort().map(function (v) { return p.v[v] + ' en ' + v; }).join(', '); }
+  function dessinerPieces(l) {
+    if (!l.length) { pieces.innerHTML = ''; return; }
+    var P = additionner(l), tot = P.reduce(function (s, p) { return s + p.n; }, 0), nb = groupes(l).length;
+    pieces.innerHTML = '<details class="bo-carte bo-sortir"' + (deplie ? ' open' : '') + '><summary><span>Pièces à sortir (' + tot + ')</span></summary>' +
+      P.map(function (p) { var pr = prods.find(function (x) { return x.nom === p.nom; }), d = detail(p), k = p.nom + '|' + d; return '<label class="bo-piece"><input type="checkbox" data-k="' + h(k) + '"' + (coche[k] ? ' checked' : '') + '>' + (pr ? '<img src="' + h(pr.image) + '" alt="">' : '') + '<span>' + h(p.nom) + '<small>' + h(d) + '</small></span><b>' + p.n + '</b></label>'; }).join('') +
+      '<button type="button" class="bo-sec" data-imp style="width:100%;margin-top:12px">Imprimer cette liste</button></details>' +
+      (nb > 1 ? '<button type="button" class="bo-sec" data-tous style="width:100%;margin-bottom:12px">Tous les colis sont prêts (' + nb + ')</button>' : '');
+  }
+  pieces.addEventListener('toggle', function (ev) { deplie = ev.target.open; }, true);
+  pieces.addEventListener('change', function (ev) { var k = ev.target.dataset.k; if (!k) return; if (ev.target.checked) coche[k] = 1; else delete coche[k]; try { sessionStorage.setItem('bo_pieces', JSON.stringify(coche)); } catch (e) {} });
+  pieces.addEventListener('click', async function (ev) {
+    if (ev.target.closest('[data-imp]')) {
+      var w = window.open('', '_blank'); if (!w) return toast('Autorisez les fenêtres pour imprimer');
+      w.document.write('<meta charset="utf-8"><title>Pièces à sortir</title><body style="font-family:sans-serif;font-size:16px;padding:14px"><h2>Pièces à sortir</h2>' + additionner(aLEtape('preparer')).map(function (p) { return '<p style="border-top:1px solid #999;padding-top:8px;margin:8px 0">☐ <b>' + p.n + ' × ' + h(p.nom) + '</b><br>' + h(detail(p)) + '</p>'; }).join('') + '<script>window.print();<\/script>'); w.document.close(); return;
+    }
+    if (!ev.target.closest('[data-tous]') || occupe) return;
+    var l = aLEtape('preparer'), nb = groupes(l).length;
+    if (!confirm('Les ' + nb + ' colis sont emballés ?\nIls passeront tous dans « À expédier ».')) return;
+    occupe = true; try { await avancer(l, 'En preparation'); } finally { occupe = false; }
+  });
+  // passe plusieurs commandes à l'étape suivante, et s'arrête à la première erreur
+  async function avancer(l, statut) {
+    var ok = 0;
+    for (var j = 0; j < l.length; j++) { if (!await majCommande(l[j], { statut: statut })) break; l[j].status = statut; ok++; }
+    setDB('dl_orders', orders.slice(0, 200)); refreshAdmin();
+    if (ok === l.length) toast(ok > 1 ? ok + ' commandes mises à jour' : 'Commande mise à jour');
+  }
+
   liste.addEventListener('toggle', function (ev) { var a = ev.target.closest('[data-i]'); if (a) plis[orders[+a.dataset.i].id] = ev.target.open; }, true);
   liste.addEventListener('change', function (ev) { if (ev.target.classList.contains('bo-etape')) { var i = +ev.target.closest('[data-i]').dataset.i, v = ev.target.value; ev.target.blur(); if (v === 'Payée' && etape(orders[i]) === 'payer') window.markOrderPaid(orders[i].id).then(dessiner); else window.setOrderStatus(i, v); } });
   var occupe = false;
   liste.addEventListener('click', async function (ev) {
     if (ev.target.closest('[data-plus]')) { montrees += 40; return dessiner(); }
     var b = ev.target.closest('[data-a]'); if (!b || occupe) return;
-    var c = b.closest('[data-i]'), i = +c.dataset.i, o = orders[i]; if (!o) return;
+    var c = b.closest('[data-i]'), ids = c.dataset.ids.split(',').map(Number), g = orders.filter(function (y) { return ids.indexOf(y.db_id) >= 0; }), o = g[0], i = orders.indexOf(o); if (!o) return;
     occupe = true;
     try {
       switch (b.dataset.a) {
         case 'relancer': window.sendCardWhatsApp(b, 'remind', i); break;
         case 'suivi': window.sendCardWhatsApp(b, 'track', i); break;
-        case 'bon': window.printOrderSlip(i); break;
+        case 'bon': g.forEach(function (y) { window.printOrderSlip(orders.indexOf(y)); }); break;
+        case 'refaire': for (var r = 0; r < g.length; r++) { if (!await majCommande(g[r], { picking_imprime_le: null })) return; g[r].imprime = null; } toast('Le Mac va réimprimer la fiche'); dessiner(); break;
         case 'payee': await window.markOrderPaid(o.id); break;
-        case 'annuler': await window.cancelAndRestockOrder(o.id); refreshAdmin(); break;
-        case 'preparer': await window.setOrderStatus(i, 'En preparation'); break;
+        case 'annuler': if (g.length > 1) { toast('Ce colis contient ' + g.length + ' commandes : cherchez celle à annuler par son numéro'); break; } await window.cancelAndRestockOrder(o.id); refreshAdmin(); break;
+        case 'preparer': await avancer(g, 'En preparation'); break;
         case 'expedier':
           var s = c.querySelector('.bo-suivi'), v = s.value.trim();
           if (!v) { s.focus(); toast('Tapez d\'abord le numéro de suivi'); break; }
           s.blur();
-          if (v === (o.tracking || '')) await window.setOrderStatus(i, 'Expediee'); else await window.setTracking(i, v);
+for (var t = 0; t < g.length; t++) { var z = orders.findIndex(function (y) { return y.db_id === g[t].db_id; }); if (z < 0) continue; if (v === (orders[z].tracking || '')) await window.setOrderStatus(z, 'Expediee'); else if (await window.setTracking(z, v) === false) break; }
       }
     } finally { occupe = false; }
   });
@@ -329,7 +390,7 @@
   function accueilMaj() {
     var a = compte('preparer'), b = compte('expedier'), c = compte('payer');
     var bas = (typeof prods === 'undefined' ? [] : prods).filter(function (p) { return totalStock(p) <= 2; });
-    var L = [[a, pl(a, 'colis à préparer', 'colis à préparer'), 'Payés par la cliente', 'commandes:preparer'], [b, pl(b, 'colis à expédier', 'colis à expédier'), 'Il manque le numéro de suivi', 'commandes:expedier'],
+    var L = [[a, pl(a, 'colis à préparer', 'colis à préparer'), 'Payés par la cliente', 'commandes:preparer'], [b, pl(b, 'colis à expédier', 'colis à expédier'), 'Prêts, à déposer', 'commandes:expedier'],
       [c, pl(c, 'commande pas encore payée', 'commandes pas encore payées'), 'À relancer si besoin', 'commandes:payer'], [autres.retours, pl(autres.retours, 'retour à traiter', 'retours à traiter'), '', 'clientes'],
       [autres.avis, 'avis à valider', '', 'clientes'], [bas.length, pl(bas.length, 'pièce bientôt épuisée', 'pièces bientôt épuisées'), bas.slice(0, 2).map(function (p) { return p.nom; }).join(', '), 'produits']];
     $('bo-faire').innerHTML = L.map(function (x) { return '<button type="button" data-v="' + x[3] + '"' + (x[0] ? '' : ' class="zero"') + '><span class="n">' + (x[0] === null ? '–' : x[0] || '✓') + '</span><span class="t">' + (x[0] === 0 ? 'Aucun' + (/^(commande|pièce)/.test(x[1]) ? 'e ' : ' ') + x[1] : x[1]) + (x[2] && x[0] ? '<small>' + h(x[2]) + '</small>' : '') + '</span>' + svg('<path d="M9 5l7 7-7 7"/>') + '</button>'; }).join('');
@@ -347,7 +408,6 @@
   var refreshOrig = window.refreshAdmin;
   window.refreshAdmin = function () {
     var r = refreshOrig.apply(this, arguments);
-    badges = {}; document.querySelectorAll('#a-orders>.box').forEach(function (c) { var b = c.querySelector('.dl-colis'), s = c.querySelector('strong'); if (b && s) badges[s.textContent.split(' — ')[0].trim()] = b.textContent; });
     $('a-prods').querySelectorAll(':scope>.row').forEach(function (row, i) { if (prods[i] && !row.querySelector('.bo-ph')) { var im = new Image(); im.className = 'bo-ph'; im.alt = ''; im.loading = 'lazy'; im.src = prods[i].image; row.insertBefore(im, row.firstChild); } });
     dessiner(); accueilMaj(); if (ouvert()) chargerVentes(); return r;
   };

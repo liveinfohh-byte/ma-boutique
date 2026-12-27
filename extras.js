@@ -420,7 +420,7 @@
         var b = document.createElement('div');
         b.className = 'dl-colis';
         b.style.cssText = 'margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:12px;font-weight:700';
-        b.textContent = '📦 Même colis que ' + mates.map(function (m) { return m.id + (/pay/i.test((m.status || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '' : ' (non payée)'); }).join(', ');
+        b.textContent = '📦 Même colis que ' + mates.map(function (m) { return m.id + (commandeEncaissee(m.status) ? '' : ' (non payée)'); }).join(', ');
         st.parentNode.insertAdjacentElement('afterend', b);
       });
     };
@@ -429,7 +429,8 @@
   var suiviOrig = window.setTracking;
   if (typeof suiviOrig === 'function') {
     window.setTracking = async function (i, val) {
-      if (await suiviOrig(i, val) === false) return;
+      if (await suiviOrig(i, val) === false) return false;
+      if (window.boAller) return; // le back-office réunit déjà les commandes d'un même colis : on ne touche pas à celles qui ne sont pas prêtes
       var o = orders[i]; if (!o || !String(val || '').trim()) return;
       var mates = memeColis(o).filter(function (m) { return !m.tracking && /pay/i.test((m.status || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')); });
       for (var j = 0; j < mates.length; j++) await suiviOrig(orders.indexOf(mates[j]), val);
