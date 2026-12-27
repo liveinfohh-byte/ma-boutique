@@ -445,18 +445,7 @@ def main():
     ]
     send_tg("\n".join(msg))
 
-    backup = {
-        "date": now.isoformat(),
-        "produits": prods,
-        "categories": sb_get("categories", "select=*") or [],
-        "commandes": commandes,
-        "codes_live": codes,
-        "avis_clients": avis,
-    }
-    os.makedirs("backup", exist_ok=True)
-    with open(f"backup/sauvegarde-{now.strftime('%Y-%m-%d')}.json", "w", encoding="utf-8") as f:
-        json.dump(backup, f, ensure_ascii=False, indent=2)
-    print("Audit terminé et sauvegarde écrite.")
+    print("Audit terminé.")  # la sauvegarde a son propre robot : agents/sauvegarde.py
 
 if __name__ == "__main__":
     main()

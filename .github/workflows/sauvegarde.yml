@@ -1,0 +1,74 @@
+name: Sauvegarde
+
+# Copie complète de la base toutes les 3 heures, chiffrée, gardée 30 jours.
+# Chaque copie est aussitôt déchiffrée et récupérée dans une base d'essai pour prouver qu'elle marche.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 */3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sauvegarde
+  cancel-in-progress: false
+
+jobs:
+  sauvegarder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      essai:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: essai
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire toute la base
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 agents/sauvegarde.py "$RUNNER_TEMP/original.json"
+      - name: Chiffrer
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then echo "La phrase secrète BACKUP_PASSPHRASE manque dans GitHub"; exit 1; fi
+          if [ "${#BACKUP_PASSPHRASE}" -lt 16 ]; then echo "::warning::La phrase secrète est courte (moins de 16 caractères)"; fi
+          gzip -c "$RUNNER_TEMP/original.json" | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSPHRASE -out sauvegarde.json.gz.enc
+      - name: Essai de récupération (déchiffrer, remettre dans une base vide, comparer)
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          PGPASSWORD: essai
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"; BASE="psql -h localhost -U postgres -X -q"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSPHRASE -in sauvegarde.json.gz.enc | gunzip > "$T/relue.json"
+          python3 agents/restaurer.py "$T/relue.json" "$T/base.sql" --essai
+          # En cas d'erreur, seule la première ligne est montrée, sans le contenu (journaux publics)
+          if ! $BASE -v VERBOSITY=terse -f "$T/base.sql" > /dev/null 2> "$T/erreurs"; then
+            grep -oE 'ERROR: .*' "$T/erreurs" | head -1 | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+/***/g' | cut -c1-160; exit 1
+          fi
+          $BASE -t -A -f agents/relire_copie.sql > "$T/copie.json" 2> /dev/null
+          python3 agents/restaurer.py "$T/original.json" --verifier "$T/copie.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sauvegarde-chiffree
+          path: sauvegarde.json.gz.enc
+          retention-days: 30
+          if-no-files-found: error
+      - name: Prévenir si quelque chose ne va pas
+        if: failure()
+        env:
+          TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -s -o /dev/null "https://api.telegram.org/bot$TG/sendMessage" --data-urlencode "chat_id=$CHAT" \
+            --data-urlencode "text=⚠️ Discount Live : la sauvegarde automatique ou son essai de récupération a échoué. Dites-le à Claude."
+      - name: Effacer les fichiers lisibles
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/*.json "$RUNNER_TEMP"/base.sql "$RUNNER_TEMP"/erreurs
