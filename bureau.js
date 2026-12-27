@@ -303,22 +303,25 @@ for (var t = 0; t < g.length; t++) { var z = orders.findIndex(function (y) { ret
     for (var p = 0; p < 60; p++) { var r = await requete().range(p * 1000, p * 1000 + 999); if (r.error) throw r.error; tout = tout.concat(r.data || []); if ((r.data || []).length < 1000) break; }
     return tout;
   }
+  // force : tout relire (ouverture de l'onglet). Sinon : seulement les 3 derniers jours, bien plus rapide.
   async function chargerVentes(force) {
     if (typeof sb === 'undefined' || !sb) return;
-    // au plus une lecture toutes les 4 s, sans jamais oublier la dernière
-    if (lecture || (!force && Date.now() - luLe < 4000)) { clearTimeout(rappel); rappel = setTimeout(function () { if (ouvert()) chargerVentes(true); }, 4000); return; }
+    // au plus une lecture toutes les 0,7 s, sans jamais oublier la dernière
+    if (lecture || (!force && Date.now() - luLe < 700)) { clearTimeout(rappel); rappel = setTimeout(function () { if (ouvert()) chargerVentes(force); }, 700); return; }
     lecture = true;
     try {
-      var n = new Date(), y = n.getFullYear() - 1;
+      var n = new Date(), y = n.getFullYear() - 1, partiel = !force && ventes, d0 = partiel ? jour(n, -3) : new Date(y, 0, 1);
+      var debut = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
       var lus = await Promise.all([
-        parPages(function () { return sb.rpc('export_comptable', { p_debut: y + '-01-01', p_fin: (y + 1) + '-12-31' }).order('date_commande').order('commande'); }),
-        parPages(function () { return sb.from('commandes').select('id,numero_commande,statut,created_at,articles').gte('created_at', new Date(y, 0, 1).toISOString()).order('id'); })
+        parPages(function () { return sb.rpc('export_comptable', { p_debut: debut, p_fin: (y + 1) + '-12-31' }).order('date_commande').order('commande'); }),
+        parPages(function () { return sb.from('commandes').select('id,numero_commande,statut,created_at,articles').gte('created_at', d0.toISOString()).order('id'); })
       ]);
       var par = {}; lus[1].forEach(function (o) { par[o.numero_commande] = o; });
-      ventes = lus[0].map(function (x) {
+      var garde = partiel ? ventes.filter(function (v) { return v.x.date_commande < debut; }) : [];
+      ventes = garde.concat(lus[0].map(function (x) {
         var o = par[x.commande] || {}, s = norme(x.statut), payee = !!x.date_encaissement;
         return { x: x, articles: Array.isArray(o.articles) ? o.articles : [], payee: payee, attente: !payee && /attente/.test(s), rembourser: payee && /annul/.test(s), le: o.created_at ? new Date(o.created_at) : new Date(x.date_commande + 'T12:00'), ttc: Number(x.total_ttc) || 0 };
-      });
+      }));
       luLe = Date.now(); peindreVentes(); accueilMaj();
     } catch (e) { if (!ventes) vueCA.innerHTML = '<div class="bo-carte plein">Les chiffres n\'ont pas pu être lus. Vérifiez la connexion, puis touchez à nouveau « Chiffres ».</div>'; }
     lecture = false;

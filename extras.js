@@ -756,7 +756,7 @@
   function occupe() {
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.id !== 'adm-order-search') return true;      // en train de taper / choisir
-    if (Date.now() - dernierGeste < 2500) return true;                          // vient de cliquer / défiler
+    if (Date.now() - dernierGeste < (adminOuvert() ? 900 : 2500)) return true;                          // vient de cliquer / défiler
     if (document.querySelector('.modal.active, .modal.show, dialog[open]')) return true;
     if (document.querySelector('#p-admin [data-dl-modifie]')) return true;      // un champ admin modifié pas encore enregistré
     return false;
@@ -777,7 +777,7 @@
         if (np) { currentProd = np; if ((np.couleurs || []).length && typeof updateColorUI === 'function') updateColorUI(); }
       }
       if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);               // on ne bouge jamais la page
-    }, 400);
+    }, adminOuvert() ? 150 : 400);
   }
   window.dlDirectRecu = rafraichirDirect;
   function brancherDirect() {
