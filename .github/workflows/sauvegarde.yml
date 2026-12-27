@@ -55,6 +55,17 @@ jobs:
           fi
           $BASE -t -A -f agents/relire_copie.sql > "$T/copie.json" 2> /dev/null
           python3 agents/restaurer.py "$T/original.json" --verifier "$T/copie.json"
+      - name: Vérifier que le coffre s'ouvre (code des fonctions Supabase)
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSPHRASE -in coffre/cle.enc -out "$T/cle.pem"
+          openssl cms -decrypt -binary -inform DER -in coffre/fonctions.cms -inkey "$T/cle.pem" -recip coffre/certificat.pem -out "$T/fonctions.json"
+          rm -f "$T/cle.pem"
+          [ "$(sha256sum "$T/fonctions.json" | cut -d' ' -f1)" = "$(cat coffre/empreinte.txt)" ] || { echo "Le coffre est abîmé"; exit 1; }
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('COFFRE OK :', len(d), 'fonctions lisibles')" "$T/fonctions.json"
       - uses: actions/upload-artifact@v4
         with:
           name: sauvegarde-chiffree
@@ -71,4 +82,4 @@ jobs:
             --data-urlencode "text=⚠️ Discount Live : la sauvegarde automatique ou son essai de récupération a échoué. Dites-le à Claude."
       - name: Effacer les fichiers lisibles
         if: always()
-        run: rm -f "$RUNNER_TEMP"/*.json "$RUNNER_TEMP"/base.sql "$RUNNER_TEMP"/erreurs
+        run: rm -f "$RUNNER_TEMP"/*.json "$RUNNER_TEMP"/base.sql "$RUNNER_TEMP"/erreurs "$RUNNER_TEMP"/cle.pem
