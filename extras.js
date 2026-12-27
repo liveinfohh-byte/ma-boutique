@@ -802,12 +802,17 @@
   brancherDirect();
   // Au chargement : on remplace tout de suite les données en cache par les vraies
   setTimeout(rafraichirDirect, 1200);
-  // Filet de sécurité : si la connexion directe tombe, on revérifie toutes les 45 s (seulement onglet visible)
+  // Filet de sécurité : si la connexion directe tombe, on revérifie toutes les 10 s dans l'admin, 45 s côté boutique (onglet visible)
+  var secours = 0;
   setInterval(function () {
     if (document.hidden) return;
     var ok = window._dlDirect && window._dlDirect.state === 'joined';
-    if (!ok) { if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } brancherDirect(); rafraichirDirect(); }
-  }, 45000);
+    if (ok) { secours = 0; return; }
+    secours += 10; if (!adminOuvert() && secours < 45) return;
+    var refaire = secours >= 30 || !adminOuvert(); // la liaison a le temps de se rétablir seule avant d'en ouvrir une autre
+    if (refaire) { secours = 0; if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } brancherDirect(); }
+    rafraichirDirect();
+  }, 10000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) rafraichirDirect(); });
   setInterval(function () {
     var dash = document.getElementById('a-dash'); if (!dash || dash.style.display !== 'block' || document.getElementById('dl-direct-btn')) return;
