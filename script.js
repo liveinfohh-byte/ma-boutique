@@ -79,7 +79,7 @@ async function syncFromSupabase() {
       };
       // La base donne les 1 000 dernières : les plus anciennes sont lues une fois, puis gardées
       const recentes = resO.data.map(lire), limite = recentes.length ? recentes[recentes.length - 1].db_id : 0;
-      if (recentes.length < 1000) anciennesCommandes = [];
+      if (recentes.length < 1000) anciennesCommandes = null;
       else if (!anciennesCommandes) {
         const vieilles = [];
         for (let p = 1; p < 60; p++) {
