@@ -49,6 +49,7 @@ let pageHistory = ['p-live'];
 let tapCount = 0;
 let tapTimer = null;
 
+let anciennesCommandes = null; // au-delà des 1 000 dernières
 async function syncFromSupabase() {
   if (!sb) return;
   try {
@@ -73,10 +74,27 @@ async function syncFromSupabase() {
       setDB('dl_codes', liveCodes);
     }
     if (resO.data) {
-      orders = resO.data.map(function(o) {
+      const lire = function(o) {
         return { db_id: o.id, id: o.numero_commande, date: new Date(o.created_at).toLocaleDateString('fr-FR'), name: o.client_nom || o.pseudo_tiktok, pseudo: o.pseudo_tiktok, mail: o.email || '', phone: o.telephone || '', addr: o.adresse || '', shipping: (o.livraison_mode || '') + (o.point_relais ? ' (' + o.point_relais + ')' : ''), items: o.articles || [], total: o.total, status: o.statut, tracking: o.tracking || '' };
-      });
-      setDB('dl_orders', orders);
+      };
+      // La base donne les 1 000 dernières : les plus anciennes sont lues une fois, puis gardées
+      const recentes = resO.data.map(lire), limite = recentes.length ? recentes[recentes.length - 1].db_id : 0;
+      if (recentes.length < 1000) anciennesCommandes = [];
+      else if (!anciennesCommandes) {
+        const vieilles = [];
+        for (let p = 1; p < 60; p++) {
+          const r = await sb.from('commandes').select('*').order('created_at', { ascending: false }).range(p * 1000, p * 1000 + 999);
+          if (r.error) break;
+          (r.data || []).forEach(function(o) { vieilles.push(lire(o)); });
+          if ((r.data || []).length < 1000) { anciennesCommandes = vieilles; break; }
+        }
+      } else {
+        const connues = new Set(anciennesCommandes.map(function(o) { return o.db_id; }));
+        anciennesCommandes = orders.filter(function(o) { return o.db_id < limite && !connues.has(o.db_id); }).concat(anciennesCommandes);
+      }
+      const vues = new Set(recentes.map(function(o) { return o.db_id; }));
+      orders = recentes.concat((anciennesCommandes || []).filter(function(o) { return !vues.has(o.db_id); }));
+      setDB('dl_orders', orders.slice(0, 200));
     }
     renderAll();
     if (document.getElementById('a-dash') && document.getElementById('a-dash').style.display === 'block') refreshAdmin();
@@ -406,7 +424,7 @@ async function checkout() {
     commandeEnCours = false;
     if (error) { toast('⚠️ ' + error.message); return; }
   }
-  orders.unshift(newOrder); setDB('dl_orders', orders);
+  orders.unshift(newOrder); setDB('dl_orders', orders.slice(0, 200));
   cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
   document.getElementById('pay-id').textContent = cmdId;
   document.getElementById('pay-amt').textContent = prixFR(total);
@@ -499,7 +517,7 @@ function refreshAdmin() {
       || (o.pseudo || '').toLowerCase().indexOf(qSearch) >= 0;
   });
 
-  document.getElementById('a-orders').innerHTML = filteredOrders.length ? filteredOrders.map(function(o) {
+  document.getElementById('a-orders').innerHTML = filteredOrders.length ? filteredOrders.slice(0, 200).map(function(o) {
     const realIdx = orders.indexOf(o);
     const itemsTxt = esc((o.items || []).map(itemLabel).join(', '));
     const statutNorm = (o.status || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -718,7 +736,7 @@ async function setOrderStatus(i, val) {
   if (val === 'Annulée') { await cancelAndRestockOrder(o.id); refreshAdmin(); return; } // le stock est rendu en même temps
   if (!await majCommande(o, { statut: val })) return;
   o.status = val;
-  setDB('dl_orders', orders); refreshAdmin(); toast('Statut mis à jour en ligne');
+  setDB('dl_orders', orders.slice(0, 200)); refreshAdmin(); toast('Statut mis à jour en ligne');
 }
 
 async function setTracking(i, val) {
@@ -728,7 +746,7 @@ async function setTracking(i, val) {
   const statut = trk ? 'Expediee' : o.status;
   if (!await majCommande(o, { tracking: trk, statut: statut })) return false;
   o.tracking = trk; o.status = statut;
-  setDB('dl_orders', orders); refreshAdmin(); toast('Numéro de suivi enregistré');
+  setDB('dl_orders', orders.slice(0, 200)); refreshAdmin(); toast('Numéro de suivi enregistré');
 }
 
 function compressPhoto(inp, outId) {
@@ -836,7 +854,7 @@ async function markOrderPaid(orderId) {
   if (!o) return;
   if (!await majCommande(o, { statut: 'Payée' })) return;
   o.status = 'Payée';
-  setDB('dl_orders', orders); refreshAdmin();
+  setDB('dl_orders', orders.slice(0, 200)); refreshAdmin();
   toast('Commande marquée Payée ✅');
 }
 
@@ -850,6 +868,7 @@ async function cancelAndRestockOrder(orderId) {
   // Tout est fait par la base en une seule fois : stock, codes du live, code promo et statut
   const { data, error } = await sb.rpc('annuler_commande_admin', { p_id: ord.db_id });
   if (error) return toast('Annulation impossible : ' + error.message);
+  anciennesCommandes = null;
   await syncFromSupabase();
   const oublis = (data && data.non_rendus) || [];
   if (oublis.length) alert('Commande annulée. À remettre en stock à la main :\n• ' + oublis.join('\n• '));
