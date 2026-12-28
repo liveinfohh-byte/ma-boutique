@@ -99,5 +99,7 @@ if __name__ == "__main__":
         main()
     except urllib.error.HTTPError as e:  # l'adresse contient des clés : on ne montre que le numéro
         sys.exit(f"Rangement impossible : réponse {e.code}")
+    except FileNotFoundError:
+        sys.exit("Rangement impossible : fichier absent")
     except OSError:
         sys.exit("Rangement impossible : réseau")

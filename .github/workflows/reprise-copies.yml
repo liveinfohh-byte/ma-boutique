@@ -24,7 +24,8 @@ jobs:
             --jq '.artifacts[]|select(.expired|not)|[.id,.created_at]|@tsv' > liste
           while read -r id date; do
             rm -rf d; mkdir d; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > d/a.zip; unzip -q d/a.zip -d d
-            python3 agents/ranger_copie.py d/sauvegarde.json.gz.enc "$(echo "$date" | sed -E 's/T(..):(..).*/_\1h\2/')_reprise-$id.json.gz.enc"
+            F=$(find d -type f -name "*.enc" | head -1); if [ -z "$F" ]; then echo "Copie $id : pas de fichier chiffré dedans, $(find d -type f ! -name a.zip | sed "s/.*\.//" | sort -u | tr "\n" " ")"; continue; fi
+            python3 agents/ranger_copie.py "$F" "$(echo "$date" | sed -E 's/T(..):(..).*/_\1h\2/')_reprise-$id.json.gz.enc"
             n=$((n+1))
           done < liste
           echo "Anciennes copies reprises et relues : $n sur $(wc -l < liste)"
