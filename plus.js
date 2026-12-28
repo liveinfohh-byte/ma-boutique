@@ -27,14 +27,14 @@
     '@media(min-width:768px){#prod-detail-box .dl-coeur{right:calc(50% + 15px)}}' +
     '#dl-favoris{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:98;width:52px;height:52px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--rose);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(22,22,22,.18)}' +
     '#dl-favoris svg{fill:currentColor}#dl-favoris.vu{display:flex}' +
-    '#dl-achat{position:fixed;left:0;right:0;bottom:0;z-index:99;background:var(--card);border-top:1px solid var(--border);box-shadow:0 -6px 18px rgba(22,22,22,.08);padding:10px 4% calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:12px;visibility:hidden;transform:translateY(105%)' + (calme ? '' : ';transition:transform .25s ease,visibility .25s') + '}' +
+    '#dl-achat{position:fixed;left:0;right:0;bottom:0;z-index:99;background:var(--card);border-top:1px solid var(--border);box-shadow:0 -6px 18px rgba(22,22,22,.08);padding:10px 4% calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;visibility:hidden;transform:translateY(105%)' + (calme ? '' : ';transition:transform .25s ease,visibility .25s') + '}' +
     'body.dl-achat-vu #dl-achat{visibility:visible;transform:none}' +
     '#dl-choix{flex:none;min-height:48px;display:flex;align-items:center;gap:9px;padding:0;border:0;border-radius:8px;background:none;font:inherit;line-height:1.25;color:var(--dark);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#dl-choix strong{display:block;font-size:16px;color:var(--rose);white-space:nowrap}#dl-choix small{font-size:12px;text-decoration:underline}' +
     '#dl-choix i{flex:none;width:34px;height:34px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px #cfc6bf}' +
     '#dl-choix em{flex:none;min-width:40px;height:40px;padding:0 7px;border-radius:999px;border:1.5px solid var(--dark);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700}' +
     '#dl-choix:disabled{cursor:default;opacity:1}#dl-choix:disabled small{display:none}#dl-choix:focus-visible{outline:2px solid var(--rose);outline-offset:4px}' +
-    '#dl-achat>.btn{flex:0 1 300px;min-height:48px;padding:0 10px;font-size:13px;white-space:nowrap}' +
+    '#dl-achat>.btn{flex:1 1 150px;max-width:300px;min-height:48px;padding:0 10px;font-size:13px;white-space:nowrap}' +
     '#dl-panneau{position:absolute;left:0;right:0;bottom:100%;background:var(--card);border-top:1px solid var(--border);border-radius:16px 16px 0 0;box-shadow:0 -10px 24px rgba(22,22,22,.12);padding:16px 4% 14px;display:none;max-height:60vh;overflow-y:auto}' +
     '#dl-achat.ouvert #dl-panneau{display:block}' +
     '#dl-panneau>div{display:flex;gap:14px;max-width:640px;margin:0 auto}#dl-panneau img{width:84px;height:112px;object-fit:cover;border-radius:8px;flex:none}' +
@@ -212,7 +212,7 @@
   document.addEventListener('click', function (ev) { if (ev.isTrusted && barre.classList.contains('ouvert') && ev.target.isConnected && !barre.contains(ev.target)) { ouvrir(false); majBarre(); } });
   window.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && barre.classList.contains('ouvert')) { ev.stopImmediatePropagation(); ouvrir(false); majBarre(); bChoix.focus(); } }, true);
   bBarre.onclick = function () {
-    if (!choisi && !bChoix.disabled && !barre.classList.contains('ouvert')) { choisi = true; ouvrir(true); majBarre(); return; } // 1re fois : on montre les tailles pour éviter une erreur
+    if (!choisi && !bChoix.disabled && !barre.classList.contains('ouvert')) { choisi = true; ouvrir(true); majBarre(); saut(panneau.querySelector('[data-genre="size"].active')); var tb = panneau.querySelector('[data-genre="size"].active'); if (tb) tb.focus({ preventScroll: true }); if (vrais('size').length > 1) toast('Vérifiez votre taille : ' + selectedSize + '. Puis touchez encore « Ajouter ».'); return; } // 1re fois : on montre les tailles pour éviter une erreur
     var n = cart.length; addToCart(currentProd.id);
     if (cart.length <= n) { if (!calme) bBarre.animate([0, -7, 7, -5, 5, 0].map(function (x) { return { transform: 'translateX(' + x + 'px)' }; }), 380); return; }
     ouvrir(false);

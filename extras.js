@@ -27,14 +27,14 @@
     b.innerHTML =
       '<p>🍪 Nous utilisons uniquement les cookies et le stockage nécessaires au fonctionnement du site ' +
       '(panier, connexion, choix du point relais). Aucun traceur publicitaire. ' +
-      '<a id="dl-ck-more">En savoir plus</a></p>' +
+      '<a id="dl-ck-more" href="/legal.html#confidentialite">En savoir plus</a></p>' +
       '<div class="dl-ck-row"><button class="dl-ck-no" type="button">Refuser</button>' +
       '<button class="dl-ck-ok" type="button">Accepter</button></div>';
     document.body.appendChild(b);
     function fermer(v) { try { localStorage.setItem('dl_cookies', v + '|' + new Date().toISOString()); } catch (e) {} b.remove(); }
     b.querySelector('.dl-ck-ok').onclick = function () { fermer('ok'); };
     b.querySelector('.dl-ck-no').onclick = function () { fermer('refus'); };
-    b.querySelector('#dl-ck-more').onclick = function () { if (typeof openLegal === 'function') openLegal('rgpd'); };
+    b.querySelector("#dl-ck-more").onclick = function (ev) { if (typeof openLegal === "function") { ev.preventDefault(); openLegal("rgpd"); } };
   }
 
   /* ---------- 2. Compresseur d'images (WebP, max 1200 px, envoi vers Supabase Storage) ---------- */
@@ -59,7 +59,9 @@
       r.readAsDataURL(file);
     });
   }
-  async function envoyerPhoto(file) {
+  window.dlEnvois = 0; // photos en cours d'envoi : « Enregistrer » attend la fin
+  async function envoyerPhoto(file) { dlEnvois++; try { return await envoyerPhotoVrai(file); } finally { dlEnvois--; } }
+  async function envoyerPhotoVrai(file) {
     var c = await compresser(file, 1200);
     var kb = Math.round(c.blob.size / 1024);
     if (typeof sb !== 'undefined' && sb && sb.storage) {
@@ -154,7 +156,7 @@
   }
   window.dlRecupCode = function (ou) {
     var champ = document.getElementById('rc-saisie-' + ou), er = document.getElementById('rc-err-' + ou);
-    var morceaux = String(champ.value || '').trim().split(/[\s,;:]+/).filter(Boolean);
+    var morceaux = String(champ.value || '').trim().replace(/(^|\s)(?:#|n°|n\s?o\s|code\s*:?)\s*(?=\d)/gi, '$1').split(/[\s,;:]+/).filter(Boolean);
     var code = '', reste = [];
     morceaux.forEach(function (m) { if (!code && /^\d{1,4}(-\d{1,3})?$/.test(m)) code = m; else reste.push(m); });
     var pseudo = reste.join('');
@@ -299,14 +301,26 @@
       localStorage.setItem('dl_cliente', JSON.stringify(o));
     } catch (x) {}
   };
-  function preRemplir() {
-    var o; try { o = JSON.parse(localStorage.getItem('dl_cliente') || 'null'); } catch (x) { o = null; }
+  // Saisie en cours, gardée tant que l'onglet reste ouvert : recharger la page ne fait rien perdre
+  function garderBrouillon() {
+    var o = {}; CHAMPS.forEach(function (id) { var el = document.getElementById(id); if (el) o[id] = el.value; });
+    var sm = document.getElementById('ship-mode'); if (sm && sm.options[sm.selectedIndex]) o.mode = sm.options[sm.selectedIndex].getAttribute('data-label');
+    o.promo = (typeof activePromo !== 'undefined' && activePromo) ? activePromo.code : '';
+    try { sessionStorage.setItem('dl_brouillon', JSON.stringify(o)); } catch (x) {}
+  }
+  var dejaRempli = false;
+  window.addEventListener('pagehide', function () { if (dejaRempli) garderBrouillon(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && dejaRempli) garderBrouillon(); });
+  function preRemplir() { // une seule fois par visite : ensuite, les choix de la cliente ne bougent plus
+    if (dejaRempli) return; dejaRempli = true;
+    var o, br = null; try { br = JSON.parse(sessionStorage.getItem('dl_brouillon') || 'null'); o = br || JSON.parse(localStorage.getItem('dl_cliente') || 'null'); } catch (x) { o = null; }
     if (!o) return;
     var pays = document.getElementById('o-country');
     if (pays && o['o-country'] && pays.value !== o['o-country'] && !pays.dataset.dlRempli) {
       pays.value = o['o-country']; pays.dataset.dlRempli = '1'; pays.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    CHAMPS.forEach(function (id) { var el = document.getElementById(id); if (el && id !== 'o-country' && !el.value && o[id]) el.value = o[id]; });
+    CHAMPS.forEach(function (id) { var el = document.getElementById(id); if (el && id !== 'o-country' && !el.value && o[id] && (id !== 'o-relay' || !pays || pays.value === (o['o-country'] || 'France'))) el.value = o[id]; });
+    if (br && br.promo && document.getElementById('promo-inp') && !activePromo) { document.getElementById('promo-inp').value = br.promo; applyPromo(); }
     var sm = document.getElementById('ship-mode');
     if (sm && o.mode) Array.from(sm.options).forEach(function (op, i) { if (op.getAttribute('data-label') === o.mode) sm.selectedIndex = i; });
     if (typeof updateCartUI === 'function') updateCartUI();
@@ -314,13 +328,16 @@
   }
   var showPageOrig = window.showPage;
   if (typeof showPageOrig === 'function') {
-    window.showPage = function (id) { var r = showPageOrig.apply(this, arguments); if (id === 'p-cart') setTimeout(function () { caseSouvenir(); preRemplir(); }, 200); return r; };
+    window.showPage = function (id) { var r = showPageOrig.apply(this, arguments); if (id === 'p-cart') setTimeout(function () { caseSouvenir(); preRemplir(); }, 200);
+      if (id === 'p-client') { var g = dlPaiementGarde(), m = document.getElementById('c-mail'), n = document.getElementById('c-num'); if (g && m && n && !m.value && !n.value) { m.value = g.email; n.value = g.numero; } }
+      return r; };
   }
   setTimeout(function () { caseSouvenir(); if (document.getElementById('p-cart') && document.getElementById('p-cart').offsetParent) preRemplir(); }, 1200);
 
   /* ---------- 6 bis. Paiement par carte (Stripe) ---------- */
+  window.dlPaiementGarde = function () { var g = null; try { g = JSON.parse(localStorage.getItem('dl_paiement') || 'null'); } catch (x) {} return g && g.fin > Date.now() ? g : null; };
   window.dlPayer = async function (numero, email) {
-    var d = window._dlPaiement || {};
+    var d = window._dlPaiement || dlPaiementGarde() || {};
     numero = numero || d.numero; email = email || d.email;
     var btn = document.getElementById('btn-cb'), msg = document.getElementById('pay-msg');
     if (!numero || !email || typeof sb === 'undefined' || !sb) return;
@@ -335,7 +352,7 @@
       deja_traitee: 'Cette commande est déjà payée ou n\'est plus en attente.',
       expiree: 'La réservation de 2 h est terminée : contactez-nous à commandes@discount-live.fr.'
     }[code] || 'Le paiement n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
-    if (msg) msg.textContent = txt; else toast(txt);
+    if (msg && msg.offsetParent) msg.textContent = txt; else toast(txt); // depuis « Compte », la zone du panier est cachée
     if (btn) { btn.disabled = code !== 'paiement_non_configure' && code !== ''; btn.textContent = '💳 Payer par carte bancaire'; }
   };
   // Annuler une commande pas encore payée : les pièces reviennent tout de suite en vente (vérifié par le serveur)
@@ -359,11 +376,11 @@
       if (r.data !== 'annulee' && r.data !== 'deja_annulee') { toast('Commande introuvable'); return; }
       toast('Commande ' + numero + ' annulée. Vos pièces sont remises en vente.');
       var o = typeof orders !== 'undefined' && orders.find(function (x) { return x.id === numero; }); if (o) o.status = 'Annulée';
-      if (p.numero === numero) { window._dlPaiement = null; var z = document.getElementById('pay-box'); if (z) z.style.display = 'none'; }
+      if (p.numero === numero) { window._dlPaiement = null; try { localStorage.removeItem('dl_paiement'); } catch (x) {} var z = document.getElementById('pay-box'); if (z) z.style.display = 'none'; }
       if (ecran) showPage('p-live'); else loginClient();
       if (typeof syncFromSupabase === 'function') syncFromSupabase();
     });
-    document.body.appendChild(d); d.querySelector('button').focus();
+    document.body.appendChild(d); dlModale(d, function () { d.remove(); });
   };
   // Lien « Payer maintenant » de l'e-mail de rappel : ?payer=<jeton>
   async function payerParLien() {
@@ -393,9 +410,10 @@
     d.innerHTML = '<div class="box" style="max-width:380px;text-align:center"><h3 style="margin-bottom:8px">' + (ok ? 'Merci, paiement reçu ! 💗' : 'Paiement non effectué') + '</h3>' +
       '<p style="font-size:14px;color:#555">' + (ok ? 'Votre commande ' + num + ' est confirmée. Votre facture arrive par e-mail dans quelques instants, et votre colis part sous 24 h.'
         : 'Votre commande ' + num + ' reste réservée 2 h. Vous pouvez la payer ou l\'annuler depuis « Compte » (votre e-mail + ' + num + ').') + '</p>' +
-      '<button class="btn" style="margin-top:12px;width:100%" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
-    document.body.appendChild(d);
-    if (ok) { window._dlPaiementOk = true; try { localStorage.removeItem('dl_cart'); } catch (x) {} }
+      (!ok && dlPaiementGarde() && dlPaiementGarde().numero === num ? '<button type="button" class="btn" style="margin-top:12px;width:100%;min-height:46px" onclick="this.closest(\'[role=dialog]\').remove();dlPayer()">Réessayer le paiement</button>' : '') +
+      '<button type="button" class="btn" style="margin-top:8px;width:100%;min-height:46px;background:transparent;color:var(--dark)" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
+    document.body.appendChild(d); dlModale(d, function () { d.remove(); });
+    if (ok) { try { localStorage.removeItem('dl_paiement'); } catch (x) {} window._dlPaiementOk = true; try { localStorage.removeItem('dl_cart'); } catch (x) {} }
     history.replaceState(null, '', location.pathname);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', retourPaiement); else retourPaiement();
@@ -524,7 +542,7 @@
     var p = mlProduit(); go.dataset.confirme = ''; go.textContent = 'Créer le code live'; go.style.background = '';
     if (!p) { z.innerHTML = ''; chips.innerHTML = ''; return; }
     var prix = Number(String(box.querySelector('.ml-prix').value).replace(',', '.')) || 0;
-    var m = typeof window.dlMarge === 'function' ? window.dlMarge(p.id, prix) : null;
+    var m = prix > 0 && typeof window.dlMarge === 'function' ? window.dlMarge(p.id, prix) : null;
     // boutons de remise rapide
     var pcts = [10, 20, 30];
     chips.innerHTML = '';
@@ -536,6 +554,7 @@
       chips.appendChild(b);
     });
     var rem = Number(String(box.querySelector('.ml-remise').value).replace(',', '.')) || 0;
+    if (!(prix > 0)) { z.innerHTML = '<span style="color:#c62828">Indiquez un prix.</span>'; go.dataset.risque = ''; return; }
     if (!m) { z.innerHTML = '<span style="color:#777">Chargement du voyant de marge…</span>'; return; }
     if (m.inconnu) { z.innerHTML = '<span style="color:#777">⚪ Prix d\'achat non renseigné pour cette pièce : ajoute-le dans Produits pour voir la marge.</span>'; return; }
     var rond = { bon: '🟢', correct: '🟡', sous_min: '🟠', perte: '🔴' }[m.niveau];
@@ -545,21 +564,28 @@
       '<div style="font-size:11px;color:#666">' + (rem ? 'Remise −' + String(rem).replace('.', ',') + ' % · ' : '') + 'max conseillé −' + m.promoMaxCatalogue + ' % · à perte au-delà de −' + m.promoPerteCatalogue + ' %</div></div></div>';
     if (m.niveau === 'perte') { go.style.background = m.couleur; go.dataset.risque = '1'; } else go.dataset.risque = '';
   }
-  async function mlCreer() {
+  var mlOccupe = false;
+  async function mlCreer() { // un double appui ne crée pas deux codes
+    if (mlOccupe) return; mlOccupe = true;
+    var go = document.querySelector('#dl-mode-live .ml-go'); go.disabled = true;
+    try { await mlCreerVrai(); } catch (er) { toast('Connexion interrompue. Regardez la liste des codes avant de recommencer.'); } finally { mlOccupe = false; go.disabled = false; }
+  }
+  async function mlCreerVrai() {
     var box = document.getElementById('dl-mode-live');
     var pseudo = box.querySelector('.ml-pseudo').value.trim();
     var prix = Number(String(box.querySelector('.ml-prix').value).replace(',', '.'));
     var res = box.querySelector('.ml-res');
     if (!ml.ref) return toast('Choisis la pièce');
     if (!pseudo) return toast('Pseudo TikTok obligatoire');
+    if (!(prix > 0)) return toast('Indiquez le prix du live');
     var go = box.querySelector('.ml-go');
     if (go.dataset.risque === '1' && go.dataset.confirme !== '1') {
       go.dataset.confirme = '1'; go.textContent = '🔴 Vente à perte — toucher encore pour confirmer';
       setTimeout(function () { if (go.dataset.confirme === '1') mlVoyant(); }, 5000);
       return;
     }
-    var r = await sb.rpc('creer_code_live', { p_ref: ml.ref, p_couleur: ml.couleur || '', p_taille: ml.taille || 'Unique', p_pseudo: pseudo, p_prix: prix || null });
-    if (r.error) { res.innerHTML = '<p style="color:#c62828;font-weight:700">' + e(r.error.message) + '</p>'; return; }
+    var r = await sb.rpc('creer_code_live', { p_ref: ml.ref, p_couleur: ml.couleur || '', p_taille: ml.taille || 'Unique', p_pseudo: pseudo, p_prix: prix });
+    if (r.error) { if (!r.error.code && typeof syncFromSupabase === 'function') await syncFromSupabase(); res.innerHTML = '<p style="color:#c62828;font-weight:700">' + (r.error.code ? e(r.error.message) : 'Connexion coupée. Le code est peut-être déjà créé : regardez la liste ci-dessous avant de recommencer.') + '</p>'; return; }
     var c = r.data[0];
     var pc = mlProduit(), prixCatalogue = pc ? Number(pc.prix) : Number(c.montant);
     var remiseFaite = Number(c.montant) < prixCatalogue ? Math.round((1 - Number(c.montant) / prixCatalogue) * 100) : 0;
@@ -618,11 +644,11 @@
   window.loginClient = async function () {
     var mail = (document.getElementById('c-mail').value || '').trim();
     var numEl = document.getElementById('c-num');
-    var num = numEl ? numEl.value.trim() : '';
+    var num = numEl ? numCommande(numEl.value) : '';
     if (!mail || !num) return toast('Entrez votre e-mail et un numéro de commande');
     var r = await sb.rpc('mes_commandes', { p_email: mail, p_numero: num });
     if (r.error) return toast(r.error.message);
-    if (!r.data || !r.data.length) return toast('Aucune commande ne correspond à cet e-mail et ce numéro');
+    if (!r.data || !r.data.length) return toast('Commande introuvable. Vérifiez le numéro (TIK- et 6 chiffres) et l\'e-mail utilisé pour commander.');
     document.getElementById('c-login').style.display = 'none';
     document.getElementById('c-dash').style.display = 'block';
     document.getElementById('c-user-mail').textContent = mail;
@@ -658,29 +684,46 @@
 
 
   /* ---------- 12. « Prévenez-moi » quand une couleur / taille revient ---------- */
-  var majCouleurOrig = window.updateColorUI;
-  if (typeof majCouleurOrig === 'function') {
-    window.updateColorUI = function () {
-      majCouleurOrig.apply(this, arguments);
-      var stEl = document.getElementById('color-stock'); if (!stEl || typeof currentProd === 'undefined' || !currentProd) return;
-      var zone = document.getElementById('dl-alerte'); if (zone) zone.remove();
-      if (!/puis/i.test(stEl.textContent)) return;
-      var col = (currentProd.couleurs || [])[selectedColorIdx] || {};
-      zone = document.createElement('div'); zone.id = 'dl-alerte'; zone.style.margin = '6px 0 10px';
-      zone.innerHTML = '<button type="button" class="btn" style="width:100%;background:#fff;color:#161616">🔔 Prévenez-moi quand elle revient</button>';
-      stEl.insertAdjacentElement('afterend', zone);
-      zone.querySelector('button').onclick = function () {
-        zone.innerHTML = '<div style="display:flex;gap:6px"><input type="email" class="inp" aria-label="Votre e-mail" placeholder="Votre e-mail" style="margin:0;flex:1">' +
-          '<button type="button" class="btn">OK</button></div><p style="font-size:11px;color:#777;margin-top:4px">Un seul e-mail, uniquement pour cette pièce.</p>';
-        var inp = zone.querySelector('input'); inp.focus();
-        zone.querySelector('button').onclick = async function () {
-          var r = await sb.rpc('demander_alerte_stock', { p_email: inp.value.trim(), p_ref: currentProd.id, p_couleur: col.nom || '', p_taille: selectedSize || '' });
-          if (r.error) return toast(r.error.message);
-          zone.innerHTML = '<p style="font-size:13px;font-weight:700;color:#2e7d32">✅ C\'est noté ! Vous recevrez un e-mail dès son retour.</p>';
-        };
+  function taillesEpuisees() { // tailles qu'on ne peut plus commander dans la couleur affichée ; [''] = l'article entier
+    var p = currentProd, cols = p.couleurs || [], c = cols[selectedColorIdx];
+    if (!cols.length) return Number(p.stock) <= 0 ? [''] : [];
+    if (!c) return [];
+    if (!c.tailles) return Number(c.stock) <= 0 ? [''] : [];
+    return couperTailles(p.tailles).filter(function (t) { return stockTaille(c, t) <= 0; });
+  }
+  function zoneAlerte() {
+    var zone = document.getElementById('dl-alerte'); if (zone) zone.remove();
+    if (typeof currentProd === 'undefined' || !currentProd || !document.querySelector('#prod-detail-box .prod-detail')) return;
+    var l = taillesEpuisees(), p = currentProd, col = (p.couleurs || [])[selectedColorIdx] || {}; if (!l.length) return;
+    var apres = document.getElementById('color-stock') || document.querySelector('#prod-detail-box .size-group') || document.getElementById('btn-add-cart'); if (!apres) return;
+    zone = document.createElement('div'); zone.id = 'dl-alerte'; zone.style.margin = '6px 0 10px';
+    zone.innerHTML = '<button type="button" class="btn" style="width:100%;background:#fff;color:#161616;text-transform:none">' + (l[0] ? 'Taille ' + e(l.join(', ')) + ' épuisée ? ' : '') + 'Prévenez-moi de son retour</button>';
+    apres.insertAdjacentElement('afterend', zone);
+    zone.querySelector('button').onclick = function () {
+      zone.innerHTML = (l.length > 1 ? '<select class="inp" aria-label="Votre taille" style="margin:0 0 6px;width:100%">' + l.map(function (t) { return '<option>' + e(t) + '</option>'; }).join('') + '</select>' : '') +
+        '<div style="display:flex;gap:6px"><input type="email" class="inp" autocomplete="email" aria-label="Votre e-mail" placeholder="Votre e-mail" style="margin:0;flex:1;min-width:0"><button type="button" class="btn">OK</button></div>' +
+        '<p style="font-size:12px;color:#5b4a46;margin-top:4px">Un seul e-mail, uniquement pour cette pièce.</p>';
+      var inp = zone.querySelector('input'), sel = zone.querySelector('select'), ok = zone.querySelector('button'); inp.focus();
+      ok.onclick = async function () {
+        var m = inp.value.trim(), f = fauteEmail(m);
+        if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m)) { inp.focus(); return toast('Vérifiez votre adresse e-mail'); }
+        if (f) { inp.focus(); return toast('Vérifiez votre e-mail : vouliez-vous écrire ' + f + ' ?'); }
+        ok.disabled = true;
+        var r; try { r = await sb.rpc('demander_alerte_stock', { p_email: m, p_ref: p.id, p_couleur: col.nom || '', p_taille: sel ? sel.value : l[0] }); } catch (x) { r = { error: { message: 'Connexion interrompue, réessayez' } }; }
+        ok.disabled = false;
+        if (r.error) return toast(r.error.message);
+        zone.innerHTML = '<p style="font-size:14px;font-weight:700;color:#24602a">C\'est noté. Vous recevrez un e-mail dès son retour.</p>';
       };
     };
   }
+  ['updateColorUI', 'openDetail'].forEach(function (nom) {
+    var orig = window[nom]; if (typeof orig !== 'function') return;
+    window[nom] = function () {
+      var ouvert = nom === 'updateColorUI' && document.querySelector('#dl-alerte input'), r = orig.apply(this, arguments);
+      if (!ouvert || !ouvert.isConnected || !document.activeElement || !ouvert.closest('#dl-alerte').contains(document.activeElement)) zoneAlerte(); // ne pas effacer un e-mail en cours de saisie
+      return r;
+    };
+  });
 
 
   /* ---------- 12 bis. Déconnexion de l'admin (efface aussi les commandes gardées sur cet appareil) ---------- */
@@ -895,13 +938,13 @@
       var sel = document.getElementById('ship-mode'), totEl = document.getElementById('cart-tot'), shipEl = document.getElementById('cart-ship');
       if (!sel || !totEl || !shipEl || typeof cart === 'undefined') return;
       var sub = cart.reduce(function (s2, it) { return s2 + Number(it.prix); }, 0);
-      var disc = (typeof activePromo !== 'undefined' && activePromo) ? sub * activePromo.pct / 100 : 0;
+      var disc = remisePromo(sub);
       var pays = LIVRAISON[paysChoisi()], ship = Number(sel.value) || 0;
       // Même calcul que le serveur (frais_port) : le mode le moins cher est offert dès le seuil, sinon on paie la différence
       var offert = pays.seuil && sub - disc >= pays.seuil ? Math.min.apply(null, pays.modes.map(function (m) { return Number(m[0]); })) : 0;
       if (paysChoisi() === 'France') offert = Math.max(offert, window._dlPortLive || 0);
       function reste(prix) { return Math.max(0, Math.round((Number(prix) - offert) * 100) / 100); }
-      ship = reste(ship); window._dlPortOffert = offert;
+      ship = cart.length ? reste(ship) : 0; window._dlPortOffert = offert;
       Array.from(sel.options).forEach(function (o) {
         var r = reste(o.value), t = o.getAttribute('data-label') + ' (' + (r ? (offert ? '+ ' : '') + r.toFixed(2).replace('.', ',') + ' €' : 'offert') + ')';
         if (o.textContent !== t) o.textContent = t;
@@ -1039,7 +1082,7 @@
   ];
   window.dlTableTailles = GUIDE_TAILLES; // utilisé par « Quelle est ma taille ? »
   window.dlGuideTailles = function () {
-    var f = document.getElementById('dl-guide'); if (f) { f.style.display = 'flex'; return; }
+    var f = document.getElementById('dl-guide'); if (f) { f.style.display = 'flex'; dlModale(f, function () { f.style.display = 'none'; }); return; }
     f = document.createElement('div'); f.id = 'dl-guide'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Guide des tailles');
     f.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px';
     f.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:16px">' +
@@ -1052,7 +1095,8 @@
       '</tbody></table><p style="font-size:12px;color:#5b4a46;margin-top:10px"><strong>Comment mesurer ?</strong> Poitrine : à l\'endroit le plus fort. Tour de taille : au creux, au-dessus du nombril. Hanches : à l\'endroit le plus large.</p>' +
       '<p style="font-size:12px;color:#5b4a46">Taille unique : convient généralement du 36 au 42, selon la coupe indiquée dans la description.</p></div>';
     document.body.appendChild(f);
-    f.addEventListener('click', function (ev) { if (ev.target === f || ev.target.closest('button[aria-label="Fermer"]')) f.style.display = 'none'; });
+    f.addEventListener('click', function (ev) { if (ev.target === f || ev.target.closest('button[aria-label="Fermer"]')) dlFermerModale(); });
+    dlModale(f, function () { f.style.display = 'none'; });
   };
   var ouvrirFicheOrig = window.openDetail;
   if (typeof ouvrirFicheOrig === 'function') {

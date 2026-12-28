@@ -152,7 +152,7 @@
   function calculer(valeurs) { // la plus grande des tailles demandées par chaque mesure
     var rangs = Object.keys(valeurs).map(function (k) {
       var col = MESURES.find(function (m) { return m[0] === k; })[3], v = valeurs[k];
-      var i = dlTableTailles.findIndex(function (l) { return v <= Number(l[col].split('–')[1]); });
+      var i = dlTableTailles.findIndex(function (l) { return v < Number(l[col].split('–')[1]) || (l === dlTableTailles[dlTableTailles.length - 1] && v <= Number(l[col].split('–')[1])); });
       return i < 0 ? 99 : i;
     });
     var r = Math.max.apply(null, rangs); return r === 99 ? null : dlTableTailles[r];
@@ -303,7 +303,7 @@
   window.editProd = function (i) { var r = editOrig.apply(this, arguments); remplir(details(prods[i])); return r; };
   var saveOrig = window.saveProduct;
   window.saveProduct = async function () {
-    if (enCours) { toast('Attendez la fin de l\'envoi des photos ou de la vidéo'); return false; }
+    if (enCours || window.dlEnvois) { toast('Attendez la fin de l\'envoi des photos ou de la vidéo'); return false; }
     var r = await saveOrig.apply(this, arguments); if (r !== false && editProdIndex < 0 && !$('np-name').value) remplir({}); return r;
   };
 
@@ -315,7 +315,7 @@
       d.innerHTML = '<div class="box" style="max-width:380px;width:100%;margin:0"><h3 id="dl-alerte-t" style="margin:0 0 8px">Il manque les tailles</h3><p style="font-size:15px;line-height:1.5;margin:0 0 16px">' + esc(texte) + '</p>' +
         '<button type="button" class="btn" data-r="1" style="width:100%;min-height:46px">Compléter les tailles</button><button type="button" class="btn" data-r="" style="width:100%;min-height:46px;margin-top:8px;background:transparent;color:var(--dark)">Enregistrer quand même</button></div>';
       d.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; d.remove(); ok(!!b.dataset.r); });
-      document.body.appendChild(d); d.querySelector('button').focus();
+      document.body.appendChild(d); dlModale(d, function () { d.remove(); ok(true); });
     });
   }
   function manqueTailles() {
@@ -333,13 +333,23 @@
     if (m) {
       demandeOuverte = true; var completer = await demander(m); demandeOuverte = false;
       if (completer) {
+        if (!adminSizes().length) { $('np-sizes').value = 'S,M,L'; refreshColorSizes(); }
         if (!document.querySelector('#np-colors .color-row')) addColorRow();
         else document.querySelectorAll('#np-colors .color-row').forEach(function (r) { if (!r.querySelector('.cr-sz-q')) refreshColorSizes(); });
-        var l = document.querySelector('#np-colors .color-row'), c = l && (l.querySelector('.cr-name').value ? l.querySelector('.cr-sz-q') : l.querySelector('.cr-name'));
+        var ls = Array.from(document.querySelectorAll('#np-colors .color-row')), l = ls.find(function (r) { return !Array.from(r.querySelectorAll('.cr-sz-q')).some(function (i) { return i.value !== ''; }); }) || ls[0], c = l && (l.querySelector('.cr-name').value ? l.querySelector('.cr-sz-q') : l.querySelector('.cr-name'));
         if (l) l.scrollIntoView({ block: 'center' }); if (c) c.focus();
         return false;
       }
     }
-    return saveFinal.apply(this, arguments);
+    normaliserTailles(); return saveFinal.apply(this, arguments);
+  };
+  var saveVerrou = window.saveProduct, enregistre = false; // un double appui ne crée pas deux pièces
+  window.saveProduct = async function () {
+    if (enregistre || demandeOuverte) return false;
+    enregistre = true; var b = document.querySelector('button[onclick^="saveProduct"]'), t = b && b.textContent;
+    if (b) { b.disabled = true; b.textContent = 'Enregistrement…'; }
+    try { return await saveVerrou.apply(this, arguments); }
+    catch (er) { toast('Connexion interrompue : vérifiez la liste avant de recommencer'); return false; }
+    finally { enregistre = false; if (b) { b.disabled = false; b.textContent = t; } }
   };
 })();

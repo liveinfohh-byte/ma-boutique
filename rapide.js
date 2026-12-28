@@ -71,7 +71,7 @@
       (cols.length ? '<p class="t">Couleur : ' + esc(c.nom) + '</p><div class="color-group">' + cols.map(function (x, i) {
         var vide = !listeTailles(p).some(function (t) { return reste(p, x, t); });
         return '<button type="button" class="color-btn' + (i === ton ? ' active' : '') + (vide ? ' soldout' : '') + '" data-ton="' + i + '" aria-pressed="' + (i === ton) + '" aria-label="' + esc(x.nom) + (vide ? ', épuisé' : '') + '" style="background:' + esc(x.hex || '#ccc') + '"' + (vide ? ' disabled' : '') + '></button>'; }).join('') + '</div>' : '') +
-      '<p class="t">Touchez votre taille pour l\'ajouter</p><div class="size-group">' + listeTailles(p).map(function (t) { return '<button type="button" class="size-btn" data-taille="' + esc(t) + '"' + (reste(p, c, t) ? '' : ' disabled aria-label="' + esc(t) + ', épuisé"') + '>' + esc(t) + '</button>'; }).join('') + '</div>' +
+      '<p class="t">Touchez votre taille pour l\'ajouter</p><div class="size-group">' + listeTailles(p).map(function (t) { return '<button type="button" class="size-btn' + (reste(p, c, t) ? '' : ' soldout') + '" data-taille="' + esc(t) + '"' + (reste(p, c, t) ? '' : ' disabled aria-label="' + esc(t) + ', épuisé"') + '>' + esc(t) + '</button>'; }).join('') + '</div>' +
       (conseil ? '<p class="aide">' + esc(conseil) + '</p>' : '') + '<button type="button" class="lien" data-fiche="1">Voir la fiche complète</button>';
     if (vite._code !== code) { vite._code = code; vite.firstChild.innerHTML = code; }
   }

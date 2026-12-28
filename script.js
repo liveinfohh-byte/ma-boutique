@@ -108,9 +108,32 @@ async function syncFromSupabase() {
   } catch (err) { console.error('Erreur sync:', err); }
 }
 
+function zoneMessages() { // créée dès le départ : sinon les lecteurs d'écran n'annoncent pas le premier message
+  const el = document.createElement('div'); el.className = 'toast-notif'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); return el;
+}
+zoneMessages();
+const modales = []; // fenêtres ouvertes : Échap et « retour » ferment la dernière, Tab reste dedans
+function dlModale(d, fermer) {
+  const avant = document.activeElement; const m = { d: d, fermer: function() { fermer(); if (avant && avant.isConnected) avant.focus({ preventScroll: true }); } };
+  modales.push(m); const b = d.querySelector('button'); if (b) b.focus();
+}
+function derniereModale() { while (modales.length && (!modales[modales.length - 1].d.isConnected || modales[modales.length - 1].d.style.display === 'none')) modales.pop(); return modales[modales.length - 1]; }
+function dlFermerModale() { const m = derniereModale(); if (!m) return false; modales.pop(); m.fermer(); return true; }
+window.addEventListener('keydown', function(ev) {
+  const m = (ev.key === 'Escape' || ev.key === 'Tab') && derniereModale(); if (!m) return;
+  ev.stopImmediatePropagation();
+  if (ev.key === 'Escape') { ev.preventDefault(); return dlFermerModale(); }
+  const l = Array.from(m.d.querySelectorAll('button:not([disabled]),a[href],input,select')); if (!l.length) return;
+  const i = l.indexOf(document.activeElement); ev.preventDefault(); l[(i + (ev.shiftKey ? -1 : 1) + l.length) % l.length].focus();
+}, true);
+function viserTitre(zone) { // le lecteur d'écran repart du titre de la page affichée
+  const t = zone && zone.querySelector('h1,h2,h3'); if (!t || zone.contains(document.activeElement)) return;
+  if (!t.hasAttribute('tabindex')) { t.tabIndex = -1; t.style.outline = 'none'; }
+  t.focus({ preventScroll: true });
+}
 function toast(msg) {
   let el = document.querySelector('.toast-notif');
-  if (!el) { el = document.createElement('div'); el.className = 'toast-notif'; document.body.appendChild(el); }
+  if (!el) el = zoneMessages();
   el.textContent = msg; el.classList.add('show');
   clearTimeout(el._fin); // un nouveau message n'est plus caché par la fin du précédent
   el._fin = setTimeout(function() { el.classList.remove('show'); }, Math.max(2800, String(msg).length * 60)); // le temps de lire
@@ -140,6 +163,7 @@ function showPage(id) {
     }
   }
   window.scrollTo(0, 0);
+  if (target && document.readyState === 'complete') viserTitre(target);
 }
 
 function goBack() {
@@ -156,7 +180,7 @@ function afficherPageSeule(id) {
 /* Bouton « retour » du téléphone ou du navigateur : page précédente du site, à la même hauteur */
 window.addEventListener('popstate', function(ev) {
   const id = ev.state && ev.state.dlPage; if (!id) return;
-  if ((window.dlFermerZoom && dlFermerZoom()) || (window.dlFermerVite && dlFermerVite()) || (window.dlFermerTaille && dlFermerTaille())) { // photo en grand ou conseil de taille : on ferme, sans changer de page
+  if (dlFermerModale() || (window.dlFermerZoom && dlFermerZoom()) || (window.dlFermerVite && dlFermerVite()) || (window.dlFermerTaille && dlFermerTaille())) { // photo en grand ou conseil de taille : on ferme, sans changer de page
     history.pushState({ dlPage: pageHistory[pageHistory.length - 1] }, ''); return;
   }
   const guide = document.getElementById('dl-guide');
@@ -258,7 +282,7 @@ function openDetail(id) {
   showPage('p-detail');
 }
 
-function selectColor(i) { selectedColorIdx = i; updateColorUI(); }
+function selectColor(i) { selectedColorIdx = i; if (currentProd) currentProd._couleurVue = true; updateColorUI(); if (currentProd) delete currentProd._couleurVue; }
 
 function updateColorUI() {
   const p = currentProd; if (!p) return;
@@ -279,7 +303,7 @@ function updateColorUI() {
       if (q > 0 && premiere === null) premiere = b;
       if (s === selectedSize && q > 0) choixOk = true;
     });
-    if (!choixOk && premiere) { selectedSize = premiere.textContent.trim(); document.querySelectorAll('#prod-detail-box .size-btn').forEach(function(b) { b.classList.toggle('active', b === premiere); }); }
+    if (!choixOk && premiere) { const perdue = selectedSize; selectedSize = premiere.textContent.trim(); if (p._couleurVue) toast('Taille ' + perdue + ' épuisée en ' + c.nom + ' : taille ' + selectedSize + ' choisie, vérifiez-la'); document.querySelectorAll('#prod-detail-box .size-btn').forEach(function(b) { b.classList.toggle('active', b === premiere); }); }
   }
   const st = c.tailles ? stockTaille(c, selectedSize) : (Number(c.stock) || 0);
   const stEl = document.getElementById('color-stock');
@@ -328,11 +352,16 @@ function ligneEpuisee(idx) { // pièce du panier vendue, retirée du site ou don
 }
 function removeFromCart(idx) { cart.splice(idx, 1); setDB('dl_cart', cart); updateCartUI(); }
 function addExpressItem() { const ref = document.getElementById('exp-ref').value.trim().toLowerCase(); const pos = liveCodes.findIndex(item => item.code.toLowerCase() === ref); if (pos === -1) return toast('Code Live introuvable ou déjà utilisé'); recoverLiveItem(pos); }
+function remisePromo(sub) { return activePromo ? Math.round((sub - Math.round(sub * (100 - activePromo.pct) + 1e-6) / 100) * 100) / 100 : 0; } // même arrondi que le serveur
+// panier modifié dans un autre onglet : on repart du plus récent
+function relirePanier() { const l = getDB('dl_cart', []); if (Array.isArray(l) && JSON.stringify(l) !== JSON.stringify(cart)) { cart = l; updateCartUI(); } }
+window.addEventListener('storage', function(ev) { if (ev.key === 'dl_cart') relirePanier(); });
+document.addEventListener('visibilitychange', function() { if (!document.hidden) relirePanier(); });
 async function applyPromo() {
   const code = document.getElementById('promo-inp').value.trim().toUpperCase(); if (!code || !sb) return;
   const mailEl = document.getElementById('o-mail');
   const r = await sb.rpc('verifier_promo', { p_code: code, p_email: mailEl ? mailEl.value.trim() : null });
-  if (r.error) { activePromo = null; updateCartUI(); return toast(r.error.message); }
+  if (r.error) { if (activePromo && activePromo.code !== code) { document.getElementById('promo-inp').value = activePromo.code; return toast(r.error.message + '. Le code ' + activePromo.code + ' reste appliqué.'); } activePromo = null; updateCartUI(); return toast(r.error.message); }
   activePromo = { code: code, pct: Number(r.data) }; updateCartUI(); toast('Code promo appliqué : -' + Number(r.data) + '%');
 }
 
@@ -362,13 +391,14 @@ function updateCartUI() {
   if (cart.length) poserGrille(box, cart.map(lignePanierHTML)); // les photos déjà affichées restent en place
   else box.innerHTML = '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
   const sub = cart.reduce(function(s, it) { return s + Number(it.prix); }, 0);
-  const disc = activePromo ? (sub * activePromo.pct / 100) : 0;
+  const disc = remisePromo(sub);
   const shipSel = document.getElementById('ship-mode');
   let ship = shipSel ? Number(shipSel.value) : 4.90;
   if (sub - disc >= 100) ship = Math.max(0, ship - 4.90); // le point relais est offert ; un autre mode : la différence
   document.getElementById('cart-sub').textContent = sub.toFixed(2);
   const discRow = document.getElementById('cart-disc-row');
   if (disc > 0) { discRow.style.display = 'block'; document.getElementById('cart-disc').textContent = disc.toFixed(2); } else { discRow.style.display = 'none'; }
+  if (!cart.length) ship = 0; // rien à livrer
   document.getElementById('cart-ship').textContent = ship.toFixed(2);
   document.getElementById('cart-tot').textContent = Math.max(0, sub - disc + ship).toFixed(2);
 }
@@ -389,10 +419,15 @@ async function checkout() {
   const mail = document.getElementById('o-mail').value.trim(); const addr = document.getElementById('o-addr').value.trim();
   const zip = document.getElementById('o-zip').value.trim(); const city = document.getElementById('o-city').value.trim();
   const country = document.getElementById('o-country').value;
-  const premierVide = ['o-fname', 'o-lname', 'o-pseudo', 'o-phone', 'o-mail', 'o-addr', 'o-zip', 'o-city'].map(function(i) { return document.getElementById(i); }).find(function(el) { return !el.value.trim(); });
+  const duLive = cart.some(function(x) { return x.expire || /^\d{1,3}$/.test(String(x.id)); }); // le pseudo ne sert que pour une pièce du live
+  if (duLive && !pseudo) { document.getElementById('o-pseudo').focus(); return toast('Indiquez votre pseudo TikTok : il est lié à votre code live'); }
+  const premierVide = ['o-fname', 'o-lname', 'o-phone', 'o-mail', 'o-addr', 'o-zip', 'o-city'].map(function(i) { return document.getElementById(i); }).find(function(el) { return !el.value.trim(); });
   if (premierVide) { premierVide.focus(); return toast('Remplissez tous les champs obligatoires (*)'); }
   if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(mail)) { document.getElementById('o-mail').focus(); return toast('Vérifiez votre adresse e-mail'); }
-  if (phone.replace(/\D/g, '').length < 8) { document.getElementById('o-phone').focus(); return toast('Vérifiez votre numéro de téléphone'); }
+  const faute = fauteEmail(mail);
+  if (faute) { document.getElementById('o-mail').focus(); return toast('Vérifiez votre e-mail : vouliez-vous écrire ' + faute + ' ?'); }
+  if (country === 'France' && !/^\d{5}$/.test(zip)) { document.getElementById('o-zip').focus(); return toast('Le code postal doit avoir 5 chiffres'); }
+  if (phone.replace(/\D/g, '').length < (country === 'France' ? 10 : 8)) { document.getElementById('o-phone').focus(); return toast('Vérifiez votre numéro de téléphone'); }
   const shipSel = document.getElementById('ship-mode');
   const shipLabel = shipSel.options[shipSel.selectedIndex].getAttribute('data-label') || 'Livraison';
   // Point relais : obligatoire avec Mondial Relay, jamais envoyé avec un autre transporteur
@@ -437,12 +472,13 @@ async function checkout() {
     if (error) { toast('⚠️ ' + error.message); return; }
   }
   orders.unshift(newOrder); setDB('dl_orders', orders.slice(0, 200));
-  cart = []; activePromo = null; setDB('dl_cart', cart); updateCartUI();
+  cart = []; activePromo = null; document.getElementById('promo-inp').value = ''; setDB('dl_cart', cart); updateCartUI();
   document.getElementById('pay-id').textContent = cmdId;
   document.getElementById('pay-amt').textContent = prixFR(total);
   window._dlPaiement = { numero: cmdId, email: mail, fin: Date.now() + 2 * 3600e3 };
+  setDB('dl_paiement', window._dlPaiement); // gardé 2 h sur ce téléphone, pour reprendre un paiement abandonné
   if (typeof window.dlSeSouvenir === 'function') window.dlSeSouvenir();
-  document.getElementById('pay-box').style.display = 'block'; document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('pay-box').style.display = 'block'; document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' }); viserTitre(document.getElementById('pay-box'));
   toast('Commande enregistrée : redirection vers le paiement…');
   if (typeof window.dlPayer === 'function') window.dlPayer();
 }
@@ -487,6 +523,14 @@ function getNextSequentialCode() { const seq = Number(localStorage.getItem('dl_s
 // Ce que lit la cliente (la base garde « En preparation » et « Expediee » sans accents)
 function statutClair(st) {
   return { 'En preparation': 'En préparation', 'Expediee': 'Expédiée' }[st] || st || 'En cours';
+}
+function fauteEmail(m) { // fautes de frappe les plus courantes ; rend l'adresse corrigée, ou ''
+  const d = String(m || '').trim().toLowerCase().split('@')[1] || '';
+  const bon = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.fr': 'gmail.com', 'gmail.co': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.fe': 'outlook.fr', 'orange.fe': 'orange.fr', 'oragne.fr': 'orange.fr', 'yaho.fr': 'yahoo.fr', 'yahooo.fr': 'yahoo.fr' }[d.replace(/\.con$/, '.com')] || d.replace(/\.(con|cmo|vom)$/, '.com').replace(/\.ft$/, '.fr');
+  return bon && bon !== d ? String(m).trim().split('@')[0] + '@' + bon : '';
+}
+function numCommande(n) { // « tik 123456 » ou « 123456 » → TIK-123456
+  const c = String(n || '').replace(/\D/g, ''); return c.length === 6 ? 'TIK-' + c : String(n || '').trim().toUpperCase();
 }
 function commandeEncaissee(st) {
   const s = String(st || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -567,9 +611,11 @@ function printOrderSlip(i) {
   popup.document.close();
 }
 
+function etatProduit(p) { return JSON.stringify([Number(p.stock) || 0, Number(p.prix), p.nom, p.couleurs || []]); } // pour voir si une autre personne l'a changé entre-temps
+let refEssai = ''; // référence automatique gardée si l'enregistrement est coupé : le réessai ne crée pas de doublon
 function editProd(i) {
   const p = prods[i]; if (!p) return;
-  editProdIndex = i; editProdRef = { db_id: p.db_id, stock: Number(p.stock) || 0 };
+  editProdIndex = i; editProdRef = { db_id: p.db_id, stock: Number(p.stock) || 0, vu: etatProduit(p) };
   document.getElementById('np-id').value = p.id || '';
   document.getElementById('np-name').value = p.nom || '';
   if (document.getElementById('np-desc')) document.getElementById('np-desc').value = p.desc || '';
@@ -615,7 +661,9 @@ async function generateLiveCode() {
 async function saveProduct() {
   const nom = document.getElementById('np-name').value.trim();
   const prix = Number(document.getElementById('np-price').value);
-  if (!nom || !prix) { toast('Nom et prix obligatoires'); return false; }
+  if (!nom || !(prix > 0)) { toast('Nom et prix obligatoires'); return false; }
+  if (/['"<>\\`]/.test(document.getElementById('np-id').value)) { toast('Référence : lettres, chiffres et tirets seulement'); return false; }
+  normaliserTailles();
   if (/^\d{1,3}$/.test(document.getElementById('np-id').value.trim())) { toast('Référence : 4 caractères minimum (3 chiffres = code live)'); return false; }
 
   const colors = readColorRows();
@@ -623,19 +671,31 @@ async function saveProduct() {
   if (new Set(colors.map(function(c) { return c.nom.toLowerCase(); })).size !== colors.length) { toast('Deux couleurs ont le même nom'); return false; }
   const stockSaisi = document.getElementById('np-stock').value.trim();
   if (!colors.length && stockSaisi === '') { toast('Indiquez le stock (0 si épuisé)'); return false; }
+  if (editProdRef && editProdIndex < 0) { alert('Cette pièce a été supprimée par quelqu\'un d\'autre : elle n\'a pas été enregistrée.\n\nPour la remettre en vente, fermez la fiche puis touchez « Ajouter une pièce ».'); return false; }
+  if (!refEssai) refEssai = 'PRD-' + Date.now();
   const existingImg = editProdIndex >= 0 ? prods[editProdIndex].image : PROD_DEF;
   const existingDbId = editProdIndex >= 0 ? prods[editProdIndex].db_id : null;
-  const prodObj = { db_id: existingDbId, id: document.getElementById('np-id').value.trim() || 'PRD-' + Date.now(), nom: nom, prix: prix, image: document.getElementById('np-img').value.trim() || (colors[0] && colors[0].image) || existingImg, tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L', stock: colors.length ? colors.reduce(function(s, c) { return s + c.stock; }, 0) : Math.max(0, parseInt(stockSaisi, 10) || 0), couleurs: colors, en_live: document.getElementById('np-live').checked, desc: (document.getElementById('np-desc') ? document.getElementById('np-desc').value.trim() : (editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : '')), cats: typeof window.dlCatsChoisies === 'function' ? window.dlCatsChoisies() : (editProdIndex >= 0 ? (prods[editProdIndex].cats || []) : []), details: typeof window.dlDetailsChoisis === 'function' ? window.dlDetailsChoisis() : (editProdIndex >= 0 ? (prods[editProdIndex].details || {}) : {}) };
+  const prodObj = { db_id: existingDbId, id: document.getElementById('np-id').value.trim() || refEssai, nom: nom, prix: prix, image: document.getElementById('np-img').value.trim() || (colors[0] && colors[0].image) || existingImg, tailles: document.getElementById('np-sizes').value.trim() || 'S,M,L', stock: colors.length ? colors.reduce(function(s, c) { return s + c.stock; }, 0) : Math.max(0, parseInt(stockSaisi, 10) || 0), couleurs: colors, en_live: document.getElementById('np-live').checked, desc: (document.getElementById('np-desc') ? document.getElementById('np-desc').value.trim() : (editProdIndex >= 0 ? (prods[editProdIndex].desc || '') : '')), cats: typeof window.dlCatsChoisies === 'function' ? window.dlCatsChoisies() : (editProdIndex >= 0 ? (prods[editProdIndex].cats || []) : []), details: typeof window.dlDetailsChoisis === 'function' ? window.dlDetailsChoisis() : (editProdIndex >= 0 ? (prods[editProdIndex].details || {}) : {}) };
 
   if (sb) {
     const payload = { ref_code: prodObj.id, nom: prodObj.nom, prix: prodObj.prix, image_url: prodObj.image, tailles: prodObj.tailles, stock: prodObj.stock, en_vedette: prodObj.en_live, description: prodObj.desc, couleurs: JSON.stringify(prodObj.couleurs), categorie_ids: prodObj.cats, details: prodObj.details };
+    if (existingDbId && editProdRef && editProdRef.vu) {
+      const v = await sb.from('produits').select('*').eq('id', existingDbId);
+      if (v.error) { toast('Connexion coupée : rien n\'a été enregistré, réessayez'); return false; }
+      const a = (v.data || [])[0];
+      if (!a || etatProduit({ stock: a.stock, prix: a.prix, nom: a.nom, couleurs: parseColors(a.couleurs) }) !== editProdRef.vu) {
+        await syncFromSupabase();
+        alert(a ? 'Produit non enregistré : il a changé pendant que vous le modifiiez (une vente, un code live ou une autre personne).\n\nTouchez « Modifier » à nouveau pour repartir de la bonne fiche.' : 'Cette pièce a été supprimée par quelqu\'un d\'autre : rien n\'a été enregistré.'); return false; }
+    }
     if (existingDbId) { // si une vente a eu lieu pendant la modification, on n'écrase pas le stock
       const { data, error } = await sb.from('produits').update(payload).eq('id', existingDbId).eq('stock', editProdRef ? editProdRef.stock : prodObj.stock).select('id');
       if (error) { toast('Produit non enregistré : ' + error.message); return false; }
       if (!data || !data.length) { await syncFromSupabase(); alert('Produit non enregistré : le stock a changé pendant que vous le modifiiez (une vente ou un code live).\n\nTouchez « Modifier » à nouveau pour repartir du bon stock.'); return false; } }
-    else { const { data, error } = await sb.from('produits').insert([payload]).select(); if (error) { toast('Produit non enregistré : ' + error.message); return false; } if (data && data.length > 0) prodObj.db_id = data[0].id; }
+    else { const { data, error } = await sb.from('produits').insert([payload]).select(); if (error && error.code === '23505' && prodObj.id === refEssai) { await syncFromSupabase(); const la = prods.find(function(p) { return p.id === refEssai; }); refEssai = ''; if (!la || la.nom !== nom) { toast('Touchez encore « Enregistrer »'); return false; } toast('Cette pièce était déjà enregistrée : vérifiez-la dans la liste'); if (window.boViderPiece) window.boViderPiece(true); return false; }
+      if (error) { toast(error.code === '23505' ? 'Cette référence existe déjà : choisissez-en une autre' : error.code ? 'Produit non enregistré : ' + error.message : 'Connexion coupée : touchez encore « Enregistrer », la pièce ne sera pas créée deux fois'); return false; } if (data && data.length > 0) prodObj.db_id = data[0].id; }
   }
 
+  refEssai = ''; editProdRef = null;
   if (editProdIndex >= 0) { prods[editProdIndex] = prodObj; editProdIndex = -1; toast('Produit mis à jour en ligne'); }
   else { prods.unshift(prodObj); toast('Produit enregistré en ligne'); }
 
@@ -673,8 +733,19 @@ function addColorRow(c) {
 }
 function adminSizes() {
   const v = (document.getElementById('np-sizes') || {}).value || '';
-  return v.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+  return couperTailles(v);
 }
+function couperTailles(v) { // « S M L », « S;M;L » ou « S/M/L » comptent aussi ; « S/M » reste une seule taille
+  v = String(v || '').trim();
+  const connue = function(t) { return ORDRE_TAILLES.indexOf(t.toUpperCase()) >= 0 || /^\d{2}$/.test(t); };
+  let l = v.split(/[,;\n]+/);
+  if (l.length === 1) {
+    const esp = v.split(/\s+/), bar = v.split('/').map(function(t) { return t.trim(); });
+    if (esp.length > 1 && esp.every(connue)) l = esp; else if (bar.length > 2 && bar.every(connue)) l = bar;
+  }
+  return l.map(function(s) { return s.trim(); }).filter(Boolean);
+}
+function normaliserTailles() { const c = document.getElementById('np-sizes'); if (c && c.value.trim()) c.value = couperTailles(c.value).join(','); }
 function renderColorSizes(row, tailles) {
   const box = row.querySelector('.cr-sizes'); if (!box) return;
   const sizes = adminSizes();
@@ -687,8 +758,8 @@ function renderColorSizes(row, tailles) {
 }
 function refreshColorSizes() {
   document.querySelectorAll('#np-colors .color-row').forEach(function(r) {
-    const cur = {};
-    r.querySelectorAll('.cr-sz-q').forEach(function(i) { if (i.value !== '') cur[i.dataset.size] = Number(i.value); });
+    const cur = r._quantites = r._quantites || {}; // retaper la liste des tailles ne perd pas les quantités déjà saisies
+    r.querySelectorAll('.cr-sz-q').forEach(function(i) { if (i.value !== '') cur[i.dataset.size] = Number(i.value); else delete cur[i.dataset.size]; });
     renderColorSizes(r, cur);
   });
   syncStockField();
@@ -733,8 +804,13 @@ function compressColorPhoto(inp) {
 async function deleteProd(i) {
   const target = prods[i];
   if (!target || !confirm('Supprimer définitivement « ' + target.nom + ' » ?')) return;
-  if (sb && target && target.db_id) { const { error } = await sb.from('produits').delete().eq('id', target.db_id); if (error) return toast('Produit non supprimé : ' + error.message); }
-  prods.splice(i, 1); editProdIndex = -1; setDB('dl_prods', prods);
+  if (sb && target && target.db_id) { const { data, error } = await sb.from('produits').delete().eq('id', target.db_id).select('id'); if (error || !(data || []).length) { await syncFromSupabase(); return toast(error ? 'Produit non supprimé : ' + (error.code ? error.message : 'connexion coupée') : 'Rien n\'a été supprimé : reconnectez-vous puis recommencez'); } }
+  const j = prods.indexOf(target) >= 0 ? prods.indexOf(target) : prods.findIndex(function(p) { return p.db_id === target.db_id; });
+  if (j >= 0) prods.splice(j, 1);
+  if (editProdRef && editProdIndex >= 0) { // une autre pièce est peut-être en cours de modification : on la garde
+    if (editProdRef.db_id === target.db_id) { if (window.boViderPiece) window.boViderPiece(); else editProdIndex = -1; }
+    else editProdIndex = prods.findIndex(function(p) { return p.db_id === editProdRef.db_id; });
+  } setDB('dl_prods', prods);
   renderAll(); refreshAdmin(); toast('Produit supprimé');
 }
 
@@ -742,9 +818,12 @@ async function deleteProd(i) {
 async function majCommande(o, champs) {
   if (!sb || !o.db_id) { toast('Connexion impossible : rien n\'a été enregistré'); return false; }
   let r;
-  try { r = await sb.from('commandes').update(champs).eq('id', o.db_id).select('id'); }
+  // seulement si l'étape n'a pas changé : une commande annulée ailleurs ne repart pas en préparation
+  try { r = await sb.from('commandes').update(champs).eq('id', o.db_id).eq('statut', o.status).select('id'); }
   catch (e) { r = { error: { message: 'connexion interrompue' } }; }
-  if (r.error || !(r.data || []).length) { toast('Non enregistré : ' + (r.error ? r.error.message : 'commande introuvable, reconnectez-vous')); refreshAdmin(); return false; }
+  if (r.error || !(r.data || []).length) {
+    toast(!r.error ? 'Cette commande vient de changer : la liste est mise à jour, regardez-la avant de continuer' : r.error.code ? 'Non enregistré : ' + r.error.message : 'Connexion coupée : je vérifie la commande…');
+    await syncFromSupabase(); refreshAdmin(); return false; }
   return true;
 }
 async function setOrderStatus(i, val) {
@@ -756,9 +835,11 @@ async function setOrderStatus(i, val) {
 }
 
 async function setTracking(i, val) {
-  const trk = val.trim(), o = orders[i];
+  const trk = val.replace(/\s+/g, ''), o = orders[i];
   if (!o || trk === (o.tracking || '')) return false; // champ touché sans rien changer
   if (/^annul/i.test(o.status || '')) { toast('Commande annulée : numéro de suivi non enregistré'); refreshAdmin(); return false; }
+  const autre = trk && orders.find(function(x) { return x.tracking === trk && String(x.mail).toLowerCase() !== String(o.mail).toLowerCase(); });
+  if (autre && !confirm('Ce numéro de suivi est déjà sur la commande ' + autre.id + ' (' + autre.name + ').\nLe garder quand même ?')) return false;
   const statut = trk ? 'Expediee' : o.status;
   if (!await majCommande(o, { tracking: trk, statut: statut })) return false;
   o.tracking = trk; o.status = statut;
@@ -778,6 +859,10 @@ function compressPhoto(inp, outId) {
 async function addPromoCode() {
   const k = document.getElementById('pr-code').value.trim().toUpperCase(), v = Number(document.getElementById('pr-pct').value);
   if (!k || !v) return toast('Code et remise obligatoires');
+  if (!/^[A-Z0-9_-]{3,20}$/.test(k)) return toast('Code : 3 à 20 lettres sans accent ou chiffres, sans espace');
+  if (!(v >= 1 && v <= 90)) return toast('La remise doit être entre 1 et 90 %');
+  const deja = await sb.from('codes_promo').select('code,pct').eq('code', k);
+  if (deja.data && deja.data.length && !confirm('Le code ' + k + ' existe déjà (−' + deja.data[0].pct + ' %).\nLe remplacer ?')) return;
   const fin = (document.getElementById('pr-fin') || {}).value || null;
   const max = Number((document.getElementById('pr-max') || {}).value) || null;
   const { error } = await sb.from('codes_promo').upsert({ code: k, pct: v, expire_le: fin ? new Date(fin + 'T23:59:59').toISOString() : null, usages_max: max, actif: true });
@@ -878,12 +963,12 @@ async function cancelAndRestockOrder(orderId) {
   const ord = orders.find(o => String(o.id) === String(orderId) || String(o.db_id) === String(orderId));
   if (!ord) return;
   if (/^annul/i.test(ord.status || '')) return toast('Commande déjà annulée');
-  const payee = /pay|exp[ée]di|livr/i.test(ord.status || '');
+  const payee = commandeEncaissee(ord.status);
   if (!confirm('Annuler cette commande et remettre les articles en stock ?' + (payee ? '\n\nAttention : le remboursement de la cliente se fait à part, dans Stripe.' : ''))) return;
   if (!sb || !ord.db_id) return toast('Connexion impossible : rien n\'a été annulé');
   // Tout est fait par la base en une seule fois : stock, codes du live, code promo et statut
   const { data, error } = await sb.rpc('annuler_commande_admin', { p_id: ord.db_id });
-  if (error) return toast('Annulation impossible : ' + error.message);
+  if (error) { await syncFromSupabase(); refreshAdmin(); return toast(error.code ? 'Annulation impossible : ' + error.message : 'Connexion coupée : regardez l\'étape de la commande avant de recommencer'); }
   anciennesCommandes = null;
   await syncFromSupabase();
   const oublis = (data && data.non_rendus) || [];
@@ -894,7 +979,7 @@ async function cancelAndRestockOrder(orderId) {
 function exportPaidOrdersCSV() {
   const ok = orders.filter(x => {
     const s = (x.status || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return s.indexOf('pay') !== -1;
+    return /pay|prepar/.test(s) && !/attente|annul/.test(s); // payées, et colis prêts à déposer
   });
   if (!ok.length) return toast('Aucune commande payée');
   const lignes = [['Numero', 'Pseudo', 'Client', 'Telephone', 'Email', 'Livraison', 'Adresse', 'Total', 'Articles']];

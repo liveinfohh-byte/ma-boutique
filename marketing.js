@@ -139,6 +139,7 @@
   };
   window.dlValiderAvis = async function (i, ok) {
     var x = _dlAvis[i], c = client(); if (!x || !c) return;
+    if (!ok && !confirm('Supprimer définitivement l\'avis de ' + x.pseudo + ' ?')) return;
     var r = ok ? await c.from('avis_clients').update({ approuve: true }).eq('id', x.id) : await c.from('avis_clients').delete().eq('id', x.id);
     toast(r.error ? 'Erreur : ' + r.error.message : (ok ? 'Avis publié' : 'Avis supprimé'));
     dlAdminAvis();
@@ -148,10 +149,7 @@
     var r = await c.from('newsletter').select('email,source,consentement_le').eq('desinscrit', false).order('created_at');
     if (r.error) return toast('Erreur : ' + r.error.message);
     if (!r.data.length) return toast('Aucune inscrite pour le moment');
-    var csv = '\uFEFFEmail;Source;Consentement\n' + r.data.map(function (x) { return [x.email, x.source, x.consentement_le].join(';'); }).join('\n');
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'newsletter-discount-live.csv'; a.click();
+    telechargerCSV('newsletter-discount-live.csv', ['Email', 'Source', 'Consentement'], r.data.map(function (x) { return [x.email, x.source, x.consentement_le]; }));
     toast(r.data.length + ' inscrite(s) exportée(s)');
   };
 
@@ -182,10 +180,12 @@
   window.dlAnnonceModele = function () {
     var t = document.getElementById('an-type').value, h = (document.getElementById('an-heure').value || '20:30').replace(/:00$/, 'h').replace(':', 'h');
     document.getElementById('an-heure-l').style.display = t === 'live' ? 'flex' : 'none';
-    var titre = document.getElementById('an-titre'), msg = document.getElementById('an-msg');
+    var titre = document.getElementById('an-titre'), msg = document.getElementById('an-msg'), avant = window._anModele;
+    if (avant && (titre.value !== avant[0] || msg.value !== avant[1]) && (titre.value + msg.value).trim() && !confirm('Remplacer votre message par le modèle ?')) return;
     if (t === 'live') { titre.value = 'Live ce soir à ' + h + ' sur TikTok'; msg.value = 'On vous attend ce soir à ' + h + ' en live sur TikTok @discountlive.fr !\n\nNouvelles pièces, petites quantités et prix live.\nPendant le live, notez votre code puis tapez votre pseudo TikTok et votre code sur discount-live.fr : votre article est réservé 2 h.'; }
     else if (t === 'arrivage') { titre.value = 'Nouvel arrivage chez Discount Live'; msg.value = 'De nouvelles pièces viennent d\'arriver !\n\nElles seront présentées lors du prochain live sur TikTok @discountlive.fr. Les quantités sont limitées : soyez au rendez-vous.'; }
     else { titre.value = ''; msg.value = ''; }
+    window._anModele = [titre.value, msg.value];
   };
   window.dlAnnonceInfos = async function () {
     var c = client(); if (!c) return;
@@ -198,7 +198,12 @@
       return new Date(x.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' — ' + e(x.titre) + ' — ' + st + (x.test_email ? ' (essai)' : ' (' + x.nb_envoyes + ')');
     }).join('<br>');
   };
-  window.dlAnnoncer = async function (essai) {
+  var envoiEnCours = false;
+  window.dlAnnoncer = async function (essai) { // un double appui n'envoie pas deux fois
+    if (envoiEnCours) return; envoiEnCours = true;
+    try { await annoncer(essai); } catch (er) { toast('Connexion interrompue : regardez « Derniers envois » avant de recommencer'); } finally { envoiEnCours = false; }
+  };
+  async function annoncer(essai) {
     var c = client(); if (!c) return toast('Connexion impossible');
     var titre = document.getElementById('an-titre').value.trim(), msg = document.getElementById('an-msg').value.trim();
     if (titre.length < 3 || msg.length < 3) return toast('Écrivez un objet et un message');
@@ -206,17 +211,19 @@
     if (essai) {
       var u = await c.auth.getUser(); var moi = u.data && u.data.user && u.data.user.email;
       var adr = prompt('Adresse qui reçoit l\'essai :', moi || '');
-      if (!adr) return; row.test_email = adr.trim();
+      if (!adr) return; row.test_email = adr.trim(); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(row.test_email)) return toast('Adresse e-mail invalide');
     } else {
       var n = await c.from('newsletter').select('id', { count: 'exact', head: true }).eq('desinscrit', false);
       if (!n.count) return toast('Aucune inscrite pour le moment');
-      if (!confirm('Envoyer « ' + titre + ' » à ' + n.count + ' inscrite(s) ? Cet envoi ne peut pas être annulé.')) return;
+      if (window._anDernier === titre + '|' + msg && !confirm('Ce message a déjà été envoyé à toutes.\nL\'envoyer une deuxième fois ?')) return;
+      if (!confirm('Envoyer à ' + n.count + ' inscrite(s) ? Cet envoi ne peut pas être annulé.\n\nObjet : ' + titre + '\n\n' + (msg.length > 400 ? msg.slice(0, 400) + '…' : msg))) return;
     }
     var r = await c.from('annonces').insert([row]);
     if (r.error) return toast('Erreur : ' + r.error.message);
+    if (!essai) window._anDernier = titre + '|' + msg;
     toast(essai ? 'Essai envoyé à ' + row.test_email : 'Envoi lancé 📣 (vous recevrez un message Telegram à la fin)');
     setTimeout(dlAnnonceInfos, 4000); setTimeout(dlAnnonceInfos, 15000);
-  };
+  }
 
   /* ---------- 5 bis. Admin : export comptable (pour le comptable) ---------- */
   function blocCompta() {

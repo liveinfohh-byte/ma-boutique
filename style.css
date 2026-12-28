@@ -549,6 +549,7 @@ body.dl-en-direct .live-dot { background: #e53935; box-shadow: 0 0 0 0 rgba(229,
 /* === BARRE DU HAUT : nom + 5 boutons toujours visibles, fond transparent === */
 @supports (overflow: clip) { body { overflow-x: clip; } } /* « hidden » empêchait la barre de rester en haut */
 html { scroll-padding-top: 162px; }
+.banner { text-wrap: balance; }
 .banner ~ header { top: calc(var(--dl-appli, 0px) + var(--dl-bandeau, 32px)); } /* juste sous le bandeau noir, quand il y en a un */
 header { padding: 10px 4%; gap: 8px; background: rgba(243, 231, 227, 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 header a.btn { white-space: nowrap; }

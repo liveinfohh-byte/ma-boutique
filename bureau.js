@@ -36,7 +36,7 @@
     '#bo-direct i{width:8px;height:8px;border-radius:50%;background:#8a8a8a}#bo-direct.on{background:#e53935!important;color:#fff!important;border-color:#e53935!important}#bo-direct.on i{background:#fff}',
     '#bo-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}',
     '#bo-nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;padding:7px 0 8px;font-size:11px;font-weight:600;color:#6b5a55;border-bottom:3px solid transparent}',
-    '#bo-nav svg{width:22px;height:22px}#bo-nav button[aria-current=page]{color:#161616;border-bottom-color:var(--rose)}',
+    '@media(max-width:350px){#bo-nav button{font-size:9.5px}}#bo-nav svg{width:22px;height:22px}#bo-nav button[aria-current=page]{color:#161616;border-bottom-color:var(--rose)}',
     '#bo-nav em{position:absolute;top:2px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:var(--rose);color:#fff;font-size:10.5px;font-style:normal;line-height:17px;text-align:center}',
     '#p-admin .bo-vue{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}',
     '.bo-carte,#p-admin .bo-vue>.box,#p-admin #dl-mode-live-zone{background:#fff!important;border:1px solid #EAE3DA!important;border-radius:16px!important;padding:16px!important;margin:0 0 12px!important;box-shadow:none!important;color:#161616}',
@@ -125,13 +125,23 @@
   $('bo-ajout').onclick = function () {
     var ouvrir = form.hidden;
     if (typeof editProdIndex !== 'undefined' && editProdIndex >= 0) { // on quitte une modification : formulaire vidé
-      editProdIndex = -1; editProdRef = null; ['np-id', 'np-name', 'np-sizes', 'np-price', 'np-desc', 'np-img', 'np-stock', 'np-file', 'np-achat', 'np-frais', 'np-fournisseur'].forEach(function (i) { if ($(i)) { $(i).value = ''; $(i).removeAttribute('data-dl-modifie'); } }); $('np-live').checked = false; if (window.dlCatsVider) dlCatsVider(); if (window.dlDetailsVider) dlDetailsVider(); if ($('np-achat')) $('np-achat').dispatchEvent(new Event('input')); $('np-colors').innerHTML = '';
-      if (typeof syncStockField === 'function') syncStockField();
+      if (modifie && !confirm('Quitter sans enregistrer vos changements ?')) return;
+      viderPiece();
     }
     ouvrirForm(ouvrir);
   };
+  // saisie en cours : on demande avant de la perdre
+  var modifie = false;
+  form.addEventListener('input', function (ev) { if (ev.isTrusted) modifie = true; }); form.addEventListener('change', function (ev) { if (ev.isTrusted) modifie = true; });
+  var saveBureau = window.saveProduct;
+  if (typeof saveBureau === 'function') window.saveProduct = async function () { var r = await saveBureau.apply(this, arguments); if (r !== false) modifie = false; return r; };
+  window.boViderPiece = function () { viderPiece(); ouvrirForm(false); };
+  function viderPiece() {
+      modifie = false; editProdIndex = -1; editProdRef = null; ['np-id', 'np-name', 'np-sizes', 'np-price', 'np-desc', 'np-img', 'np-stock', 'np-file', 'np-achat', 'np-frais', 'np-fournisseur'].forEach(function (i) { if ($(i)) { $(i).value = ''; $(i).removeAttribute('data-dl-modifie'); } }); $('np-live').checked = false; if (window.dlCatsVider) dlCatsVider(); if (window.dlDetailsVider) dlDetailsVider(); if ($('np-achat')) $('np-achat').dispatchEvent(new Event('input')); $('np-colors').innerHTML = '';
+      if (typeof syncStockField === 'function') syncStockField();
+  }
   var editOrig = window.editProd;
-  if (typeof editOrig === 'function') window.editProd = function () { ouvrirForm(true); var r = editOrig.apply(this, arguments); tete.scrollIntoView(); return r; };
+  if (typeof editOrig === 'function') window.editProd = function () { if (modifie && !form.hidden && !confirm('Vous n\'avez pas enregistré la pièce en cours.\nPasser à une autre et perdre vos changements ?')) return; modifie = false; ouvrirForm(true); var r = editOrig.apply(this, arguments); tete.scrollIntoView(); return r; };
   // Commandes
   var cmd = $('t-orders'), rech = $('adm-order-search'), expo = cmd.querySelector('button[onclick^="exportPaid"]');
   $('a-orders').style.display = 'none';
@@ -187,7 +197,8 @@
     if (/pay/.test(s) && !/attente/.test(s)) return 'preparer'; if (/attente/.test(s)) return 'payer'; return 'autre';
   }
   var ETAPE = { payer: ['Pas encore payée', '#fff4d6', '#7a5200'], preparer: ['Payée, à préparer', '#f6e3e6', '#7a2e3b'], expedier: ['Prêt, à expédier', '#e4ecf7', '#27466f'], expediee: ['Expédiée', '#e3f0e4', '#24602a'], annulee: ['Annulée', '#eeeae7', '#6b6460'], autre: ['', '#eeeae7', '#6b6460'] };
-  var FILTRES = [['preparer', 'À préparer'], ['expedier', 'À expédier'], ['payer', 'Pas payées'], ['expediee', 'Expédiées'], ['toutes', 'Toutes']];
+  var FILTRES = [['preparer', 'À préparer'], ['expedier', 'À expédier'], ['payer', 'Pas payées'], ['expediee', 'Expédiées'], ['annulee', 'Annulées'], ['toutes', 'Toutes']];
+  var suivis = {}; // numéros de suivi tapés mais pas encore validés : gardés quand la liste se redessine
   var filtre = null, plis = {}, montrees = 40;
   // Un colis = même pseudo, même e-mail et même livraison (même règle que l'agent du Mac), sur 3 jours
   function cleColis(o) { return norme(o.pseudo).replace(/[@\s]/g, '') + '|' + norme(o.mail).trim() + '|' + norme(o.addr).trim() + '|' + norme(o.shipping).replace(/[—-]?\s*\(?port offert[^)]*\)?/g, '').trim(); }
@@ -219,19 +230,24 @@
       '<p class="bo-art">' + arts + '</p>' +
       (b ? '<div style="margin-top:9px;padding:8px 11px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:13px;font-weight:600">' + h(b) + '</div>' : '') +
       (mac && actives ? '<div class="bo-mac' + (sansFiche.length ? ' att' : '') + '">' + (sansFiche.length ? 'Le Mac n\'a pas encore imprimé la fiche' : 'Fiche imprimée par le Mac' + (o.colis ? ' · colis ' + h(o.colis) : '')) + '</div>' : '') +
-      (e === 'expedier' ? '<label class="bo-lab" for="bo-s' + i + '">Numéro de suivi du colis</label><input id="bo-s' + i + '" class="inp bo-suivi" style="width:100%" autocomplete="off" placeholder="Exemple : 12345678" value="' + h(o.tracking) + '">' : '') +
+      (e === 'expedier' ? '<label class="bo-lab" for="bo-s' + i + '">Numéro de suivi du colis</label><input id="bo-s' + i + '" class="inp bo-suivi" style="width:100%" autocomplete="off" placeholder="Exemple : 12345678" value="' + h(suivis[o.id] != null ? suivis[o.id] : o.tracking) + '">' : '') +
       (go ? '<button type="button" class="bo-go" data-a="' + go[0] + '">' + go[1] + '</button>' : '') +
       '<details' + (plis[o.id] ? ' open' : '') + '><summary>Détails et autres actions</summary><div class="bo-det">' + h(o.shipping || 'Livraison standard') + '<br>' + h(o.addr) + '<br>' + h(o.phone) + ' · ' + h(o.mail) + (o.tracking ? '<br>Suivi : <strong>' + h(o.tracking) + '</strong>' : '') +
       (n > 1 ? '<br><span class="bo-petit">Pour modifier ou annuler une seule des commandes, cherchez son numéro.</span>' : '') + '<div class="duo"><button type="button" class="bo-sec" data-a="' + (o.imprime ? 'refaire' : 'bon') + '">' + (o.imprime ? 'Réimprimer sur le Mac' : 'Imprimer le bon') + '</button><button type="button" class="bo-sec" data-a="' + (e === 'payer' ? 'payee' : 'suivi') + '">' + (e === 'payer' ? 'Payée à la main' : 'Suivi WhatsApp') + '</button></div>' +
       (e === 'annulee' || n > 1 ? '' : '<label class="bo-lab">Changer l\'étape<select class="inp bo-etape" style="width:100%">' + [['En attente de paiement', 'payer'], ['Payée', 'preparer'], ['En preparation', 'expedier'], ['Expediee', 'expediee']].map(function (v) { return '<option value="' + v[0] + '"' + (v[1] === e ? ' selected' : '') + '>' + ETAPE[v[1]][0] + '</option>'; }).join('') + (e === 'autre' ? '<option selected disabled>' + h(o.status) + '</option>' : '') + '</select></label>' +
         '<button type="button" class="bo-sec bo-stop" data-a="annuler">Annuler la commande</button>') + '</div></details></article>';
   }
+  function simple(s) { return norme(s).replace(/[’‘`´]/g, "'"); }
+  function chercher(o, q) { // apostrophes et espaces du téléphone sans importance ; le numéro de suivi compte aussi
+    q = simple(q); var c = q.replace(/[\s.]/g, '');
+    return simple([o.id, o.name, o.mail, o.pseudo, o.addr, o.shipping, o.phone, o.tracking].join(' ')).indexOf(q) >= 0 || (/^\+?\d{4,}$/.test(c) && [o.phone, o.tracking].some(function (x) { return String(x || '').replace(/[\s.]/g, '').indexOf(c) >= 0; }));
+  }
   function dessiner() {
     if (typeof orders === 'undefined') return;
     if (filtre === null && orders.length) filtre = (['preparer', 'expedier', 'payer'].find(function (k) { return compte(k); })) || 'toutes';
     var q = norme(rech ? rech.value : '').trim(), f = filtre || 'toutes';
     filtres.innerHTML = FILTRES.map(function (x) { return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + (!q && f === x[0]) + '">' + x[1] + ' (' + compte(x[0]) + ')</button>'; }).join('');
-    var l = orders.filter(function (o) { return q ? norme([o.id, o.name, o.mail, o.pseudo, o.addr, o.shipping, o.phone].join(' ')).indexOf(q) >= 0 : (f === 'toutes' || etape(o) === f); });
+    var l = orders.filter(function (o) { return q ? chercher(o, q) : (f === 'toutes' || etape(o) === f); });
     // on ne redessine pas pendant que quelqu'un tape un numéro de suivi
     if (document.activeElement && liste.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
     var reunir = !q && (f === 'preparer' || f === 'expedier');
@@ -244,7 +260,7 @@
   var coche = {}, deplie = false; try { coche = JSON.parse(sessionStorage.getItem('bo_pieces') || '{}'); } catch (e) {}
   function additionner(l) {
     var P = {};
-    l.forEach(function (o) { (o.items || []).forEach(function (a) { var n = a.nom || a.prod || 'Article', q = Number(a.qty || 1), v = [a.color, a.size || 'Unique'].filter(Boolean).join(' '); P[n] = P[n] || { nom: n, n: 0, v: {} }; P[n].n += q; P[n].v[v] = (P[n].v[v] || 0) + q; }); });
+    l.forEach(function (o) { (o.items || []).forEach(function (a) { var n = a.nom || a.prod || 'Article', q = Number(a.qty || 1), v = [a.color, a.size || 'Unique'].filter(Boolean).join(' '); P[n] = P[n] || { nom: n, n: 0, v: {}, ids: [] }; if (P[n].ids.indexOf(o.id) < 0) P[n].ids.push(o.id); P[n].n += q; P[n].v[v] = (P[n].v[v] || 0) + q; }); });
     return Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); });
   }
   function detail(p) { return Object.keys(p.v).sort().map(function (v) { return p.v[v] + ' en ' + v; }).join(', '); }
@@ -252,7 +268,7 @@
     if (!l.length) { pieces.innerHTML = ''; return; }
     var P = additionner(l), tot = P.reduce(function (s, p) { return s + p.n; }, 0), nb = groupes(l).length;
     pieces.innerHTML = '<details class="bo-carte bo-sortir"' + (deplie ? ' open' : '') + '><summary><span>Pièces à sortir (' + tot + ')</span></summary>' +
-      P.map(function (p) { var pr = prods.find(function (x) { return x.nom === p.nom; }), d = detail(p), k = p.nom + '|' + d; return '<label class="bo-piece"><input type="checkbox" data-k="' + h(k) + '"' + (coche[k] ? ' checked' : '') + '>' + (pr ? '<img src="' + h(pr.image) + '" alt="">' : '') + '<span>' + h(p.nom) + '<small>' + h(d) + '</small></span><b>' + p.n + '</b></label>'; }).join('') +
+      P.map(function (p) { var pr = prods.find(function (x) { return x.nom === p.nom; }), d = detail(p), k = p.nom + '|' + d + '|' + p.ids.slice().sort().join(','); return '<label class="bo-piece"><input type="checkbox" data-k="' + h(k) + '"' + (coche[k] ? ' checked' : '') + '>' + (pr ? '<img src="' + h(pr.image) + '" alt="">' : '') + '<span>' + h(p.nom) + '<small>' + h(d) + '</small></span><b>' + p.n + '</b></label>'; }).join('') +
       '<button type="button" class="bo-sec" data-imp style="width:100%;margin-top:12px">Imprimer cette liste</button></details>' +
       (nb > 1 ? '<button type="button" class="bo-sec" data-tous style="width:100%;margin-bottom:12px">Tous les colis sont prêts (' + nb + ')</button>' : '');
   }
@@ -276,8 +292,9 @@
     if (ok === l.length) toast(ok > 1 ? ok + ' commandes mises à jour' : 'Commande mise à jour');
   }
 
+  liste.addEventListener('input', function (ev) { var a = ev.target.closest('[data-i]'); if (a && ev.target.classList.contains('bo-suivi')) suivis[orders[+a.dataset.i].id] = ev.target.value; });
   liste.addEventListener('toggle', function (ev) { var a = ev.target.closest('[data-i]'); if (a) plis[orders[+a.dataset.i].id] = ev.target.open; }, true);
-  liste.addEventListener('change', function (ev) { if (ev.target.classList.contains('bo-etape')) { var i = +ev.target.closest('[data-i]').dataset.i, v = ev.target.value; ev.target.blur(); if (v === 'Payée' && etape(orders[i]) === 'payer') window.markOrderPaid(orders[i].id).then(dessiner); else window.setOrderStatus(i, v); } });
+  liste.addEventListener('change', function (ev) { if (ev.target.classList.contains('bo-etape')) { var i = +ev.target.closest('[data-i]').dataset.i, v = ev.target.value, av = etape(orders[i]); ev.target.blur(); if (((v === 'En attente de paiement' && av !== 'payer') || av === 'expediee' || (v === 'Expediee' && !orders[i].tracking)) && !confirm(v === 'En attente de paiement' ? 'Remettre cette commande en « Pas encore payée » ?' : v === 'Expediee' ? 'Passer en « Expédiée » sans numéro de suivi ?' : 'Cette commande est déjà expédiée. Revenir en arrière ?')) return dessiner(); if (v === 'Payée' && etape(orders[i]) === 'payer') window.markOrderPaid(orders[i].id).then(dessiner); else window.setOrderStatus(i, v); } });
   var occupe = false;
   liste.addEventListener('click', async function (ev) {
     if (ev.target.closest('[data-plus]')) { montrees += 40; return dessiner(); }

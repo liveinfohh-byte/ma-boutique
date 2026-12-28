@@ -199,14 +199,14 @@ def page_produit(p, ref, slug, img):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=817">
+<link rel="stylesheet" href="/style.css?v=818">
 <link rel="stylesheet" href="/seo.css?v=4">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(fil, ensure_ascii=False)}</script>
-<script src="/attente.js?v=6"></script>
+<script src="/attente.js?v=7"></script>
 </head>
 <body>
-<div class="banner">POINT RELAIS OFFERT DÈS 100€ • EXPÉDITION 24 H</div>
+<div class="banner">POINT RELAIS OFFERT DÈS 100 € EN FRANCE • EXPÉDITION 24 H</div>
 <header>
   <div class="header-top">
     <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
@@ -281,13 +281,13 @@ def page_collection(items):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=817">
+<link rel="stylesheet" href="/style.css?v=818">
 <link rel="stylesheet" href="/seo.css?v=4">
 <script type="application/ld+json">{json.dumps(liste, ensure_ascii=False)}</script>
-<script src="/attente.js?v=6"></script>
+<script src="/attente.js?v=7"></script>
 </head>
 <body>
-<div class="banner">POINT RELAIS OFFERT DÈS 100€ • EXPÉDITION 24 H</div>
+<div class="banner">POINT RELAIS OFFERT DÈS 100 € EN FRANCE • EXPÉDITION 24 H</div>
 <header>
   <div class="header-top">
     <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
