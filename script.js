@@ -514,7 +514,7 @@ function loginClient() {
   document.getElementById('c-user-mail').textContent = mail;
   document.getElementById('c-orders').innerHTML = myOrders.length ? myOrders.map(function(o) { return '<div class="box" style="margin-bottom:10px"><strong>' + o.id + '</strong> (' + o.date + ') — ' + o.total + ' € — Statut : <span class="tag">' + o.status + '</span>' + (o.tracking ? '<p style="margin-top:6px">N° Suivi : <strong>' + o.tracking + '</strong></p>' : '') + '</div>'; }).join('') : '<p style="color:#666">Aucune commande associée à cet e-mail.</p>';
 }
-function logoutClient() { document.getElementById('c-login').style.display = 'block'; document.getElementById('c-dash').style.display = 'none'; ['c-mail', 'c-num'].forEach(function(i) { var el = document.getElementById(i); if (el) el.value = ''; }); var o = document.getElementById('c-orders'); if (o) o.innerHTML = ''; var u = document.getElementById('c-user-mail'); if (u) u.textContent = ''; try { localStorage.removeItem('dl_paiement'); } catch (e) {} window._dlPaiement = null; }
+function logoutClient() { window._dlCorrige = null; document.getElementById('c-login').style.display = 'block'; document.getElementById('c-dash').style.display = 'none'; ['c-mail', 'c-num'].forEach(function(i) { var el = document.getElementById(i); if (el) el.value = ''; }); var o = document.getElementById('c-orders'); if (o) o.innerHTML = ''; var u = document.getElementById('c-user-mail'); if (u) u.textContent = ''; try { localStorage.removeItem('dl_paiement'); } catch (e) {} window._dlPaiement = null; }
 
 function switchTab(id, btn) {
   document.querySelectorAll('.adm-pane').forEach(function(p) { p.classList.remove('active'); });

@@ -428,8 +428,9 @@
         if (window._dlPaiement && window._dlPaiement.numero === numero) window._dlPaiement.email = n.email;
         var cm = document.getElementById('c-mail'); if (cm) cm.value = n.email;
       }
+      window._dlCorrige = { numero: numero, n: n };
       dlFermerModale(); toast(n.email ? 'C\'est corrigé. Votre e-mail de commande repart vers ' + n.email + '.' : 'C\'est corrigé, merci !');
-      var cn = document.getElementById('c-num'); if (n.email && cn && cn.value) loginClient();
+      var cn = document.getElementById('c-num'); if (cn && cn.value) loginClient(); // la commande se réaffiche avec les nouvelles coordonnées
     });
   };
   // Lien « Payer maintenant » de l'e-mail de rappel : ?payer=<jeton>
@@ -695,6 +696,16 @@
 
 
   /* ---------- 10. Espace client sécurisé (e-mail + n° de commande) ---------- */
+  // Ce qui est enregistré pour la livraison (en partie caché), et en vert ce que la cliente vient de corriger
+  function coordonneesVues(o) {
+    var c = o.coordonnees, v = window._dlCorrige && window._dlCorrige.numero === o.numero_commande ? window._dlCorrige.n : null, h = '';
+    if (v) h += '<div style="background:#e8f5e9;color:#1b5e20;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6"><strong>✓ C\'est bien enregistré</strong>' +
+      [['Téléphone', v.telephone], ['E-mail', v.email], ['Nom', v.nom], ['Adresse', v.rue ? v.rue + ', ' + v.cp + ' ' + v.ville : '']].filter(function (x) { return x[1]; }).map(function (x) { return '<br>' + x[0] + ' : ' + e(x[1]); }).join('') + '</div>';
+    if (c) h += '<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:13px;line-height:1.6;overflow-wrap:anywhere"><strong>Mes coordonnées pour cette commande</strong>' +
+      [['Nom', c.nom], ['Téléphone', c.telephone], ['Adresse', c.adresse], ['Point relais', c.relais]].filter(function (x) { return x[1]; }).map(function (x) { return '<br>' + x[0] + ' : ' + e(x[1]); }).join('') +
+      (c.modifie_le ? '<br><span style="color:#666">Modifiées le ' + new Date(c.modifie_le).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '</span>' : '') + '</div>';
+    return h;
+  }
   window.loginClient = async function () {
     var mail = (document.getElementById('c-mail').value || '').trim();
     var numEl = document.getElementById('c-num');
@@ -714,7 +725,8 @@
         '<p style="font-size:12px;color:#555;margin:4px 0">' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' — ' + Number(o.total).toFixed(2).replace('.', ',') + ' € — ' + e(o.livraison_mode || '') + '</p>' +
         '<p style="font-size:13px;margin:6px 0">' + arts + '</p>' +
         (/^en attente/i.test(o.statut || '') ? '<button class="btn" style="width:100%;margin:6px 0" onclick="dlPayer(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">💳 Payer cette commande par carte</button><button type="button" style="display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--rose);text-decoration:underline;cursor:pointer" onclick="dlAnnulerCommande(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">Annuler cette commande</button>' : '') +
-        (/^(en attente|payée)/i.test(o.statut || '') ? '<button type="button" style="display:block;width:100%;min-height:44px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--rose);text-decoration:underline;cursor:pointer" onclick="dlCoordonnees(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">Modifier mes coordonnées</button>' : '') +
+        coordonneesVues(o) +
+        ((o.coordonnees ? o.coordonnees.modifiable : /^(en attente|payée)/i.test(o.statut || '')) ? '<button type="button" style="display:block;width:100%;min-height:44px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--rose);text-decoration:underline;cursor:pointer" onclick="dlCoordonnees(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">Modifier mes coordonnées</button>' : '') +
         (o.tracking ? '<p style="font-size:13px">📦 Suivi : <strong>' + e(o.tracking) + '</strong></p>' : '') +
         (o.facture_num ? '<p style="font-size:12px;color:#555">🧾 Facture ' + e(o.facture_num) + ' (envoyée par e-mail)</p>' : '') +
         (o.retour ? '<p style="font-size:12px">↩️ Retour ' + e(o.retour) + '</p>' : (/pay|exp|livr/i.test((o.statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '<a href="#retour" onclick="showPage(\'p-retour\');return false;" style="font-size:12px;font-weight:700;color:inherit">Demander un retour</a>' : '')) +
