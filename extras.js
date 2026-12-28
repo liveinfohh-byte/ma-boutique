@@ -703,7 +703,11 @@
       [['Téléphone', v.telephone], ['E-mail', v.email], ['Nom', v.nom], ['Adresse', v.rue ? v.rue + ', ' + v.cp + ' ' + v.ville : '']].filter(function (x) { return x[1]; }).map(function (x) { return '<br>' + x[0] + ' : ' + e(x[1]); }).join('') + '</div>';
     if (c) h += '<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:13px;line-height:1.6;overflow-wrap:anywhere"><strong>Mes coordonnées pour cette commande</strong>' +
       [['Nom', c.nom], ['Téléphone', c.telephone], ['Adresse', c.adresse], ['Point relais', c.relais]].filter(function (x) { return x[1]; }).map(function (x) { return '<br>' + x[0] + ' : ' + e(x[1]); }).join('') +
-      (c.modifie_le ? '<br><span style="color:#666">Modifiées le ' + new Date(c.modifie_le).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '</span>' : '') + '</div>';
+      (c.modifie_le ? '<br><span style="color:#666">Modifiées le ' + new Date(c.modifie_le).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '</span>' : '') +
+      // sans bouton « Modifier », on explique pourquoi
+      (c.modifiable || /^(annul|test)/i.test(o.statut || '') ? '' : '<p style="margin:8px 0;padding:8px 11px;border-radius:8px;background:#fff4d6;color:#7a5200;line-height:1.5">' +
+        (/^(exp|livr)/i.test(o.statut || '') || o.tracking ? 'Votre colis est parti : ces informations ne peuvent plus être modifiées.' : 'Votre colis est en préparation : ces informations ne peuvent plus être modifiées ici.') +
+        ' Une erreur ? Écrivez-nous vite à <a href="mailto:sav@discount-live.fr?subject=' + encodeURIComponent('Commande ' + o.numero_commande) + '" style="color:inherit;font-weight:700">sav@discount-live.fr</a>.</p>') + '</div>';
     return h;
   }
   window.loginClient = async function () {
