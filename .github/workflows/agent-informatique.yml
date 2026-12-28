@@ -1,4 +1,6 @@
 name: Agent Informatique & Audit
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:

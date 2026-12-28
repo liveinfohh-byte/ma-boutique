@@ -1,4 +1,6 @@
 name: Agent Tâches Admin
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:

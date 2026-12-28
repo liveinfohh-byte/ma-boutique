@@ -508,7 +508,7 @@ function loginClient() {
   document.getElementById('c-user-mail').textContent = mail;
   document.getElementById('c-orders').innerHTML = myOrders.length ? myOrders.map(function(o) { return '<div class="box" style="margin-bottom:10px"><strong>' + o.id + '</strong> (' + o.date + ') — ' + o.total + ' € — Statut : <span class="tag">' + o.status + '</span>' + (o.tracking ? '<p style="margin-top:6px">N° Suivi : <strong>' + o.tracking + '</strong></p>' : '') + '</div>'; }).join('') : '<p style="color:#666">Aucune commande associée à cet e-mail.</p>';
 }
-function logoutClient() { document.getElementById('c-login').style.display = 'block'; document.getElementById('c-dash').style.display = 'none'; }
+function logoutClient() { document.getElementById('c-login').style.display = 'block'; document.getElementById('c-dash').style.display = 'none'; ['c-mail', 'c-num'].forEach(function(i) { var el = document.getElementById(i); if (el) el.value = ''; }); var o = document.getElementById('c-orders'); if (o) o.innerHTML = ''; var u = document.getElementById('c-user-mail'); if (u) u.textContent = ''; try { localStorage.removeItem('dl_paiement'); } catch (e) {} window._dlPaiement = null; }
 
 function switchTab(id, btn) {
   document.querySelectorAll('.adm-pane').forEach(function(p) { p.classList.remove('active'); });
@@ -611,7 +611,7 @@ function printOrderSlip(i) {
   popup.document.close();
 }
 
-function etatProduit(p) { return JSON.stringify([Number(p.stock) || 0, Number(p.prix), p.nom, p.couleurs || []]); } // pour voir si une autre personne l'a changé entre-temps
+function etatProduit(p) { return JSON.stringify([Number(p.stock) || 0, Number(p.prix), p.nom, p.desc || '', p.tailles || '', p.image || '', !!p.en_live, p.cats || [], p.details || {}, p.couleurs || []]); } // pour voir si une autre personne l'a changé entre-temps
 let refEssai = ''; // référence automatique gardée si l'enregistrement est coupé : le réessai ne crée pas de doublon
 function editProd(i) {
   const p = prods[i]; if (!p) return;
@@ -671,7 +671,7 @@ async function saveProduct() {
   if (new Set(colors.map(function(c) { return c.nom.toLowerCase(); })).size !== colors.length) { toast('Deux couleurs ont le même nom'); return false; }
   const stockSaisi = document.getElementById('np-stock').value.trim();
   if (!colors.length && stockSaisi === '') { toast('Indiquez le stock (0 si épuisé)'); return false; }
-  if (editProdRef && editProdIndex < 0) { alert('Cette pièce a été supprimée par quelqu\'un d\'autre : elle n\'a pas été enregistrée.\n\nPour la remettre en vente, fermez la fiche puis touchez « Ajouter une pièce ».'); return false; }
+  if (editProdRef && editProdIndex < 0) { alert('Cette pièce a été supprimée par quelqu\'un d\'autre : elle n\'a pas été enregistrée.\n\nPour la remettre en vente, fermez la fiche puis appuyez sur « Ajouter une pièce ».'); return false; }
   if (!refEssai) refEssai = 'PRD-' + Date.now();
   const existingImg = editProdIndex >= 0 ? prods[editProdIndex].image : PROD_DEF;
   const existingDbId = editProdIndex >= 0 ? prods[editProdIndex].db_id : null;
@@ -685,14 +685,14 @@ async function saveProduct() {
       const a = (v.data || [])[0];
       if (!a || etatProduit({ stock: a.stock, prix: a.prix, nom: a.nom, couleurs: parseColors(a.couleurs) }) !== editProdRef.vu) {
         await syncFromSupabase();
-        alert(a ? 'Produit non enregistré : il a changé pendant que vous le modifiiez (une vente, un code live ou une autre personne).\n\nTouchez « Modifier » à nouveau pour repartir de la bonne fiche.' : 'Cette pièce a été supprimée par quelqu\'un d\'autre : rien n\'a été enregistré.'); return false; }
+        alert(a ? 'Produit non enregistré : il a changé pendant que vous le modifiiez (une vente, un code live ou une autre personne).\n\nAppuyez sur « Modifier » à nouveau pour repartir de la bonne fiche.' : 'Cette pièce a été supprimée par quelqu\'un d\'autre : rien n\'a été enregistré.'); return false; }
     }
     if (existingDbId) { // si une vente a eu lieu pendant la modification, on n'écrase pas le stock
       const { data, error } = await sb.from('produits').update(payload).eq('id', existingDbId).eq('stock', editProdRef ? editProdRef.stock : prodObj.stock).select('id');
       if (error) { toast('Produit non enregistré : ' + error.message); return false; }
-      if (!data || !data.length) { await syncFromSupabase(); alert('Produit non enregistré : le stock a changé pendant que vous le modifiiez (une vente ou un code live).\n\nTouchez « Modifier » à nouveau pour repartir du bon stock.'); return false; } }
+      if (!data || !data.length) { await syncFromSupabase(); alert('Produit non enregistré : le stock a changé pendant que vous le modifiiez (une vente ou un code live).\n\nAppuyez sur « Modifier » à nouveau pour repartir du bon stock.'); return false; } }
     else { const { data, error } = await sb.from('produits').insert([payload]).select(); if (error && error.code === '23505' && prodObj.id === refEssai) { await syncFromSupabase(); const la = prods.find(function(p) { return p.id === refEssai; }); refEssai = ''; if (!la || la.nom !== nom) { toast('Touchez encore « Enregistrer »'); return false; } toast('Cette pièce était déjà enregistrée : vérifiez-la dans la liste'); if (window.boViderPiece) window.boViderPiece(true); return false; }
-      if (error) { toast(error.code === '23505' ? 'Cette référence existe déjà : choisissez-en une autre' : error.code ? 'Produit non enregistré : ' + error.message : 'Connexion coupée : touchez encore « Enregistrer », la pièce ne sera pas créée deux fois'); return false; } if (data && data.length > 0) prodObj.db_id = data[0].id; }
+      if (error) { toast(error.code === '23505' ? 'Cette référence existe déjà : choisissez-en une autre' : error.code ? 'Produit non enregistré : ' + error.message : 'Connexion coupée : appuyez encore sur « Enregistrer », la pièce ne sera pas créée deux fois'); return false; } if (data && data.length > 0) prodObj.db_id = data[0].id; }
   }
 
   refEssai = ''; editProdRef = null;

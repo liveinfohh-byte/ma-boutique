@@ -27,7 +27,7 @@ def sb(method, path, data=None):
 
 
 def tg(text, boutons=None):
-    payload = {"chat_id": TG_CHAT, "text": text[:4000], "parse_mode": "HTML"}
+    payload = {"chat_id": TG_CHAT, "text": text[:4000], "parse_mode": "HTML", "disable_web_page_preview": "true"}
     if boutons:
         payload["reply_markup"] = json.dumps({"inline_keyboard": boutons})
     data = urllib.parse.urlencode(payload).encode()

@@ -1,4 +1,6 @@
 name: Agent Facture PDF
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
@@ -14,7 +16,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Installer reportlab
-        run: pip install reportlab
+        run: pip install "reportlab==4.2.5"
       - name: Lancer l'envoi des factures
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

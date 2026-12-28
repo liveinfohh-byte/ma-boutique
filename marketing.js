@@ -132,16 +132,20 @@
     window._dlAvis = r.data || [];
     box.innerHTML = _dlAvis.length ? _dlAvis.map(function (x, i) {
       return '<div class="row" style="align-items:flex-start;gap:8px"><span style="flex:1;font-size:13px"><strong>' + e(x.pseudo) + '</strong> ' +
-        '★'.repeat(Number(x.note) || 0) + '<br>' + e(x.commentaire) + '</span>' +
+        '★'.repeat(Math.max(0, Math.min(5, Math.round(Number(x.note) || 0)))) + '<br>' + e(x.commentaire) + '</span>' +
         '<button class="btn" style="padding:4px 8px;background:#2e7d32;border-color:#2e7d32" onclick="dlValiderAvis(' + i + ',true)">✓</button>' +
         '<button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="dlValiderAvis(' + i + ',false)">✕</button></div>';
     }).join('') : '<p style="font-size:12px;color:#666">Aucun avis en attente.</p>';
   };
+  var avisOccupe = false;
   window.dlValiderAvis = async function (i, ok) {
-    var x = _dlAvis[i], c = client(); if (!x || !c) return;
+    var x = _dlAvis[i], c = client(); if (!x || !c || avisOccupe) return;
     if (!ok && !confirm('Supprimer définitivement l\'avis de ' + x.pseudo + ' ?')) return;
-    var r = ok ? await c.from('avis_clients').update({ approuve: true }).eq('id', x.id) : await c.from('avis_clients').delete().eq('id', x.id);
-    toast(r.error ? 'Erreur : ' + r.error.message : (ok ? 'Avis publié' : 'Avis supprimé'));
+    avisOccupe = true;
+    try {
+      var r = ok ? await c.from('avis_clients').update({ approuve: true }).eq('id', x.id) : await c.from('avis_clients').delete().eq('id', x.id);
+      toast(r.error ? 'Erreur : ' + r.error.message : (ok ? 'Avis publié' : 'Avis supprimé'));
+    } catch (er) { toast('Connexion interrompue, réessayez'); } finally { avisOccupe = false; }
     dlAdminAvis();
   };
   window.dlExportNewsletter = async function () {

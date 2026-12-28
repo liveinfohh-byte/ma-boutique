@@ -218,7 +218,7 @@
     var b = document.createElement('div'); b.className = 'box'; b.id = 'dl-live-admin'; b.style.marginBottom = '14px';
     b.innerHTML = '<h3 style="margin-bottom:6px">Bouton « Rejoindre le Live »</h3><p class="etat" style="font-size:13px;margin-bottom:8px"></p>' +
       '<button type="button" class="btn" style="width:100%;color:#fff" onclick="dlBasculerLive()"></button>' +
-      '<p style="font-size:11px;color:#777;margin-top:6px">S\'éteint tout seul 5 h après l\'allumage, si vous oubliez.</p>';
+      '<p style="font-size:11px;color:#777;margin-top:6px">S\'éteint tout seul 5 h après l\'allumage, si tu oublies.</p>';
     dash.insertBefore(b, dash.firstChild); window.dlMajBoutonLive();
   }
   window.dlBasculerLive = async function () {
@@ -286,7 +286,8 @@
       '<a href="#" id="dl-oublier" style="font-size:12px;color:#7a2e3b">Effacer</a>';
     var bloc = cgv.closest('label, div') || cgv; bloc.parentNode.insertBefore(z, bloc);
     document.getElementById('dl-oublier').onclick = function (ev) {
-      ev.preventDefault(); try { localStorage.removeItem('dl_cliente'); } catch (x) {}
+      ev.preventDefault(); try { localStorage.removeItem('dl_cliente'); localStorage.removeItem('dl_paiement'); sessionStorage.removeItem('dl_brouillon'); } catch (x) {}
+      window._dlPaiement = null;
       CHAMPS.forEach(function (id) { var el = document.getElementById(id); if (el && id !== 'o-country') el.value = ''; });
       toast('Vos informations ont été effacées de ce téléphone.');
     };
@@ -397,8 +398,8 @@
       introuvable: 'Ce lien de paiement n\'est pas reconnu. Écrivez-nous à commandes@discount-live.fr.' }[code] || 'Le paiement n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
     var d = document.createElement('div'); d.setAttribute('role', 'dialog');
     d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
-    d.innerHTML = '<div class="box" style="max-width:380px;text-align:center"><p style="font-size:15px">' + txt + '</p><button class="btn" style="margin-top:12px;width:100%" onclick="this.closest(\'[role=dialog]\').remove()">Fermer</button></div>';
-    document.body.appendChild(d);
+    d.innerHTML = '<div class="box" style="max-width:380px;text-align:center"><p style="font-size:15px">' + txt + '</p><button type="button" class="btn" style="margin-top:12px;width:100%;min-height:46px" onclick="dlFermerModale()">Fermer</button></div>';
+    document.body.appendChild(d); dlModale(d, function () { d.remove(); });
   }
   setTimeout(payerParLien, 600);
   function retourPaiement() {
@@ -425,7 +426,10 @@
     var mail = ((document.getElementById('o-mail') || {}).value || '').trim();
     if (!pseudo || !mail || typeof sb === 'undefined' || !sb) return;
     var pays = ((document.getElementById('o-country') || {}).value || 'France');
-    var r = pays === 'France' ? await sb.rpc('port_meme_live', { p_pseudo: pseudo, p_email: mail }) : { data: null };
+    var g = function (id) { return ((document.getElementById(id) || {}).value || '').trim(); };
+    // le port « déjà réglé » ne vaut que vers la même adresse : on l'envoie dès qu'elle est complète
+    var adr = g('o-addr') && g('o-zip') && g('o-city') ? g('o-addr') + ', ' + g('o-zip') + ' ' + g('o-city') + ' (' + pays + ')' : null;
+    var r = pays === 'France' ? await sb.rpc('port_deja_regle', { p_pseudo: pseudo, p_email: mail, p_adresse: adr }) : { data: null };
     var deja = Number(r.data) || 0, found = deja > 0, avant = window._dlPortLive; // port déjà réglé sur ce live
     window._dlPortLive = deja;
     var badge = document.getElementById('same-live-badge');
@@ -646,6 +650,7 @@
     var numEl = document.getElementById('c-num');
     var num = numEl ? numCommande(numEl.value) : '';
     if (!mail || !num) return toast('Entrez votre e-mail et un numéro de commande');
+    var ferr = typeof fauteEmail === 'function' ? fauteEmail(mail) : ''; if (ferr) return toast('Vérifiez votre e-mail : vouliez-vous écrire ' + ferr + ' ?');
     var r = await sb.rpc('mes_commandes', { p_email: mail, p_numero: num });
     if (r.error) return toast(r.error.message);
     if (!r.data || !r.data.length) return toast('Commande introuvable. Vérifiez le numéro (TIK- et 6 chiffres) et l\'e-mail utilisé pour commander.');

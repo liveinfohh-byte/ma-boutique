@@ -40,7 +40,9 @@ async function video(request, env, url, chemin) {
   let corps = r.body, taille = Number(r.headers.get("Content-Length")) || 0;
   if (!taille) { const b = await r.arrayBuffer(); taille = b.byteLength; corps = new Response(b).body; }
   const etag = r.headers.get("ETag") || "";
-  const h = new Headers({ "Content-Type": r.headers.get("Content-Type"), "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+  const TYPE = { mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime" };
+  const ext = (url.pathname.split(".").pop() || "").toLowerCase();
+  const h = new Headers({ "Content-Type": TYPE[ext] || "application/octet-stream", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
   if (etag) h.set("ETag", etag);
   const fermer = async (statut) => { if (corps) await corps.cancel().catch(() => {}); return new Response(null, { status: statut, headers: h }); };
   if (etag && request.headers.get("If-None-Match") === etag) return fermer(304);

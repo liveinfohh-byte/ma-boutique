@@ -1,4 +1,6 @@
 name: Agent SAV Boutons
+permissions:
+  contents: read
 
 # Les clics sont traités à la seconde par la fonction Supabase « telegram-boutons ».
 # Ici : simple vérification, une fois par heure.

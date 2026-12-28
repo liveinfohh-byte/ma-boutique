@@ -25,6 +25,7 @@
     'body.bo-on>.banner,body.bo-on>header,body.bo-on>footer,body.bo-on .seo-faq,body.bo-on .seo-about,body.bo-on .dl-appli-haut,body.bo-on #p-admin>.btn-back,body.bo-on #dl-avis,body.bo-on #dl-news{display:none!important}',
     'body.bo-on #p-admin{padding-top:0!important}',
     'body.bo-on #a-dash{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto!important;max-width:1100px}',
+    '@media(min-width:1280px){body.bo-on #a-dash{max-width:1480px}}',
     '#p-admin .adm-tabs{display:none!important}',
     '#bo-tete{position:sticky;top:0;z-index:90;margin:0 -14px 14px;padding:8px 8px 0;background:rgba(243,231,227,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}',
     '#bo-tete .l1{display:flex;align-items:center;gap:6px;padding:0 4px}',
@@ -347,7 +348,7 @@ for (var t = 0; t < g.length; t++) { var z = orders.findIndex(function (y) { ret
         return { x: x, articles: Array.isArray(o.articles) ? o.articles : [], payee: payee, attente: !payee && /attente/.test(s), rembourser: payee && /annul/.test(s), le: o.created_at ? new Date(o.created_at) : new Date(x.date_commande + 'T12:00'), ttc: Number(x.total_ttc) || 0 };
       }));
       luLe = Date.now(); peindreVentes(); accueilMaj();
-    } catch (e) { if (!ventes) vueCA.innerHTML = '<div class="bo-carte plein">Les chiffres n\'ont pas pu être lus. Vérifiez la connexion, puis touchez à nouveau « Chiffres ».</div>'; }
+    } catch (e) { if (!ventes) vueCA.innerHTML = '<div class="bo-carte plein">Les chiffres n\'ont pas pu être lus. Vérifiez la connexion, puis appuyez à nouveau sur « Chiffres ».</div>'; }
     lecture = false;
   }
   function jour(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n || 0)); }
@@ -389,7 +390,7 @@ for (var t = 0; t < g.length; t++) { var z = orders.findIndex(function (y) { ret
         (evo === null ? '<span class="bo-petit">Pas encore de période précédente à comparer.</span>' : '<span class="bo-evo" style="' + (evo >= 0 ? 'background:#e3f0e4;color:#24602a' : 'background:#fbe6e4;color:#a3261d') + '">' + (evo > 0 ? '+' : evo < 0 ? '−' : '') + Math.abs(evo) + ' %</span><span class="bo-petit">par rapport à ' + b[4] + ' (' + euro(av) + ')</span>').replace('à le mois', 'au mois').replace('à les 7', 'aux 7') +
         '<div class="bo-graf" role="group" aria-label="Encaissé par ' + pas + '">' + B.map(function (x, i) { return '<button type="button" data-b="' + i + '" aria-pressed="' + (i === choisi) + '" aria-label="' + h(x[0]) + ' : ' + euro(x[1]) + '"><i style="height:' + (x[1] ? Math.max(2, x[1] / max * 100) : 0) + '%"></i></button>'; }).join('') + '</div>' +
         '<div class="bo-axe"><span>' + h(B[0][0]) + '</span><span>' + h(B[Math.floor((B.length - 1) / 2)][0]) + '</span><span>' + h(B[B.length - 1][0]) + '</span></div>' +
-        '<div class="bo-lu" aria-live="polite">' + (s ? h(s[0]) + ' : ' + euro(s[1]) + ' · ' + s[2] + (s[2] > 1 ? ' commandes' : ' commande') : '<span class="bo-petit" style="font-weight:400">Touchez une barre pour voir le détail.</span>') + '</div></div>' +
+        '<div class="bo-lu" aria-live="polite">' + (s ? h(s[0]) + ' : ' + euro(s[1]) + ' · ' + s[2] + (s[2] > 1 ? ' commandes' : ' commande') : '<span class="bo-petit" style="font-weight:400">Appuyez sur une barre pour voir le détail.</span>') + '</div></div>' +
       '<div class="bo-duo plein"><div class="bo-carte"><span class="bo-petit">Commandes payées</span><b>' + l.length + '</b></div><div class="bo-carte"><span class="bo-petit">Panier moyen</span><b>' + euro(l.length ? ca / l.length : 0) + '</b></div><div class="bo-carte"><span class="bo-petit">Pièces vendues</span><b>' + pieces + '</b></div>' +
         '<button type="button" class="bo-carte" data-v="commandes:payer"><span class="bo-petit">Pas encore payé (' + att.length + ')</span><b>' + euro(somme(att, ttc)) + '</b></button></div>' +
       '<div class="bo-carte"><h3 style="margin-bottom:6px">Le détail</h3><table class="bo-tab"><tr><td>Pièces' + (somme(l, function (v) { return v.x.remise_ttc; }) ? '<small>remises déjà déduites</small>' : '') + '</td><td>' + euro(ca - port) + '</td></tr><tr><td>Livraison payée par les clientes</td><td>' + euro(port) + '</td></tr><tr class="tot"><td>Encaissé TTC</td><td>' + euro(ca) + '</td></tr>' +

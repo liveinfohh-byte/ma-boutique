@@ -1,4 +1,6 @@
 name: Agent Comptable
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:

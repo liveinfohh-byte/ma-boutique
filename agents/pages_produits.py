@@ -199,10 +199,10 @@ def page_produit(p, ref, slug, img):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=818">
+<link rel="stylesheet" href="/style.css?v=819">
 <link rel="stylesheet" href="/seo.css?v=4">
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-<script type="application/ld+json">{json.dumps(fil, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
+<script type="application/ld+json">{json.dumps(fil, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
 <script src="/attente.js?v=7"></script>
 </head>
 <body>
@@ -216,7 +216,7 @@ def page_produit(p, ref, slug, img):
   <nav class="nav-row">
     <button class="btn" onclick="location.href='/#code'">Code Live</button>
     <button class="btn" onclick="location.href='/collection.html'">Collection</button>
-    <a href="https://tiktok.com/@discountlive.fr" target="_blank" class="btn"><span class="live-dot"></span>Rejoindre le Live</a>
+    <a href="https://www.tiktok.com/@discountlive.fr" target="_blank" class="btn"><span class="live-dot"></span>Rejoindre le Live</a>
   </nav>
 </header>
 <main class="pp">
@@ -281,9 +281,9 @@ def page_collection(items):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=818">
+<link rel="stylesheet" href="/style.css?v=819">
 <link rel="stylesheet" href="/seo.css?v=4">
-<script type="application/ld+json">{json.dumps(liste, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(liste, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
 <script src="/attente.js?v=7"></script>
 </head>
 <body>
@@ -297,7 +297,7 @@ def page_collection(items):
   <nav class="nav-row">
     <button class="btn" onclick="location.href='/#code'">Code Live</button>
     <button class="btn" onclick="location.href='/collection.html'">Collection</button>
-    <a href="https://tiktok.com/@discountlive.fr" target="_blank" class="btn"><span class="live-dot"></span>Rejoindre le Live</a>
+    <a href="https://www.tiktok.com/@discountlive.fr" target="_blank" class="btn"><span class="live-dot"></span>Rejoindre le Live</a>
   </nav>
 </header>
 <main class="pp">

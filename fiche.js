@@ -169,12 +169,11 @@
       fond = document.createElement('div'); fond.id = 'dl-taille-fond'; fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-modal', 'true'); fond.setAttribute('aria-label', 'Quelle est ma taille ?');
       fond.innerHTML = '<div id="dl-taille-boite"></div>'; document.body.appendChild(fond);
       fond.addEventListener('click', function (ev) {
-        if (ev.target === fond || ev.target.closest('[data-fermer]')) return fermer();
+        if (ev.target === fond || ev.target.closest('[data-fermer]')) return dlFermerModale();
         if (ev.target.closest('[data-calcul]')) return resultat();
-        var c = ev.target.closest('[data-choisir]'); if (c) { var b = boutonTaille(dlTableTailles[Number(c.dataset.choisir)]); if (b && !b.disabled) b.click(); fermer(); toast('Taille ' + (b ? b.textContent.trim() : '') + ' choisie'); }
+        var c = ev.target.closest('[data-choisir]'); if (c) { var b = boutonTaille(dlTableTailles[Number(c.dataset.choisir)]); if (b && !b.disabled) b.click(); dlFermerModale(); toast('Taille ' + (b ? b.textContent.trim() : '') + ' choisie'); }
       });
       fond.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); resultat(); } });
-      window.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && fond.classList.contains('ouvert')) { ev.stopImmediatePropagation(); fermer(); } }, true);
     }
     avantFocus = document.activeElement;
     var garde = getDB('dl_mesures', {}) || {};
@@ -183,7 +182,7 @@
       utiles().map(function (m) { return '<label>' + m[1] + '<small>' + m[2] + '</small><input class="inp" type="number" inputmode="decimal" min="50" max="180" data-mesure="' + m[0] + '" placeholder="cm" value="' + (Number(garde[m[0]]) || '') + '"></label>'; }).join('') +
       '<button type="button" class="btn btn-full" data-calcul="1">Voir ma taille</button><div id="dl-taille-res" aria-live="polite"></div>' +
       '<p style="font-size:12px;margin:12px 0 0">Conseil indicatif d\'après notre guide des tailles. Vos mesures restent sur votre téléphone.</p>';
-    fond.classList.add('ouvert'); fond.querySelector('[data-fermer]').focus();
+    fond.classList.add('ouvert'); if (typeof dlModale === 'function') dlModale(fond, fermer); else fond.querySelector('[data-fermer]').focus();
   }
   function resultat() {
     var v = {}, faux = false, res = $('dl-taille-res');

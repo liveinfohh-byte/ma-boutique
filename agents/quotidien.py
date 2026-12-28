@@ -21,7 +21,8 @@ def send_tg(text):
     data = urllib.parse.urlencode({
         "chat_id": TG_CHAT,
         "text": text[:4000],
-        "parse_mode": "HTML"
+        "parse_mode": "HTML",
+        "disable_web_page_preview": "true"
     }).encode()
     req = urllib.request.Request(url, data=data)
     with urllib.request.urlopen(req) as r:

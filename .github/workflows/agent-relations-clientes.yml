@@ -1,4 +1,6 @@
 name: Agent Relations Clientes
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:

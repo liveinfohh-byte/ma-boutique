@@ -1,4 +1,6 @@
 name: Agent Résumé Quotidien
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:

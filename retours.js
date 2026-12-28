@@ -70,6 +70,7 @@ const DL_ADRESSE_RETOUR = {
     var v = function (id) { return document.getElementById(id).value.trim(); };
     if (!v('rt-num') || !v('rt-mail') || !v('rt-art')) return toast('Remplissez tous les champs');
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v('rt-mail'))) return toast('Vérifiez votre adresse e-mail');
+    var fe = typeof fauteEmail === 'function' ? fauteEmail(v('rt-mail')) : ''; if (fe) return toast('Vérifiez votre e-mail : vouliez-vous écrire ' + fe + ' ?');
     document.getElementById('rt-num').value = numCommande(v('rt-num'));
     var motif = document.getElementById('rt-motif').value;
     document.getElementById('rt-form').style.display = 'none';
