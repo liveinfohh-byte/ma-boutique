@@ -175,7 +175,11 @@
   /* ---------- Navigation ---------- */
   var actif = 'accueil'; try { actif = sessionStorage.getItem('bo_onglet') || 'accueil'; } catch (e) {}
   function aller(nom, haut) {
-    var o = ONGLETS.concat([REGLAGES]).find(function (x) { return x[0] === nom; }) || ONGLETS[0]; actif = o[0];
+    var o = ONGLETS.concat([REGLAGES]).find(function (x) { return x[0] === nom; }) || ONGLETS[0], avant = actif; actif = o[0];
+    // le geste « retour » du téléphone revient à l'onglet précédent au lieu de quitter le back-office
+    if (haut !== false && avant !== actif && ouvert()) try {
+      history.replaceState({ dlPage: 'p-admin', bo: avant }, ''); history.pushState({ dlPage: 'p-admin', bo: actif }, '');
+    } catch (e) {}
     dash.querySelectorAll('.adm-pane').forEach(function (p) { p.classList.toggle('active', p.id === o[2]); });
     tete.querySelectorAll('[data-o]').forEach(function (b) { if (b.dataset.o === actif) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     try { sessionStorage.setItem('bo_onglet', actif); } catch (e) {}
@@ -187,6 +191,7 @@
     if (actif === 'accueil') { compter(); chargerVentes(); }
   }
   window.boAller = aller;
+  window.addEventListener('popstate', function (ev) { if (ev.state && ev.state.bo && ouvert()) aller(ev.state.bo, false); });
   tete.addEventListener('click', function (ev) { var b = ev.target.closest('[data-o]'); if (b) aller(b.dataset.o); });
   $('bo-sortir').onclick = function () { showPage('p-live'); };
   $('bo-direct').onclick = function () { aller('live'); };

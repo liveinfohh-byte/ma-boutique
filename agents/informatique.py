@@ -435,8 +435,6 @@ def main():
     if not any(p.get("en_vedette") for p in prods): idees.append("Aucun produit en vedette : en activer un avant le prochain live")
     if avis_attente: idees.append("Approuver les avis clients pour renforcer la preuve sociale")
     if len(commandes) >= 5: idees.append("Lancer un code promo -10 % pour les clientes fidèles")
-    if not any("taille" in (h or "").lower() and "guide" in (h or "").lower() for h in [index_html]):
-        idees.append("Ajouter un guide des tailles (mesures par taille) : première cause de retours en mode")
 
     def render(titre, items):
         if not items: return f"{titre} : aucun 🎉"
