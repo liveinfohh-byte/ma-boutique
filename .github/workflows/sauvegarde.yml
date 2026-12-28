@@ -1,6 +1,6 @@
 name: Sauvegarde
 
-# Copie complète de la base toutes les 3 heures, chiffrée, gardée 30 jours.
+# Copie complète de la base toutes les 3 heures, chiffrée, gardée 30 jours dans un espace PRIVÉ (jamais dans ce dépôt public).
 # Chaque copie est aussitôt déchiffrée et récupérée dans une base d'essai pour prouver qu'elle marche.
 on:
   workflow_dispatch:
@@ -66,12 +66,13 @@ jobs:
           rm -f "$T/cle.pem"
           [ "$(sha256sum "$T/fonctions.json" | cut -d' ' -f1)" = "$(cat coffre/empreinte.txt)" ] || { echo "Le coffre est abîmé"; exit 1; }
           python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('COFFRE OK :', len(d), 'fonctions lisibles')" "$T/fonctions.json"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sauvegarde-chiffree
-          path: sauvegarde.json.gz.enc
-          retention-days: 30
-          if-no-files-found: error
+      - name: Ranger au privé (Supabase à chaque copie, Telegram une fois par jour)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 agents/ranger_copie.py sauvegarde.json.gz.enc
       - name: Prévenir si quelque chose ne va pas
         if: failure()
         env:
