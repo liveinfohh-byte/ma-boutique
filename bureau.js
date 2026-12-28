@@ -236,11 +236,13 @@
       '<span class="bo-puce" style="background:' + x[1] + ';color:' + x[2] + '">' + h(x[0] || o.status) + '</span>' +
       '<p class="bo-art">' + arts + '</p>' +
       (b ? '<div style="margin-top:9px;padding:8px 11px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:13px;font-weight:600">' + h(b) + '</div>' : '') +
+      (o.modif && actives ? '<div style="margin-top:9px;padding:8px 11px;border-radius:8px;background:#e4ecf7;color:#27466f;font-size:13px;font-weight:600">La cliente a corrigé : ' + h([].concat(o.modif.quoi || []).join(', ')) + '</div>' : '') +
       (mac && actives ? '<div class="bo-mac' + (sansFiche.length ? ' att' : '') + '">' + (sansFiche.length ? 'Le Mac n\'a pas encore imprimé la fiche' : 'Fiche imprimée par le Mac' + (o.colis ? ' · colis ' + h(o.colis) : '')) + '</div>' : '') +
       (e === 'expedier' ? '<label class="bo-lab" for="bo-s' + i + '">Numéro de suivi du colis</label><input id="bo-s' + i + '" class="inp bo-suivi" style="width:100%" autocomplete="off" placeholder="Exemple : 12345678" value="' + h(suivis[o.id] != null ? suivis[o.id] : o.tracking) + '">' : '') +
       (go ? '<button type="button" class="bo-go" data-a="' + go[0] + '">' + go[1] + '</button>' : '') +
       '<details' + (plis[o.id] ? ' open' : '') + '><summary>Détails et autres actions</summary><div class="bo-det">' + h(o.shipping || 'Livraison standard') + '<br>' + h(o.addr) + '<br>' + h(o.phone) + ' · ' + h(o.mail) + (o.tracking ? '<br>Suivi : <strong>' + h(o.tracking) + '</strong>' : '') +
       (n > 1 ? '<br><span class="bo-petit">Pour modifier ou annuler une seule des commandes, cherchez son numéro.</span>' : '') + '<div class="duo"><button type="button" class="bo-sec" data-a="' + (o.imprime ? 'refaire' : 'bon') + '">' + (o.imprime ? 'Réimprimer sur le Mac' : 'Imprimer le bon') + '</button><button type="button" class="bo-sec" data-a="' + (e === 'payer' ? 'payee' : 'suivi') + '">' + (e === 'payer' ? 'Payée à la main' : 'Suivi WhatsApp') + '</button></div>' +
+      (e === 'annulee' ? '' : '<button type="button" class="bo-sec" data-a="coord" style="width:100%;margin-top:8px">Modifier les coordonnées</button>') +
       (e === 'annulee' || n > 1 ? '' : '<label class="bo-lab">Changer l\'étape<select class="inp bo-etape" style="width:100%">' + [['En attente de paiement', 'payer'], ['Payée', 'preparer'], ['En preparation', 'expedier'], ['Expediee', 'expediee']].map(function (v) { return '<option value="' + v[0] + '"' + (v[1] === e ? ' selected' : '') + '>' + ETAPE[v[1]][0] + '</option>'; }).join('') + (e === 'autre' ? '<option selected disabled>' + h(o.status) + '</option>' : '') + '</select></label>' +
         '<button type="button" class="bo-sec bo-stop" data-a="annuler">Annuler la commande</button>') + '</div></details></article>';
   }
@@ -302,6 +304,40 @@
   liste.addEventListener('input', function (ev) { var a = ev.target.closest('[data-i]'); if (a && ev.target.classList.contains('bo-suivi')) suivis[orders[+a.dataset.i].id] = ev.target.value; });
   liste.addEventListener('toggle', function (ev) { var a = ev.target.closest('[data-i]'); if (a) plis[orders[+a.dataset.i].id] = ev.target.open; }, true);
   liste.addEventListener('change', function (ev) { if (ev.target.classList.contains('bo-etape')) { var i = +ev.target.closest('[data-i]').dataset.i, v = ev.target.value, av = etape(orders[i]); ev.target.blur(); if (((v === 'En attente de paiement' && av !== 'payer') || av === 'expediee' || (v === 'Expediee' && !orders[i].tracking)) && !confirm(v === 'En attente de paiement' ? 'Remettre cette commande en « Pas encore payée » ?' : v === 'Expediee' ? 'Passer en « Expédiée » sans numéro de suivi ?' : 'Cette commande est déjà expédiée. Revenir en arrière ?')) return dessiner(); if (v === 'Payée' && etape(orders[i]) === 'payer') window.markOrderPaid(orders[i].id).then(dessiner); else window.setOrderStatus(i, v); } });
+  // Corriger nom, téléphone, e-mail, adresse ou point relais, pour toutes les commandes du colis
+  function coordonnees(g) {
+    var o = g[0], d = document.createElement('div');
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'bo-co-t');
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto';
+    var champs = [['client_nom', 'Prénom et nom', o.name, 'text'], ['telephone', 'Téléphone', o.phone, 'tel'], ['email', 'E-mail', o.mail, 'email'], ['adresse', 'Adresse complète, avec le pays entre parenthèses', o.addr, 'text']];
+    if (o.relais) champs.push(['point_relais', 'Point relais', o.relais, 'text']);
+    d.innerHTML = '<form class="bo-carte" novalidate style="max-width:440px;width:100%;margin:auto"><h3 id="bo-co-t" style="margin-bottom:10px">Modifier les coordonnées</h3>' +
+      (g.length > 1 ? '<p class="bo-petit" style="margin-bottom:10px">Pour les ' + g.length + ' commandes de ce colis.</p>' : '') +
+      champs.map(function (x) { return '<label class="bo-lab">' + x[1] + '<input class="inp" style="width:100%;font-size:16px" type="' + x[3] + '" data-k="' + x[0] + '" value="' + h(x[2]) + '"></label>'; }).join('') +
+      (o.imprime ? '<p style="margin-top:10px;padding:8px 11px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:13px;font-weight:600">La fiche est déjà imprimée : réimprimez-la après la correction.</p>' : '') +
+      '<p data-err role="alert" style="color:#c62828;font-size:14px;margin:8px 0"></p><button type="submit" class="bo-go">Enregistrer</button><button type="button" class="bo-sec" style="width:100%;margin-top:8px" onclick="dlFermerModale()">Fermer</button></form>';
+    document.body.appendChild(d); dlModale(d, function () { d.remove(); });
+    var er = d.querySelector('[data-err]'), ok = d.querySelector('[type=submit]');
+    d.querySelector('form').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); if (ok.disabled) return; er.textContent = '';
+      var n = {}; champs.forEach(function (x) { var v = d.querySelector('[data-k=' + x[0] + ']').value.trim(); if (v !== String(x[2] || '').trim()) n[x[0]] = v; });
+      if (!Object.keys(n).length) return dlFermerModale();
+      if ('client_nom' in n && n.client_nom.length < 3) return er.textContent = 'Vérifiez le nom.';
+      if ('telephone' in n && n.telephone.replace(/\D/g, '').length < 8) return er.textContent = 'Le numéro est incomplet.';
+      if ('email' in n && !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(n.email)) return er.textContent = 'L\'adresse e-mail n\'est pas bonne.';
+      if ('adresse' in n && ((n.adresse.match(/\(([^()]*)\)\s*$/) || [])[1] || '') !== ((String(o.addr).match(/\(([^()]*)\)\s*$/) || [])[1] || '')) return er.textContent = 'Gardez le même pays à la fin, entre parenthèses : le prix de la livraison en dépend.';
+      if ('point_relais' in n && !n.point_relais) return er.textContent = 'Indiquez le point relais.';
+      ok.disabled = true;
+      try {
+        for (var q = 0; q < g.length; q++) {
+          var c = Object.assign({}, n), y = g[q], e = etape(y);
+          if (c.email) { c.email = c.email.toLowerCase(); if (e === 'payer') c.confirmation_envoyee = false; else if (y.facture) c.facture_envoyee = false; } // l'e-mail repart à la bonne adresse
+          if (!await majCommande(y, c)) { dlFermerModale(); return; }
+        }
+      } finally { ok.disabled = false; }
+      dlFermerModale(); toast(n.email ? 'Corrigé. L\'e-mail de commande repart à la bonne adresse.' : 'Coordonnées corrigées'); await syncFromSupabase(); refreshAdmin();
+    });
+  }
   var occupe = false;
   liste.addEventListener('click', async function (ev) {
     if (ev.target.closest('[data-plus]')) { montrees += 40; return dessiner(); }
@@ -314,6 +350,7 @@
         case 'suivi': window.sendCardWhatsApp(b, 'track', i); break;
         case 'bon': g.forEach(function (y) { window.printOrderSlip(orders.indexOf(y)); }); break;
         case 'refaire': for (var r = 0; r < g.length; r++) { if (!await majCommande(g[r], { picking_imprime_le: null })) return; g[r].imprime = null; } toast('Le Mac va réimprimer la fiche'); dessiner(); break;
+        case 'coord': coordonnees(g); break;
         case 'payee': await window.markOrderPaid(o.id); break;
         case 'annuler': if (g.length > 1) { toast('Ce colis contient ' + g.length + ' commandes : cherchez celle à annuler par son numéro'); break; } await window.cancelAndRestockOrder(o.id); refreshAdmin(); break;
         case 'preparer': await avancer(g, 'En preparation'); break;

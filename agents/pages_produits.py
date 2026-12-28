@@ -203,7 +203,7 @@ def page_produit(p, ref, slug, img):
 <link rel="stylesheet" href="/seo.css?v=4">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
 <script type="application/ld+json">{json.dumps(fil, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
-<script src="/attente.js?v=7"></script>
+<script src="/attente.js?v=8"></script>
 </head>
 <body>
 <div class="banner">POINT RELAIS OFFERT DÈS 100 € EN FRANCE • EXPÉDITION 24 H</div>
@@ -284,7 +284,7 @@ def page_collection(items):
 <link rel="stylesheet" href="/style.css?v=819">
 <link rel="stylesheet" href="/seo.css?v=4">
 <script type="application/ld+json">{json.dumps(liste, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
-<script src="/attente.js?v=7"></script>
+<script src="/attente.js?v=8"></script>
 </head>
 <body>
 <div class="banner">POINT RELAIS OFFERT DÈS 100 € EN FRANCE • EXPÉDITION 24 H</div>

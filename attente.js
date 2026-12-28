@@ -9,6 +9,8 @@
   if (BOUTIQUE_OUVERTE) return;
   var q = new URLSearchParams(location.search), acces = false;
   try { acces = localStorage.getItem('dl_acces') === '1'; } catch (e) {}
+  // Lien d'essai donné aux proches (?paiement=essai) : l'accès est gardé sur leur téléphone, même en rechargeant la page
+  if (q.get('paiement') === 'essai') { try { localStorage.setItem('dl_acces', '1'); } catch (e) {} return; }
   // Les liens reçus par e-mail (paiement, désinscription, avis) continuent de marcher
   if (acces || q.has('payer') || q.has('paiement') || q.has('avis') || q.has('desinscription')) return;
   // Collection, lives et fiches produits : retour à la page d'attente

@@ -383,6 +383,55 @@
     });
     document.body.appendChild(d); dlModale(d, function () { d.remove(); });
   };
+  // Erreur de saisie : la cliente corrige elle-même ses coordonnées tant que le colis n'est pas en préparation (vérifié par le serveur)
+  window.dlCoordonnees = function (numero, email) {
+    var d = document.createElement('div'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'dl-co-t');
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto';
+    var champ = function (k, nom, plus) { return '<label style="display:block;font-size:13px;font-weight:700;margin:0 0 8px">' + nom + '<input class="inp" data-k="' + k + '" style="width:100%;font-size:16px;font-weight:400;margin-top:4px" ' + plus + '></label>'; };
+    d.innerHTML = '<form class="box" novalidate style="max-width:400px;width:100%;margin:auto"><h3 id="dl-co-t" style="margin:0 0 6px">Modifier mes coordonnées</h3>' +
+      '<p style="font-size:14px;line-height:1.5;margin:0 0 14px;color:#555">Commande ' + e(numero) + '. Remplissez <strong>seulement ce qui est faux</strong> et laissez le reste vide.</p>' +
+      champ('telephone', 'Téléphone', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="30"') +
+      champ('email', 'Adresse e-mail', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="160"') +
+      champ('nom', 'Prénom et nom', 'type="text" autocomplete="name" maxlength="120"') +
+      champ('rue', 'Adresse (n° et rue)', 'type="text" autocomplete="street-address" maxlength="200"') +
+      '<div class="form-row-2">' + champ('cp', 'Code postal', 'type="text" autocomplete="postal-code" maxlength="10"') + champ('ville', 'Ville', 'type="text" autocomplete="address-level2" maxlength="80"') + '</div>' +
+      '<p style="font-size:12px;color:#666;margin:0 0 6px">Pour changer de point relais, de pays ou de mode de livraison, écrivez-nous à sav@discount-live.fr.</p>' +
+      '<p data-err role="alert" style="color:#c62828;font-size:14px;margin:0 0 10px"></p>' +
+      '<button type="submit" class="btn" style="width:100%;min-height:46px">Enregistrer</button><button type="button" class="btn" style="width:100%;min-height:46px;margin-top:8px;background:transparent;color:var(--dark)" onclick="dlFermerModale()">Fermer</button></form>';
+    document.body.appendChild(d); dlModale(d, function () { d.remove(); });
+    var er = d.querySelector('[data-err]'), ok = d.querySelector('[type=submit]'), lire = function (k) { return d.querySelector('[data-k=' + k + ']').value.trim(); };
+    var faux = function (t, k) { er.textContent = t; if (k) d.querySelector('[data-k=' + k + ']').focus(); };
+    d.querySelector('form').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); if (ok.disabled) return; er.textContent = '';
+      var n = {}; ['telephone', 'email', 'nom', 'rue', 'cp', 'ville'].forEach(function (k) { var v = lire(k); if (v) n[k] = v; });
+      if (!Object.keys(n).length) return faux('Remplissez au moins une case.', 'telephone');
+      var f = n.email && typeof fauteEmail === 'function' ? fauteEmail(n.email) : ''; if (f) return faux('Vouliez-vous écrire ' + f + ' ?', 'email');
+      if ((n.rue || n.cp || n.ville) && !(n.rue && n.cp && n.ville)) return faux('Pour changer l\'adresse, remplissez la rue, le code postal et la ville.', !n.rue ? 'rue' : !n.cp ? 'cp' : 'ville');
+      ok.disabled = true; var r;
+      try { r = await sb.rpc('modifier_mes_coordonnees', { p_numero: numero, p_email: email, p_nouveau: n }); } catch (x) { r = { error: { message: '' } }; }
+      ok.disabled = false;
+      if (r.error) return faux(/essais/.test(r.error.message || '') ? r.error.message : 'Connexion interrompue. Réessayez.');
+      if (r.data !== 'ok') {
+        var m = { telephone_invalide: ['Ce numéro est incomplet : vérifiez les chiffres.', 'telephone'], email_invalide: ['Vérifiez votre adresse e-mail.', 'email'], nom_invalide: ['Vérifiez votre nom.', 'nom'],
+          adresse_invalide: ['Vérifiez la rue, le code postal et la ville.', 'rue'], rien: ['Ces informations sont déjà celles de votre commande.'],
+          trop_tard: ['Votre colis est déjà en préparation. Écrivez-nous vite à sav@discount-live.fr.'], trop_de_changements: ['Cette commande a déjà été modifiée plusieurs fois. Écrivez-nous à sav@discount-live.fr.'],
+          regroupee: ['Deux de vos commandes partent dans le même colis. Pour changer l\'adresse ou l\'e-mail, écrivez-nous à sav@discount-live.fr.'] }[r.data] || ['Commande introuvable.'];
+        return faux(m[0], m[1]);
+      }
+      // les bonnes informations sont reprises pour la prochaine commande
+      var vers = { telephone: 'o-phone', email: 'o-mail', rue: 'o-addr', cp: 'o-zip', ville: 'o-city' };
+      try { var g = JSON.parse(localStorage.getItem('dl_cliente') || 'null'); if (g) { Object.keys(vers).forEach(function (k) { if (n[k]) g[vers[k]] = n[k]; }); localStorage.setItem('dl_cliente', JSON.stringify(g)); } } catch (x) {}
+      Object.keys(vers).forEach(function (k) { var c = document.getElementById(vers[k]); if (n[k] && c && c.value) c.value = n[k]; });
+      if (n.email) { // la commande se retrouve maintenant avec le nouvel e-mail
+        n.email = n.email.toLowerCase();
+        try { var pg = JSON.parse(localStorage.getItem('dl_paiement') || 'null'); if (pg && pg.numero === numero) { pg.email = n.email; localStorage.setItem('dl_paiement', JSON.stringify(pg)); } } catch (x) {}
+        if (window._dlPaiement && window._dlPaiement.numero === numero) window._dlPaiement.email = n.email;
+        var cm = document.getElementById('c-mail'); if (cm) cm.value = n.email;
+      }
+      dlFermerModale(); toast(n.email ? 'C\'est corrigé. Votre e-mail de commande repart vers ' + n.email + '.' : 'C\'est corrigé, merci !');
+      var cn = document.getElementById('c-num'); if (n.email && cn && cn.value) loginClient();
+    });
+  };
   // Lien « Payer maintenant » de l'e-mail de rappel : ?payer=<jeton>
   async function payerParLien() {
     var j = new URLSearchParams(location.search).get('payer'); if (!j || !/^[0-9a-f-]{36}$/i.test(j)) return;
@@ -403,7 +452,7 @@
   }
   setTimeout(payerParLien, 600);
   function retourPaiement() {
-    var q = new URLSearchParams(location.search), etat = q.get('paiement'); if (!etat) return;
+    var q = new URLSearchParams(location.search), etat = q.get('paiement'); if (!etat || etat === 'essai') return; // « essai » : lien donné aux proches avant l'ouverture
     var num = (q.get('cmd') || '').replace(/[^A-Z0-9-]/gi, '');
     var ok = etat === 'ok';
     var d = document.createElement('div'); d.setAttribute('role', 'dialog');
@@ -665,6 +714,7 @@
         '<p style="font-size:12px;color:#555;margin:4px 0">' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' — ' + Number(o.total).toFixed(2).replace('.', ',') + ' € — ' + e(o.livraison_mode || '') + '</p>' +
         '<p style="font-size:13px;margin:6px 0">' + arts + '</p>' +
         (/^en attente/i.test(o.statut || '') ? '<button class="btn" style="width:100%;margin:6px 0" onclick="dlPayer(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">💳 Payer cette commande par carte</button><button type="button" style="display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--rose);text-decoration:underline;cursor:pointer" onclick="dlAnnulerCommande(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">Annuler cette commande</button>' : '') +
+        (/^(en attente|payée)/i.test(o.statut || '') ? '<button type="button" style="display:block;width:100%;min-height:44px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--rose);text-decoration:underline;cursor:pointer" onclick="dlCoordonnees(\'' + e(o.numero_commande) + '\', \'' + e(mail) + '\')">Modifier mes coordonnées</button>' : '') +
         (o.tracking ? '<p style="font-size:13px">📦 Suivi : <strong>' + e(o.tracking) + '</strong></p>' : '') +
         (o.facture_num ? '<p style="font-size:12px;color:#555">🧾 Facture ' + e(o.facture_num) + ' (envoyée par e-mail)</p>' : '') +
         (o.retour ? '<p style="font-size:12px">↩️ Retour ' + e(o.retour) + '</p>' : (/pay|exp|livr/i.test((o.statut || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '<a href="#retour" onclick="showPage(\'p-retour\');return false;" style="font-size:12px;font-weight:700;color:inherit">Demander un retour</a>' : '')) +

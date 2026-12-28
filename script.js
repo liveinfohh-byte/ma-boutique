@@ -83,7 +83,7 @@ async function syncFromSupabase() {
     }
     if (resO.data) {
       const lire = function(o) {
-        return { db_id: o.id, id: o.numero_commande, date: new Date(o.created_at).toLocaleDateString('fr-FR'), name: o.client_nom || o.pseudo_tiktok, pseudo: o.pseudo_tiktok, mail: o.email || '', phone: o.telephone || '', addr: o.adresse || '', shipping: (o.livraison_mode || '') + (o.point_relais ? ' (' + o.point_relais + ')' : ''), items: o.articles || [], total: o.total, status: o.statut, tracking: o.tracking || '', cree: o.created_at, imprime: o.picking_imprime_le || null, colis: o.colis_ref || '' };
+        return { db_id: o.id, id: o.numero_commande, date: new Date(o.created_at).toLocaleDateString('fr-FR'), name: o.client_nom || o.pseudo_tiktok, pseudo: o.pseudo_tiktok, mail: o.email || '', phone: o.telephone || '', addr: o.adresse || '', shipping: (o.livraison_mode || '') + (o.point_relais ? ' (' + o.point_relais + ')' : ''), items: o.articles || [], total: o.total, status: o.statut, tracking: o.tracking || '', cree: o.created_at, imprime: o.picking_imprime_le || null, colis: o.colis_ref || '', relais: o.point_relais || '', facture: o.facture_num || '', modif: o.modif_client || null };
       };
       // La base donne les 1 000 dernières : les plus anciennes sont lues une fois, puis gardées
       const recentes = resO.data.map(lire), limite = recentes.length ? recentes[recentes.length - 1].db_id : 0;
