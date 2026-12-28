@@ -78,7 +78,11 @@ def stock_dispo(p, couleur, taille):
 
 def alertes_stock():
     n = 0
-    alertes = sb("GET", "alertes_stock?select=*&envoye_le=is.null&order=cree_le.asc&limit=200") or []
+    alertes = []
+    while len(alertes) < 20000:  # par pages : une pièce jamais revenue ne bloque pas les autres
+        page = sb("GET", f"alertes_stock?select=*&envoye_le=is.null&order=cree_le.asc,id.asc&limit=1000&offset={len(alertes)}") or []
+        alertes += page
+        if len(page) < 1000: break
     if not alertes: return 0
     prods = {}
     for p in sb("GET", "produits?select=id,ref_code,nom,prix,stock,couleurs,image_url") or []:

@@ -197,8 +197,17 @@ CONSEILS = {
 }
 DOSSIERS = {"rapport": DOSSIER_SITE, "technique": DOSSIER_SITE, "pub": DOSSIER_PUB}
 
-def alerte_simple(genre, mail_id, de, objet, contenu, dossier, indesirable):
+def expediteur_verifie(msg):
+    """True, False, ou None si le serveur n'a rien indiqué. Seule la première ligne compte : les suivantes peuvent être écrites par l'expéditeur."""
+    lignes = msg.get_all("Authentication-Results") or []
+    m = re.search(r"\bdmarc=(\w+)", str(lignes[0]), re.I) if lignes else None
+    return None if not m else m.group(1).lower() == "pass"
+
+def alerte_simple(genre, mail_id, de, objet, contenu, dossier, indesirable, verifie=None):
     lignes = [TITRES.get(genre, "📧 Nouveau mail")]
+    if genre in ("comptable", "mediateur") and verifie is not True:
+        lignes.append("🚨 ATTENTION : l'expéditeur n'est pas le bon, c'est sans doute un FAUX mail." if verifie is False
+                      else "⚠️ Expéditeur non vérifié. Pour un paiement ou un RIB, appelle avant de faire quoi que ce soit.")
     if indesirable:
         lignes.append("⚠️ Rangé par OVH dans les indésirables (Spam)")
     lignes += [f"De : {de}", f"Objet : {objet}"]
@@ -290,7 +299,7 @@ def traiter(mail, uid, contacts, indesirable=False):
     try:
         if simple:
             prevu = None if indesirable else DOSSIERS.get(genre)
-            alerte_simple(genre, mail_id, de, objet, contenu, prevu, indesirable)
+            alerte_simple(genre, mail_id, de, objet, contenu, prevu, indesirable, expediteur_verifie(msg))
             dossier = prevu
         else:
             envoyer_notification(mail_id, de, objet, categorie, urgent, brouillon, contenu)

@@ -25,7 +25,8 @@
     'body.bo-on>.banner,body.bo-on>header,body.bo-on>footer,body.bo-on .seo-faq,body.bo-on .seo-about,body.bo-on .dl-appli-haut,body.bo-on #p-admin>.btn-back,body.bo-on #dl-avis,body.bo-on #dl-news{display:none!important}',
     'body.bo-on #p-admin{padding-top:0!important}',
     'body.bo-on #a-dash{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto!important;max-width:1100px}',
-    '@media(min-width:1280px){body.bo-on #a-dash{max-width:1480px}}',
+    '@media(min-width:1200px){body.bo-on #p-admin{max-width:1560px}body.bo-on #a-dash{max-width:1500px}#p-admin #a-prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:0 12px;align-items:start}}',
+    '#bo-tete .ic.nom{width:auto;min-width:52px;flex-direction:column;gap:1px;font-size:10px;font-weight:600;color:#6b5a55}@media(max-width:350px){#bo-tete .ic.nom span{display:none}}',
     '#p-admin .adm-tabs{display:none!important}',
     '#bo-tete{position:sticky;top:0;z-index:90;margin:0 -14px 14px;padding:8px 8px 0;background:rgba(243,231,227,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}',
     '#bo-tete .l1{display:flex;align-items:center;gap:6px;padding:0 4px}',
@@ -83,7 +84,7 @@
   var tete = document.createElement('div'); tete.id = 'bo-tete';
   tete.innerHTML = '<div class="l1"><button type="button" class="ic" id="bo-sortir" aria-label="Retour à la boutique">' + svg('<path d="M15 5l-7 7 7 7"/>') + '</button><b>Ma boutique</b>' +
     '<button type="button" id="bo-direct"><i></i><span>Hors live</span></button>' +
-    '<button type="button" class="ic" data-o="reglages" aria-label="Réglages">' + svg(ICO.reglages) + '</button></div>' +
+    '<button type="button" class="ic nom" data-o="reglages" aria-label="Réglages">' + svg(ICO.reglages) + '<span>Réglages</span></button></div>' +
     '<nav id="bo-nav" aria-label="Back-office">' + ONGLETS.map(bouton).join('') + '</nav>';
   dash.insertBefore(tete, dash.firstChild);
 

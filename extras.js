@@ -149,7 +149,7 @@
     if (r.error || !r.data || !r.data.length) { errEl.textContent = !r.error ? 'Code introuvable' : r.error.code === 'P0001' ? r.error.message : 'Connexion interrompue. Vérifiez votre réseau et réessayez.'; return; }
     var it = r.data[0];
     if (dejaLa(String(it.code))) return;
-    cart.push({ id: it.code, nom: it.description + ' (' + it.code + ')', prix: Number(it.montant), size: it.taille || 'Unique', qty: 1, expire: it.expire_le || null });
+    cart.push({ id: it.code, nom: it.description + ' (' + it.code + ')', prix: Number(it.montant), size: it.taille || 'Unique', qty: 1, expire: it.expire_le || null, jeton: it.jeton });
     setDB('dl_cart', cart);
     var ps = document.getElementById('o-pseudo'); if (ps) ps.value = it.pseudo;
     updateCartUI(); showPage('p-cart'); toast('Article Live récupéré dans votre panier !');
@@ -438,7 +438,7 @@
     updateCartUI();
   };
   document.addEventListener('change', function (ev) {
-    if (ev.target && ev.target.id === 'o-country') setTimeout(function () { if (window.checkSameLiveFreeShipping) checkSameLiveFreeShipping(); }, 300);
+    if (ev.target && ['o-country', 'o-addr', 'o-zip', 'o-city'].indexOf(ev.target.id) >= 0) setTimeout(function () { if (window.checkSameLiveFreeShipping) checkSameLiveFreeShipping(); }, 300);
   });
 
 
@@ -584,10 +584,11 @@
     if (!(prix > 0)) return toast('Indiquez le prix du live');
     var go = box.querySelector('.ml-go');
     if (go.dataset.risque === '1' && go.dataset.confirme !== '1') {
-      go.dataset.confirme = '1'; go.textContent = '🔴 Vente à perte — toucher encore pour confirmer';
+      go.dataset.arme = Date.now(); go.dataset.confirme = '1'; go.textContent = '🔴 Vente à perte — toucher encore pour confirmer';
       setTimeout(function () { if (go.dataset.confirme === '1') mlVoyant(); }, 5000);
       return;
     }
+    if (go.dataset.risque === '1' && Date.now() - Number(go.dataset.arme || 0) < 900) return; // double appui trop rapide : le message n'a pas pu être lu
     var r = await sb.rpc('creer_code_live', { p_ref: ml.ref, p_couleur: ml.couleur || '', p_taille: ml.taille || 'Unique', p_pseudo: pseudo, p_prix: prix });
     if (r.error) { if (!r.error.code && typeof syncFromSupabase === 'function') await syncFromSupabase(); res.innerHTML = '<p style="color:#c62828;font-weight:700">' + (r.error.code ? e(r.error.message) : 'Connexion coupée. Le code est peut-être déjà créé : regardez la liste ci-dessous avant de recommencer.') + '</p>'; return; }
     var c = r.data[0];

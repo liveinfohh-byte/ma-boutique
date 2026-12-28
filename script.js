@@ -57,6 +57,9 @@ let tapCount = 0;
 let tapTimer = null;
 
 let anciennesCommandes = null; // au-delà des 1 000 dernières
+function lireProduit(p) { // une ligne de la base → l'article tel que le site s'en sert
+  return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: Number(p.stock) || 0, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs), cats: (p.categorie_ids || []).map(Number), details: p.details || {}, cree: p.created_at || '' };
+}
 async function syncFromSupabase() {
   if (!sb) return;
   try {
@@ -67,9 +70,7 @@ async function syncFromSupabase() {
     ]);
     if (resP.data) catalogueCharge = true;
     if (resP.data && resP.data.length > 0) {
-      prods = resP.data.map(function(p) {
-        return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: Number(p.stock) || 0, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs), cats: (p.categorie_ids || []).map(Number), details: p.details || {}, cree: p.created_at || '' };
-      });
+      prods = resP.data.map(lireProduit);
       if (editProdIndex >= 0 && editProdRef) editProdIndex = prods.findIndex(function(p) { return p.db_id === editProdRef.db_id; });
       setDB('dl_prods', prods);
       actualiserPrixPanier();
@@ -436,6 +437,11 @@ async function checkout() {
   if (mondial && !relay) { document.getElementById('relay-helper').scrollIntoView({ behavior: 'smooth' }); return toast('Choisissez votre point relais sur la carte'); }
   const totEl = document.getElementById('cart-tot');
   const total = Number(totEl.dataset.v || String(totEl.textContent).replace(',', '.'));
+  if (duLive && cart.some(function(x) { return x.expire && !x.jeton; })) { // pièce récupérée avant la mise à jour : on redemande son ticket
+    commandeEnCours = true;
+    try { for (const x of cart) if (x.expire && !x.jeton) { const t = await sb.rpc('recuperer_code_live', { p_code: String(x.id), p_pseudo: pseudo }); if (t.data && t.data[0]) x.jeton = t.data[0].jeton; } setDB('dl_cart', cart); } catch (e) {}
+    commandeEnCours = false;
+  }
   let cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
   const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')';
   const newOrder = { id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname, pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr, shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''), items: cart.slice(), total: total, status: 'En attente de paiement', tracking: '' };
@@ -683,7 +689,7 @@ async function saveProduct() {
       const v = await sb.from('produits').select('*').eq('id', existingDbId);
       if (v.error) { toast('Connexion coupée : rien n\'a été enregistré, réessayez'); return false; }
       const a = (v.data || [])[0];
-      if (!a || etatProduit({ stock: a.stock, prix: a.prix, nom: a.nom, couleurs: parseColors(a.couleurs) }) !== editProdRef.vu) {
+      if (!a || etatProduit(lireProduit(a)) !== editProdRef.vu) {
         await syncFromSupabase();
         alert(a ? 'Produit non enregistré : il a changé pendant que vous le modifiiez (une vente, un code live ou une autre personne).\n\nAppuyez sur « Modifier » à nouveau pour repartir de la bonne fiche.' : 'Cette pièce a été supprimée par quelqu\'un d\'autre : rien n\'a été enregistré.'); return false; }
     }
