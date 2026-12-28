@@ -90,7 +90,7 @@
 
   function vue(id, titre) { var d = document.createElement('div'); d.id = id; d.className = 'adm-pane bo-vue'; if (titre) d.innerHTML = '<h2 class="bo-h">' + titre + '</h2>'; dash.appendChild(d); return d; }
   function carte(id, titre) { var d = document.createElement('div'); d.className = 'bo-carte'; if (id) d.id = id; if (titre) d.innerHTML = '<h3 style="margin-bottom:10px">' + titre + '</h3>'; return d; }
-  var accueil = vue('t-accueil'), clientes = vue('t-clientes', 'Clientes');
+  var accueil = vue('t-accueil'), clientes = vue('t-clientes', 'Clientes<span style="display:block;font-size:14px;font-weight:400;color:#5f5450;margin-top:2px">Retours, avis, annonces aux inscrites et codes promo</span>');
   accueil.innerHTML = '<h2 class="bo-h">À faire aujourd\'hui</h2><div id="bo-faire" class="bo-carte bo-faire"></div><div id="bo-ca" class="bo-duo"></div><div id="bo-resume"></div>';
   ['t-codes', 't-orders', 't-prods', 't-stats', 't-apparence'].forEach(function (id) { $(id).classList.add('bo-vue'); $(id).classList.remove('box'); });
 

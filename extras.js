@@ -218,7 +218,7 @@
     var b = document.createElement('div'); b.className = 'box'; b.id = 'dl-live-admin'; b.style.marginBottom = '14px';
     b.innerHTML = '<h3 style="margin-bottom:6px">Bouton « Rejoindre le Live »</h3><p class="etat" style="font-size:13px;margin-bottom:8px"></p>' +
       '<button type="button" class="btn" style="width:100%;color:#fff" onclick="dlBasculerLive()"></button>' +
-      '<p style="font-size:11px;color:#777;margin-top:6px">S\'éteint tout seul 5 h après l\'allumage, si tu oublies.</p>';
+      '<p style="font-size:11px;color:#777;margin-top:6px">S\'éteint tout seul 5 h après l\'allumage, si vous oubliez.</p>';
     dash.insertBefore(b, dash.firstChild); window.dlMajBoutonLive();
   }
   window.dlBasculerLive = async function () {
@@ -560,9 +560,9 @@
     var rem = Number(String(box.querySelector('.ml-remise').value).replace(',', '.')) || 0;
     if (!(prix > 0)) { z.innerHTML = '<span style="color:#c62828">Indiquez un prix.</span>'; go.dataset.risque = ''; return; }
     if (!m) { z.innerHTML = '<span style="color:#777">Chargement du voyant de marge…</span>'; return; }
-    if (m.inconnu) { z.innerHTML = '<span style="color:#777">⚪ Prix d\'achat non renseigné pour cette pièce : ajoute-le dans Produits pour voir la marge.</span>'; return; }
+    if (m.inconnu) { z.innerHTML = '<span style="color:#777">⚪ Prix d\'achat non renseigné pour cette pièce : ajoutez-le dans Produits pour voir la marge.</span>'; return; }
     var rond = { bon: '🟢', correct: '🟡', sous_min: '🟠', perte: '🔴' }[m.niveau];
-    var txt = { bon: 'Bonne marge', correct: 'Marge correcte', sous_min: 'Remise exceptionnelle, sous ta marge mini (' + m.R.marge_min_pct + ' %)', perte: 'VENTE À PERTE' }[m.niveau];
+    var txt = { bon: 'Bonne marge', correct: 'Marge correcte', sous_min: 'Remise exceptionnelle, sous votre marge mini (' + m.R.marge_min_pct + ' %)', perte: 'VENTE À PERTE' }[m.niveau];
     z.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#fff;border:2px solid ' + m.couleur + '">' +
       '<span style="font-size:22px;line-height:1">' + rond + '</span><div><div style="font-weight:800;color:' + m.couleur + '">' + txt + ' : ' + m.eur(m.marge) + ' (' + m.taux.toFixed(0) + ' %)</div>' +
       '<div style="font-size:11px;color:#666">' + (rem ? 'Remise −' + String(rem).replace('.', ',') + ' % · ' : '') + 'max conseillé −' + m.promoMaxCatalogue + ' % · à perte au-delà de −' + m.promoPerteCatalogue + ' %</div></div></div>';
@@ -579,7 +579,7 @@
     var pseudo = box.querySelector('.ml-pseudo').value.trim();
     var prix = Number(String(box.querySelector('.ml-prix').value).replace(',', '.'));
     var res = box.querySelector('.ml-res');
-    if (!ml.ref) return toast('Choisis la pièce');
+    if (!ml.ref) return toast('Choisissez la pièce');
     if (!pseudo) return toast('Pseudo TikTok obligatoire');
     if (!(prix > 0)) return toast('Indiquez le prix du live');
     var go = box.querySelector('.ml-go');
@@ -605,7 +605,7 @@
     res.querySelector('.ml-print').onclick = function () { if (typeof imprimerEtiquetteLive === 'function') imprimerEtiquetteLive(item); };
     res.querySelector('.ml-copy').onclick = function () {
       var remTxt = remiseFaite ? ' au lieu de ' + prixCatalogue.toFixed(2) + ' €, −' + remiseFaite + ' % spécial live' : '';
-      var txt = '@' + c.pseudo.replace(/^@/, '') + ' ton code : ' + c.code + ' (' + c.description + ', ' + c.taille + ', ' + Number(c.montant).toFixed(2) + ' €' + remTxt + ') → discount-live.fr — réservé 2 h !';
+      var txt = '@' + c.pseudo.replace(/^@/, '') + ' votre code : ' + c.code + ' (' + c.description + ', ' + c.taille + ', ' + Number(c.montant).toFixed(2) + ' €' + remTxt + ') → discount-live.fr — réservé 2 h !';
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('Annonce copiée'); });
     };
     box.querySelector('.ml-pseudo').value = '';
@@ -618,7 +618,7 @@
     if (!dash || document.getElementById('dl-mode-live')) return;
     var box = document.createElement('div');
     box.className = 'box'; box.id = 'dl-mode-live'; box.style.marginBottom = '14px';
-    box.innerHTML = '<h3>🎥 Mode live</h3><p style="font-size:12px;color:#666;margin:4px 0 10px">Choisis la pièce, la couleur, la taille et le pseudo : le code est créé et la pièce retirée du stock (rendue automatiquement si pas payée en 2 h).</p>' +
+    box.innerHTML = '<h3>🎥 Mode live</h3><p style="font-size:12px;color:#666;margin:4px 0 10px">Choisissez la pièce, la couleur, la taille et le pseudo : le code est créé et la pièce retirée du stock (rendue automatiquement si pas payée en 2 h).</p>' +
       '<select class="inp ml-prod" aria-label="Pièce présentée"></select>' +
       '<div class="ml-couleurs" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
       '<div class="ml-tailles" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
@@ -772,7 +772,7 @@
   window.loginAdmin = async function () {
     var email = ((document.getElementById('a-email') || {}).value || '').trim();
     var pass = (document.getElementById('a-pass').value || '').trim();
-    if (!email || !pass) return toast('Saisis ton e-mail et ton mot de passe');
+    if (!email || !pass) return toast('Saisissez votre e-mail et votre mot de passe');
     var r = await sb.auth.signInWithPassword({ email: email, password: pass });
     if (r.error || !r.data.user) return toast('❌ Identifiants incorrects');
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
@@ -780,7 +780,7 @@
       var f = ((await sb.auth.mfa.listFactors()).data || {}).totp || [];
       var facteur = f.find(function (x) { return x.status === 'verified'; });
       if (!facteur) return afficherDashboard();
-      zoneCode('Code de sécurité', 'Ouvre ton application d\'authentification et tape le code à 6 chiffres « Discount Live ».', async function (code, err) {
+      zoneCode('Code de sécurité', 'Ouvrez votre application d\'authentification et tapez le code à 6 chiffres « Discount Live ».', async function (code, err) {
         var v = await sb.auth.mfa.challengeAndVerify({ factorId: facteur.id, code: code });
         if (v.error) { err.textContent = 'Code incorrect ou expiré, réessaie.'; return; }
         document.getElementById('a-2fa').remove();
@@ -797,7 +797,7 @@
     if (f.some(function (x) { return x.status === 'verified'; })) return;
     try { if (localStorage.getItem('dl_a2f_plus_tard')) return; } catch (er) {}
     var b = document.createElement('div'); b.id = 'a-2fa-offre'; b.className = 'box'; b.style.cssText = 'margin-bottom:14px;border:2px solid #9e4758';
-    b.innerHTML = '<p style="font-weight:700">🔐 Protège ton admin avec un code à 6 chiffres</p><p style="font-size:12px;color:#555;margin:4px 0 8px">Même si ton mot de passe fuite, personne ne pourra entrer sans ton téléphone. Il te faut une app comme « Authenticator » de Google ou Microsoft (gratuite).</p>' +
+    b.innerHTML = '<p style="font-weight:700">🔐 Protégez votre admin avec un code à 6 chiffres</p><p style="font-size:12px;color:#555;margin:4px 0 8px">Même si votre mot de passe fuite, personne ne pourra entrer sans votre téléphone. Il vous faut une app comme « Authenticator » de Google ou Microsoft (gratuite).</p>' +
       '<button type="button" class="btn" style="width:100%">Activer la double authentification</button>' +
       '<button type="button" class="btn a2f-non" style="width:100%;margin-top:6px;background:#fff;color:#161616">Pas maintenant</button><div class="a2f-zone"></div>';
     dash.insertBefore(b, dash.firstChild);
@@ -807,11 +807,11 @@
       var en = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Discount Live ' + Date.now() });
       if (en.error) return toast(en.error.message);
       var z = b.querySelector('.a2f-zone');
-      z.innerHTML = '<p style="font-size:13px;margin-top:10px"><strong>1.</strong> Dans ton app d\'authentification, ajoute un compte en scannant ce QR code' +
+      z.innerHTML = '<p style="font-size:13px;margin-top:10px"><strong>1.</strong> Dans votre app d\'authentification, ajoutez un compte en scannant ce QR code' +
         ' <em>(sur le même iPhone : copie plutôt la clé ci-dessous et colle-la dans l\'app)</em> :</p>' +
         '<img alt="QR code de double authentification" src="' + en.data.totp.qr_code + '" style="width:190px;height:190px;display:block;margin:8px auto;background:#fff;padding:6px;border-radius:8px">' +
         '<p style="font-size:12px;text-align:center;word-break:break-all">Clé : <strong>' + e(en.data.totp.secret) + '</strong></p>' +
-        '<p style="font-size:13px;margin-top:8px"><strong>2.</strong> Tape le code à 6 chiffres affiché par l\'app :</p>' +
+        '<p style="font-size:13px;margin-top:8px"><strong>2.</strong> Tapez le code à 6 chiffres affiché par l\'app :</p>' +
         '<input class="inp" inputmode="numeric" maxlength="6" aria-label="Code à 6 chiffres" placeholder="123456" style="font-size:22px;letter-spacing:6px;text-align:center">' +
         '<button type="button" class="btn" style="width:100%;margin-top:8px">Confirmer</button><p class="a2f-err" style="color:#c62828;font-size:13px"></p>';
       z.querySelector('button').onclick = async function () {

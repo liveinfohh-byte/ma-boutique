@@ -51,7 +51,7 @@
   .cr-sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
   .cr-sizes .cr-sz{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700}
   .cr-sizes .cr-sz input{width:58px;margin:0}
-  .cr-sizes-hint{font-size:11px;color:#777;width:100%}
+  .cr-sizes-hint{font-size:11px;color:#666;width:100%}
   .size-btn.soldout{opacity:.35;text-decoration:line-through}
 </style>
 <meta name="google-site-verification" content="T-sQWUHnKPYasRZ7_YF9lZHdNIgXkPDNbexcaj8Sm9w" />
@@ -135,7 +135,7 @@
     <p class="hero-sub">Découvrez nos pièces exclusives présentées en direct sur TikTok</p>
   </div>
   <div class="box quick-live-box">
-    <label for="rc-saisie-accueil" class="quick-label">Récupérer mon panier Live <span style="display:block;font-size:12px;color:#777;font-weight:400;margin-top:2px">Tapez votre pseudo TikTok puis votre code</span></label>
+    <label for="rc-saisie-accueil" class="quick-label">Récupérer mon panier Live <span style="display:block;font-size:12px;color:#666;font-weight:400;margin-top:2px">Tapez votre pseudo TikTok puis votre code</span></label>
     <div class="search-bar-bottom">
       <input type="text" id="rc-saisie-accueil" class="inp" placeholder="Ex : @sarah 042" aria-label="Pseudo TikTok et code live" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')dlRecupCode('accueil')">
       <button class="btn-icon-sq" onclick="dlRecupCode('accueil')" aria-label="Rechercher"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -252,7 +252,7 @@
       <p id="pay-msg" style="font-size:13px;color:#555;margin-bottom:10px">Vos pièces sont réservées 2 h. Réglez maintenant par carte bancaire sur la page sécurisée.</p>
       <button id="btn-cb" type="button" class="btn" style="width:100%" onclick="dlPayer()">💳 Payer par carte bancaire</button>
       <button type="button" style="display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--rose);text-decoration:underline;cursor:pointer" onclick="dlAnnulerCommande()">Annuler ma commande</button>
-      <p style="font-size:11px;color:#777;margin-top:8px">Paiement 100 % sécurisé par Stripe. Votre facture est envoyée par e-mail dès que le paiement est confirmé.</p>
+      <p style="font-size:11px;color:#666;margin-top:8px">Paiement 100 % sécurisé par Stripe. Votre facture est envoyée par e-mail dès que le paiement est confirmé.</p>
     </div>
     </div>
   </section>
@@ -263,7 +263,7 @@
       <p style="font-size:13px;color:#555;margin-top:4px">Suivez vos commandes et vos numéros de suivi :</p>
       <input type="email" id="c-mail" class="inp" placeholder="Votre e-mail de commande">
       <input type="text" id="c-num" class="inp" placeholder="Un de vos n° de commande (ex. TIK-123456)" autocapitalize="characters">
-      <p style="font-size:11px;color:#777;margin-top:4px">Le numéro figure dans votre e-mail de confirmation. Pour votre sécurité, les deux sont demandés.</p>
+      <p style="font-size:11px;color:#666;margin-top:4px">Le numéro figure dans votre e-mail de confirmation. Pour votre sécurité, les deux sont demandés.</p>
       <button class="btn" style="width:100%;margin-top:10px" onclick="loginClient()">Accéder à mes commandes</button>
     </div>
     <div id="c-dash" class="box" style="display:none">
@@ -410,10 +410,10 @@
 </footer>
 <!-- Chargement en parallèle : tous les fichiers se téléchargent en même temps et s'exécutent dans l'ordre -->
 <script defer src="/supabase-js-2.121.0.js"></script>
-<script defer src="script.js?v=1053"></script>
+<script defer src="script.js?v=1054"></script>
 <script defer src="retours.js?v=7"></script>
-<script defer src="extras.js?v=53"></script>
-<script defer src="marges.js?v=8"></script>
+<script defer src="extras.js?v=54"></script>
+<script defer src="marges.js?v=9"></script>
 <script defer src="marketing.js?v=16"></script>
 <script defer src="animations.js?v=4"></script>
 <script defer src="plus.js?v=4"></script>
@@ -424,6 +424,6 @@
 <script defer src="rapide.js?v=3"></script>
 <script defer src="appli.js?v=6"></script>
 <script defer src="accueil.js?v=3"></script>
-<script defer src="bureau.js?v=7"></script>
+<script defer src="bureau.js?v=8"></script>
 </body>
 </html>

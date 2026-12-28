@@ -55,7 +55,7 @@
     box.id = 'dl-marge';
     box.style.cssText = 'margin:8px 0 10px;padding:12px;border:1px dashed #b98a8f;border-radius:10px;background:#fffafa';
     box.innerHTML =
-      '<p style="font-size:13px;font-weight:700;margin:0 0 6px">💰 Prix d\'achat & marge <span style="font-weight:400;color:#777">— visible par toi seule</span></p>' +
+      '<p style="font-size:13px;font-weight:700;margin:0 0 6px">💰 Prix d\'achat & marge <span style="font-weight:400;color:#777">— visible dans l\'admin seulement</span></p>' +
       '<div style="display:flex;gap:6px"><input type="number" step="0.01" min="0" id="np-achat" class="inp" style="margin:0;flex:1" placeholder="Prix d\'achat HT (€)">' +
       '<input type="number" step="0.01" min="0" id="np-frais" class="inp" style="margin:0;flex:1" placeholder="Frais en + par pièce HT"></div>' +
       '<input type="text" id="np-fournisseur" class="inp" maxlength="120" style="margin:6px 0 0" placeholder="Fournisseur (facultatif)">' +
@@ -74,8 +74,8 @@
     var r = calcul(prix, achat, frais);
     var h = '';
     if (prix) {
-      var coul = couleur(r), etat = r.marge <= 0 ? '⛔ Vente à perte' : (r.taux < R.marge_min_pct ? '⚠️ Sous ta marge mini (' + R.marge_min_pct + ' %)' :
-        (r.taux < R.marge_cible_pct ? '🟡 Correct, mais sous ta marge visée (' + R.marge_cible_pct + ' %) : à garder pour les promos' : '✅ Bonne marge (objectif ' + R.marge_cible_pct + ' % atteint)'));
+      var coul = couleur(r), etat = r.marge <= 0 ? '⛔ Vente à perte' : (r.taux < R.marge_min_pct ? '⚠️ Sous votre marge mini (' + R.marge_min_pct + ' %)' :
+        (r.taux < R.marge_cible_pct ? '🟡 Correct, mais sous votre marge visée (' + R.marge_cible_pct + ' %) : à garder pour les promos' : '✅ Bonne marge (objectif ' + R.marge_cible_pct + ' % atteint)'));
       h += '<div style="padding:8px;border-radius:8px;background:#fff;border:1px solid #eee">' +
         '<div>Prix de vente : <strong>' + eur(prix) + ' TTC</strong> = ' + eur(r.ht) + ' HT' + (R.tva_pct ? ' + ' + eur(r.tva) + ' de TVA' : ' (pas de TVA)') + '</div>' +
         '<div>Coûts par vente : achat ' + eur(achat) + (frais ? ' + frais ' + eur(frais) : '') + ' + emballage ' + eur(R.frais_commande) + ' + paiement ' + eur(r.commission) + '</div>' +
@@ -86,8 +86,8 @@
       '<div>🚫 À perte en dessous de : <strong>' + eur(r.seuil) + ' TTC</strong></div>' +
       '<div>💡 Prix conseillé (achat ×' + R.coef_conseille + ') : <strong>' + eur(r.conseille) + ' TTC</strong> ' +
       '<button type="button" class="btn" id="dl-prix-conseil" style="padding:3px 8px;font-size:11px">Utiliser</button></div>';
-    if (prix) h += '<div style="margin-top:4px">🏷️ Promo possible en gardant ta marge mini : <strong>jusqu\'à -' + r.promoMax + ' %</strong> (soit ' + eur(prix * (1 - r.promoMax / 100)) + ')<br>' +
-      '<span style="color:#777">Au-delà de -' + r.promoPerte + ' %, tu vends à perte.</span></div>';
+    if (prix) h += '<div style="margin-top:4px">🏷️ Promo possible en gardant votre marge mini : <strong>jusqu\'à -' + r.promoMax + ' %</strong> (soit ' + eur(prix * (1 - r.promoMax / 100)) + ')<br>' +
+      '<span style="color:#777">Au-delà de -' + r.promoPerte + ' %, vous vendez à perte.</span></div>';
     zone.innerHTML = h;
     var bt = document.getElementById('dl-prix-conseil');
     if (bt) bt.onclick = function () { var p = document.getElementById('np-price'); p.value = r.conseille.toFixed(2); p.setAttribute('data-dl-modifie', '1'); afficher(); };
@@ -95,7 +95,7 @@
 
   function afficherReglages() {
     var z = document.getElementById('dl-marge-reg'); if (!z) return;
-    var champs = [['tva_pct', 'TVA (%) — mets 0 si tu es en franchise de TVA (micro-entreprise)'], ['marge_cible_pct', 'Marge visée au prix normal (% du prix HT)'], ['marge_min_pct', 'Marge minimum, même en promo (% du prix HT)'],
+    var champs = [['tva_pct', 'TVA (%) — mettez 0 si vous êtes en franchise de TVA (micro-entreprise)'], ['marge_cible_pct', 'Marge visée au prix normal (% du prix HT)'], ['marge_min_pct', 'Marge minimum, même en promo (% du prix HT)'],
       ['coef_conseille', 'Coefficient : prix HT conseillé = achat HT × ce nombre (2,5 → environ ×3 en TTC)'], ['frais_commande', 'Emballage + étiquette par commande (€)'],
       ['commission_pct', 'Commission du paiement (%)'], ['commission_fixe', 'Commission fixe par paiement (€)']];
     z.innerHTML = champs.map(function (c) {
@@ -175,7 +175,7 @@
       if (pct > r.promoPerte) perte.push(p.nom); else if (pct > r.promoMax) sous.push(p.nom);
     });
     z.style.color = perte.length ? '#c62828' : (sous.length ? '#b26a00' : '#2e7d32');
-    z.textContent = perte.length ? '⛔ À perte sur : ' + perte.join(', ') : (sous.length ? '⚠️ Sous ta marge mini sur : ' + sous.join(', ') : '✅ Cette remise garde ta marge mini sur toutes les pièces renseignées.');
+    z.textContent = perte.length ? '⛔ À perte sur : ' + perte.join(', ') : (sous.length ? '⚠️ Sous votre marge mini sur : ' + sous.join(', ') : '✅ Cette remise garde votre marge mini sur toutes les pièces renseignées.');
   }
 
   /* ---------- Pour le Mode live : marge d'un prix remisé ---------- */

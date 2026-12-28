@@ -250,7 +250,7 @@ function cardHTML(p) {
     '<div class="card-img"><img src="' + imgUrl + '" alt="' + esc(p.nom) + '" loading="lazy" decoding="async"></div>' +
     '<div style="padding:12px 12px 0"><h3 style="font-size:16px;margin-bottom:4px">' + esc(p.nom) + '</h3>' +
     '<p style="font-weight:700;color:var(--rose)">' + prixFR(p.prix) + '</p>' + sw +
-    '<button class="btn" style="width:100%;margin-top:10px">Voir l\'article</button></div></div>';
+    '<button class="btn" style="width:100%;margin-top:10px" aria-label="Voir l\'article : ' + esc(p.nom) + '">Voir l\'article</button></div></div>';
 }
 
 let currentProd = null;
@@ -1032,10 +1032,10 @@ function sendCardWhatsApp(btn, type, realIdx) {
   if (!phone) return alert("Numéro de téléphone introuvable.");
   if (type === "track") {
     if (!o.tracking) return alert("Saisis le numéro de suivi colis dans la case !");
-    const msg = "Bonjour, bonne nouvelle ! Ta commande *" + o.id + "* vient d être expédiée.\nVoici ton numéro de suivi : *" + o.tracking + "*\nMerci pour ta confiance !";
+    const msg = "Bonjour, bonne nouvelle ! Votre commande *" + o.id + "* vient d'être expédiée.\nVoici votre numéro de suivi : *" + o.tracking + "*\nMerci pour votre confiance !";
     window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
   } else {
-    const msg2 = "Bonjour, sauf erreur de notre part, ta commande *" + o.id + "* est toujours en attente de règlement.\nTes articles sont réservés 2 h après la commande : pense à finaliser ton paiement pour ne pas les perdre ! Merci.";
+    const msg2 = "Bonjour, sauf erreur de notre part, votre commande *" + o.id + "* est toujours en attente de règlement.\nVos articles sont réservés 2 h après la commande : pensez à finaliser votre paiement pour ne pas les perdre ! Merci.";
     window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg2), "_blank");
   }
 }
@@ -1101,7 +1101,7 @@ function imprimerEtiquetteLive(item) {
   window.loginAdmin = async function() {
     var email = (document.getElementById("a-email") ? document.getElementById("a-email").value : "").trim();
     var pass = document.getElementById("a-pass").value.trim();
-    if (!email || !pass) return toast("Saisis ton e-mail et ton mot de passe");
+    if (!email || !pass) return toast("Saisissez votre e-mail et votre mot de passe");
     if (!sb) return toast("Erreur de connexion serveur");
 
     const { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
