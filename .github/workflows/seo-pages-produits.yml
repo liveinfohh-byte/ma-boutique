@@ -34,5 +34,10 @@ jobs:
             echo "Aucun changement."
           else
             git commit -m "SEO : mise à jour des pages produits"
-            git push
+            # Quelqu'un a publié au même moment : on reprend sa version, on remet nos pages par-dessus et on réessaie
+            for i in 1 2 3 4; do
+              git push && exit 0
+              sleep $((i * 5)); git fetch --unshallow -q 2>/dev/null || true; git pull -q --rebase -X theirs || { git rebase --abort || true; }
+            done
+            exit 1
           fi

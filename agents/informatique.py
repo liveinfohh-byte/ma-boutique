@@ -237,18 +237,26 @@ def controles_renforces(now, prods, commandes, rouges, jaunes, infos):
     if GH_TOKEN:
         try:
             depuis = (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
-            req = urllib.request.Request(
-                f"https://api.github.com/repos/{GH_REPO}/actions/runs?per_page=100&created=%3E{depuis}",
-                headers={"Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json", "User-Agent": "DiscountLive-Agent"})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                runs = json.loads(r.read().decode()).get("workflow_runs", [])
-            echecs = {}
-            for run in runs:
-                if run.get("conclusion") == "failure":
-                    echecs[run.get("name")] = echecs.get(run.get("name"), 0) + 1
-            for nom, n in echecs.items():
-                rouges.append(f"Agent « {nom} » en échec {n} fois en 24 h")
-            if not echecs: infos.append(f"🤖 {len(runs)} exécutions d'agents en 24 h, aucune en échec")
+            def executions(filtre=""):
+                req = urllib.request.Request(
+                    f"https://api.github.com/repos/{GH_REPO}/actions/runs?per_page=100&created=%3E{depuis}{filtre}",
+                    headers={"Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json", "User-Agent": "DiscountLive-Agent"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    return json.loads(r.read().decode())
+            echecs, derniere = {}, {}
+            for run in executions("&status=failure").get("workflow_runs", []):  # du plus récent au plus ancien
+                echecs.setdefault(run.get("name"), []).append(run.get("created_at") or "")
+            for run in executions("&status=success").get("workflow_runs", []):
+                derniere.setdefault(run.get("name"), run.get("created_at") or "")
+            for nom, dates in echecs.items():
+                n = len(dates)
+                if derniere.get(nom, "") < dates[0]:  # rien de réussi depuis le dernier échec
+                    rouges.append(f"Agent « {nom} » en panne ({n} échec(s) en 24 h)")
+                elif n >= 3:
+                    jaunes.append(f"Agent « {nom} » : {n} échecs en 24 h, mais il remarche")
+                else:
+                    infos.append(f"🤖 Agent « {nom} » : {n} échec(s) en 24 h, réglé depuis")
+            if not echecs: infos.append(f"🤖 {executions().get('total_count', 0)} exécutions d'agents en 24 h, aucune en échec")
         except Exception as e:
             jaunes.append(f"Impossible de lire l'état des agents : {e}")
 
