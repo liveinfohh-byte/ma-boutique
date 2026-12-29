@@ -35,64 +35,67 @@ PAGES = [
 <p>Une photo ne montre pas tout. Difficile de savoir comment une robe tombe vraiment, ou si sa couleur est fidèle. C'est pour cela que nous avons choisi le live : vous voyez la pièce portée, en mouvement, avant de décider.</p>
 <h2>Ce que vous trouverez dans la boutique</h2>
 <p>Discount-live.fr est une boutique en ligne de prêt-à-porter féminin : robes, tops, pantalons, jupes et vestes. Des tenues pour tous les jours, et d'autres pour les grandes occasions.</p>
-<h2>Trois choses auxquelles nous tenons</h2>
+<h2>Ce qui compte pour nous</h2>
 <ul><li><strong>Vous voyez avant d'acheter.</strong> Chaque pièce est montrée et portée en direct.</li><li><strong>Des petits prix.</strong> De jolies pièces, en petites quantités.</li><li><strong>Quelqu'un vous répond.</strong> Une vraie personne répond à vos questions sous 24 h.</li></ul>
 <h2>Où nous retrouver ?</h2>
-<p>Sur TikTok, notre compte est <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a>. Pour nous écrire : <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a>. Et si vous n'avez jamais commandé pendant un direct, lisez <a href="/conseils/acheter-vetements-live-tiktok.html">comment acheter en live sur TikTok</a>.</p>"""),
+<p>Sur TikTok, notre compte est <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a>. Une question sur la boutique ? Écrivez à <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a>. Pour une commande ou une taille, c'est <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a>. Si vous n'avez jamais commandé pendant un direct, lisez <a href="/conseils/acheter-vetements-live-tiktok.html">comment acheter en live sur TikTok</a>.</p>"""),
 
 ("acheter-vetements-live-tiktok", "Acheter en live sur TikTok", "Acheter des vêtements en live TikTok : le guide",
  "Comment acheter des vêtements femme pendant un live TikTok : code, paiement, livraison, questions à poser et réflexes pour acheter en confiance.",
  "Comment acheter des vêtements en live sur TikTok ?", """
 <p class="chapo">Pendant un live, une personne porte la pièce devant vous. Vous posez vos questions, et vous réservez si elle vous plaît. Voici comment se passe une commande chez Discount Live.</p>
 <h2>Votre commande, étape par étape</h2>
-<ol><li>Abonnez-vous à <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a> pour être prévenue du début du live.</li><li>Dans le chat, écrivez la pièce, la taille et la couleur souhaitées.</li><li>Vous recevez un code à 3 chiffres, lié à votre pseudo.</li><li>Sur discount-live.fr, tapez votre pseudo suivi du code, par exemple « @sarah 042 » : la pièce arrive dans votre panier.</li><li>Réglez par carte bancaire. Le colis part sous 24 h, hors dimanches et jours fériés.</li></ol>
+<ol><li>Abonnez-vous à <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a> pour être prévenue du début du live.</li><li>Dans les messages du live, en bas de l'écran, écrivez la pièce, la taille et la couleur souhaitées.</li><li>Vous recevez un code à 3 chiffres, lié à votre pseudo, c'est-à-dire votre nom sur TikTok.</li><li>Sur discount-live.fr, tapez votre pseudo suivi du code, par exemple « @sarah 042 » : la pièce arrive dans votre panier.</li><li>Réglez par carte bancaire. Le colis part sous 24 h, hors dimanches et jours fériés.</li></ol>
 <h2>Pourquoi régler sans attendre ?</h2>
 <p>La pièce est mise de côté pour vous pendant un temps limité. Sans paiement, elle repart à la vente pour une autre cliente.</p>
 <h2>Les bonnes questions à poser pendant le direct</h2>
 <ul><li>Quelle taille porte la personne qui essaie, et combien mesure-t-elle ?</li><li>Le tissu s'étire-t-il ? Est-il doublé ou transparent ?</li><li>Pouvez-vous montrer le dos, l'ourlet et la fermeture ?</li></ul>
 <h2>Acheter en live en toute confiance</h2>
-<ul><li>N'écrivez jamais votre numéro de carte dans un chat ou un message privé.</li><li>Payez uniquement sur le site de la boutique, après avoir vérifié son adresse.</li><li>Méfiez-vous des faux comptes : comparez le nom exact du compte avant de répondre à un message.</li></ul>
+<ul><li>N'écrivez jamais votre numéro de carte dans un chat ou un message privé.</li><li>Payez uniquement sur le site de la boutique, après avoir vérifié son adresse.</li><li>Méfiez-vous des faux comptes. Le nôtre s'écrit @discountlive.fr, sans tiret. Notre site s'écrit discount-live.fr, avec un tiret.</li></ul>
+<h2>Et sans TikTok ?</h2>
+<p>Le live n'est pas obligatoire. Vous pouvez aussi commander directement dans la collection du site.</p>
 <h2>Et si la pièce ne va pas ?</h2>
-<p>Vous disposez de 14 jours après la réception pour changer d'avis. Les frais de renvoi sont à votre charge. Tout est expliqué dans nos <a href="/legal.html#livraison-retours">conditions de livraison et de retour</a>.</p>"""),
+<p>Vous disposez de 14 jours après la réception pour changer d'avis. Les frais de renvoi sont à votre charge, sauf si l'article est abîmé ou envoyé par erreur. Le remboursement est fait au plus tard 14 jours après votre demande, dès que nous avons le colis ou la preuve de son envoi. Tout est expliqué dans nos <a href="/legal.html#livraison-retours">conditions de livraison et de retour</a>.</p>"""),
 
 ("bien-s-habiller-pas-cher", "Bien s'habiller pas cher", "Bien s'habiller pas cher : 9 astuces mode femme",
- "Comment être élégante avec un petit budget ? 9 astuces de mode femme pour bien choisir ses vêtements, soigner les détails et créer de belles tenues.",
+ "Comment être élégante avec un petit budget ? 9 astuces de mode femme pour bien choisir ses vêtements et avoir de l'allure sans se ruiner.",
  "Bien s'habiller pas cher : 9 astuces pour être élégante", """
 <p class="chapo">On peut être très élégante avec un petit budget. Une bonne coupe et un vêtement soigné se remarquent bien avant la marque.</p>
 <h2>Choisir avec soin</h2>
 <ol><li><strong>Partez de ce que vous avez.</strong> Une nouvelle pièce doit s'accorder avec au moins trois vêtements de votre armoire.</li><li><strong>Pensez à votre vraie semaine.</strong> Choisissez pour les journées que vous vivez, pas seulement pour les grandes occasions.</li><li><strong>Misez sur ce que vous portez souvent.</strong> Un beau manteau ou un jean bien coupé se remarque tous les jours.</li></ol>
 <h2>Reconnaître une belle pièce</h2>
-<ol start="4"><li><strong>Les coutures</strong> sont droites et serrées, sans fils qui pendent.</li><li><strong>Le tissu</strong> a de la tenue et ne laisse pas voir la main au travers.</li><li><strong>Les rayures et les motifs</strong> se rejoignent sur les côtés.</li></ol>
+<ol start="4"><li><strong>Les coutures</strong> sont droites et serrées, sans fils qui pendent.</li><li><strong>Le tissu</strong> a de la tenue et ne laisse pas voir la main au travers, sauf pour un voile.</li><li><strong>Les rayures et les motifs</strong> se rejoignent sur les côtés.</li></ol>
 <h2>Soigner les détails</h2>
 <ol start="7"><li><strong>Un coup de fer</strong> suffit souvent à transformer une tenue.</li><li><strong>Un ourlet à la bonne longueur</strong> donne tout de suite une allure plus nette.</li><li><strong>Une ceinture, un foulard ou de jolis boutons</strong> donnent du caractère à une pièce simple.</li></ol>
 <h2>Et surtout, sentez-vous bien</h2>
-<p>Si vous tirez sur votre robe toute la journée, elle n'est pas pour vous, même si elle est magnifique sur le cintre. On porte mieux les vêtements qu'on oublie.</p>
+<p>Si vous tirez sur votre robe toute la journée, elle n'est pas pour vous, même si elle est magnifique sur le cintre.</p>
 <p>Pour savoir quelles pièces acheter en premier, suivez notre liste de la <a href="/conseils/garde-robe-ideale-femme.html">garde-robe idéale</a>.</p>"""),
 
 ("garde-robe-ideale-femme", "La garde-robe idéale", "Garde-robe idéale femme : 12 basiques à avoir",
  "Les 12 basiques d'une garde-robe femme : hauts, bas, robe, veste et chaussures faciles à associer, avec des idées de tenues pour toute la semaine.",
  "La garde-robe idéale : 12 basiques faciles à associer", """
-<p class="chapo">Une armoire pleine et rien à se mettre ? Il manque souvent des pièces simples, qui font le lien entre toutes les autres.</p>
+<p class="chapo">Voici les 12 pièces que l'on ressort toute l'année. Elles vont ensemble, et elles se mélangent facilement avec ce que vous avez déjà.</p>
 <h2>Quatre hauts</h2>
 <ul><li>Un tee-shirt blanc bien coupé.</li><li>Une chemise blanche ou bleu ciel.</li><li>Un pull fin uni.</li><li>Un haut fluide pour sortir.</li></ul>
 <h2>Trois bas</h2>
 <ul><li>Un jean droit foncé.</li><li>Un pantalon noir, fluide ou à pinces.</li><li>Une jupe midi.</li></ul>
-<h2>Trois pièces fortes</h2>
+<h2>Une robe et deux vestes</h2>
 <ul><li>Une robe noire simple.</li><li>Un blazer.</li><li>Un manteau ou un trench beige, marine ou noir.</li></ul>
 <h2>Deux paires de chaussures</h2>
 <ul><li>Des baskets blanches.</li><li>Des chaussures habillées dans lesquelles vous marchez vraiment.</li></ul>
 <h2>Cinq tenues avec ces 12 pièces</h2>
 <ol><li>Tee-shirt blanc, jean, blazer, baskets.</li><li>Chemise, pantalon noir, chaussures habillées.</li><li>Pull fin, jupe midi, baskets.</li><li>Robe noire et blazer posé sur les épaules.</li><li>Haut fluide, jean foncé, chaussures habillées.</li></ol>
+<p>En hiver, le manteau se pose sur toutes ces tenues.</p>
 <h2>Faire le tri sans regret</h2>
-<p>Sortez tout, puis faites trois piles : je porte, je ne porte plus, j'hésite. Rangez la pile « j'hésite » dans un sac fermé. Si vous n'y avez pas touché au bout de trois mois, vous pouvez donner ou revendre.</p>
+<p>Sortez tout, puis faites trois piles : je porte, je ne porte plus, j'hésite. Rangez la pile « j'hésite » dans un sac fermé. Si vous ne l'avez pas ouvert pendant toute la saison où ces vêtements se portent, vous pouvez donner ou revendre.</p>
 <p>Il vous manque une couleur pour relier le tout ? Regardez <a href="/conseils/associer-les-couleurs-vetements.html">quelles couleurs vont ensemble</a>.</p>"""),
 
 ("associer-les-couleurs-vetements", "Associer les couleurs", "Associer les couleurs de ses vêtements : guide femme",
  "Quelle couleur porter avec du noir, du marine, du marron, du bordeaux ou du kaki ? Le guide simple et illustré pour associer les couleurs de ses vêtements.",
  "Quelles couleurs porter ensemble ? Le guide simple", """
-<p class="chapo">Pas besoin d'être styliste. Avec trois repères et un tableau, vous n'hésiterez plus devant le miroir.</p>
-<h2>Les trois repères</h2>
-<ol><li>Pas plus de trois couleurs à la fois.</li><li>Une base neutre : blanc, écru, beige, gris, marine, marron ou noir.</li><li>Une seule couleur vive, en vêtement ou en accessoire.</li></ol>
+<p class="chapo">Vous ne savez pas quoi mettre avec votre pantalon kaki ou votre pull bordeaux ? Le tableau plus bas vous répond.</p>
+<h2>Pour ne pas se tromper</h2>
+<ol><li>Pas plus de trois couleurs à la fois.</li><li>Une base neutre : blanc, écru, beige, gris, marine, marron ou noir.</li><li>Commencez par une seule couleur vive, en vêtement ou en accessoire.</li></ol>
 <h2>Que porter avec chaque couleur ?</h2>
 <p>Le carré est la couleur de départ. Les ronds sont celles qui l'accompagnent bien.</p>""" + couleurs(
  ("Noir", "blanc, beige, rouge, vert émeraude", "#161616 #ffffff #d9c7ab #b3202c #0f6b4f"),
@@ -102,15 +105,15 @@ PAGES = [
  ("Kaki", "blanc, marine, camel, orange brûlé", "#6b7042 #ffffff #1c2a4a #c19a6b #c4612f"),
  ("Rose poudré", "gris, blanc, bordeaux, marine", "#e8b7bd #8c8c8c #ffffff #6d1f2f #1c2a4a"),
  ("Beige et camel", "blanc, noir, marron, vert sapin", "#c19a6b #ffffff #161616 #5a3a28 #1f4a38")) + """
-<h2>Trois mélanges faciles</h2>
-<ul><li><strong>Ton sur ton :</strong> plusieurs nuances d'une même couleur, comme écru, sable et camel.</li><li><strong>Couleurs voisines :</strong> bleu et vert, ou rose et bordeaux, pour un résultat doux.</li><li><strong>Couleurs opposées :</strong> bleu et orange, rouge et vert. Une en grand, l'autre en petite touche.</li></ul>
+<h2>Pour aller plus loin</h2>
+<ul><li><strong>Ton sur ton :</strong> plusieurs nuances d'une même couleur, comme écru, sable et camel.</li><li><strong>Couleurs voisines :</strong> bleu et vert, ou rose et bordeaux, pour un résultat doux.</li><li><strong>Couleurs opposées :</strong> bleu et orange, rouge et vert. C'est plus osé : portez l'une en grand et l'autre en petite touche.</li></ul>
 <h2>Et les imprimés ?</h2>
 <p>Un seul motif par tenue suffit. Reprenez l'une de ses couleurs pour le sac ou les chaussures, et l'ensemble s'accorde tout seul.</p>
 <h2>Près du visage</h2>
 <p>Posez la couleur sous votre menton, à la lumière du jour. Si votre teint paraît plus frais, gardez-la en haut. Sinon, portez-la en bas : pantalon, jupe ou chaussures.</p>"""),
 
 ("s-habiller-selon-sa-morphologie", "S'habiller selon sa silhouette", "S'habiller selon sa morphologie : conseils femme",
- "Hanches, épaules, taille, ventre, petite taille : des conseils simples et bienveillants pour choisir les coupes qui mettent votre silhouette en valeur.",
+ "Hanches, épaules, taille, ventre, petite taille : les coupes qui mettent votre silhouette en valeur, avec des conseils simples, du 34 au 48.",
  "S'habiller selon sa morphologie, sans se compliquer la vie", """
 <p class="chapo">Vous pouvez tout porter. Ces repères vous aident simplement à mettre en avant ce que vous aimez chez vous.</p>
 <h2>Vos hanches sont plus larges que vos épaules</h2>
@@ -122,14 +125,20 @@ PAGES = [
 <h2>Votre taille est peu marquée</h2>
 <p>Dessinez-la avec un blazer cintré ou une robe resserrée sous la poitrine.</p>
 <h2>Votre ventre est rond</h2>
-<p>Les matières fluides glissent sans coller. Une veste ouverte crée une ligne verticale qui allonge.</p>
+<p>Les matières fluides glissent sans coller. Une veste ouverte crée une ligne verticale qui allonge. Choisissez des hauts qui s'arrêtent sous le ventre, au milieu des hanches, plutôt qu'au plus large.</p>
+<h2>Vous avez une poitrine généreuse</h2>
+<p>Un col V ou un cache-cœur dégage le cou. Prenez la chemise à la taille de votre poitrine, puis faites reprendre la taille si besoin : les boutons ne tireront pas.</p>
+<h2>Vous n'aimez pas montrer vos bras</h2>
+<p>Les manches trois-quarts et les manches fluides couvrent sans tenir chaud. Un gilet léger rend le même service sur une robe sans manches.</p>
+<h2>Vos cuisses frottent en été</h2>
+<p>Un cycliste fin sous la robe évite les irritations, et il ne se voit pas s'il est proche de votre couleur de peau.</p>
 <h2>Vous êtes petite</h2>
 <p>Taille haute, veste courte et teintes proches de haut en bas donnent une impression de longueur.</p>
 <h2>Vous êtes grande</h2>
 <p>Profitez des manteaux longs et des pantalons amples. Vérifiez surtout la longueur des manches et de l'entrejambe.</p>
 <h2>La règle des volumes</h2>
 <p>Ample en bas, plus ajusté en haut, ou l'inverse. Si tout est large, montrez vos poignets ou vos chevilles pour alléger la tenue.</p>
-<p>La plus belle coupe ne rattrape pas une mauvaise taille : prenez deux minutes avec notre <a href="/conseils/guide-des-tailles-femme.html">guide des tailles</a>.</p>"""),
+<p>Même une belle coupe tombe mal si le vêtement est trop petit ou trop grand. Prenez deux minutes avec notre <a href="/conseils/guide-des-tailles-femme.html">guide des tailles</a>.</p>"""),
 
 ("guide-des-tailles-femme", "Guide des tailles", "Guide des tailles femme : du 34 au 48 (XS à 4XL)",
  "Tableau des tailles femme du 34 au 48, de XS à 4XL. Comment prendre ses mesures et choisir entre deux tailles quand on achète ses vêtements en ligne.",
@@ -139,9 +148,9 @@ PAGES = [
 <ul><li><strong>Poitrine :</strong> à l'endroit le plus fort, le mètre bien horizontal.</li><li><strong>Tour de taille :</strong> au creux, au-dessus du nombril.</li><li><strong>Hanches :</strong> à l'endroit le plus large.</li></ul>
 <p>Le mètre touche la peau sans serrer. Vous n'en avez pas ? Prenez une ficelle, puis mesurez-la avec une règle.</p>
 <h2>Tableau des tailles, du 34 au 48</h2>""" + tableau() + """
-<p>Ces mesures sont indicatives, et toutes les pièces n'existent pas dans toutes les tailles.</p>
+<p>D'une marque à l'autre, un 46 peut s'appeler XXL ou 3XL : fiez-vous aux centimètres, pas aux lettres. Ces mesures sont indicatives, et toutes les pièces n'existent pas dans toutes les tailles.</p>
 <h2>Vous êtes entre deux tailles ?</h2>
-<ul><li>Maille, jersey ou tissu avec élasthanne : la plus petite convient souvent.</li><li>Tissu rigide ou satiné : prenez plutôt la plus grande.</li><li>Robe : partez de votre mesure la plus forte.</li></ul>
+<ul><li>Maille, jersey ou tissu avec élasthanne : la plus petite convient souvent.</li><li>Tissu rigide ou satiné : prenez plutôt la plus grande.</li><li>Haut : fiez-vous à la poitrine.</li><li>Pantalon ou jupe : regardez la taille et les hanches.</li><li>Robe : partez de votre mesure la plus forte.</li></ul>
 <h2>Les signes que c'est la bonne</h2>
 <ul><li>Les boutons ne tirent pas.</li><li>La couture d'épaule tombe au bord de l'épaule, sauf pour une coupe ample.</li><li>Vous levez les bras et vous vous asseyez sans gêne.</li></ul>
 <h2>Un doute ?</h2>
@@ -152,18 +161,18 @@ PAGES = [
  "Quelle tenue pour quelle occasion ? Travail, détente, mariage…", """
 <p class="chapo">Avant de choisir, demandez-vous où vous allez, pour combien de temps, et si vous devrez beaucoup marcher. Voici nos idées de tenues complètes, du matin au soir.</p>
 <h2>Pour la détente, à la maison</h2>
-<p>Être bien chez soi ne veut pas dire garder un vieux tee-shirt. Choisissez des matières douces qui suivent vos mouvements : coton, maille fine ou molleton léger.</p>
+<p>À la maison aussi, on peut aimer ce qu'on porte. Choisissez des matières douces qui suivent vos mouvements : coton, maille fine ou molleton léger.</p>
 <ul><li><strong>Cocooning :</strong> un pantalon large en maille, un débardeur et un long gilet.</li><li><strong>Prête à ouvrir la porte :</strong> un ensemble assorti, haut et pantalon de la même couleur.</li><li><strong>Dimanche tranquille :</strong> une robe pull et de grosses chaussettes.</li></ul>
 <p>Notre astuce : gardez la même couleur en haut et en bas. Même en tenue confortable, vous avez l'air apprêtée.</p>
 <h2>Pour une sortie décontractée</h2>
 <p>Courses, promenade ou café entre amies : un jean, une maille douce et des baskets propres suffisent. Ajoutez un beau manteau ou une veste courte, et la tenue prend de l'allure.</p>
 <h2>Pour le travail</h2>
-<ul><li><strong>Bureau classique :</strong> pantalon droit, haut uni, blazer et mocassins.</li><li><strong>Ambiance décontractée :</strong> jean foncé sans trous, chemise et bottines.</li><li><strong>Journée debout :</strong> pantalon souple, tunique et chaussures plates à bonne semelle.</li></ul>
+<ul><li><strong>Bureau classique :</strong> pantalon droit, haut uni, blazer et mocassins.</li><li><strong>Ambiance décontractée :</strong> jean foncé sans trous, chemise et bottines.</li><li><strong>Journée debout :</strong> pantalon souple à ceinture confortable, tunique en coton ou en viscose, chaussures plates à bonne semelle.</li></ul>
 <p>Une touche personnelle suffit : un bijou, un foulard ou une jolie ceinture.</p>
 <h2>Pour un entretien d'embauche</h2>
 <p>Habillez-vous un peu mieux que l'équipe que vous allez rencontrer, dans des couleurs sobres. Essayez l'ensemble la veille, assise et debout. Si vous portez une jupe, glissez un collant de secours dans votre sac.</p>
 <h2>Pour un restaurant ou un repas de famille</h2>
-<p>Une robe midi avec des bottines, ou un pantalon fluide avec un chemisier. À table, on voit surtout le haut : choisissez-le en couleur ou avec un joli col. Évitez la taille trop serrée, vous le regretteriez au dessert.</p>
+<p>Une robe midi avec des bottines, ou un pantalon fluide avec un chemisier. À table, on voit surtout le haut : choisissez-le en couleur ou avec un joli col. Prenez une taille souple, pour rester à l'aise tout le repas.</p>
 <h2>Invitée à un mariage</h2>
 <ul><li>Laissez le blanc, l'ivoire et le crème à la mariée.</li><li>Relisez l'invitation : un style ou une couleur y est parfois demandé.</li><li><strong>En ville :</strong> robe midi ou tailleur coloré, avec des talons moyens.</li><li><strong>À la campagne :</strong> robe longue fluide ou combinaison, avec des talons larges qui ne s'enfoncent pas dans l'herbe.</li><li>Prévoyez une étole pour le soir et des chaussures plates pour danser.</li></ul>
 <h2>Pour une soirée</h2>
@@ -179,11 +188,11 @@ PAGES = [
  "Entretenir ses vêtements pour les garder plus longtemps", """
 <p class="chapo">Beaucoup de vêtements s'abîment davantage au lavage qu'à l'usage. Regardez toujours l'étiquette en premier. Voici ensuite quelques repères généraux.</p>
 <h2>Comment laver chaque matière ?</h2>
-<ul><li><strong>Coton :</strong> solide et facile. Une eau trop chaude peut le faire rétrécir.</li><li><strong>Viscose :</strong> lavage délicat et peu d'essorage, car elle se froisse vite.</li><li><strong>Polyester :</strong> il sèche rapidement. Programme doux et fer tiède.</li><li><strong>Satin :</strong> lavez-le et repassez-le sur l'envers, avec douceur.</li><li><strong>Laine :</strong> programme laine ou lavage à la main, puis séchage à plat.</li><li><strong>Velours :</strong> défroissez-le à la vapeur, sans l'écraser avec le fer.</li></ul>
+<ul><li><strong>Coton :</strong> solide et facile. Une eau trop chaude peut le faire rétrécir.</li><li><strong>Viscose :</strong> elle peut rétrécir et devient fragile une fois mouillée. Lavage délicat à froid ou à 30 °C selon l'étiquette, et peu d'essorage.</li><li><strong>Polyester :</strong> il sèche rapidement. Programme doux et fer tiède.</li><li><strong>Satin :</strong> sur l'envers et avec douceur, au lavage comme au repassage. S'il est en soie, suivez l'étiquette à la lettre.</li><li><strong>Laine :</strong> programme laine ou lavage à la main, puis séchage à plat.</li><li><strong>Velours :</strong> défroissez-le à la vapeur, sans l'écraser avec le fer.</li></ul>
 <h2>Comprendre les symboles de l'étiquette</h2>
-<ul><li><strong>Bassine :</strong> le lavage. Le nombre indique la température maximale.</li><li><strong>Main dans la bassine :</strong> lavage à la main.</li><li><strong>Triangle :</strong> l'eau de Javel.</li><li><strong>Carré :</strong> le séchage.</li><li><strong>Fer :</strong> plus il y a de points, plus il peut être chaud.</li><li><strong>Rond :</strong> le nettoyage chez un professionnel.</li><li><strong>Croix :</strong> c'est interdit.</li></ul>
+<ul><li><strong>Bassine :</strong> le lavage. Le nombre indique la température maximale.</li><li><strong>Main dans la bassine :</strong> lavage à la main.</li><li><strong>Triangle :</strong> les produits blanchissants, comme l'eau de Javel.</li><li><strong>Carré :</strong> le séchage. Avec un rond dedans, c'est le sèche-linge.</li><li><strong>Fer :</strong> plus il y a de points, plus il peut être chaud.</li><li><strong>Rond :</strong> le nettoyage chez un professionnel.</li><li><strong>Croix :</strong> c'est interdit.</li></ul>
 <h2>Cinq gestes simples</h2>
-<ul><li>Retournez vos vêtements avant de les laver.</li><li>Remontez les fermetures éclair, elles accrochent les autres pièces.</li><li>Ne remplissez pas trop le tambour.</li><li>Aérez une pièce portée quelques heures au lieu de la laver.</li><li>Suspendez les robes et les vestes, pliez les pulls.</li></ul>
+<ul><li>Retournez vos vêtements avant de les laver.</li><li>Remontez les fermetures éclair, elles accrochent les autres pièces.</li><li>Ne remplissez pas trop le tambour.</li><li>Une pièce à peine portée ? Aérez-la au lieu de la laver.</li><li>Suspendez les vestes et les robes en tissu. Pliez les pulls et les robes en maille, sinon ils se déforment.</li></ul>
 <h2>Une tache ?</h2>
 <p>Tamponnez tout de suite avec un linge propre et un peu d'eau froide. Ne frottez pas : la tache s'étale et le tissu s'abîme.</p>"""),
 ]
@@ -196,9 +205,7 @@ SUITE = {  # deux lectures utiles à la fin de chaque page
  "entretenir-ses-vetements": ("garde-robe-ideale-femme", "bien-s-habiller-pas-cher")}
 
 MARQUE = {  # une phrase différente par page : le nom et les mots recherchés, sans bourrage (Google le pénalise)
- "acheter-vetements-live-tiktok": "Discount Live présente en direct des vêtements femme à petits prix : robes, tops, pantalons et vestes. Le nom du site à retenir : discount-live.fr.",
- "bien-s-habiller-pas-cher": "Chez Discount Live, nous cherchons justement ça : de belles coupes à des prix raisonnables.",
- "garde-robe-ideale-femme": "Vous complétez votre dressing petit à petit ? Discount Live propose des basiques et des pièces plus originales, à petits prix.",
+ "acheter-vetements-live-tiktok": "Discount Live présente en direct des vêtements femme à petits prix : robes, tops, pantalons et vestes.",
  "associer-les-couleurs-vetements": "Pendant les lives TikTok de Discount Live, demandez à voir deux couleurs côte à côte : c'est le meilleur moyen de se décider.",
  "s-habiller-selon-sa-morphologie": "Chez Discount Live, les vêtements sont portés en direct : vous jugez la coupe sur une vraie personne, pas sur une photo retouchée.",
  "guide-des-tailles-femme": "C'est le tableau que nous utilisons sur discount-live.fr.",
