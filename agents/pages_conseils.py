@@ -43,7 +43,7 @@ PAGES = [
 ("acheter-vetements-live-tiktok", "Acheter en live sur TikTok", "Acheter des vêtements en live TikTok : le guide",
  "Comment acheter des vêtements femme pendant un live TikTok : code, paiement, livraison, questions à poser et réflexes pour acheter en confiance.",
  "Comment acheter des vêtements en live sur TikTok ?", """
-<p class="chapo">Pendant un live, une personne porte la pièce devant vous. Vous posez vos questions, et vous réservez si elle vous plaît. Voici comment se passe une commande chez Discount Live.</p>
+<p class="chapo">Le live shopping, c'est du shopping en direct : une personne porte la pièce devant vous. Vous posez vos questions, et vous réservez si elle vous plaît. Voici comment se passe une commande chez Discount Live.</p>
 <h2>Votre commande, étape par étape</h2>
 <ol><li>Abonnez-vous à <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a> pour être prévenue du début du live.</li><li>Dans les messages du live, en bas de l'écran, écrivez la pièce, la taille et la couleur souhaitées.</li><li>Vous recevez un code à 3 chiffres, lié à votre pseudo, c'est-à-dire votre nom sur TikTok.</li><li>Sur discount-live.fr, tapez votre pseudo suivi du code, par exemple « @sarah 042 » : la pièce arrive dans votre panier.</li><li>Réglez par carte bancaire. Le colis part sous 24 h, hors dimanches et jours fériés.</li></ol>
 <h2>Pourquoi régler sans attendre ?</h2>
@@ -74,7 +74,7 @@ PAGES = [
 ("garde-robe-ideale-femme", "La garde-robe idéale", "Garde-robe idéale femme : 12 basiques à avoir",
  "Les 12 basiques d'une garde-robe femme : hauts, bas, robe, veste et chaussures faciles à associer, avec des idées de tenues pour toute la semaine.",
  "La garde-robe idéale : 12 basiques faciles à associer", """
-<p class="chapo">Voici les 12 pièces que l'on ressort toute l'année. Elles vont ensemble, et elles se mélangent facilement avec ce que vous avez déjà.</p>
+<p class="chapo">Voici les 12 pièces que l'on ressort toute l'année. Elles vont ensemble, et elles se mélangent facilement avec le reste de votre dressing.</p>
 <h2>Quatre hauts</h2>
 <ul><li>Un tee-shirt blanc bien coupé.</li><li>Une chemise blanche ou bleu ciel.</li><li>Un pull fin uni.</li><li>Un haut fluide pour sortir.</li></ul>
 <h2>Trois bas</h2>
@@ -162,10 +162,10 @@ PAGES = [
 <p class="chapo">Avant de choisir, demandez-vous où vous allez, pour combien de temps, et si vous devrez beaucoup marcher. Voici des tenues complètes, du matin au soir.</p>
 <h2>Pour la détente, à la maison</h2>
 <p>À la maison aussi, on peut aimer ce qu'on porte. Choisissez des matières douces qui suivent vos mouvements : coton, maille fine ou molleton léger.</p>
-<ul><li><strong>Bien au chaud :</strong> un pantalon large en maille, un débardeur et un long gilet.</li><li><strong>Prête à ouvrir la porte :</strong> un ensemble assorti, haut et pantalon de la même couleur.</li><li><strong>Dimanche tranquille :</strong> une robe pull et de grosses chaussettes.</li></ul>
-<p>Une astuce : gardez la même couleur en haut et en bas. Même en tenue confortable, vous avez l'air apprêtée.</p>
+<ul><li><strong>Cocooning :</strong> un pantalon large en maille, un débardeur et un long gilet.</li><li><strong>Prête à ouvrir la porte :</strong> un ensemble assorti, haut et pantalon de la même couleur.</li><li><strong>Dimanche tranquille :</strong> une robe pull et de grosses chaussettes.</li></ul>
+<p>Une astuce : osez le total look, avec la même couleur en haut et en bas. Même en tenue confortable, vous avez l'air apprêtée.</p>
 <h2>Pour une sortie décontractée</h2>
-<p>Courses, promenade ou café entre amies : un jean, une maille douce et des baskets propres suffisent. Ajoutez un beau manteau ou une veste courte, et la tenue prend de l'allure.</p>
+<p>Courses, promenade ou café entre amies : un jean, une maille douce et des baskets propres suffisent. Ajoutez un beau manteau ou une veste courte, et votre look prend de l'allure.</p>
 <h2>Pour le travail</h2>
 <ul><li><strong>Bureau classique :</strong> pantalon droit, haut uni, blazer et mocassins.</li><li><strong>Ambiance décontractée :</strong> jean foncé sans trous, chemise et bottines.</li><li><strong>Journée debout :</strong> pantalon souple à ceinture confortable, tunique en coton ou en viscose, chaussures plates à bonne semelle.</li></ul>
 <p>Une touche personnelle suffit : un bijou, un foulard ou une jolie ceinture.</p>
