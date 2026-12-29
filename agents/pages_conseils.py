@@ -32,13 +32,13 @@ PAGES = [
  "Discount Live : la mode femme à petits prix, en direct", """
 <p class="chapo">Une petite équipe qui aime la mode, et qui vous parle vraiment. Les pièces sont choisies avec soin, puis montrées et portées en direct sur TikTok. C'est la même équipe qui prépare ensuite vos colis.</p>
 <h2>De jolis vêtements, sans mauvaise surprise</h2>
-<p>Une photo ne montre pas tout. Difficile de savoir comment une robe tombe vraiment, ou si sa couleur est fidèle. D'où le choix du live : la pièce bouge devant vous, et vous décidez ensuite.</p>
+<p>Une photo ne montre pas tout. On ne sait pas toujours comment une robe tombe, ni si sa couleur est fidèle. En direct, vous voyez le vêtement porté et en mouvement, puis vous décidez.</p>
 <h2>Ce que vous trouverez dans la boutique</h2>
 <p>Discount-live.fr est une boutique en ligne de prêt-à-porter féminin : robes, tops, pantalons, jupes et vestes. Des tenues pour tous les jours, et d'autres pour les grandes occasions.</p>
-<h2>Ce qui compte ici</h2>
-<ul><li><strong>Vous voyez avant d'acheter.</strong> Les questions se posent en direct, avant de payer.</li><li><strong>Des petits prix.</strong> De jolies pièces, en petites quantités.</li><li><strong>Quelqu'un vous répond.</strong> Une vraie personne répond à vos questions sous 24 h.</li></ul>
+<h2>Pourquoi acheter chez Discount Live ?</h2>
+<ul><li><strong>Vous voyez avant d'acheter.</strong> Vous posez vos questions en direct, avant de payer.</li><li><strong>Des petits prix.</strong> De jolies pièces, en petites quantités.</li><li><strong>Quelqu'un vous répond.</strong> Une vraie personne répond à vos questions sous 24 h.</li></ul>
 <h2>Où suivre les lives ?</h2>
-<p>Sur TikTok, le compte est <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a>. Une question sur la boutique ? Écrivez à <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a>. Pour une commande ou une taille, c'est <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a>. Si vous n'avez jamais commandé pendant un direct, lisez <a href="/conseils/acheter-vetements-live-tiktok.html">comment acheter en live sur TikTok</a>.</p>"""),
+<p>Sur TikTok, le compte est <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a>. Une question sur la boutique ? Écrivez à <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a>. Pour une commande ou un conseil de taille, écrivez à <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a>. Si vous n'avez jamais commandé pendant un direct, lisez <a href="/conseils/acheter-vetements-live-tiktok.html">comment acheter en live sur TikTok</a>.</p>"""),
 
 ("acheter-vetements-live-tiktok", "Acheter en live sur TikTok", "Acheter des vêtements en live TikTok : le guide",
  "Comment acheter des vêtements femme pendant un live TikTok : code, paiement, livraison, questions à poser et réflexes pour acheter en confiance.",
@@ -143,7 +143,7 @@ PAGES = [
 ("guide-des-tailles-femme", "Guide des tailles", "Guide des tailles femme : du 34 au 48 (XS à 4XL)",
  "Tableau des tailles femme du 34 au 48, de XS à 4XL. Comment prendre ses mesures et choisir entre deux tailles quand on achète ses vêtements en ligne.",
  "Guide des tailles femme : choisir la bonne taille en ligne", """
-<p class="chapo">Un 38 ne taille pas pareil dans toutes les marques. Vos mesures, elles, ne changent pas d'une boutique à l'autre : fiez-vous à elles.</p>
+<p class="chapo">Un 38 n'a pas les mêmes mesures dans toutes les marques. Pour ne pas vous tromper, comparez vos propres mesures au tableau ci-dessous.</p>
 <h2>Prendre ses mesures en deux minutes</h2>
 <ul><li><strong>Poitrine :</strong> à l'endroit le plus fort, le mètre bien horizontal.</li><li><strong>Tour de taille :</strong> au creux, au-dessus du nombril.</li><li><strong>Hanches :</strong> à l'endroit le plus large.</li></ul>
 <p>Le mètre touche la peau sans serrer. Vous n'en avez pas ? Prenez une ficelle, puis mesurez-la avec une règle.</p>
@@ -151,7 +151,7 @@ PAGES = [
 <p>D'une marque à l'autre, un 46 peut s'appeler XXL ou 3XL : fiez-vous aux centimètres, pas aux lettres. Ces mesures sont indicatives, et toutes les pièces n'existent pas dans toutes les tailles.</p>
 <h2>Vous êtes entre deux tailles ?</h2>
 <ul><li>Maille, jersey ou tissu avec élasthanne : la plus petite convient souvent.</li><li>Tissu rigide ou satiné : prenez plutôt la plus grande.</li><li>Haut : fiez-vous à la poitrine.</li><li>Pantalon ou jupe : regardez la taille et les hanches.</li><li>Robe : partez de votre mesure la plus forte.</li></ul>
-<h2>Les signes que c'est la bonne</h2>
+<h2>Comment savoir si c'est la bonne taille ?</h2>
 <ul><li>Les boutons ne tirent pas.</li><li>La couture d'épaule tombe au bord de l'épaule, sauf pour une coupe ample.</li><li>Vous levez les bras et vous vous asseyez sans gêne.</li></ul>
 <h2>Un doute ?</h2>
 <p>Envoyez vos trois mesures à <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a> : on vous dira quelle taille prendre.</p>"""),
@@ -162,7 +162,7 @@ PAGES = [
 <p class="chapo">Avant de choisir, demandez-vous où vous allez, pour combien de temps, et si vous devrez beaucoup marcher. Voici des tenues complètes, du matin au soir.</p>
 <h2>Pour la détente, à la maison</h2>
 <p>À la maison aussi, on peut aimer ce qu'on porte. Choisissez des matières douces qui suivent vos mouvements : coton, maille fine ou molleton léger.</p>
-<ul><li><strong>Cocooning :</strong> un pantalon large en maille, un débardeur et un long gilet.</li><li><strong>Prête à ouvrir la porte :</strong> un ensemble assorti, haut et pantalon de la même couleur.</li><li><strong>Dimanche tranquille :</strong> une robe pull et de grosses chaussettes.</li></ul>
+<ul><li><strong>Bien au chaud :</strong> un pantalon large en maille, un débardeur et un long gilet.</li><li><strong>Prête à ouvrir la porte :</strong> un ensemble assorti, haut et pantalon de la même couleur.</li><li><strong>Dimanche tranquille :</strong> une robe pull et de grosses chaussettes.</li></ul>
 <p>Une astuce : gardez la même couleur en haut et en bas. Même en tenue confortable, vous avez l'air apprêtée.</p>
 <h2>Pour une sortie décontractée</h2>
 <p>Courses, promenade ou café entre amies : un jean, une maille douce et des baskets propres suffisent. Ajoutez un beau manteau ou une veste courte, et la tenue prend de l'allure.</p>
@@ -208,8 +208,8 @@ MARQUE = {  # une phrase différente par page : le nom et les mots recherchés, 
  "acheter-vetements-live-tiktok": "Discount Live présente en direct des vêtements femme à petits prix : robes, tops, pantalons et vestes.",
  "associer-les-couleurs-vetements": "Pendant les lives TikTok de Discount Live, demandez à voir deux couleurs côte à côte : c'est le meilleur moyen de se décider.",
  "s-habiller-selon-sa-morphologie": "Chez Discount Live, les vêtements sont portés en direct : vous jugez la coupe sur une vraie personne, pas sur une photo retouchée.",
- "guide-des-tailles-femme": "C'est le même tableau que sur les fiches de discount-live.fr.",
- "quelle-tenue-pour-quelle-occasion": "Pour voir ces tenues portées en vrai, suivez Discount Live sur TikTok : robes, tops, pantalons et vestes y sont présentés en direct.",
+ "guide-des-tailles-femme": "Ce tableau est aussi affiché sur les fiches des articles de discount-live.fr.",
+ "quelle-tenue-pour-quelle-occasion": "Pour voir ces tenues portées en vrai, suivez Discount Live sur TikTok : robes, tops, pantalons et vestes y sont présentés et portés en direct.",
  "entretenir-ses-vetements": "Une question sur une pièce Discount Live ? Écrivez à sav@discount-live.fr."}
 
 STYLE = """
@@ -286,6 +286,7 @@ def main():
         corps += '\n<nav class="suite" aria-label="À lire aussi"><h2>À lire aussi</h2><ul>' + "".join(f'<li><a href="/conseils/{s}.html">{NOMS[s]}</a></li>' for s in SUITE[ad]) + '</ul></nav>\n<a class="voir" href="/">Découvrir la boutique Discount Live</a>'
         for signe in "?!:;»":  # espace insécable : le signe ne passe jamais seul à la ligne
             corps = corps.replace(" " + signe, "\u00a0" + signe)
+        corps = corps.replace("24 h", "24\u00a0h")
         corps = corps.replace("« ", "«\u00a0")
         fil = f'<a href="/">Accueil</a> › <a href="/conseils/">Conseils mode</a> › {nom}'
         open(os.path.join(dossier, f), "w", encoding="utf-8").write(page(f, titre, desc, h1, corps, fil, [genre, fil_donnees(("Accueil", "/"), ("Conseils mode", "/conseils/"), (nom, "/conseils/" + f))]))
