@@ -28,17 +28,17 @@ def tableau():
 # (adresse, nom court, titre Google, description Google, grand titre, texte)
 PAGES = [
 ("qui-sommes-nous", "Qui sommes-nous ?", "Mode femme à petits prix en live TikTok | Discount Live",
- "Discount Live, une petite équipe qui aime la mode : vêtements femme à petits prix, montrés et portés en direct sur TikTok, colis préparés par nos soins.",
+ "Discount Live, une petite équipe qui aime la mode : vêtements femme à petits prix, montrés et portés en direct sur TikTok, puis envoyés chez vous.",
  "Discount Live : la mode femme à petits prix, en direct", """
-<p class="chapo">Une petite équipe qui aime la mode, et qui vous parle vraiment. Nous choisissons les pièces, nous vous les montrons en direct sur TikTok, puis nous préparons vos colis nous-mêmes.</p>
-<h2>Notre idée : de jolis vêtements, sans mauvaise surprise</h2>
-<p>Une photo ne montre pas tout. Difficile de savoir comment une robe tombe vraiment, ou si sa couleur est fidèle. C'est pour cela que nous avons choisi le live : vous voyez la pièce portée, en mouvement, avant de décider.</p>
+<p class="chapo">Une petite équipe qui aime la mode, et qui vous parle vraiment. Les pièces sont choisies avec soin, puis montrées et portées en direct sur TikTok. C'est la même équipe qui prépare ensuite vos colis.</p>
+<h2>De jolis vêtements, sans mauvaise surprise</h2>
+<p>Une photo ne montre pas tout. Difficile de savoir comment une robe tombe vraiment, ou si sa couleur est fidèle. D'où le choix du live : la pièce bouge devant vous, et vous décidez ensuite.</p>
 <h2>Ce que vous trouverez dans la boutique</h2>
 <p>Discount-live.fr est une boutique en ligne de prêt-à-porter féminin : robes, tops, pantalons, jupes et vestes. Des tenues pour tous les jours, et d'autres pour les grandes occasions.</p>
-<h2>Ce qui compte pour nous</h2>
-<ul><li><strong>Vous voyez avant d'acheter.</strong> Chaque pièce est montrée et portée en direct.</li><li><strong>Des petits prix.</strong> De jolies pièces, en petites quantités.</li><li><strong>Quelqu'un vous répond.</strong> Une vraie personne répond à vos questions sous 24 h.</li></ul>
-<h2>Où nous retrouver ?</h2>
-<p>Sur TikTok, notre compte est <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a>. Une question sur la boutique ? Écrivez à <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a>. Pour une commande ou une taille, c'est <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a>. Si vous n'avez jamais commandé pendant un direct, lisez <a href="/conseils/acheter-vetements-live-tiktok.html">comment acheter en live sur TikTok</a>.</p>"""),
+<h2>Ce qui compte ici</h2>
+<ul><li><strong>Vous voyez avant d'acheter.</strong> Les questions se posent en direct, avant de payer.</li><li><strong>Des petits prix.</strong> De jolies pièces, en petites quantités.</li><li><strong>Quelqu'un vous répond.</strong> Une vraie personne répond à vos questions sous 24 h.</li></ul>
+<h2>Où suivre les lives ?</h2>
+<p>Sur TikTok, le compte est <a href="%(tiktok)s" rel="noopener" target="_blank">@discountlive.fr</a>. Une question sur la boutique ? Écrivez à <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a>. Pour une commande ou une taille, c'est <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a>. Si vous n'avez jamais commandé pendant un direct, lisez <a href="/conseils/acheter-vetements-live-tiktok.html">comment acheter en live sur TikTok</a>.</p>"""),
 
 ("acheter-vetements-live-tiktok", "Acheter en live sur TikTok", "Acheter des vêtements en live TikTok : le guide",
  "Comment acheter des vêtements femme pendant un live TikTok : code, paiement, livraison, questions à poser et réflexes pour acheter en confiance.",
@@ -51,11 +51,11 @@ PAGES = [
 <h2>Les bonnes questions à poser pendant le direct</h2>
 <ul><li>Quelle taille porte la personne qui essaie, et combien mesure-t-elle ?</li><li>Le tissu s'étire-t-il ? Est-il doublé ou transparent ?</li><li>Pouvez-vous montrer le dos, l'ourlet et la fermeture ?</li></ul>
 <h2>Acheter en live en toute confiance</h2>
-<ul><li>N'écrivez jamais votre numéro de carte dans un chat ou un message privé.</li><li>Payez uniquement sur le site de la boutique, après avoir vérifié son adresse.</li><li>Méfiez-vous des faux comptes. Le nôtre s'écrit @discountlive.fr, sans tiret. Notre site s'écrit discount-live.fr, avec un tiret.</li></ul>
+<ul><li>N'écrivez jamais votre numéro de carte dans un chat ou un message privé.</li><li>Payez uniquement sur le site de la boutique, après avoir vérifié son adresse.</li><li>Méfiez-vous des faux comptes. Le vrai s'écrit @discountlive.fr, sans tiret. Le site s'écrit discount-live.fr, avec un tiret.</li></ul>
 <h2>Et sans TikTok ?</h2>
 <p>Le live n'est pas obligatoire. Vous pouvez aussi commander directement dans la collection du site.</p>
 <h2>Et si la pièce ne va pas ?</h2>
-<p>Vous disposez de 14 jours après la réception pour changer d'avis. Les frais de renvoi sont à votre charge, sauf si l'article est abîmé ou envoyé par erreur. Le remboursement est fait au plus tard 14 jours après votre demande, dès que nous avons le colis ou la preuve de son envoi. Tout est expliqué dans nos <a href="/legal.html#livraison-retours">conditions de livraison et de retour</a>.</p>"""),
+<p>Vous disposez de 14 jours après la réception pour changer d'avis. Les frais de renvoi sont à votre charge, sauf si l'article est abîmé ou envoyé par erreur. Le remboursement est fait au plus tard 14 jours après votre demande, dès réception du colis ou de la preuve de son envoi. Tout est expliqué dans les <a href="/legal.html#livraison-retours">conditions de livraison et de retour</a>.</p>"""),
 
 ("bien-s-habiller-pas-cher", "Bien s'habiller pas cher", "Bien s'habiller pas cher : 9 astuces mode femme",
  "Comment être élégante avec un petit budget ? 9 astuces de mode femme pour bien choisir ses vêtements et avoir de l'allure sans se ruiner.",
@@ -69,7 +69,7 @@ PAGES = [
 <ol start="7"><li><strong>Un coup de fer</strong> suffit souvent à transformer une tenue.</li><li><strong>Un ourlet à la bonne longueur</strong> donne tout de suite une allure plus nette.</li><li><strong>Une ceinture, un foulard ou de jolis boutons</strong> donnent du caractère à une pièce simple.</li></ol>
 <h2>Et surtout, sentez-vous bien</h2>
 <p>Si vous tirez sur votre robe toute la journée, elle n'est pas pour vous, même si elle est magnifique sur le cintre.</p>
-<p>Pour savoir quelles pièces acheter en premier, suivez notre liste de la <a href="/conseils/garde-robe-ideale-femme.html">garde-robe idéale</a>.</p>"""),
+<p>Pour savoir quelles pièces acheter en premier, suivez la liste de la <a href="/conseils/garde-robe-ideale-femme.html">garde-robe idéale</a>.</p>"""),
 
 ("garde-robe-ideale-femme", "La garde-robe idéale", "Garde-robe idéale femme : 12 basiques à avoir",
  "Les 12 basiques d'une garde-robe femme : hauts, bas, robe, veste et chaussures faciles à associer, avec des idées de tenues pour toute la semaine.",
@@ -138,7 +138,7 @@ PAGES = [
 <p>Profitez des manteaux longs et des pantalons amples. Vérifiez surtout la longueur des manches et de l'entrejambe.</p>
 <h2>La règle des volumes</h2>
 <p>Ample en bas, plus ajusté en haut, ou l'inverse. Si tout est large, montrez vos poignets ou vos chevilles pour alléger la tenue.</p>
-<p>Même une belle coupe tombe mal si le vêtement est trop petit ou trop grand. Prenez deux minutes avec notre <a href="/conseils/guide-des-tailles-femme.html">guide des tailles</a>.</p>"""),
+<p>Même une belle coupe tombe mal si le vêtement est trop petit ou trop grand. Prenez deux minutes avec le <a href="/conseils/guide-des-tailles-femme.html">guide des tailles</a>.</p>"""),
 
 ("guide-des-tailles-femme", "Guide des tailles", "Guide des tailles femme : du 34 au 48 (XS à 4XL)",
  "Tableau des tailles femme du 34 au 48, de XS à 4XL. Comment prendre ses mesures et choisir entre deux tailles quand on achète ses vêtements en ligne.",
@@ -154,16 +154,16 @@ PAGES = [
 <h2>Les signes que c'est la bonne</h2>
 <ul><li>Les boutons ne tirent pas.</li><li>La couture d'épaule tombe au bord de l'épaule, sauf pour une coupe ample.</li><li>Vous levez les bras et vous vous asseyez sans gêne.</li></ul>
 <h2>Un doute ?</h2>
-<p>Envoyez-nous vos trois mesures à <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a> : nous vous dirons quelle taille prendre.</p>"""),
+<p>Envoyez vos trois mesures à <a href="mailto:sav@discount-live.fr">sav@discount-live.fr</a> : on vous dira quelle taille prendre.</p>"""),
 
 ("quelle-tenue-pour-quelle-occasion", "Une tenue pour chaque occasion", "Tenue femme : travail, détente, mariage, soirée",
  "Que porter au travail, à la maison, au restaurant, à un mariage ou en soirée ? Des idées de tenues femme complètes, du haut jusqu'aux chaussures.",
  "Quelle tenue pour quelle occasion ? Travail, détente, mariage…", """
-<p class="chapo">Avant de choisir, demandez-vous où vous allez, pour combien de temps, et si vous devrez beaucoup marcher. Voici nos idées de tenues complètes, du matin au soir.</p>
+<p class="chapo">Avant de choisir, demandez-vous où vous allez, pour combien de temps, et si vous devrez beaucoup marcher. Voici des tenues complètes, du matin au soir.</p>
 <h2>Pour la détente, à la maison</h2>
 <p>À la maison aussi, on peut aimer ce qu'on porte. Choisissez des matières douces qui suivent vos mouvements : coton, maille fine ou molleton léger.</p>
 <ul><li><strong>Cocooning :</strong> un pantalon large en maille, un débardeur et un long gilet.</li><li><strong>Prête à ouvrir la porte :</strong> un ensemble assorti, haut et pantalon de la même couleur.</li><li><strong>Dimanche tranquille :</strong> une robe pull et de grosses chaussettes.</li></ul>
-<p>Notre astuce : gardez la même couleur en haut et en bas. Même en tenue confortable, vous avez l'air apprêtée.</p>
+<p>Une astuce : gardez la même couleur en haut et en bas. Même en tenue confortable, vous avez l'air apprêtée.</p>
 <h2>Pour une sortie décontractée</h2>
 <p>Courses, promenade ou café entre amies : un jean, une maille douce et des baskets propres suffisent. Ajoutez un beau manteau ou une veste courte, et la tenue prend de l'allure.</p>
 <h2>Pour le travail</h2>
@@ -181,7 +181,7 @@ PAGES = [
 <ul><li><strong>Grand froid :</strong> plusieurs couches fines tiennent plus chaud qu'un seul gros pull, et on en retire une à l'intérieur.</li><li><strong>Forte chaleur :</strong> robe ample ou pantalon léger, en coton, en lin ou en viscose.</li><li><strong>Temps incertain :</strong> un trench et des chaussures fermées.</li></ul>
 <h2>Du bureau à la soirée</h2>
 <p>Vous sortez directement après le travail ? Gardez la robe ou le pantalon noir. Remplacez le blazer par une veste plus habillée, les mocassins par des talons, et ajoutez des boucles d'oreilles. Cinq minutes suffisent.</p>
-<p>Envie d'être élégante sans vous ruiner ? Nos astuces pour <a href="/conseils/bien-s-habiller-pas-cher.html">bien s'habiller pas cher</a> vous aideront.</p>"""),
+<p>Envie d'être élégante sans vous ruiner ? Ces astuces pour <a href="/conseils/bien-s-habiller-pas-cher.html">bien s'habiller pas cher</a> vous aideront.</p>"""),
 
 ("entretenir-ses-vetements", "Entretenir ses vêtements", "Entretenir ses vêtements : lavage et étiquettes",
  "Coton, viscose, satin, laine, velours : comment laver chaque matière, lire les symboles de l'étiquette et garder ses vêtements plus longtemps.",
@@ -208,8 +208,8 @@ MARQUE = {  # une phrase différente par page : le nom et les mots recherchés, 
  "acheter-vetements-live-tiktok": "Discount Live présente en direct des vêtements femme à petits prix : robes, tops, pantalons et vestes.",
  "associer-les-couleurs-vetements": "Pendant les lives TikTok de Discount Live, demandez à voir deux couleurs côte à côte : c'est le meilleur moyen de se décider.",
  "s-habiller-selon-sa-morphologie": "Chez Discount Live, les vêtements sont portés en direct : vous jugez la coupe sur une vraie personne, pas sur une photo retouchée.",
- "guide-des-tailles-femme": "C'est le tableau que nous utilisons sur discount-live.fr.",
- "quelle-tenue-pour-quelle-occasion": "Pour voir ces tenues portées en vrai, suivez Discount Live sur TikTok : nous montrons des robes, des tops, des pantalons et des vestes pour toute la semaine.",
+ "guide-des-tailles-femme": "C'est le même tableau que sur les fiches de discount-live.fr.",
+ "quelle-tenue-pour-quelle-occasion": "Pour voir ces tenues portées en vrai, suivez Discount Live sur TikTok : robes, tops, pantalons et vestes y sont présentés en direct.",
  "entretenir-ses-vetements": "Une question sur une pièce Discount Live ? Écrivez à sav@discount-live.fr."}
 
 STYLE = """

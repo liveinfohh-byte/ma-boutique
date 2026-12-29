@@ -48,11 +48,11 @@
     d.innerHTML = '<div class="da-c">' +
       '<button type="button" class="da-logo">DISCOUNT LIVE</button><p class="da-sous">Mode femme à petits prix</p>' +
       '<h1>La boutique ouvre fin janvier 2027</h1>' +
-      '<p class="da-intro">Robes, tops, pantalons, vestes : nos pièces seront présentées et essayées en direct sur TikTok.</p>' +
+      '<p class="da-intro">Robes, tops, pantalons, vestes : les pièces seront présentées et essayées en direct sur TikTok.</p>' +
       '<div class="da-carte"><h2>Soyez prévenue de l\'ouverture</h2><p>Laissez votre e-mail : nous vous écrirons pour le premier live et l\'ouverture de la boutique.</p>' +
       '<form novalidate><input type="email" autocomplete="email" placeholder="Votre e-mail" aria-label="Votre e-mail"><button class="da-b" type="submit">Prévenez-moi</button></form>' +
       '<p class="da-msg" role="status"></p><p class="da-note">Votre e-mail sert uniquement à recevoir nos annonces. Désinscription en un clic dans chaque message.</p></div>' +
-      '<div class="da-carte"><h2>Comment ça se passera ?</h2><ol><li>Vous regardez le live et choisissez votre pièce.</li><li>Nous vous donnons un code.</li><li>Vous payez en ligne par carte bancaire.</li><li>Votre colis part sous 24 h après le paiement, hors dimanches et jours fériés.</li></ol></div>' +
+      '<div class="da-carte"><h2>Comment ça se passera ?</h2><ol><li>Vous regardez le live et choisissez votre pièce.</li><li>Vous recevez un code.</li><li>Vous payez en ligne par carte bancaire.</li><li>Votre colis part sous 24 h après le paiement, hors dimanches et jours fériés.</li></ol></div>' +
       '<a class="da-b da-t" href="https://www.tiktok.com/@discountlive.fr" target="_blank" rel="noopener">Suivre @discountlive.fr sur TikTok</a>' +
       '<p class="da-pied">Une question ? <a href="mailto:contact@discount-live.fr">contact@discount-live.fr</a><br><a href="/conseils/">Conseils mode</a> • <a href="/legal.html#mentions-legales">Mentions légales</a> • <a href="/legal.html#confidentialite">Confidentialité</a><br>© Discount Live</p></div>';
     document.body.insertBefore(d, document.body.firstChild);
