@@ -203,7 +203,7 @@ def page_produit(p, ref, slug, img):
 <link rel="stylesheet" href="/seo.css?v=4">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
 <script type="application/ld+json">{json.dumps(fil, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
-<script src="/attente.js?v=8"></script>
+<script src="/attente.js?v=9"></script>
 </head>
 <body>
 <div class="banner">POINT RELAIS OFFERT DÈS 100 € EN FRANCE • EXPÉDITION 24 H</div>
@@ -284,7 +284,7 @@ def page_collection(items):
 <link rel="stylesheet" href="/style.css?v=819">
 <link rel="stylesheet" href="/seo.css?v=4">
 <script type="application/ld+json">{json.dumps(liste, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
-<script src="/attente.js?v=8"></script>
+<script src="/attente.js?v=9"></script>
 </head>
 <body>
 <div class="banner">POINT RELAIS OFFERT DÈS 100 € EN FRANCE • EXPÉDITION 24 H</div>
@@ -323,6 +323,9 @@ def boutique_ouverte():
 def sitemap(items):
     jour = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     urls = [(f"{SITE}/", "daily", "1.0"), (f"{SITE}/collection.html", "daily", "0.9"), (f"{SITE}/lives.html", "weekly", "0.6"), (f"{SITE}/legal.html", "monthly", "0.3")]
+    conseils = os.path.join(RACINE, "conseils")  # pages de conseils, visibles aussi avant l'ouverture
+    if os.path.isdir(conseils):
+        urls += [(f"{SITE}/conseils/" + ("" if f == "index.html" else f), "monthly", "0.7") for f in sorted(os.listdir(conseils)) if f.endswith(".html")]
     urls += [(f"{SITE}/produit/{s}.html", "weekly", "0.8") for p, ref, s, img in items]
     corps = "".join(
         f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{jour}</lastmod>\n    <changefreq>{f}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n"
