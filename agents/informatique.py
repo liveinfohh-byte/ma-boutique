@@ -237,17 +237,22 @@ def controles_renforces(now, prods, commandes, rouges, jaunes, infos):
     if GH_TOKEN:
         try:
             depuis = (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
-            def executions(filtre=""):
+            def executions(filtre="", robot="", nombre=100):
                 req = urllib.request.Request(
-                    f"https://api.github.com/repos/{GH_REPO}/actions/runs?per_page=100&created=%3E{depuis}{filtre}",
+                    f"https://api.github.com/repos/{GH_REPO}/actions/{robot}runs?per_page={nombre}&created=%3E{depuis}{filtre}",
                     headers={"Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json", "User-Agent": "DiscountLive-Agent"})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     return json.loads(r.read().decode())
             echecs, derniere = {}, {}
+            racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             for run in executions("&status=failure").get("workflow_runs", []):  # du plus récent au plus ancien
-                echecs.setdefault(run.get("name"), []).append(run.get("created_at") or "")
-            for run in executions("&status=success").get("workflow_runs", []):
-                derniere.setdefault(run.get("name"), run.get("created_at") or "")
+                if not os.path.exists(os.path.join(racine, str(run.get("path") or "").split("@")[0])):
+                    continue  # robot supprimé depuis : son ancien échec n'a plus d'importance
+                nom = run.get("name")
+                echecs.setdefault(nom, []).append(run.get("created_at") or "")
+                if nom not in derniere:  # sa dernière réussite, demandée pour lui seul (la liste générale est trop courte)
+                    ok = executions("&status=success", f"workflows/{run.get('workflow_id')}/", 1).get("workflow_runs", [])
+                    derniere[nom] = ok[0].get("created_at") or "" if ok else ""
             for nom, dates in echecs.items():
                 n = len(dates)
                 if derniere.get(nom, "") < dates[0]:  # rien de réussi depuis le dernier échec
