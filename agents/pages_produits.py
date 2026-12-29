@@ -312,6 +312,14 @@ def page_collection(items):
 """
 
 
+def boutique_ouverte():
+    """Lit l'interrupteur de la page d'attente (attente.js) : une seule chose à changer le jour de l'ouverture."""
+    try:
+        return "BOUTIQUE_OUVERTE = true" in open(os.path.join(RACINE, "attente.js"), encoding="utf-8").read()
+    except OSError:
+        return True
+
+
 def sitemap(items):
     jour = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     urls = [(f"{SITE}/", "daily", "1.0"), (f"{SITE}/collection.html", "daily", "0.9"), (f"{SITE}/lives.html", "weekly", "0.6"), (f"{SITE}/legal.html", "monthly", "0.3")]
@@ -384,7 +392,10 @@ def main():
             os.remove(os.path.join(dossier, f))  # produit supprimé de la boutique
 
     ecrire("collection.html", page_collection(items))
-    ecrire("sitemap.xml", sitemap(items))
+    plan = sitemap(items)
+    if not boutique_ouverte():  # avant l'ouverture, collection, lives et articles renvoient à la page d'attente : on ne les propose pas à Google
+        plan = re.sub(r"  <url>\s*<loc>[^<]*/(?:collection\.html|lives\.html|produit/[^<]*)</loc>.*?</url>\n", "", plan, flags=re.S)
+    ecrire("sitemap.xml", plan)
     ecrire("google-shopping.xml", flux_google(items))
 
     print(f"{len(items)} page(s) produit générée(s).")
