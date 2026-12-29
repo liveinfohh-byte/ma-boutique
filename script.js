@@ -272,10 +272,11 @@ function openDetail(id) {
   const sizeArr = trierTailles((p.tailles || 'Unique').split(',').map(function(s) { return s.trim(); }).filter(Boolean));
   selectedSize = sizeArr[0] || 'Unique';
   const sizeBtns = sizeArr.map(function(s, idx) { return '<button type="button" class="size-btn ' + (idx === 0 ? 'active' : '') + '" onclick="selectSize(this, \'' + s + '\')">' + s + '</button>'; }).join('');
-  const avecPhotos = cols.some(function(c) { return validImg(c.image, ''); }); // une miniature par couleur dès qu'une photo existe
+  const genreMini = window.dlGenre ? dlGenre(p) : '';
+  const avecPhotos = cols.some(function(c) { return validImg(c.mini || c.image, ''); }); // une miniature par couleur dès qu'une photo existe
   const colorBlock = cols.length
     ? '<p style="font-size:13px;font-weight:700;margin-top:10px">Couleur : <span id="color-name"></span></p><div class="color-group">' +
-      cols.map(function(c, i) { const ph = validImg(c.image, ''); return '<button type="button" class="color-btn' + (avecPhotos ? ' photo' : '') + '" data-i="' + i + '" title="' + esc(c.nom) + '" aria-label="' + esc(c.nom) + '" style="background:' + esc(c.hex || '#ccc') + '" onclick="selectColor(' + i + ')">' + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</button>'; }).join('') +
+      cols.map(function(c, i) { const ph = validImg(c.mini || c.image, ''); return '<button type="button" class="color-btn' + (avecPhotos ? ' photo' : '') + '" data-i="' + i + '" title="' + esc(c.nom) + '" aria-label="' + esc(c.nom) + '" style="background:' + esc(c.hex || '#ccc') + '" onclick="selectColor(' + i + ')">' + (ph ? '<img class="' + (c.mini ? 'seule' : 'serre ' + esc(genreMini || 'robe')) + '" src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</button>'; }).join('') +
       '</div><p id="color-stock" class="color-stock"></p>'
     : '';
   document.getElementById('prod-detail-box').innerHTML = '<div class="prod-detail"><img id="detail-img" src="' + imgUrl + '" alt="' + esc(p.nom) + '"><div><span class="tag">' + p.id + '</span><h2 style="margin-top:10px">' + esc(p.nom) + '</h2><h3 style="color:var(--rose);margin:8px 0">' + prixFR(p.prix) + '</h3><p style="color:#555;margin-bottom:14px">' + esc(p.desc || 'Pièce exclusive sélectionnée pour nos lives.') + '</p>' + colorBlock + '<p style="font-size:13px;font-weight:700">Choisir la taille :</p><div class="size-group">' + sizeBtns + '</div><button id="btn-add-cart" class="btn" style="width:100%" onclick="addToCart(\'' + p.id + '\')">Ajouter au panier</button></div></div>';
@@ -733,7 +734,12 @@ function addColorRow(c) {
       '<img class="cr-prev" alt="" src="' + esc(c.image || '') + '" style="' + (c.image ? '' : 'display:none') + '">' +
       '<input type="file" accept="image/*" class="inp" onchange="compressColorPhoto(this)">' +
       '<input type="text" class="inp cr-img" placeholder="ou lien URL photo" value="' + esc(urlVal) + '">' +
+    '</div>' +
+    '<div class="color-row-photo cr-mini"><span class="cr-mini-cadre"><img alt="" src="' + esc(c.mini || '') + '" style="' + (c.mini ? '' : 'display:none') + '"></span>' +
+      '<label>Petite photo : la pièce seule, à plat sur un fond blanc<input type="file" accept="image/*" class="inp" onchange="dlMiniPhoto(this)"></label>' +
+      '<button type="button" class="btn" style="' + (c.mini ? '' : 'display:none') + '" onclick="dlMiniPhoto(this,1)" aria-label="Retirer la petite photo">✕</button>' +
     '</div>';
+  row.dataset.mini = c.mini || '';
   document.getElementById('np-colors').appendChild(row);
   renderColorSizes(row, c.tailles || {});
   syncStockField();
@@ -784,6 +790,7 @@ function readColorRows() {
     if (aTailles) r.querySelector('.cr-stock').value = stock;
     const col = { nom: r.querySelector('.cr-name').value.trim(), hex: r.querySelector('.cr-hex').value, image: r.querySelector('.cr-img').value.trim() || r.dataset.img || '', stock: stock };
     if (aTailles) col.tailles = tailles;
+    if (r.dataset.mini) col.mini = r.dataset.mini;
     out.push(col);
   });
   return out;

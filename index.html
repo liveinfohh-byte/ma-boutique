@@ -35,7 +35,8 @@
   .color-btn.active{box-shadow:0 0 0 2px #161616}
   .color-btn.soldout{opacity:.35}
   .color-btn.soldout::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent 46%,#161616 47%,#161616 53%,transparent 54%)}
-  .color-btn.photo{width:62px;height:82px;border-radius:10px;overflow:hidden}.color-btn.photo img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;border-radius:7px;pointer-events:none}
+  .color-btn.photo{width:62px;height:82px;border-radius:10px;overflow:hidden}.color-btn.photo{border-color:#f4f2f0}.color-btn.photo img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;pointer-events:none}.color-btn.photo:has(img.seule){background:#f4f2f0!important}.color-btn.photo img.seule{object-fit:contain;object-position:center;mix-blend-mode:multiply;padding:4px}.color-btn.photo img.serre{transform:scale(1.55);transform-origin:50% 62%}.color-btn.photo img.serre.bas{transform:scale(1.35);transform-origin:50% 100%}.color-btn.photo img.serre.robe{transform:scale(1.25);transform-origin:50% 100%}
+  .cr-mini label{flex:1;font-size:12px;font-weight:700}.cr-mini label .inp{width:100%;margin-top:4px;font-weight:400}.cr-mini-cadre{width:44px;height:56px;border-radius:6px;background:#f4f2f0;border:1px solid #dcd3cc;flex:none;overflow:hidden}.cr-mini-cadre img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
   .color-stock{font-size:12px;margin-bottom:12px;color:#555}
   .color-stock.low{color:#c62828;font-weight:700}
   .card-swatches{display:flex;gap:5px;margin-top:6px}
@@ -413,13 +414,13 @@
 </footer>
 <!-- Chargement en parallèle : tous les fichiers se téléchargent en même temps et s'exécutent dans l'ordre -->
 <script defer src="/supabase-js-2.121.0.js"></script>
-<script defer src="script.js?v=1057"></script>
+<script defer src="script.js?v=1058"></script>
 <script defer src="retours.js?v=7"></script>
-<script defer src="extras.js?v=57"></script>
+<script defer src="extras.js?v=58"></script>
 <script defer src="marges.js?v=9"></script>
 <script defer src="marketing.js?v=16"></script>
 <script defer src="animations.js?v=4"></script>
-<script defer src="plus.js?v=5"></script>
+<script defer src="plus.js?v=6"></script>
 <script defer src="categories.js?v=2"></script>
 <script defer src="fiche.js?v=11"></script>
 <script defer src="zoom.js?v=1"></script>

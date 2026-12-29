@@ -95,6 +95,38 @@
     } catch (e) { toast('Photo illisible'); }
   };
 
+  // Petite photo d'une couleur : la pièce seule. Le vide autour du vêtement est coupé, pour qu'il remplisse la miniature
+  function couperVide(file) {
+    return new Promise(function (ok, ko) {
+      var im = new Image(), u = URL.createObjectURL(file); im.onerror = ko;
+      im.onload = function () {
+        URL.revokeObjectURL(u);
+        var e1 = Math.min(1, 700 / Math.max(im.width, im.height)), w = Math.round(im.width * e1), h = Math.round(im.height * e1);
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var x = cv.getContext('2d', { willReadFrequently: true });
+        x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+        var d = x.getImageData(0, 0, w, h).data, coins = [[3, 3], [w - 4, 3], [3, h - 4], [w - 4, h - 4]].map(function (p) { var i = (p[1] * w + p[0]) * 4; return [d[i], d[i + 1], d[i + 2]]; });
+        var fond = [0, 1, 2].map(function (k) { return coins.map(function (c) { return c[k]; }).sort(function (a, b) { return a - b; })[1]; });
+        var lig = new Array(h).fill(0), col = new Array(w).fill(0);
+        for (var b = 0; b < h; b++) for (var a = 0; a < w; a++) { var i = (b * w + a) * 4; if (Math.abs(d[i] - fond[0]) + Math.abs(d[i + 1] - fond[1]) + Math.abs(d[i + 2] - fond[2]) > 28) { lig[b]++; col[a]++; } }
+        var bord = function (t, n) { var s = n * 0.015, g = t.findIndex(function (v) { return v > s; }), f = t.length - 1; while (f > g && t[f] <= s) f--; return g < 0 ? [0, t.length - 1] : [g, f]; };
+        var H = bord(lig, w), W = bord(col, h), m = Math.round(Math.max(H[1] - H[0], W[1] - W[0]) * 0.05);
+        var g = Math.max(0, W[0] - m), t = Math.max(0, H[0] - m), l = Math.min(w, W[1] + m) - g, ha = Math.min(h, H[1] + m) - t;
+        if (l < w * 0.15 || ha < h * 0.15) { g = 0; t = 0; l = w; ha = h; } // pièce mal repérée : la photo reste entière
+        var c2 = document.createElement('canvas'); c2.width = l; c2.height = ha; c2.getContext('2d').drawImage(cv, g, t, l, ha, 0, 0, l, ha);
+        c2.toBlob(function (bl) { bl ? ok(bl) : ko(); }, 'image/jpeg', 0.92);
+      };
+      im.src = u;
+    });
+  }
+  window.dlMiniPhoto = async function (el, retirer) {
+    var row = el.closest('.color-row'), z = row.querySelector('.cr-mini'), im = z.querySelector('img'), x = z.querySelector('button');
+    if (retirer) { row.dataset.mini = ''; im.removeAttribute('src'); im.style.display = 'none'; x.style.display = 'none'; z.querySelector('input').value = ''; return; }
+    var f = el.files && el.files[0]; if (!f) return;
+    toast('Préparation de la petite photo…');
+    try { var u = await envoyerPhoto(await couperVide(f)); row.dataset.mini = u; im.src = u; im.style.display = ''; x.style.display = ''; }
+    catch (e) { toast('Photo illisible'); }
+  };
+
   /* ---------- 3. Vitesse ---------- */
   // Chargement différé des images
   function lazy(root) {
