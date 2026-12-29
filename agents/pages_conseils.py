@@ -235,6 +235,7 @@ def page(adresse, titre, description, h1, corps, fil, donnees):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{e(titre)}</title>
 <meta name="description" content="{e(description)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{e(titre)}">
 <meta property="og:description" content="{e(description)}">

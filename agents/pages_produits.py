@@ -182,6 +182,7 @@ def page_produit(p, ref, slug, img):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{e(titre)}</title>
 <meta name="description" content="{e(desc[:155])}">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="product">
 <meta property="og:title" content="{e(nom)} — DISCOUNT LIVE">
@@ -269,6 +270,7 @@ def page_collection(items):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Collection prêt-à-porter femme — robes, blouses, ensembles | DISCOUNT LIVE</title>
 <meta name="description" content="Toute la collection Discount Live : robes, blouses, ensembles et pièces présentées en live TikTok. Expédition 24 h, retours 14 jours.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{SITE}/collection.html">
 <meta property="og:title" content="Collection — DISCOUNT LIVE">
 <meta property="og:image" content="{SITE}/og-image.jpg">
