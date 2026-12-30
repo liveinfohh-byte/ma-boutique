@@ -200,7 +200,7 @@ def page_produit(p, ref, slug, img):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=820">
+<link rel="stylesheet" href="/style.css?v=821">
 <link rel="stylesheet" href="/seo.css?v=4">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
 <script type="application/ld+json">{json.dumps(fil, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
@@ -283,7 +283,7 @@ def page_collection(items):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=820">
+<link rel="stylesheet" href="/style.css?v=821">
 <link rel="stylesheet" href="/seo.css?v=4">
 <script type="application/ld+json">{json.dumps(liste, ensure_ascii=False).replace(chr(60), chr(92)+"u003c")}</script>
 <script src="/attente.js?v=10"></script>

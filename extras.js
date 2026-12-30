@@ -104,15 +104,27 @@
         var e1 = Math.min(1, 700 / Math.max(im.width, im.height)), w = Math.round(im.width * e1), h = Math.round(im.height * e1);
         var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var x = cv.getContext('2d', { willReadFrequently: true });
         x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
-        var d = x.getImageData(0, 0, w, h).data, coins = [[3, 3], [w - 4, 3], [3, h - 4], [w - 4, h - 4]].map(function (p) { var i = (p[1] * w + p[0]) * 4; return [d[i], d[i + 1], d[i + 2]]; });
-        var fond = [0, 1, 2].map(function (k) { return coins.map(function (c) { return c[k]; }).sort(function (a, b) { return a - b; })[1]; });
-        var lig = new Array(h).fill(0), col = new Array(w).fill(0);
-        for (var b = 0; b < h; b++) for (var a = 0; a < w; a++) { var i = (b * w + a) * 4; if (Math.abs(d[i] - fond[0]) + Math.abs(d[i + 1] - fond[1]) + Math.abs(d[i + 2] - fond[2]) > 28) { lig[b]++; col[a]++; } }
+        var d = x.getImageData(0, 0, w, h).data, bande = Math.max(2, Math.round(w * 0.03));
+        function cote(l, de) { var s = [0, 0, 0]; for (var a = de; a < de + bande; a++) for (var k = 0; k < 3; k++) s[k] += d[(l * w + a) * 4 + k]; return s.map(function (v) { return v / bande; }); }
+        var lig = new Array(h).fill(0), col = new Array(w).fill(0), ecarts = new Uint16Array(w * h);
+        for (var b = 0; b < h; b++) { // le fond est relu à chaque ligne, à gauche et à droite : un mur beige ou une ombre légère ne trompent plus
+          var fg = cote(b, 0), fd = cote(b, w - bande);
+          for (var a = 0; a < w; a++) { var i = (b * w + a) * 4, r = a / w, ec = 0; for (var k = 0; k < 3; k++) ec += Math.abs(d[i + k] - fg[k] * (1 - r) - fd[k] * r); ecarts[b * w + a] = ec; }
+        }
+        var seuil = Math.max(42, 0.35 * Array.from(ecarts).sort(function (u, v) { return u - v; })[Math.floor(w * h * 0.97)]); // pièce bien visible : les plis du mur ne comptent pas
+        ecarts.forEach(function (v, n) { if (v > seuil) { lig[Math.floor(n / w)]++; col[n % w]++; } });
         var bord = function (t, n) { var s = n * 0.015, g = t.findIndex(function (v) { return v > s; }), f = t.length - 1; while (f > g && t[f] <= s) f--; return g < 0 ? [0, t.length - 1] : [g, f]; };
-        var H = bord(lig, w), W = bord(col, h), m = Math.round(Math.max(H[1] - H[0], W[1] - W[0]) * 0.05);
-        var g = Math.max(0, W[0] - m), t = Math.max(0, H[0] - m), l = Math.min(w, W[1] + m) - g, ha = Math.min(h, H[1] + m) - t;
-        if (l < w * 0.15 || ha < h * 0.15) { g = 0; t = 0; l = w; ha = h; } // pièce mal repérée : la photo reste entière
-        var c2 = document.createElement('canvas'); c2.width = l; c2.height = ha; c2.getContext('2d').drawImage(cv, g, t, l, ha, 0, 0, l, ha);
+        var H = bord(lig, w), W = bord(col, h), pl = W[1] - W[0], ph = H[1] - H[0];
+        if (pl < w * 0.15 || ph < h * 0.15) { W = [0, w - 1]; H = [0, h - 1]; pl = w; ph = h; } // pièce mal repérée : la photo reste entière
+        // cadre à la forme exacte de la miniature, pièce au milieu ; s'il dépasse de la photo, le bord est prolongé
+        var F = 0.76, ha = Math.round(Math.max(ph, pl / F) * 1.1), l = Math.round(ha * F), g = Math.round((W[0] + W[1] - l) / 2), t = Math.round((H[0] + H[1] - ha) / 2);
+        if (l <= w) g = Math.min(Math.max(0, g), w - l); if (ha <= h) t = Math.min(Math.max(0, t), h - ha);
+        var c1 = document.createElement('canvas'); c1.width = l; c1.height = h; var x1 = c1.getContext('2d');
+        if (g < 0) x1.drawImage(cv, 0, 0, 2, h, 0, 0, -g + 1, h); if (g + l > w) x1.drawImage(cv, w - 2, 0, 2, h, w - g - 1, 0, g + l - w + 1, h);
+        x1.drawImage(cv, -g, 0);
+        var c2 = document.createElement('canvas'); c2.width = l; c2.height = ha; var x2 = c2.getContext('2d');
+        if (t < 0) x2.drawImage(c1, 0, 0, l, 2, 0, 0, l, -t + 1); if (t + ha > h) x2.drawImage(c1, 0, h - 2, l, 2, 0, h - t - 1, l, t + ha - h + 1);
+        x2.drawImage(c1, 0, -t);
         c2.toBlob(function (bl) { bl ? ok(bl) : ko(); }, 'image/jpeg', 0.92);
       };
       im.src = u;

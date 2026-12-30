@@ -38,7 +38,7 @@
     '#dl-panneau{position:absolute;left:0;right:0;bottom:100%;background:var(--card);border-top:1px solid var(--border);border-radius:16px 16px 0 0;box-shadow:0 -10px 24px rgba(22,22,22,.12);padding:16px 4% 14px;display:none;max-height:60vh;overflow-y:auto}' +
     '#dl-achat.ouvert #dl-panneau{display:block}' +
     '#dl-panneau>div{display:flex;gap:14px;max-width:640px;margin:0 auto}#dl-panneau img{width:84px;height:112px;object-fit:cover;border-radius:8px;flex:none}' +
-    '#dl-panneau p{font-size:13px;font-weight:700;margin:0 0 8px}#dl-panneau .size-group{margin:0}#dl-panneau .color-group{margin:0 0 14px}#dl-panneau button{-webkit-tap-highlight-color:transparent}#dl-panneau .color-btn{width:40px;height:40px}#dl-panneau .color-btn.photo{width:54px;height:72px}#dl-panneau .color-btn.photo img{width:100%;height:100%;min-width:0;max-width:none;margin:0;aspect-ratio:auto;border-radius:0}#dl-panneau .color-btn.photo img.seule{object-fit:contain}' +
+    '#dl-panneau p{font-size:13px;font-weight:700;margin:0 0 8px}#dl-panneau .size-group{margin:0}#dl-panneau .color-group{margin:0 0 14px}#dl-panneau button{-webkit-tap-highlight-color:transparent}#dl-panneau .color-btn{width:40px;height:40px}#dl-panneau .color-btn.photo{width:54px;height:72px}#dl-panneau .color-btn.photo img{width:100%;height:100%;min-width:0;max-width:none;margin:0;aspect-ratio:auto;border-radius:0}' +
     '.dl-restant{font-size:13px;color:#5b4a46;margin:-12px 0 18px}' +
     'body.dl-achat-vu .toast-notif{bottom:calc(84px + env(safe-area-inset-bottom))}body.dl-achat-vu #dl-favoris{bottom:calc(84px + env(safe-area-inset-bottom))}' +
     'body.dl-achat-vu footer{padding-bottom:100px}' +
