@@ -1103,9 +1103,10 @@
       '.dl-confiance svg{color:var(--rose,#9e4758);flex-shrink:0}' +
       '.dl-confiance span{display:block}.dl-confiance small{display:block;font-weight:400;color:#6b5a55;font-size:11px}' +
       '.dl-confiance .dl-c-note{color:var(--gold,#c8a96e)}' +
-      '.dl-points{display:flex;justify-content:center;gap:6px;margin:-8px 0 18px}' +
-      '.dl-points button{width:8px;height:8px;border-radius:8px;border:0;padding:0;background:var(--border,#dec8c1);cursor:pointer;transition:width .25s,background .25s}' +
-      '.dl-points button.on{width:20px;background:var(--rose,#9e4758)}' +
+      '.dl-points{display:flex;justify-content:center;margin:-16px 0 10px}' +
+      '.dl-points button{min-width:24px;height:24px;border:0;padding:0 3px;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}' + // zone à toucher assez grande
+      '.dl-points button::before{content:"";width:8px;height:8px;border-radius:8px;background:var(--border,#dec8c1);transition:width .25s,background .25s}' +
+      '.dl-points button.on::before{width:20px;background:var(--rose,#9e4758)}' +
       '@media(max-width:380px){.dl-confiance>a,.dl-confiance>div{font-size:11px;padding:10px 2px}}';
     document.head.appendChild(st);
     var b = document.createElement('div'); b.id = 'dl-confiance'; b.className = 'dl-confiance';

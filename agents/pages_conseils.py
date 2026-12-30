@@ -250,7 +250,7 @@ def page(adresse, titre, description, h1, corps, fil, donnees):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=821">
+<link rel="stylesheet" href="/style.css?v=822">
 <style>{STYLE}</style>
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": donnees}, ensure_ascii=False).replace("</", "<\\/")}</script>
 </head>

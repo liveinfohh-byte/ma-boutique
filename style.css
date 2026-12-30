@@ -562,3 +562,8 @@ body:has(#p-admin.active) header, body:has(#p-admin.active) .banner { position: 
 .card-swatches i.dl-mini.soldout{opacity:.45}
 .card-swatches.dl-choix-ton i.dl-mini::after{inset:0}
 #dl-choix i.dl-mini{width:34px;height:46px}
+
+/* Texte lu par les lecteurs d'écran, sans être affiché */
+.dl-lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Choix de la taille ouvert : le message passe au-dessus, sinon il cache les tailles */
+body:has(#dl-achat.ouvert) .toast-notif{bottom:auto;top:32vh}
