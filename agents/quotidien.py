@@ -1,5 +1,6 @@
 import os, json, urllib.request, urllib.parse
 from datetime import datetime, timezone
+import reseau  # réessaie tout seul en cas de coupure
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]

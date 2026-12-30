@@ -8,6 +8,7 @@ import os, re, json, html, hashlib, imaplib, email, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 from email.header import decode_header
 from email.utils import parseaddr
+import reseau  # réessaie tout seul en cas de coupure
 
 IMAP_HOST = os.environ.get("OVH_IMAP_HOST", "ssl0.ovh.net")
 IMAP_PORT = int(os.environ.get("OVH_IMAP_PORT", "993"))

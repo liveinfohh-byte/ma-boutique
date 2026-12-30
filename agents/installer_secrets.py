@@ -2,6 +2,7 @@
 pour que la fonction Supabase puisse envoyer factures et confirmations en quelques secondes.
 À relancer seulement si le mot de passe de la boîte mail change."""
 import os, json, urllib.request
+import reseau  # réessaie tout seul en cas de coupure
 
 URL = os.environ["SUPABASE_URL"].rstrip("/")
 KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]

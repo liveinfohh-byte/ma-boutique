@@ -2,6 +2,7 @@
 Il utilise la clé PUBLIQUE du site (celle de script.js) : si un test passe avec elle, n'importe qui peut le faire.
 """
 import os, json, urllib.request, urllib.parse, urllib.error
+import reseau  # réessaie tout seul en cas de coupure
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]

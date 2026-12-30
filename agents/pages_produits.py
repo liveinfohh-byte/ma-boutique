@@ -6,6 +6,7 @@ Lancé par GitHub Actions (toutes les 6 h et à la demande). Usage local :
 """
 import os, re, sys, json, html, base64, unicodedata, urllib.request, urllib.parse
 from datetime import datetime, timezone
+import reseau  # réessaie tout seul en cas de coupure
 
 SITE = "https://discount-live.fr"
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

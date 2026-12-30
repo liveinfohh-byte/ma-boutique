@@ -1,6 +1,7 @@
 import time
 import os, json, urllib.request, urllib.error, urllib.parse, base64, re
 from datetime import datetime, timezone, timedelta
+import reseau  # réessaie tout seul en cas de coupure
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -69,14 +70,8 @@ def send_tg(text):
         "parse_mode": "HTML"
     }).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data)
-    for essai in range(4):  # coupure réseau passagère : on réessaie
-        try:
-            with urllib.request.urlopen(req, timeout=20) as r:
-                return r.read()
-            break
-        except OSError:
-            if essai == 3: raise
-            time.sleep(5 * (essai + 1))
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read()
 
 def parse_date(s):
     try:

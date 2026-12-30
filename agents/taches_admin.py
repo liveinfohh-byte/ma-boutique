@@ -7,6 +7,7 @@ Les boutons sont traités par l'agent sav_boutons.
 Tourne toutes les 10 minutes (GitHub Actions).
 """
 import os, json, html, urllib.request, urllib.parse
+import reseau  # réessaie tout seul en cas de coupure
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]

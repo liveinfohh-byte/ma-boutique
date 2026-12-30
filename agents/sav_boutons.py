@@ -6,6 +6,7 @@ la rebranche si besoin, et prévient sur Telegram en cas de panne.
 """
 import json, os, sys, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
+import reseau  # réessaie tout seul en cas de coupure
 
 URL = os.environ["SUPABASE_URL"].rstrip("/") + "/functions/v1/telegram-boutons?installer=1"
 
