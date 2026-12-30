@@ -44,7 +44,7 @@
     var ancre = faq ? faq.parentNode : document.querySelector('footer');
     if (!ancre) return;
     var s = document.createElement('section');
-    s.id = 'dl-avis';
+    s.id = 'dl-avis'; s.hidden = true; // caché tant qu'aucun avis n'est publié (sauf si une cliente vient en laisser un)
     s.innerHTML =
       '<h2>Vos avis</h2><div class="dl-avis-moy" id="dl-avis-moy"></div>' +
       '<div class="dl-avis-liste" id="dl-avis-liste"></div>' +
@@ -60,7 +60,7 @@
     ancre.parentNode.insertBefore(s, ancre);
     // Lien reçu après livraison : /?avis=TIK-123456#dl-avis
     var m = location.search.match(/[?&]avis=(TIK-\d{6})/i);
-    if (m) { var f = s.querySelector('.dl-avis-form'); f.open = true; s.querySelector('#av-cmd').value = m[1].toUpperCase(); setTimeout(function () { s.scrollIntoView({ behavior: 'smooth' }); }, 600); }
+    if (m) { s.hidden = false; var f = s.querySelector('.dl-avis-form'); f.open = true; s.querySelector('#av-cmd').value = m[1].toUpperCase(); setTimeout(function () { s.scrollIntoView({ behavior: 'smooth' }); }, 600); }
     chargerAvis();
   }
   async function chargerAvis() {
@@ -68,7 +68,8 @@
     var r = await c.from('avis_clients').select('pseudo,note,commentaire,created_at,achat_verifie').eq('approuve', true).order('created_at', { ascending: false }).limit(9);
     var liste = document.getElementById('dl-avis-liste'), moy = document.getElementById('dl-avis-moy');
     var a = (r.data || []);
-    if (!a.length) { liste.innerHTML = '<p style="text-align:center;color:#6b5a55;font-size:14px;grid-column:1/-1">Soyez la première à donner votre avis !</p>'; return; }
+    if (!a.length) return;
+    document.getElementById('dl-avis').hidden = false;
     document.querySelector('#dl-avis h2').textContent = 'Elles ont commandé en live';
     var m = a.reduce(function (s, x) { return s + (Number(x.note) || 0); }, 0) / a.length;
     var nv = a.filter(function (x) { return x.achat_verifie; }).length;

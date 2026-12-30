@@ -1,41 +1,13 @@
 /* =====================================================================
-   DISCOUNT LIVE — extras : bannière cookies, compresseur d'images,
+   DISCOUNT LIVE — extras : compresseur d'images,
    vitesse, anti-spam. Chargé après script.js. N'altère pas le style existant.
    ===================================================================== */
 (function () {
   var T0 = Date.now();
 
-  /* ---------- 1. Bannière cookies (CNIL) ---------- */
-  function bannerCookies() {
-    var choix = null;
-    try { choix = localStorage.getItem('dl_cookies'); } catch (e) {}
-    if (choix || document.getElementById('dl-cookies')) return;
-    var st = document.createElement('style');
-    st.textContent =
-      '#dl-cookies{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:560px;margin:0 auto;' +
-      'background:#fff;border:1px solid #EAE3DA;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:14px 16px;' +
-      'font-size:13px;line-height:1.5;color:#333}' +
-      '#dl-cookies p{margin:0 0 10px}#dl-cookies a{color:inherit;font-weight:700;text-decoration:underline;cursor:pointer}' +
-      '#dl-cookies .dl-ck-row{display:flex;gap:8px}#dl-cookies button{flex:1;padding:10px;border-radius:10px;font-weight:700;' +
-      'font-size:13px;cursor:pointer;border:1px solid #161616}' +
-      '#dl-cookies .dl-ck-ok{background:#161616;color:#fff}#dl-cookies .dl-ck-no{background:#fff;color:#161616}';
-    document.head.appendChild(st);
-    var b = document.createElement('div');
-    b.id = 'dl-cookies';
-    b.setAttribute('role', 'dialog');
-    b.setAttribute('aria-label', 'Cookies');
-    b.innerHTML =
-      '<p>🍪 Nous utilisons uniquement les cookies et le stockage nécessaires au fonctionnement du site ' +
-      '(panier, connexion, choix du point relais). Aucun traceur publicitaire. ' +
-      '<a id="dl-ck-more" href="/legal.html#confidentialite">En savoir plus</a></p>' +
-      '<div class="dl-ck-row"><button class="dl-ck-no" type="button">Refuser</button>' +
-      '<button class="dl-ck-ok" type="button">Accepter</button></div>';
-    document.body.appendChild(b);
-    function fermer(v) { try { localStorage.setItem('dl_cookies', v + '|' + new Date().toISOString()); } catch (e) {} b.remove(); }
-    b.querySelector('.dl-ck-ok').onclick = function () { fermer('ok'); };
-    b.querySelector('.dl-ck-no').onclick = function () { fermer('refus'); };
-    b.querySelector("#dl-ck-more").onclick = function (ev) { if (typeof openLegal === "function") { ev.preventDefault(); openLegal("rgpd"); } };
-  }
+  /* ---------- 1. Cookies : pas de bandeau ----------
+     Le site n'enregistre que le nécessaire (panier, connexion…), exempté d'accord. À remettre si un outil de pub ou de mesure est ajouté un jour. */
+  try { localStorage.removeItem('dl_cookies'); } catch (e) {}
 
   /* ---------- 2. Compresseur d'images (WebP, max 1200 px, envoi vers Supabase Storage) ---------- */
   function compresser(file, maxW) {
@@ -1247,6 +1219,6 @@
   }
   window.addEventListener('hashchange', ouvrirLegalDepuisLien);
 
-  function init() { bannerCookies(); ouvrirLegalDepuisLien(); brancherLivraison(); bandeauConfiance(); }
+  function init() { ouvrirLegalDepuisLien(); brancherLivraison(); bandeauConfiance(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

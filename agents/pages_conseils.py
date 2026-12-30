@@ -28,9 +28,9 @@ def tableau():
 # (adresse, nom court, titre Google, description Google, grand titre, texte)
 PAGES = [
 ("qui-sommes-nous", "Qui sommes-nous ?", "Mode femme à petits prix en live TikTok | Discount Live",
- "Discount Live, une petite équipe qui aime la mode : vêtements femme à petits prix, montrés et portés en direct sur TikTok, puis envoyés chez vous.",
+ "Discount Live, la mode femme à petits prix : chaque pièce présentée est portée en direct sur TikTok, puis envoyée chez vous.",
  "Discount Live : la mode femme à petits prix, en direct", """
-<p class="chapo">Une petite équipe qui aime la mode, et qui vous parle vraiment. Les pièces sont choisies avec soin, puis montrées et portées en direct sur TikTok. C'est la même équipe qui prépare ensuite vos colis.</p>
+<p class="chapo">Chaque pièce présentée est portée en direct sur TikTok : vous voyez la vraie coupe et le tombé, pas seulement une photo. C'est ensuite la même petite équipe qui prépare vos colis.</p>
 <h2>De jolis vêtements, sans mauvaise surprise</h2>
 <p>Une photo ne montre pas tout. On ne sait pas toujours comment une robe tombe, ni si sa couleur est fidèle. En direct, vous voyez le vêtement porté et en mouvement, puis vous décidez.</p>
 <h2>Ce que vous trouverez dans la boutique</h2>
