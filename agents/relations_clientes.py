@@ -1,6 +1,6 @@
 """Agent relations clientes (toutes les 15 minutes) :
 1. « Prévenez-moi » : e-mail dès qu'une couleur / taille épuisée revient en stock
-2. Demande d'avis : e-mail 7 jours après l'expédition (une seule fois par commande)
+2. Demande d'avis : e-mail 7 jours après l'expédition (une seule fois ; jamais pour une commande annulée, remboursée ou renvoyée)
 3. Fidélité : à la 2e commande payée, code -10 % personnel (usage unique, 60 jours) pour la 3e
 """
 import os, json, html, random, string, smtplib, urllib.request, urllib.parse
@@ -112,9 +112,11 @@ def demandes_avis():
     n = 0
     limite = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
     cmds = sb("GET", "commandes?select=id,numero_commande,client_nom,email,expediee_le&avis_demande_le=is.null"
-                     f"&expediee_le=lte.{urllib.parse.quote(limite)}&limit=50") or []
+                     f"&expediee_le=lte.{urllib.parse.quote(limite)}&or=(statut.ilike.exp*,statut.ilike.livr*)&limit=50") or []  # jamais une commande annulée ou remboursée
+    if not cmds: return 0
+    renvois = {r.get("numero_commande") for r in sb("GET", "retours?select=numero_commande&limit=5000") or []}
     for c in cmds:
-        if not c.get("email"): continue
+        if not c.get("email") or c.get("numero_commande") in renvois: continue  # elle renvoie sa pièce : on ne lui demande pas si ça lui plaît
         prenom = (c.get("client_nom") or "").split(" ")[0] or "Bonjour"
         try:
             envoyer(c["email"], "Votre avis compte énormément pour nous 💕",
