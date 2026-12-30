@@ -396,7 +396,8 @@ def main():
     if mauvais: jaunes.append(f"{len(mauvais)} avis client(s) avec note ≤ 3")
 
     if script_js:
-        if len(script_js) > 80*1024: jaunes.append(f"script.js pèse {len(script_js)//1024} Ko : à découper")
+        poids = len(__import__("gzip").compress(script_js if isinstance(script_js, bytes) else script_js.encode()))  # ce que le téléphone télécharge vraiment
+        if poids > 60*1024: jaunes.append(f"script.js pèse {poids//1024} Ko au téléchargement : à découper")
         if "console.log(" in script_js: jaunes.append("Des console.log traînent dans script.js")
         if "TODO" in script_js or "FIXME" in script_js: jaunes.append("Des TODO/FIXME traînent dans script.js")
         if "sb_secret_" in script_js or "service_role" in script_js: rouges.append("Clé secrète Supabase exposée dans script.js !")
