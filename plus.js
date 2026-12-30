@@ -196,7 +196,7 @@
     bChoix.querySelector('strong').textContent = prixFR(p.prix);
     bChoix.querySelector('em').textContent = /^unique$/i.test(selectedSize) ? 'Taille unique' : selectedSize;
     bChoix.setAttribute('aria-label', 'Modifier la taille ou la couleur. Choix : ' + selectedSize + (c ? ', ' + c.nom : '') + ', ' + prixFR(p.prix));
-    pastille.style.display = c ? '' : 'none'; if (c) pastille.style.background = c.hex || '#ccc';
+    pastille.style.display = c ? '' : 'none'; if (c) { pastille.style.background = c.hex || '#ccc'; pastille.classList.toggle('dl-mini', avecMinis(p)); var mc = miniCouleur(p, c); if (pastille._code !== mc) { pastille._code = mc; pastille.innerHTML = mc; } }
     bChoix.disabled = vrais('size').length < 2 && vrais('color').length < 2;
     dessinerPanneau(p, c); restant(c);
     bBarre.disabled = vrai.disabled;

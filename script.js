@@ -242,10 +242,17 @@ function poserGrille(grille, codes) {
   });
   if (apres.length !== grille.childNodes.length || apres.some(function(n, i) { return grille.childNodes[i] !== n; })) grille.replaceChildren.apply(grille, apres);
 }
+// Petite photo d'une couleur (la même partout : cartes, fiche, barre du bas, ajout rapide) ; '' s'il n'y a pas de photo
+function miniCouleur(p, c) {
+  const ph = validImg(c.mini || c.image || ((p.couleurs || []).length === 1 ? p.image : ''), '');
+  return ph ? '<img class="' + (c.mini ? 'seule' : 'serre ' + esc((window.dlGenre ? dlGenre(p) : '') || 'robe')) + '" src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
+}
+function avecMinis(p) { return (p.couleurs || []).some(function(c) { return miniCouleur(p, c); }); } // une miniature par couleur dès qu'une photo existe
 function cardHTML(p) {
   const cols = p.couleurs || [];
   const imgUrl = validImg(p.image || (cols[0] && cols[0].image), PROD_DEF);
-  const sw = cols.length ? '<div class="card-swatches">' + cols.map(function(c) { return '<i title="' + esc(c.nom) + '" class="' + (Number(c.stock) <= 0 ? 'soldout' : '') + '" style="background:' + esc(c.hex || '#ccc') + '"></i>'; }).join('') + '</div>' : '';
+  const enPhoto = avecMinis(p);
+  const sw = cols.length ? '<div class="card-swatches">' + cols.map(function(c) { return '<i title="' + esc(c.nom) + '" class="' + (enPhoto ? 'dl-mini ' : '') + (Number(c.stock) <= 0 ? 'soldout' : '') + '" style="background:' + esc(c.hex || '#ccc') + '">' + miniCouleur(p, c) + '</i>'; }).join('') + '</div>' : '';
   return '<div class="card" onclick="openDetail(\'' + p.id + '\')">' + (p.en_live ? '<span class="badge-live">' + (window.dlEnDirect ? 'EN LIVE' : 'VU EN LIVE') + '</span>' : '') +
     '<div class="card-img"><img src="' + imgUrl + '" alt="' + esc(p.nom) + '" loading="lazy" decoding="async"></div>' +
     '<div style="padding:12px 12px 0"><h3 style="font-size:16px;margin-bottom:4px">' + esc(p.nom) + '</h3>' +
@@ -272,11 +279,10 @@ function openDetail(id) {
   const sizeArr = trierTailles((p.tailles || 'Unique').split(',').map(function(s) { return s.trim(); }).filter(Boolean));
   selectedSize = sizeArr[0] || 'Unique';
   const sizeBtns = sizeArr.map(function(s, idx) { return '<button type="button" class="size-btn ' + (idx === 0 ? 'active' : '') + '" onclick="selectSize(this, \'' + s + '\')">' + s + '</button>'; }).join('');
-  const genreMini = window.dlGenre ? dlGenre(p) : '';
-  const avecPhotos = cols.some(function(c) { return validImg(c.mini || c.image, ''); }); // une miniature par couleur dès qu'une photo existe
+  const avecPhotos = avecMinis(p);
   const colorBlock = cols.length
     ? '<p style="font-size:13px;font-weight:700;margin-top:10px">Couleur : <span id="color-name"></span></p><div class="color-group">' +
-      cols.map(function(c, i) { const ph = validImg(c.mini || c.image, ''); return '<button type="button" class="color-btn' + (avecPhotos ? ' photo' : '') + '" data-i="' + i + '" title="' + esc(c.nom) + '" aria-label="' + esc(c.nom) + '" style="background:' + esc(c.hex || '#ccc') + '" onclick="selectColor(' + i + ')">' + (ph ? '<img class="' + (c.mini ? 'seule' : 'serre ' + esc(genreMini || 'robe')) + '" src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</button>'; }).join('') +
+      cols.map(function(c, i) { return '<button type="button" class="color-btn' + (avecPhotos ? ' photo' : '') + '" data-i="' + i + '" title="' + esc(c.nom) + '" aria-label="' + esc(c.nom) + '" style="background:' + esc(c.hex || '#ccc') + '" onclick="selectColor(' + i + ')">' + miniCouleur(p, c) + '</button>'; }).join('') +
       '</div><p id="color-stock" class="color-stock"></p>'
     : '';
   document.getElementById('prod-detail-box').innerHTML = '<div class="prod-detail"><img id="detail-img" src="' + imgUrl + '" alt="' + esc(p.nom) + '"><div><span class="tag">' + p.id + '</span><h2 style="margin-top:10px">' + esc(p.nom) + '</h2><h3 style="color:var(--rose);margin:8px 0">' + prixFR(p.prix) + '</h3><p style="color:#555;margin-bottom:14px">' + esc(p.desc || 'Pièce exclusive sélectionnée pour nos lives.') + '</p>' + colorBlock + '<p style="font-size:13px;font-weight:700">Choisir la taille :</p><div class="size-group">' + sizeBtns + '</div><button id="btn-add-cart" class="btn" style="width:100%" onclick="addToCart(\'' + p.id + '\')">Ajouter au panier</button></div></div>';
