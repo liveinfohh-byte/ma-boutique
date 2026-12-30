@@ -395,7 +395,7 @@
       var o = typeof orders !== 'undefined' && orders.find(function (x) { return x.id === numero; }); if (o) o.status = 'Annulée';
       if (p.numero === numero) { window._dlPaiement = null; try { localStorage.removeItem('dl_paiement'); } catch (x) {} var z = document.getElementById('pay-box'); if (z) z.style.display = 'none'; }
       if (ecran) showPage('p-live'); else loginClient();
-      if (typeof syncFromSupabase === 'function') syncFromSupabase();
+      if (typeof syncFromSupabase === 'function') syncFromSupabase(true);
     });
     document.body.appendChild(d); dlModale(d, function () { d.remove(); });
   };
@@ -938,8 +938,11 @@
     }, adminOuvert() ? 150 : 400);
   }
   window.dlDirectRecu = rafraichirDirect;
-  function brancherDirect() {
+  // Liaison permanente réservée à l'équipe : l'offre de la base en accepte 200 en tout, les visiteuses n'en prennent donc aucune.
+  // La boutique, elle, relit les articles toutes les 30 à 50 s ; le stock exact est toujours revérifié à la commande.
+  async function brancherDirect() {
     if (directCoupe() || typeof sb === 'undefined' || !sb || !sb.channel || window._dlDirect) return;
+    if (!(await estEquipe()) || window._dlDirect) return;
     window._dlDirect = sb.channel('dl-direct')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'produits' }, rafraichirDirect)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'codes_live' }, rafraichirDirect)
@@ -958,15 +961,16 @@
       });
   }
   brancherDirect();
+  try { sb.auth.onAuthStateChange(function (ev, s) { if (s) setTimeout(brancherDirect, 0); }); } catch (er) {}
   // Au chargement : on remplace tout de suite les données en cache par les vraies
   setTimeout(rafraichirDirect, 1200);
-  // Filet de sécurité : si la connexion directe tombe, on revérifie toutes les 10 s dans l'admin, 45 s côté boutique (onglet visible)
-  var secours = 0;
+  // Si la liaison tombe, on revérifie toutes les 10 s dans l'admin ; 30 à 50 s côté boutique (au hasard, pour que toutes ne demandent pas en même temps)
+  var secours = 0, rythme = 30 + Math.random() * 20;
   setInterval(function () {
     if (document.hidden) return;
     var ok = window._dlDirect && window._dlDirect.state === 'joined';
     if (ok) { secours = 0; return; }
-    secours += 10; if (!adminOuvert() && secours < 45) return;
+    secours += 10; if (!adminOuvert() && secours < rythme) return;
     var refaire = secours >= 30 || !adminOuvert(); // la liaison a le temps de se rétablir seule avant d'en ouvrir une autre
     if (refaire) { secours = 0; if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } brancherDirect(); }
     rafraichirDirect();

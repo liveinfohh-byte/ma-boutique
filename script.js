@@ -60,13 +60,30 @@ let anciennesCommandes = null; // au-delà des 1 000 dernières
 function lireProduit(p) { // une ligne de la base → l'article tel que le site s'en sert
   return { db_id: p.id, id: p.ref_code || 'PRD-' + p.id, nom: p.nom, prix: p.prix, image: p.image_url || PROD_DEF, tailles: p.tailles || 'S,M,L', stock: Number(p.stock) || 0, en_live: !!p.en_vedette, desc: p.description || '', couleurs: parseColors(p.couleurs), cats: (p.categorie_ids || []).map(Number), details: p.details || {}, cree: p.created_at || '' };
 }
-async function syncFromSupabase() {
+// Une visiteuse ne lit que les articles, et une seule demande à la fois : un live très suivi ne sature pas la base.
+// L'équipe (connectée à l'admin) lit aussi les codes live et les commandes.
+let syncEnCours = null, syncLe = 0;
+async function estEquipe() {
+  const d = document.getElementById('a-dash');
+  if (d && d.style.display === 'block') return true;
+  try { return !!(await sb.auth.getSession()).data.session; } catch (e) { return false; }
+}
+async function syncFromSupabase(force) {
   if (!sb) return;
+  const equipe = await estEquipe();
+  if (equipe) return lireBase(true);
+  if (syncEnCours) { if (!force) return syncEnCours; await syncEnCours; }
+  if (!force && Date.now() - syncLe < 3000) return;
+  syncEnCours = lireBase(false).finally(function() { syncEnCours = null; syncLe = Date.now(); });
+  return syncEnCours;
+}
+async function lireBase(equipe) {
+  const rien = { data: [] };
   try {
     const [resP, resC, resO] = await Promise.all([
       sb.from('produits').select('*').order('created_at', { ascending: false }),
-      sb.from('codes_live').select('*').eq('utilise', false).order('created_at', { ascending: false }),
-      sb.from('commandes').select('*').order('created_at', { ascending: false })
+      !equipe ? rien : sb.from('codes_live').select('*').eq('utilise', false).order('created_at', { ascending: false }),
+      !equipe ? rien : sb.from('commandes').select('*').order('created_at', { ascending: false })
     ]);
     if (resP.data) catalogueCharge = true;
     if (resP.data && resP.data.length > 0) {
@@ -529,7 +546,7 @@ function switchTab(id, btn) {
   document.querySelectorAll('.adm-tab').forEach(function(b) { b.classList.remove('active'); });
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  if (typeof syncFromSupabase === 'function') syncFromSupabase();
+  if (typeof syncFromSupabase === 'function') syncFromSupabase(true);
   if (id === 't-stats' && typeof window.renderHourlyStats === 'function') window.renderHourlyStats();
 }
 
