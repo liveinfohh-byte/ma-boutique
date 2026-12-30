@@ -1,4 +1,4 @@
-import os, json, urllib.request, urllib.parse
+import os, re, html, json, urllib.request, urllib.parse
 import reseau  # réessaie tout seul en cas de coupure
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
@@ -24,11 +24,14 @@ def groq(prompt):
     payload = {
         "model": MODEL,
         "messages": [
-            {"role": "system", "content": "Tu es un expert en mode féminine et en live shopping TikTok. Réponds en français, style élégant, court et vendeur."},
+            {"role": "system", "content": "Tu es un expert en mode féminine et en live shopping TikTok. Réponds en français, style élégant, court et naturel. "
+             "Écris en texte simple, facile à lire sur un téléphone : pas d'étoiles, pas de dièses, pas de tableaux, pas de lignes de tirets. "
+             "N'invente ni matière, ni prix, ni remise, ni chiffre. N'invite jamais à acheter hors de TikTok et ne parle pas de lien ou de site : TikTok montre moins ces vidéos."},
             {"role": "user", "content": prompt}
         ],
         "temperature": 0.7,
-        "max_tokens": 300
+        "reasoning_effort": "low",
+        "max_tokens": 1500  # 300 coupait les réponses au milieu
     }
     req = urllib.request.Request(GROQ_URL, data=json.dumps(payload).encode(), headers={
         "Authorization": f"Bearer {GROQ_KEY}",
@@ -37,12 +40,26 @@ def groq(prompt):
     })
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.loads(r.read().decode())
-        return data["choices"][0]["message"]["content"].strip()
+        choix = data["choices"][0]
+        return propre(choix["message"]["content"], choix.get("finish_reason") == "length")
+
+def propre(t, coupe=False):
+    """Texte prêt pour Telegram : plus aucun signe de mise en forme brut, et jamais une phrase coupée."""
+    t = (t or "").strip()
+    if coupe:  # réponse trop longue : on s'arrête à la dernière ligne complète
+        t = t.rsplit("\n", 1)[0].strip()
+    t = html.escape(t, quote=False)
+    t = re.sub(r"^\s*([-*_]\s*){3,}$", "", t, flags=re.M)          # lignes de séparation
+    t = re.sub(r"^\s*#+\s*(.+?)\s*#*$", r"**\1**", t, flags=re.M)  # titres
+    t = re.sub(r"^(\s*)[-*]\s+", r"\1• ", t, flags=re.M)           # puces
+    t = re.sub(r"\*\*(?=\S)([^\n]+?)\*\*", r"<b>\1</b>", t)
+    t = t.replace("<b><b>", "<b>").replace("</b></b>", "</b>").replace("*", "").replace("`", "")
+    return re.sub(r"\n{3,}", "\n\n", t).strip()
 
 def send_tg(text):
     data = urllib.parse.urlencode({
         "chat_id": TG_CHAT,
-        "text": text[:4000],
+        "text": text,
         "parse_mode": "HTML"
     }).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data)
@@ -80,7 +97,7 @@ def main():
 
     # 3. Idées TikTok
     try:
-        idees = groq(f"Donne 3 idées de vidéos TikTok courtes (concept + texte à l'écran) pour promouvoir '{nom_top}'.")
+        idees = groq(f"Donne 3 idées de vidéos TikTok courtes pour promouvoir '{nom_top}'. Pour chacune : un titre, le concept en 2 phrases, puis le texte à l'écran. 60 mots maximum par idée.")
     except Exception as e:
         idees = ""
         erreurs.append(f"Groq idées : {e}")
@@ -107,7 +124,7 @@ def main():
     if propositions:
         msg.append("🛍️ <b>Descriptions à valider :</b>")
         for p, desc in propositions:
-            msg.append(f"• <b>{p.get('nom')}</b>\n{desc}")
+            msg.append(f"• <b>{html.escape(str(p.get('nom')), quote=False)}</b>\n{desc}")
         msg.append("")
     else:
         msg.append("🛍️ Toutes les descriptions sont remplies ✅")
@@ -124,15 +141,20 @@ def main():
         msg.append("")
 
     if jamais_vendus:
-        msg.append(f"📊 Jamais vendu : <b>{jamais_vendus[0]}</b> → à mettre en avant")
+        msg.append(f"📊 Jamais vendu : <b>{html.escape(str(jamais_vendus[0]), quote=False)}</b> → à mettre en avant")
 
     if erreurs:
         msg.append("")
         msg.append("⚠️ <b>Erreurs Groq :</b>")
         for e in erreurs[:5]:
-            msg.append(f"• {e}")
+            msg.append(f"• {html.escape(str(e), quote=False)}")
 
-    send_tg("\n".join(msg))
+    paquet = ""  # Telegram refuse plus de 4096 signes : on envoie en plusieurs messages, sans couper une ligne
+    for ligne in "\n".join(msg).split("\n"):
+        if len(paquet) + len(ligne) > 3800:
+            send_tg(paquet); paquet = ""
+        paquet += ligne + "\n"
+    if paquet.strip(): send_tg(paquet)
     print("Marketing envoyé sur Telegram.")
 
 if __name__ == "__main__":
