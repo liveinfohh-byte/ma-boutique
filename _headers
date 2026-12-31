@@ -17,5 +17,9 @@
 /*.css
   Cache-Control: public, max-age=604800
 
+# accents lisibles dans le résumé pour les IA
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
 https://:projet.:compte.workers.dev/*
   X-Robots-Tag: noindex
