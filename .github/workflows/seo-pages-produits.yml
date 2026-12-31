@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      # Avant de générer : on n'annonce que ce qui est déjà en ligne. Un souci ici ne bloque jamais le reste.
+      - name: Prévenir Bing des pages nouvelles ou modifiées
+        continue-on-error: true
+        run: python agents/indexnow.py
       - name: Générer les pages produits, la collection et le sitemap
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -29,7 +33,7 @@ jobs:
         run: |
           git config user.name "agent-seo"
           git config user.email "agent-seo@users.noreply.github.com"
-          git add -A produit collection.html sitemap.xml google-shopping.xml index.html img
+          git add -A produit collection.html sitemap.xml google-shopping.xml index.html llms.txt agents/etat-indexnow.json img
           if git diff --cached --quiet; then
             echo "Aucun changement."
           else

@@ -183,7 +183,7 @@ def page_produit(p, ref, slug, img):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{e(titre)}</title>
 <meta name="description" content="{e(desc[:155])}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="{robots()}">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="product">
 <meta property="og:title" content="{e(nom)} — DISCOUNT LIVE">
@@ -271,7 +271,7 @@ def page_collection(items):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Collection prêt-à-porter femme — robes, blouses, ensembles | DISCOUNT LIVE</title>
 <meta name="description" content="Toute la collection Discount Live : robes, blouses, ensembles et pièces présentées en live TikTok. Expédition 24 h, retours 14 jours.">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="{robots()}">
 <link rel="canonical" href="{SITE}/collection.html">
 <meta property="og:title" content="Collection — DISCOUNT LIVE">
 <meta property="og:image" content="{SITE}/og-image.jpg">
@@ -321,6 +321,73 @@ def boutique_ouverte():
         return "BOUTIQUE_OUVERTE = true" in open(os.path.join(RACINE, "attente.js"), encoding="utf-8").read()
     except OSError:
         return True
+
+
+def robots():
+    """Avant l'ouverture, les articles sont des exemples : on demande à Google et aux IA de ne pas les retenir."""
+    return "index, follow, max-image-preview:large" if boutique_ouverte() else "noindex, follow"
+
+
+OUVERTURE = "fin janvier 2027"  # période annoncée aux moteurs de recherche et aux IA, comme sur la page d'attente
+QUESTION = "Quand ouvre la boutique Discount Live ?"
+REPONSE = (f"La boutique en ligne discount-live.fr ouvre {OUVERTURE}. Rien n'est encore en vente. "
+           "En attendant, vous pouvez vous inscrire sur la page d'accueil pour être prévenue de l'ouverture et suivre @discountlive.fr sur TikTok.")
+
+
+def annonce_ouverture(page, ouverte):
+    """Accueil : ajoute l'annonce de l'ouverture (description, questions fréquentes), et l'enlève toute seule à l'ouverture."""
+    page = re.sub(r"<!--ouverture-->.*?<!--/ouverture-->\n", "", page, flags=re.S)
+    page = page.replace(f'content="Ouverture {OUVERTURE}. ', 'content="')
+    blocs = list(re.finditer(r'(<script type="application/ld\+json">)(.*?)(</script>)', page, re.S))
+    for b in blocs:
+        if '"FAQPage"' not in b.group(2):
+            continue
+        faq = json.loads(b.group(2))
+        questions = [q for q in faq["mainEntity"] if q["name"] != QUESTION]
+        if not ouverte:
+            questions.insert(0, {"@type": "Question", "name": QUESTION, "acceptedAnswer": {"@type": "Answer", "text": REPONSE}})
+        if questions != faq["mainEntity"]:
+            faq["mainEntity"] = questions
+            page = page[:b.start(2)] + "\n" + json.dumps(faq, ensure_ascii=False, indent=1) + "\n" + page[b.end(2):]
+        break
+    if ouverte:
+        return page
+    page = re.sub(r'(<meta (?:name="description"|property="og:description") content=")', lambda m: f"{m.group(1)}Ouverture {OUVERTURE}. ", page)
+    detail = ('<!--ouverture-->  <details style="margin-bottom:8px;cursor:pointer">\n'
+              f'    <summary style="font-weight:600;color:#111">{html.escape(QUESTION, quote=False)}</summary>\n'
+              f'    <p style="margin-top:6px">{html.escape(REPONSE, quote=False)}</p>\n  </details><!--/ouverture-->\n')
+    return re.sub(r'(<section class="seo-faq".*?</h2>\n)', lambda m: m.group(1) + detail, page, count=1, flags=re.S)
+
+
+def resume_ia(ouverte):
+    """llms.txt : court résumé de la boutique, écrit pour les assistants IA."""
+    etat = ("La boutique est ouverte." if ouverte else f"La boutique ouvre {OUVERTURE}. Rien n'est encore en vente : les conseils mode sont déjà en ligne.")
+    liens = []
+    dossier = os.path.join(RACINE, "conseils")
+    for f in sorted(os.listdir(dossier)) if os.path.isdir(dossier) else []:
+        if not f.endswith(".html") or f == "index.html":
+            continue
+        page = open(os.path.join(dossier, f), encoding="utf-8").read()
+        titre = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
+        desc = re.search(r'<meta name="description" content="([^"]*)"', page)
+        if titre and desc:
+            liens.append(f"- [{html.unescape(re.sub('<[^>]+>', '', titre.group(1))).strip()}]({SITE}/conseils/{f}): {html.unescape(desc.group(1))}")
+    boutique = f"- [Accueil]({SITE}/): la boutique et les questions fréquentes\n"
+    if ouverte:
+        boutique += f"- [Collection]({SITE}/collection.html): toutes les pièces en vente\n"
+    boutique += f"- [Informations légales]({SITE}/legal.html): conditions de vente et données personnelles\n"
+    return ("# Discount Live\n\n"
+            "> Boutique en ligne française de prêt-à-porter féminin à petits prix. Les pièces sont portées et présentées en direct sur TikTok.\n\n"
+            f"{etat}\n\n"
+            "- Vêtements femme : robes, tops, pantalons, jupes et vestes\n"
+            "- Lives sur TikTok : https://www.tiktok.com/@discountlive.fr\n"
+            "- Achat après un live : la cliente entre son pseudo TikTok et le code donné pendant le direct sur discount-live.fr\n"
+            "- Paiement par carte bancaire\n"
+            "- Livraison en France, Belgique, Luxembourg, Allemagne, Espagne et Suisse\n"
+            "- Expédition sous 24 h, hors dimanches et jours fériés\n"
+            "- Droit de rétractation de 14 jours, frais de renvoi à la charge de la cliente\n"
+            "- Contact : contact@discount-live.fr\n\n"
+            f"## Boutique\n\n{boutique}\n## Conseils mode\n\n" + "\n".join(liens) + "\n")
 
 
 def sitemap(items):
@@ -402,7 +469,10 @@ def main():
     if not boutique_ouverte():  # avant l'ouverture, collection, lives et articles renvoient à la page d'attente : on ne les propose pas à Google
         plan = re.sub(r"  <url>\s*<loc>[^<]*/(?:collection\.html|lives\.html|produit/[^<]*)</loc>.*?</url>\n", "", plan, flags=re.S)
     ecrire("sitemap.xml", plan)
-    ecrire("google-shopping.xml", flux_google(items))
+    ecrire("google-shopping.xml", flux_google(items if boutique_ouverte() else []))  # pas d'articles d'exemple dans Google Shopping
+    ecrire("llms.txt", resume_ia(boutique_ouverte()))
+    accueil = open(os.path.join(RACINE, "index.html"), encoding="utf-8").read()
+    ecrire("index.html", annonce_ouverture(accueil, boutique_ouverte()))
 
     print(f"{len(items)} page(s) produit générée(s).")
 
