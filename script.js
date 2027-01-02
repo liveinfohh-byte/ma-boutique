@@ -478,12 +478,14 @@ async function checkout() {
     try { for (const x of cart) if (x.expire && !x.jeton) { const t = await sb.rpc('recuperer_code_live', { p_code: String(x.id), p_pseudo: pseudo }); if (t.data && t.data[0]) x.jeton = t.data[0].jeton; } setDB('dl_cart', cart); } catch (e) {}
     commandeEnCours = false;
   }
-  let cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
+  let cmdId = (typeof window.dlNumeroPret === 'function' && window.dlNumeroPret()) || 'TIK-' + Math.floor(100000 + Math.random() * 900000);
   const fullAddr = addr + ', ' + zip + ' ' + city + ' (' + country + ')';
   const newOrder = { id: cmdId, date: new Date().toLocaleDateString('fr-FR'), name: fname + ' ' + lname, pseudo: pseudo, mail: mail, phone: phone, addr: fullAddr, shipping: shipLabel + (relay ? ' - Relais: ' + relay : ''), items: cart.slice(), total: total, status: 'En attente de paiement', tracking: '' };
   if (sb) {
     let error = null;
     commandeEnCours = true;
+    const bouton = document.querySelector('#p-cart button[onclick="checkout()"]'), texteBouton = bouton ? bouton.textContent : '';
+    if (bouton) { bouton.textContent = 'Un instant, commande en cours…'; bouton.setAttribute('aria-busy', 'true'); }
     const empreinte = JSON.stringify([newOrder.items, mail, fullAddr, shipLabel, relay]);
     const reseau = function(e) { return !!e && (!e.code || /fetch|network|load failed|abort|timed? ?out/i.test(e.message || '')); }; // une vraie réponse de la base a toujours un code
     let dejaRecue = false;
@@ -512,6 +514,8 @@ async function checkout() {
     if (!error) commandeIncertaine = null;
     else if (error.code !== 'P0001') error = { message: 'La commande n\'a pas pu être enregistrée. Réessayez, ou écrivez-nous à commandes@discount-live.fr.' };
     commandeEnCours = false;
+    if (bouton) { bouton.textContent = texteBouton; bouton.removeAttribute('aria-busy'); }
+    if (!error && typeof window.dlPasseUtilise === 'function') window.dlPasseUtilise();
     if (error) { toast('⚠️ ' + error.message); return; }
   }
   orders.unshift(newOrder); setDB('dl_orders', orders.slice(0, 200));

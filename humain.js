@@ -46,11 +46,25 @@
     });
   };
   // Commande : Cloudflare vérifie, puis la base attend ce numéro de commande pendant 10 minutes
-  window.dlPasseCommande = async function (numero) {
+  async function demanderPasse(numero) {
     var jeton = await window.dlHumain('commande', document.querySelector('#p-cart button[onclick="checkout()"]'));
-    if (!jeton) return;
-    try { await sb.functions.invoke('humain', { body: { token: jeton, numero: numero } }); } catch (e) {}
+    if (!jeton) return false;
+    try { var r = await sb.functions.invoke('humain', { body: { token: jeton, numero: numero } }); return !r.error && !!(r.data && r.data.ok); } catch (e) { return false; }
+  }
+  // Préparé dès que les CGV sont cochées : au moment de commander, il n'y a plus rien à attendre
+  var pret = null; // { numero, le, passe }
+  function valable() { return pret && Date.now() - pret.le < 8 * 60e3; }
+  window.dlNumeroPret = function () { return valable() ? pret.numero : ''; };
+  window.dlPasseUtilise = function () { pret = null; };
+  window.dlPasseCommande = async function (numero) {
+    if (valable() && pret.numero === numero) { if (await pret.passe) return; pret = null; }
+    await demanderPasse(numero);
   };
+  document.addEventListener('change', function (ev) {
+    if (!CLE_SITE || ev.target.id !== 'o-cgv' || !ev.target.checked || valable() || typeof cart === 'undefined' || !cart.length) return;
+    var numero = 'TIK-' + Math.floor(100000 + Math.random() * 900000);
+    pret = { numero: numero, le: Date.now(), passe: demanderPasse(numero) };
+  });
   // Chargé d'avance dès que l'on remplit le panier ou la connexion, pour ne pas faire attendre
   document.addEventListener('focusin', function (ev) {
     if (CLE_SITE && ev.target.closest && ev.target.closest('#p-cart, #a-login')) charger().catch(function () {});
