@@ -414,6 +414,7 @@ function lignePanierHTML(it, idx) {
 function updateCartUI() {
   const cnt = document.getElementById('c-cnt'); if (cnt) cnt.textContent = cart.length;
   const box = document.getElementById('cart-items'); if (!box) return;
+  if (cart.length) document.getElementById('p-cart').classList.remove('dl-confirmee'); // nouvelle pièce : le formulaire revient
   if (cart.length) poserGrille(box, cart.map(lignePanierHTML)); // les photos déjà affichées restent en place
   else box.innerHTML = '<p style="color:#666;font-size:13px">Votre panier est vide.</p>';
   const sub = cart.reduce(function(s, it) { return s + Number(it.prix); }, 0);
@@ -429,6 +430,16 @@ function updateCartUI() {
   document.getElementById('cart-tot').textContent = Math.max(0, sub - disc + ship).toFixed(2);
 }
 
+function remonter() { window.scrollTo({ top: 0, behavior: 'instant' }); }
+// La confirmation remplace le formulaire : le numéro de commande est tout de suite sous les yeux, sur tous les téléphones
+function afficherCommande(d) {
+  const box = document.getElementById('pay-box'); if (!box) return;
+  document.getElementById('pay-id').textContent = d.numero;
+  document.getElementById('pay-amt').textContent = prixFR(d.total);
+  document.getElementById('pay-mail').textContent = d.email;
+  box.style.display = 'block'; document.getElementById('p-cart').classList.add('dl-confirmee');
+  remonter(); viserTitre(box);
+}
 let commandeEnCours = false;
 let commandeIncertaine = null; // envoyée juste avant une coupure de réseau : on vérifie avant de la renvoyer
 async function commandeRecue(numero) { // true = reçue, false = non reçue, null = pas de réseau
@@ -505,12 +516,12 @@ async function checkout() {
   }
   orders.unshift(newOrder); setDB('dl_orders', orders.slice(0, 200));
   cart = []; activePromo = null; document.getElementById('promo-inp').value = ''; setDB('dl_cart', cart); updateCartUI();
-  document.getElementById('pay-id').textContent = cmdId;
-  document.getElementById('pay-amt').textContent = prixFR(total);
-  window._dlPaiement = { numero: cmdId, email: mail, fin: Date.now() + 2 * 3600e3 };
+  window._dlPaiement = { numero: cmdId, email: mail, total: total, fin: Date.now() + 2 * 3600e3 };
   setDB('dl_paiement', window._dlPaiement); // gardé 2 h sur ce téléphone, pour reprendre un paiement abandonné
   if (typeof window.dlSeSouvenir === 'function') window.dlSeSouvenir();
-  document.getElementById('pay-box').style.display = 'block'; document.getElementById('pay-box').scrollIntoView({ behavior: 'smooth' }); viserTitre(document.getElementById('pay-box'));
+  if (document.activeElement) document.activeElement.blur(); // ferme le clavier
+  afficherCommande(window._dlPaiement);
+  setTimeout(remonter, 400); // une fois le clavier fermé
   toast('Commande enregistrée : redirection vers le paiement…');
   if (typeof window.dlPayer === 'function') window.dlPayer();
 }

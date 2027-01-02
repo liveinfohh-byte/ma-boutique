@@ -343,9 +343,14 @@
     if (typeof updateCartUI === 'function') updateCartUI();
     if (window.checkSameLiveFreeShipping) setTimeout(checkSameLiveFreeShipping, 400);
   }
+  // Page rechargée ou rouverte avant d'avoir payé : on remontre la commande et son numéro au lieu d'un panier vide
+  function commandeGardee() {
+    var g = dlPaiementGarde(); if (!g || !g.total || cart.length || typeof afficherCommande !== 'function') return;
+    window._dlPaiement = g; afficherCommande(g);
+  }
   var showPageOrig = window.showPage;
   if (typeof showPageOrig === 'function') {
-    window.showPage = function (id) { var r = showPageOrig.apply(this, arguments); if (id === 'p-cart') setTimeout(function () { caseSouvenir(); preRemplir(); }, 200);
+    window.showPage = function (id) { var r = showPageOrig.apply(this, arguments); if (id === 'p-cart') { commandeGardee(); setTimeout(function () { caseSouvenir(); preRemplir(); }, 200); }
       if (id === 'p-client') { var g = dlPaiementGarde(), m = document.getElementById('c-mail'), n = document.getElementById('c-num'); if (g && m && n && !m.value && !n.value) { m.value = g.email; n.value = g.numero; } }
       return r; };
   }
@@ -393,7 +398,7 @@
       if (r.data !== 'annulee' && r.data !== 'deja_annulee') { toast('Commande introuvable'); return; }
       toast('Commande ' + numero + ' annulée. Vos pièces sont remises en vente.');
       var o = typeof orders !== 'undefined' && orders.find(function (x) { return x.id === numero; }); if (o) o.status = 'Annulée';
-      if (p.numero === numero) { window._dlPaiement = null; try { localStorage.removeItem('dl_paiement'); } catch (x) {} var z = document.getElementById('pay-box'); if (z) z.style.display = 'none'; }
+      if (p.numero === numero) { window._dlPaiement = null; try { localStorage.removeItem('dl_paiement'); } catch (x) {} var z = document.getElementById('pay-box'); if (z) { z.style.display = 'none'; document.getElementById('p-cart').classList.remove('dl-confirmee'); } }
       if (ecran) showPage('p-live'); else loginClient();
       if (typeof syncFromSupabase === 'function') syncFromSupabase(true);
     });
