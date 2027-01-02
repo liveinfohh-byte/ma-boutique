@@ -720,7 +720,7 @@
       '<div style="font-size:38px;font-weight:900;letter-spacing:2px">' + e(c.code) + '</div>' +
       '<div style="font-size:14px;line-height:1.5">' + liste.map(function (k) { return e(k.prod) + ' · ' + e(k.size) + ' · ' + mlEuros(k.price); }).join('<br>') + (n > 1 ? '<br><strong>' + n + ' pièces · ' + mlEuros(c.total) + '</strong>' : '') + '</div>' +
       '<div style="font-size:12px;color:#6b6460;margin-top:4px">' + (n > 1 ? 'Pièces réservées' : 'Pièce réservée') + ' 2 h dans le stock</div>' +
-      '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="btn ml-print" style="flex:1">🖨️ ' + (n > 1 ? 'Les ' + n + ' étiquettes' : 'Étiquette') + '</button>' +
+      '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="btn ml-print" style="flex:1">🖨️ Étiquette</button>' +
       '<button type="button" class="btn ml-copy" style="flex:1;background:#fff;color:#161616">📋 Copier l\'annonce</button></div></div>';
     res.querySelector('.ml-print').onclick = function () { var l = toutes(); if (l.length) window.boEtiquettes(l[0].db_id); else toast('Code introuvable dans la liste : touchez Actualiser'); };
     res.querySelector('.ml-copy').onclick = function () {
