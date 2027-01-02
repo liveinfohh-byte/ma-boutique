@@ -483,6 +483,7 @@ async function checkout() {
         if (dejaRecue === null) error = { message: 'reseau' };
       }
       for (let essai = 0; !dejaRecue && !error && essai < 4; essai++) {
+        if (typeof window.dlPasseCommande === 'function') await window.dlPasseCommande(cmdId);
         ({ error } = await sb.from('commandes').insert([{ numero_commande: cmdId, client_nom: newOrder.name, pseudo_tiktok: pseudo, telephone: phone, email: mail, articles: newOrder.items, livraison_mode: shipLabel, point_relais: relay, adresse: fullAddr, total: total, statut: 'En attente de paiement', code_promo: activePromo ? activePromo.code : null }]));
         if (!error || error.code !== '23505') break; // numéro déjà pris : on en tire un autre
         error = null; cmdId = 'TIK-' + Math.floor(100000 + Math.random() * 900000); newOrder.id = cmdId;

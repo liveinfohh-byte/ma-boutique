@@ -852,11 +852,19 @@
     inp.onkeydown = function (ev) { if (ev.key === 'Enter') go(); };
     return z;
   }
+  var connexionEnCours = false;
   window.loginAdmin = async function () {
     var email = ((document.getElementById('a-email') || {}).value || '').trim();
     var pass = (document.getElementById('a-pass').value || '').trim();
     if (!email || !pass) return toast('Saisissez votre e-mail et votre mot de passe');
-    var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+    if (connexionEnCours) return; connexionEnCours = true;
+    var r;
+    try {
+      var jeton = typeof window.dlHumain === 'function' ? await window.dlHumain('connexion', document.querySelector('#a-login button[onclick="loginAdmin()"]')) : '';
+      r = await sb.auth.signInWithPassword({ email: email, password: pass, options: jeton ? { captchaToken: jeton } : {} });
+    } catch (x) { return toast('Connexion interrompue, réessayez'); }
+    finally { connexionEnCours = false; }
+    if (r.error && /captcha/i.test((r.error.code || '') + ' ' + r.error.message)) return toast('La vérification anti-robot n\'a pas abouti, réessayez');
     if (r.error || !r.data.user) return toast('❌ Identifiants incorrects');
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
     if (aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
