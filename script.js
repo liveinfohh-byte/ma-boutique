@@ -1149,6 +1149,9 @@ const ETIQUETTE_LIVE = { largeur: 45, hauteur: 30 }; // en mm : seul endroit à 
 function piecesDuCode(item) { // toutes les pièces encore en cours du même code, dans l'ordre où elles ont été ajoutées
   return liveCodes.filter(function(c) { return c.code === item.code && pseudoSimple(c.pseudo) === pseudoSimple(item.pseudo); }).sort(function(a, b) { return a.db_id - b.db_id; });
 }
+function nomEtiquette(nom) { // un nom long rétrécit pour tenir en entier
+  return '<div class="art" style="font-size:' + Math.max(1.7, Math.min(2.5, 41 / (nom.length * 0.5))).toFixed(2) + 'em">' + esc(nom) + '</div>';
+}
 function htmlEtiquetteLive(item, autres) {
   let nom = String(item.prod || ''), couleur = item.couleur || '';
   if (couleur && nom.endsWith(' – ' + couleur)) nom = nom.slice(0, -(couleur.length + 3));
@@ -1158,7 +1161,7 @@ function htmlEtiquetteLive(item, autres) {
   return '<div class="lbl"><div class="haut"><b class="code">' + esc(item.code) + '</b><span class="prix">' + Number(item.price || 0).toFixed(2).replace('.', ',') + ' €</span></div>' +
     '<div class="ps"' + serre(pseudo, 4.4, 41) + '>' + esc(pseudo) + '</div>' +
     '<div class="tc"><b class="t"' + serre(taille, 4.4, 17) + '>' + esc(taille) + '</b>' + (couleur ? '<b class="c"' + serre(couleur, 3.6, 41 - Math.min(17, taille.length * 2.75) - 4) + '>' + esc(couleur) + '</b>' : '') + '</div>' +
-    '<div class="art">' + esc(nom) + '</div>' +
+    nomEtiquette(nom) +
     (avec ? '<div class="cmd"' + serre(avec, 2.9, 41) + '>' + esc(avec) + '</div>' : '') + '</div>';
 }
 // Plusieurs pièces sous un même code : tout sur une seule étiquette (une 2e seulement si l'écriture devenait trop petite pour être lue)
@@ -1189,7 +1192,7 @@ function htmlEtiquettesDuCode(lot, autres) {
     return '<div class="lbl"><div class="haut"><b class="code" style="font-size:8.2em">' + esc(lot[0].code) + '</b><span style="text-align:right;line-height:1.15"><b style="font-size:3.3em">' + lot.length + ' pièces</b><br><span style="font-size:2.9em">' + total + '</span></span></div>' +
       '<div class="ps" style="font-size:' + Math.min(3.7, 41 / (pseudo.length * 0.62)).toFixed(2) + 'em">' + esc(pseudo) + (paquets.length > 1 ? ' (' + (i + 1) + '/' + paquets.length + ')' : '') + '</div>' +
       '<div class="tc" style="display:block"><div style="font-size:' + r.t.toFixed(2) + 'em;line-height:1.16;columns:' + r.k + ';column-gap:' + (r.k > 1 ? '1em' : '0') + '">' + p.map(function(l) { return '<div style="overflow:hidden;text-overflow:ellipsis;break-inside:avoid"><b>' + esc(fort(l)) + '</b>' + (seulNom ? '' : ' ' + esc(l.nom)) + '</div>'; }).join('') + '</div></div>' +
-      (seulNom ? '<div class="art">' + esc(seulNom) + '</div>' : '') + (avec ? '<div class="cmd" style="font-size:' + Math.min(2.3, 41 / (avec.length * 0.62)).toFixed(2) + 'em">' + esc(avec) + '</div>' : '') + '</div>';
+      (seulNom ? nomEtiquette(seulNom) : '') + (avec ? '<div class="cmd" style="font-size:' + Math.min(2.3, 41 / (avec.length * 0.62)).toFixed(2) + 'em">' + esc(avec) + '</div>' : '') + '</div>';
   }).join('');
 }
 async function imprimerEtiquetteLive(item) { // une pièce, ou la liste des pièces d'un même code
@@ -1202,11 +1205,11 @@ async function imprimerEtiquetteLive(item) { // une pièce, ou la liste des piè
   if (!autres) toast('Connexion coupée : l\'étiquette sort sans les autres codes de la cliente');
   w.document.open();
   const L = ETIQUETTE_LIVE.largeur, H = ETIQUETTE_LIVE.hauteur;
-  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Code ' + esc(item.code) + '</title><style>@page{size:' + L + 'mm ' + H + 'mm;margin:0}body{font-family:Arial,sans-serif;margin:0;color:#000}' +
+  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code ' + esc(item.code) + '</title><style>@page{size:' + L + 'mm ' + H + 'mm;margin:0}body{font-family:Arial,sans-serif;margin:0;color:#000}' +
     '.lbl{font-size:' + Math.min(L / 45, H / 30).toFixed(3) + 'mm;width:' + L + 'mm;height:' + (H - 0.3) + 'mm;box-sizing:border-box;padding:1.4em 2em;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;white-space:nowrap}' +
     '.haut,.tc{display:flex;justify-content:space-between;align-items:center}.code{font-size:10em;line-height:.85;font-weight:900}.prix{font-size:3.6em;font-weight:700}' +
     '.ps{font-weight:800;line-height:1.1}.tc{border-top:.3em solid #000;border-bottom:.3em solid #000;padding:.5em 0}.t,.c{line-height:1.1}' +
-    '.art,.cmd{overflow:hidden;text-overflow:ellipsis}.art{font-size:2.5em;line-height:1.15}.cmd{line-height:1.15;font-weight:700}.lbl+.lbl{break-before:page}</style></head><body>' + htmlEtiquettesDuCode(lot, autres || []) + '<script>window.print();<\/script></body></html>');
+    '.art,.cmd{overflow:hidden;text-overflow:ellipsis}.art{font-size:2.5em;line-height:1.15}.cmd{line-height:1.15;font-weight:700}.lbl+.lbl{break-before:page}@media screen{body{background:#eee4df;padding:24px 0}.lbl{zoom:2;background:#fff;margin:0 auto 8px;border-radius:2px}}</style></head><body>' + htmlEtiquettesDuCode(lot, autres || []) + '<script>window.print();<\/script></body></html>');
   w.document.close();
 }
 

@@ -170,7 +170,9 @@
     var morceaux = String(champ.value || '').trim().replace(/(^|\s)(?:#|n°|n\s?o\s|code\s*:?)\s*(?=\d)/gi, '$1').split(/[\s,;:]+/).filter(Boolean);
     var code = '', reste = [];
     morceaux.forEach(function (m) { if (!code && /^\d{1,4}(-\d{1,3})?$/.test(m)) code = m; else reste.push(m); });
-    var pseudo = reste.join('');
+    var pseudo = reste.join(''), colle;
+    if (!code && (colle = /^(.*[^\d@].*)(\d{3})$/.exec(pseudo))) { pseudo = colle[1].replace(/[-\/.]+$/, ''); code = colle[2]; } // « @sarah042 » sans espace : un code fait toujours 3 chiffres
+    else if (!code && (colle = /^(\d{3})[-\/.]?(@.+)$/.exec(pseudo))) { code = colle[1]; pseudo = colle[2]; } // « 042@sarah »
     if (!pseudo || !code) { er.textContent = 'Tapez votre pseudo TikTok et votre code dans la même case, par exemple : @sarah 042'; return; }
     er.textContent = '';
     Promise.resolve(recupererCode(code, pseudo, er)).then(function () { setTimeout(function () { if (window.checkSameLiveFreeShipping) checkSameLiveFreeShipping(); }, 600); });
