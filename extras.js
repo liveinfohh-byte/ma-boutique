@@ -155,20 +155,15 @@
   function e(x) { return (typeof esc === 'function') ? esc(x) : String(x == null ? '' : x); }
   async function recupererCode(code, pseudo, errEl) {
     if (typeof sb === 'undefined' || !sb) { errEl.textContent = 'Connexion impossible : rechargez la page et réessayez.'; return; }
-    var dejaLa = function (c) { // déjà dans le panier de ce téléphone (double appui, retour en arrière…)
-      c = /^\d{1,3}$/.test(c) ? ('00' + c).slice(-3) : c;
-      if (!cart.some(function (x) { return String(x.id) === c && x.expire && new Date(x.expire).getTime() > Date.now(); })) return false;
-      showPage('p-cart'); toast('Cette pièce est déjà dans votre panier'); return true;
-    };
-    if (dejaLa(code)) return;
     var r = await sb.rpc('recuperer_code_live', { p_code: code, p_pseudo: pseudo });
     if (r.error || !r.data || !r.data.length) { errEl.textContent = !r.error ? 'Code introuvable' : r.error.code === 'P0001' ? r.error.message : 'Connexion interrompue. Vérifiez votre réseau et réessayez.'; return; }
-    var it = r.data[0];
-    if (dejaLa(String(it.code))) return;
-    cart.push({ id: it.code, nom: it.description + ' (' + it.code + ')', prix: Number(it.montant), size: it.taille || 'Unique', qty: 1, expire: it.expire_le || null, jeton: it.jeton });
+    // un code peut contenir plusieurs pièces ; celles déjà dans ce panier (double appui, retour en arrière…) ne sont pas ajoutées deux fois
+    var neuves = r.data.filter(function (it) { return !cart.some(function (x) { return x.jeton ? x.jeton === it.jeton : String(x.id) === String(it.code) && x.expire; }); });
+    if (!neuves.length) { showPage('p-cart'); toast(r.data.length > 1 ? 'Ces pièces sont déjà dans votre panier' : 'Cette pièce est déjà dans votre panier'); return; }
+    neuves.forEach(function (it) { cart.push({ id: it.code, nom: it.description + ' (' + it.code + ')', prix: Number(it.montant), size: it.taille || 'Unique', qty: 1, expire: it.expire_le || null, jeton: it.jeton }); });
     setDB('dl_cart', cart);
-    var ps = document.getElementById('o-pseudo'); if (ps) ps.value = it.pseudo;
-    updateCartUI(); showPage('p-cart'); toast('Article Live récupéré dans votre panier !');
+    var ps = document.getElementById('o-pseudo'); if (ps) ps.value = r.data[0].pseudo;
+    updateCartUI(); showPage('p-cart'); toast(neuves.length > 1 ? 'Vos ' + neuves.length + ' pièces du live sont dans votre panier !' : 'Article Live récupéré dans votre panier !');
   }
   window.dlRecupCode = function (ou) {
     var champ = document.getElementById('rc-saisie-' + ou), er = document.getElementById('rc-err-' + ou);
@@ -560,13 +555,58 @@
 
 
   /* ---------- 9. MODE LIVE : produit / couleur / taille -> code + pièce réservée dans le stock ---------- */
-  var ml = { ref: '', couleur: '', taille: '' };
+  var ml = { ref: '', couleur: '', taille: '' }, mlLot = [], mlQte = 1, mlAttente = false; // mlLot : pièces déjà choisies pour ce code ; mlAttente : on attend le choix de la suivante
   function mlProduit() { return (typeof prods !== 'undefined' ? prods : []).find(function (p) { return p.id === ml.ref; }); }
   function mlStock(p, couleur, taille) {
     var cols = p.couleurs || [];
     if (!cols.length) return Number(p.stock) || 0;
     var c = cols.find(function (x) { return x.nom === couleur; }); if (!c) return 0;
     return (typeof stockTaille === 'function') ? stockTaille(c, taille) : (Number(c.stock) || 0);
+  }
+  function mlPris(p, couleur, taille) { // déjà choisi pour ce code : ce n'est plus disponible
+    return mlLot.reduce(function (s, l) { return s + (l.ref === p.id && (couleur == null || l.couleur === couleur) && (taille == null || l.taille === taille) ? l.quantite : 0); }, 0);
+  }
+  function mlLibre(p, couleur, taille) { var cols = p.couleurs || []; return Math.max(0, mlStock(p, couleur, taille) - (cols.length ? mlPris(p, couleur, (cols.find(function (x) { return x.nom === couleur; }) || {}).tailles ? taille : null) : mlPris(p))); }
+  function mlEuros(n) { return Number(n).toFixed(2).replace('.', ',') + '\u00a0€'; }
+  function mlEnCours() { // la pièce choisie à l'écran, pas encore ajoutée à la liste
+    var box = document.getElementById('dl-mode-live'), p = mlProduit();
+    if (!p || mlAttente || !ml.taille || !(mlLibre(p, ml.couleur, ml.taille) > 0)) return null;
+    return { ref: p.id, nom: p.nom, couleur: ml.couleur || '', taille: ml.taille, prix: Number(String(box.querySelector('.ml-prix').value).replace(',', '.')) || 0, quantite: mlQte, risque: box.querySelector('.ml-go').dataset.risque === '1' };
+  }
+  function mlCompte() { // récapitulatif, quantité et texte du bouton
+    var box = document.getElementById('dl-mode-live'); if (!box) return;
+    var c = mlEnCours(), p = mlProduit(), max = c ? Math.min(10, mlLibre(p, c.couleur, c.taille)) : 1;
+    if (mlQte > max) { mlQte = max; c = mlEnCours(); }
+    var tout = mlLot.concat(c || []), n = tout.reduce(function (s, l) { return s + l.quantite; }, 0), total = tout.reduce(function (s, l) { return s + l.quantite * l.prix; }, 0);
+    box.querySelector('.ml-n').textContent = mlQte;
+    box.querySelector('.ml-moins').disabled = !c || mlQte < 2; box.querySelector('.ml-plus').disabled = !c || mlQte >= max;
+    box.querySelector('.ml-qte').hidden = box.querySelector('.ml-autre').hidden = !c;
+    var z = box.querySelector('.ml-lot'); z.hidden = !mlLot.length; z.innerHTML = '';
+    if (mlLot.length) {
+      var t = document.createElement('strong'); t.textContent = 'Dans ce code : ' + n + (n > 1 ? ' pièces' : ' pièce'); z.appendChild(t);
+      tout.forEach(function (l, i) {
+        var d = document.createElement('div'), x = document.createElement('button'); d.className = 'ml-ligne';
+        d.innerHTML = '<span>' + (l.quantite > 1 ? '<b>' + l.quantite + ' × </b>' : '') + e(l.nom) + (l.couleur ? ' – <b>' + e(l.couleur) + '</b>' : '') + ' · ' + e(l.taille) + '</span><span class="p">' + mlEuros(l.quantite * l.prix) + '</span>';
+        x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Enlever ' + l.nom + ' ' + l.couleur + ' ' + l.taille);
+        x.onclick = function () { if (i < mlLot.length) mlLot.splice(i, 1); else { ml.couleur = ''; ml.taille = ''; mlAttente = true; } if (!mlLot.length) mlAttente = false; mlRendu(); };
+        d.appendChild(x); z.appendChild(d);
+      });
+      if (!c) { var a = document.createElement('small'); a.textContent = 'Touchez une autre couleur ou taille, choisissez une autre pièce, ou créez le code.'; z.appendChild(a); }
+    }
+    var cle = mlCle(box.querySelector('.ml-pseudo').value), deja = cle.length > 1 && typeof liveCodes !== 'undefined' ? liveCodes.filter(function (k) { return mlCle(k.pseudo) === cle && k.cree && Date.now() - new Date(k.cree).getTime() < 7200000; }) : [];
+    var nb = deja.filter(function (k) { return k.code === deja[0].code; }).length, h = box.querySelector('.ml-deja');
+    h.textContent = deja.length ? 'Elle a déjà le code ' + deja[0].code + ' (' + nb + (nb > 1 ? ' pièces' : ' pièce') + ') : tout sera mis dans ce même code.' : '';
+    var go = box.querySelector('.ml-go');
+    if (go.dataset.confirme !== '1') go.textContent = (deja.length ? 'Ajouter au code ' + deja[0].code : 'Créer le code live') + (n > 1 ? ' · ' + n + ' pièces · ' + mlEuros(total) : '');
+  }
+  function mlCle(p) { return typeof pseudoSimple === 'function' ? pseudoSimple(p) : String(p || '').toLowerCase().replace(/[@\s]/g, ''); }
+  function mlAutre() { // garde la pièce choisie et attend la suivante
+    var c = mlEnCours(); if (!c) return;
+    if (!(c.prix > 0)) return toast('Indiquez le prix du live');
+    if (mlLot.reduce(function (s, l) { return s + l.quantite; }, c.quantite) > 20) return toast('20 pièces au maximum dans un code');
+    var meme = mlLot.find(function (l) { return l.ref === c.ref && l.couleur === c.couleur && l.taille === c.taille && l.prix === c.prix && l.quantite + c.quantite <= 10; });
+    if (meme) meme.quantite += c.quantite; else mlLot.push(c);
+    ml.couleur = ''; ml.taille = ''; mlQte = 1; mlAttente = true; mlRendu();
   }
   function mlBouton(txt, actif, dispo, onclick) {
     var b = document.createElement('button');
@@ -587,18 +627,18 @@
     var p = mlProduit();
     var zc = box.querySelector('.ml-couleurs'), zt = box.querySelector('.ml-tailles');
     zc.innerHTML = ''; zt.innerHTML = '';
-    if (!p) return;
+    if (!p) return mlCompte();
     var cols = p.couleurs || [];
     cols.forEach(function (c) {
-      zc.appendChild(mlBouton(c.nom + ' (' + (Number(c.stock) || 0) + ')', ml.couleur === c.nom, Number(c.stock) > 0, function () { ml.couleur = c.nom; ml.taille = ''; mlRendu(); }));
+      var q = Math.max(0, (Number(c.stock) || 0) - mlPris(p, c.nom)); zc.appendChild(mlBouton(c.nom + ' (' + q + ')', ml.couleur === c.nom, q > 0, function () { ml.couleur = c.nom; ml.taille = ''; mlQte = 1; mlAttente = false; mlRendu(); }));
     });
-    if (cols.length && !ml.couleur) { var dispo = cols.find(function (c) { return Number(c.stock) > 0; }); if (dispo) { ml.couleur = dispo.nom; return mlRendu(); } }
+    if (cols.length && !ml.couleur && !mlAttente) { var dispo = cols.find(function (c) { return Number(c.stock) - mlPris(p, c.nom) > 0; }); if (dispo) { ml.couleur = dispo.nom; return mlRendu(); } }
     var tailles = (p.tailles || 'Unique').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
-    tailles.forEach(function (t) {
-      var q = mlStock(p, ml.couleur, t);
-      zt.appendChild(mlBouton(t + ' (' + q + ')', ml.taille === t, q > 0, function () { ml.taille = t; mlRendu(); }));
+    if (!(cols.length && !ml.couleur)) tailles.forEach(function (t) {
+      var q = mlLibre(p, ml.couleur, t);
+      zt.appendChild(mlBouton(t + ' (' + q + ')', ml.taille === t, q > 0, function () { ml.taille = t; mlQte = 1; mlAttente = false; mlRendu(); }));
     });
-    if (!ml.taille) { var t1 = tailles.find(function (t) { return mlStock(p, ml.couleur, t) > 0; }); if (t1) { ml.taille = t1; return mlRendu(); } }
+    if (!ml.taille && !mlAttente) { var t1 = tailles.find(function (t) { return mlLibre(p, ml.couleur, t) > 0; }); if (t1) { ml.taille = t1; return mlRendu(); } }
     var prix = box.querySelector('.ml-prix'); if (!prix.dataset.touche) mlAppliquerRemise(true);
     mlVoyant();
   }
@@ -614,8 +654,12 @@
   function mlVoyant() {
     var box = document.getElementById('dl-mode-live'); if (!box) return;
     var z = box.querySelector('.ml-voyant'), chips = box.querySelector('.ml-chips'), go = box.querySelector('.ml-go');
-    var p = mlProduit(); go.dataset.confirme = ''; go.textContent = 'Créer le code live'; go.style.background = '';
-    if (!p) { z.innerHTML = ''; chips.innerHTML = ''; return; }
+    var p = mlProduit(); go.dataset.confirme = ''; go.style.background = '';
+    if (!p) { z.innerHTML = ''; chips.innerHTML = ''; go.dataset.risque = ''; return mlCompte(); }
+    mlVoyantPrix(box, z, chips, go, p); mlCompte();
+    if (mlAttente) { go.dataset.risque = ''; go.style.background = ''; }
+  }
+  function mlVoyantPrix(box, z, chips, go, p) {
     var prix = Number(String(box.querySelector('.ml-prix').value).replace(',', '.')) || 0;
     var m = prix > 0 && typeof window.dlMarge === 'function' ? window.dlMarge(p.id, prix) : null;
     // boutons de remise rapide
@@ -650,59 +694,68 @@
     var pseudo = box.querySelector('.ml-pseudo').value.trim();
     var prix = Number(String(box.querySelector('.ml-prix').value).replace(',', '.'));
     var res = box.querySelector('.ml-res');
-    if (!ml.ref) return toast('Choisissez la pièce');
+    var c0 = mlEnCours(), lignes = mlLot.concat(c0 || []);
+    if (!lignes.length) return toast(ml.ref ? 'Cette pièce est épuisée' : 'Choisissez la pièce');
     if (!pseudo) return toast('Pseudo TikTok obligatoire');
-    if (!(prix > 0)) return toast('Indiquez le prix du live');
+    if (c0 && !(prix > 0)) return toast('Indiquez le prix du live');
+    var risque = lignes.some(function (l) { return l.risque; });
     var go = box.querySelector('.ml-go');
-    if (go.dataset.risque === '1' && go.dataset.confirme !== '1') {
+    if (risque && go.dataset.confirme !== '1') {
       go.dataset.arme = Date.now(); go.dataset.confirme = '1'; go.textContent = '🔴 Vente à perte — toucher encore pour confirmer';
       setTimeout(function () { if (go.dataset.confirme === '1') mlVoyant(); }, 5000);
       return;
     }
-    if (go.dataset.risque === '1' && Date.now() - Number(go.dataset.arme || 0) < 900) return; // double appui trop rapide : le message n'a pas pu être lu
-    var couleur = ml.couleur || '';
-    var r = await sb.rpc('creer_code_live', { p_ref: ml.ref, p_couleur: couleur, p_taille: ml.taille || 'Unique', p_pseudo: pseudo, p_prix: prix });
+    if (risque && Date.now() - Number(go.dataset.arme || 0) < 900) return; // double appui trop rapide : le message n'a pas pu être lu
+    var r = await sb.rpc('creer_code_live_lot', { p_pseudo: pseudo, p_lignes: lignes.map(function (l) { return { ref: l.ref, couleur: l.couleur, taille: l.taille, prix: l.prix, quantite: l.quantite }; }) });
     if (r.error) { if (!r.error.code && typeof syncFromSupabase === 'function') await syncFromSupabase(); res.innerHTML = '<p style="color:#c62828;font-weight:700">' + (r.error.code ? e(r.error.message) : 'Connexion coupée. Le code est peut-être déjà créé : regardez la liste ci-dessous avant de recommencer.') + '</p>'; return; }
     var c = r.data[0];
-    var pc = mlProduit(), prixCatalogue = pc ? Number(pc.prix) : Number(c.montant);
-    var remiseFaite = Number(c.montant) < prixCatalogue ? Math.round((1 - Number(c.montant) / prixCatalogue) * 100) : 0;
-    var item = { code: c.code, pseudo: c.pseudo, prod: c.description, couleur: couleur, size: c.taille, price: Number(c.montant) };
+    if (typeof syncFromSupabase === 'function') await syncFromSupabase();
+    var nouvelles = lignes.reduce(function (s, l) { return s + l.quantite; }, 0), ajout = c.pieces > nouvelles;
+    // ce que contient le code en entier, avec les pièces ajoutées plus tôt
+    var toutes = function () { return (typeof liveCodes !== 'undefined' ? liveCodes : []).filter(function (k) { return k.code === c.code && mlCle(k.pseudo) === mlCle(c.pseudo); }).sort(function (a, b) { return a.db_id - b.db_id; }); };
+    var liste = toutes(); if (!liste.length) lignes.forEach(function (l) { for (var i = 0; i < l.quantite; i++) liste.push({ prod: l.nom + (l.couleur ? ' – ' + l.couleur : ''), size: l.taille, price: l.prix }); });
+    var qui = '@' + c.pseudo.replace(/^@/, ''), n = c.pieces;
     res.innerHTML = '<div style="text-align:center;padding:12px;border:2px dashed #161616;border-radius:12px;margin-top:10px">' +
-      '<div style="font-size:12px;font-weight:700">CODE POUR @' + e(c.pseudo.replace(/^@/, '')) + '</div>' +
+      '<div style="font-size:12px;font-weight:700">' + (ajout ? 'AJOUTÉ AU CODE DE ' : 'CODE POUR ') + e(qui) + '</div>' +
       '<div style="font-size:38px;font-weight:900;letter-spacing:2px">' + e(c.code) + '</div>' +
-      '<div style="font-size:13px">' + e(c.description) + ' — ' + e(c.taille) + ' — <strong>' + Number(c.montant).toFixed(2) + ' €</strong></div>' +
-      '<div style="font-size:11px;color:#777;margin-top:4px">Pièce réservée 2 h dans le stock</div>' +
-      '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="btn ml-print" style="flex:1">🖨️ Étiquette</button>' +
+      '<div style="font-size:14px;line-height:1.5">' + liste.map(function (k) { return e(k.prod) + ' · ' + e(k.size) + ' · ' + mlEuros(k.price); }).join('<br>') + (n > 1 ? '<br><strong>' + n + ' pièces · ' + mlEuros(c.total) + '</strong>' : '') + '</div>' +
+      '<div style="font-size:12px;color:#6b6460;margin-top:4px">' + (n > 1 ? 'Pièces réservées' : 'Pièce réservée') + ' 2 h dans le stock</div>' +
+      '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="btn ml-print" style="flex:1">🖨️ ' + (n > 1 ? 'Les ' + n + ' étiquettes' : 'Étiquette') + '</button>' +
       '<button type="button" class="btn ml-copy" style="flex:1;background:#fff;color:#161616">📋 Copier l\'annonce</button></div></div>';
-    res.querySelector('.ml-print').onclick = function () { if (typeof imprimerEtiquetteLive === 'function') imprimerEtiquetteLive(item); };
+    res.querySelector('.ml-print').onclick = function () { var l = toutes(); if (l.length) window.boEtiquettes(l[0].db_id); else toast('Code introuvable dans la liste : touchez Actualiser'); };
     res.querySelector('.ml-copy').onclick = function () {
-      var remTxt = remiseFaite ? ' au lieu de ' + prixCatalogue.toFixed(2) + ' €, −' + remiseFaite + ' % spécial live' : '';
-      var txt = '@' + c.pseudo.replace(/^@/, '') + ' votre code : ' + c.code + ' (' + c.description + ', ' + c.taille + ', ' + Number(c.montant).toFixed(2) + ' €' + remTxt + ') → discount-live.fr — réservé 2 h !';
+      var txt = qui + ' votre code : ' + c.code + ' (' + liste.map(function (k) {
+        var pc = (typeof prods !== 'undefined' ? prods : []).find(function (p) { return p.id === k.ref; }), plein = pc ? Number(pc.prix) : 0;
+        return k.prod + ', ' + k.size + ', ' + mlEuros(k.price) + (plein > Number(k.price) ? ' au lieu de ' + mlEuros(plein) : '');
+      }).join(' + ') + (n > 1 ? ' = ' + n + ' pièces, ' + mlEuros(c.total) : '') + ') → discount-live.fr — ' + (n > 1 ? 'réservées' : 'réservé') + ' 2 h !';
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('Annonce copiée'); });
     };
-    box.querySelector('.ml-pseudo').value = '';
-    if (typeof syncFromSupabase === 'function') await syncFromSupabase();
+    box.querySelector('.ml-pseudo').value = ''; mlLot = []; mlQte = 1; mlAttente = false;
     mlRendu();
-    toast('Code ' + c.code + ' créé, pièce réservée ✅');
+    toast(ajout ? 'Ajouté au code ' + c.code + ' (' + n + ' pièces) ✅' : 'Code ' + c.code + ' créé, ' + (n > 1 ? n + ' pièces réservées' : 'pièce réservée') + ' ✅');
   }
   function creerModeLive() {
     var dash = document.getElementById('a-dash');
     if (!dash || document.getElementById('dl-mode-live')) return;
     var box = document.createElement('div');
     box.className = 'box'; box.id = 'dl-mode-live'; box.style.marginBottom = '14px';
-    box.innerHTML = '<h3>🎥 Mode live</h3><p style="font-size:12px;color:#666;margin:4px 0 10px">Choisissez la pièce, la couleur, la taille et le pseudo : le code est créé et la pièce retirée du stock (rendue automatiquement si pas payée en 2 h).</p>' +
+    box.innerHTML = '<h3>🎥 Mode live</h3><p style="font-size:12px;color:#666;margin:4px 0 10px">Choisissez la pièce, la couleur et la taille. Pour plusieurs pièces (une rouge, une bleue…), touchez « + Ajouter une autre pièce ». Un seul code pour tout ; les pièces sont retirées du stock et rendues si elles ne sont pas payées en 2 h.</p>' +
       '<select class="inp ml-prod" aria-label="Pièce présentée"></select>' +
       '<div class="ml-couleurs" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
       '<div class="ml-tailles" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
+      '<div class="ml-qte"><span>Quantité</span><button type="button" class="ml-moins" aria-label="Une de moins">−</button><b class="ml-n" aria-live="polite">1</b><button type="button" class="ml-plus" aria-label="Une de plus">+</button></div>' +
       '<div style="display:flex;gap:6px"><input class="inp ml-pseudo" aria-label="Pseudo TikTok" placeholder="@pseudo TikTok *" style="flex:2;margin:0">' +
       '<label style="flex:1;display:flex;align-items:center;gap:4px;margin:0"><input class="inp ml-prix" aria-label="Prix en euros" inputmode="decimal" placeholder="Prix" style="flex:1;margin:0;min-width:0"><strong>€</strong></label></div>' +
       '<div style="display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:4px;margin:0;font-size:13px">Remise <input class="inp ml-remise" aria-label="Remise en %" inputmode="decimal" placeholder="0" style="width:70px;margin:0"><strong>%</strong></label>' +
       '<span class="ml-chips" style="display:flex;gap:5px;flex-wrap:wrap"></span></div>' +
       '<div class="ml-voyant" style="margin-top:6px;font-size:13px"></div>' +
+      '<style>.ml-qte{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px;font-weight:600}.ml-qte[hidden],.ml-autre[hidden],.ml-lot[hidden]{display:none!important}.ml-qte button{width:46px;height:46px;border:1px solid #d9cec7;border-radius:10px;background:#fff;color:#161616;font-size:22px;cursor:pointer}.ml-qte button:disabled{opacity:.35}.ml-qte b{min-width:26px;text-align:center;font-size:19px}' +
+      '.ml-autre{width:100%;min-height:48px;margin-top:10px;border:1.5px solid #7a2e3b;border-radius:10px;background:#fff;color:#7a2e3b;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.ml-lot{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f6e3e6;font-size:14px;color:#161616}.ml-lot>strong{color:#7a2e3b}.ml-lot small{display:block;font-size:13px;color:#4c413d;margin-top:4px}.ml-ligne{display:flex;align-items:center;gap:8px;border-top:1px solid #e5c9ce;margin-top:6px;padding-top:6px;line-height:1.35}.ml-ligne span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.ml-ligne .p{white-space:nowrap}.ml-ligne button{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:#fff;color:#b3261e;font-size:16px;cursor:pointer}.ml-deja{font-size:13.5px;font-weight:600;color:#24602a;margin-top:8px}.ml-deja:empty{display:none}</style>' +
+      '<button type="button" class="ml-autre" hidden>+ Ajouter une autre pièce</button><div class="ml-lot" hidden></div><div class="ml-deja" aria-live="polite"></div>' +
       '<button type="button" class="btn ml-go" style="width:100%;margin-top:8px;padding:14px;font-size:15px">Créer le code live</button><div class="ml-res"></div>';
     var zone = document.getElementById('dl-mode-live-zone');
     if (zone) { box.className = ''; box.style.marginBottom = '6px'; zone.appendChild(box); } else dash.insertBefore(box, dash.firstChild);
-    box.querySelector('.ml-prod').onchange = function () { ml = { ref: this.value, couleur: '', taille: '' }; box.querySelector('.ml-prix').dataset.touche = ''; box.querySelector('.ml-remise').value = ''; mlRendu(); };
+    box.querySelector('.ml-prod').onchange = function () { ml = { ref: this.value, couleur: '', taille: '' }; mlQte = 1; mlAttente = false; box.querySelector('.ml-prix').dataset.touche = ''; box.querySelector('.ml-remise').value = ''; mlRendu(); };
     box.querySelector('.ml-prix').oninput = function () {
       this.dataset.touche = '1'; var p = mlProduit(), v = Number(String(this.value).replace(',', '.'));
       box.querySelector('.ml-remise').value = p && v && v < Number(p.prix) ? String(Math.round((1 - v / Number(p.prix)) * 1000) / 10).replace('.', ',') : '';
@@ -711,6 +764,15 @@
     box.querySelector('.ml-remise').oninput = function () { mlAppliquerRemise(); };
     box.querySelector('.ml-pseudo').onkeydown = function (ev) { if (ev.key === 'Enter') mlCreer(); };
     box.querySelector('.ml-go').onclick = mlCreer;
+    box.querySelector('.ml-pseudo').oninput = mlCompte;
+    box.querySelector('.ml-autre').onclick = mlAutre;
+    box.querySelector('.ml-moins').onclick = function () { if (mlQte > 1) mlQte--; mlCompte(); };
+    box.querySelector('.ml-plus').onclick = function () { mlQte++; mlCompte(); };
+    window.dlAjouterAuCode = function (id) { // depuis la liste : même cliente, même code
+      var k = liveCodes.find(function (x) { return x.db_id === id; }); if (!k) return;
+      box.querySelector('.ml-pseudo').value = k.pseudo; box.querySelector('.ml-res').innerHTML = ''; mlCompte();
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' }); toast('Choisissez la pièce à ajouter au code ' + k.code);
+    };
     mlRendu();
   }
   setInterval(function () { if (adminOuvert()) creerModeLive(); }, 1500);

@@ -604,11 +604,19 @@ function refreshAdmin() {
 
   const codesList = document.getElementById('a-codes-list');
   if (codesList) {
-    codesList.innerHTML = liveCodes.length ? liveCodes.map(function(c, idx) {
-      return '<div class="row bo-code"><span class="num">' + esc(c.code) + '</span><span class="txt"><strong>' + esc(c.pseudo) + '</strong><br>' + esc(c.prod) + ' (' + esc(c.size) + ') · ' + prixFR(c.price).replace(' ', '\u00a0') + '</span>' +
-        '<span class="act"><button type="button" class="bo-sec" onclick="boModifierCode(' + Number(c.db_id) + ')">Modifier</button><button type="button" class="bo-sec" onclick="imprimerEtiquetteLive(liveCodes[' + idx + '])">Réimprimer</button>' +
-        '<button type="button" class="bo-sec rouge" aria-label="Supprimer le code ' + esc(c.code) + ', la pièce revient en stock" onclick="deleteLiveCode(' + idx + ')">Supprimer</button></span></div>';
-    }).join('') : '<p style="font-size:12px;color:#666">Aucun code Live généré.</p>';
+    const groupes = []; // une carte par code : toutes les pièces de la cliente ensemble
+    liveCodes.forEach(function(c) { const g = groupes.find(function(x) { return x[0].code === c.code && pseudoSimple(x[0].pseudo) === pseudoSimple(c.pseudo); }); if (g) g.push(c); else groupes.push([c]); });
+    codesList.innerHTML = groupes.length ? groupes.map(function(g) {
+      g.sort(function(a, b) { return a.db_id - b.db_id; });
+      const c = g[0], n = g.length, seul = n === 1, id = Number(c.db_id);
+      const bouton = function(x) { return '<button type="button" class="bo-sec" onclick="boModifierCode(' + Number(x.db_id) + ')">Modifier</button>'; };
+      const retirer = function(x, mot) { return '<button type="button" class="bo-sec rouge" aria-label="Supprimer ' + esc(x.prod) + ' du code ' + esc(x.code) + ', la pièce revient en stock" onclick="boRetirerPiece(' + Number(x.db_id) + ')">' + mot + '</button>'; };
+      return '<div class="row bo-code"><span class="num">' + esc(c.code) + '</span><span class="txt"><strong>' + esc(c.pseudo) + '</strong><br>' +
+        (seul ? esc(c.prod) + ' (' + esc(c.size) + ') · ' + prixFR(c.price).replace(' ', '\u00a0') : n + ' pièces · ' + prixFR(g.reduce(function(s, x) { return s + Number(x.price); }, 0)).replace(' ', '\u00a0')) + '</span>' +
+        (seul ? '' : '<div class="pieces">' + g.map(function(x) { return '<div class="piece"><span>' + esc(x.prod) + ' (' + esc(x.size) + ')<br>' + prixFR(x.price).replace(' ', '\u00a0') + '</span>' + bouton(x) + retirer(x, 'Retirer') + '</div>'; }).join('') + '</div>') +
+        '<span class="act">' + (seul ? bouton(c) : '') + '<button type="button" class="bo-sec" onclick="boEtiquettes(' + id + ')">' + (seul ? 'Réimprimer' : 'Réimprimer les ' + n + ' étiquettes') + '</button>' + (seul ? retirer(c, 'Supprimer') : '') + '</span>' +
+        '<button type="button" class="bo-sec ajout" onclick="dlAjouterAuCode(' + id + ')">+ Ajouter une pièce à ce code</button></div>';
+    }).join('') : '<p style="font-size:13px;color:#666">Aucun code en cours.</p>';
   }
 
   document.getElementById('a-prods').innerHTML = prods.map(function(p, i) {
@@ -1110,17 +1118,21 @@ function exportOrdersCSV() {
   toast('Export comptable téléchargé ✅');
 }
 
+window.boRetirerPiece = function(id) { return window.deleteLiveCode(liveCodes.findIndex(function(c) { return c.db_id === id; })); };
+window.boEtiquettes = function(id) { const c = liveCodes.find(function(x) { return x.db_id === id; }); if (c) imprimerEtiquetteLive(piecesDuCode(c)); };
 window.deleteLiveCode = async function(idx) {
   var item = liveCodes[idx];
-  if (!item || !confirm('Supprimer le code ' + item.code + ' ?')) return;
+  if (!item) return;
+  const nb = piecesDuCode(item).length;
+  if (!confirm(nb > 1 ? 'Retirer « ' + item.prod + ' (' + item.size + ') » du code ' + item.code + ' ?\nLa pièce revient en stock. Les ' + (nb > 2 ? nb - 1 + ' autres restent.' : 'autres pièces du code restent.') : 'Supprimer le code ' + item.code + ' ?\nLa pièce revient en stock.')) return;
   if (sb && item.db_id) {
     var r = await sb.from('codes_live').delete().eq('id', item.db_id);
     if (r.error) return alert('Erreur Supabase : ' + r.error.message);
   }
-  liveCodes.splice(idx, 1);
+  liveCodes = liveCodes.filter(function(c) { return c !== item && !(item.db_id && c.db_id === item.db_id); }); // la liste a pu bouger pendant l'envoi
   setDB('dl_codes', liveCodes);
   refreshAdmin();
-  toast('Code supprimé');
+  toast(nb > 1 ? 'Pièce retirée du code ' + item.code : 'Code supprimé');
 };
 
 // Étiquette d'un code live (petite étiquette) : code, pseudo, couleur, taille et, en petit, ses autres codes du même live (pour regrouper)
@@ -1131,23 +1143,27 @@ async function autresCodesDuLive(item) { // ses autres codes du même live (6 h 
   const lecture = sb.from('codes_live').select('code,pseudo_tiktok,created_at').gte('created_at', new Date(t - h).toISOString()).lte('created_at', new Date(t + h).toISOString()).order('created_at');
   const rep = await Promise.race([lecture, new Promise(function(fin) { setTimeout(function() { fin({ error: true }); }, 5000); })]).catch(function() { return { error: true }; });
   if (rep.error) return null;
-  return rep.data.filter(function(c) { return pseudoSimple(c.pseudo_tiktok) === p && c.code !== item.code; }).map(function(c) { return c.code; });
+  return rep.data.filter(function(c) { return pseudoSimple(c.pseudo_tiktok) === p && c.code !== item.code; }).map(function(c) { return c.code; }).filter(function(c, i, l) { return l.indexOf(c) === i; });
 }
 const ETIQUETTE_LIVE = { largeur: 45, hauteur: 30 }; // en mm : seul endroit à changer, tout le reste s'adapte
+function piecesDuCode(item) { // toutes les pièces encore en cours du même code, dans l'ordre où elles ont été ajoutées
+  return liveCodes.filter(function(c) { return c.code === item.code && pseudoSimple(c.pseudo) === pseudoSimple(item.pseudo); }).sort(function(a, b) { return a.db_id - b.db_id; });
+}
 function htmlEtiquetteLive(item, autres) {
   let nom = String(item.prod || ''), couleur = item.couleur || '';
   if (couleur && nom.endsWith(' – ' + couleur)) nom = nom.slice(0, -(couleur.length + 3));
   const pseudo = '@' + String(item.pseudo || '').trim().replace(/^@+/, '');
-  const avec = 'Avec : ' + autres.join(', '), taille = item.size || 'Unique';
+  const freres = piecesDuCode(item), rang = freres.findIndex(function(c) { return c.db_id === item.db_id; }) + 1;
+  const avec = [freres.length > 1 && rang ? rang + ' sur ' + freres.length : '', autres.length ? 'Avec : ' + autres.join(', ') : ''].filter(Boolean).join(' · '), taille = item.size || 'Unique';
   const serre = function(t, max, place) { return ' style="font-size:' + Math.min(max, place / (t.length * 0.62)).toFixed(2) + 'em"'; }; // un texte long rétrécit au lieu d'être coupé
   return '<div class="lbl"><div class="haut"><b class="code">' + esc(item.code) + '</b><span class="prix">' + Number(item.price || 0).toFixed(2).replace('.', ',') + ' €</span></div>' +
     '<div class="ps"' + serre(pseudo, 4.4, 41) + '>' + esc(pseudo) + '</div>' +
     '<div class="tc"><b class="t"' + serre(taille, 4.4, 17) + '>' + esc(taille) + '</b>' + (couleur ? '<b class="c"' + serre(couleur, 3.6, 41 - Math.min(17, taille.length * 2.75) - 4) + '>' + esc(couleur) + '</b>' : '') + '</div>' +
     '<div class="art">' + esc(nom) + '</div>' +
-    (autres.length ? '<div class="cmd"' + serre(avec, 2.9, 41) + '>' + esc(avec) + '</div>' : '') + '</div>';
+    (avec ? '<div class="cmd"' + serre(avec, 2.9, 41) + '>' + esc(avec) + '</div>' : '') + '</div>';
 }
-async function imprimerEtiquetteLive(item) {
-  if (!item) return;
+async function imprimerEtiquetteLive(item) { // une pièce, ou la liste des pièces d'un même code
+  const lot = [].concat(item || []); item = lot[0]; if (!item) return;
   const w = window.open('', '_blank', 'width=420,height=400');
   if (!w) return toast('Autorisez les fenetres pop-up pour imprimer');
   w.document.write('<p style="font-family:sans-serif">Préparation de l\'étiquette…</p>'); // fenêtre ouverte tout de suite, sinon le navigateur la bloque
@@ -1160,7 +1176,7 @@ async function imprimerEtiquetteLive(item) {
     '.lbl{font-size:' + Math.min(L / 45, H / 30).toFixed(3) + 'mm;width:' + L + 'mm;height:' + (H - 0.3) + 'mm;box-sizing:border-box;padding:1.4em 2em;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;white-space:nowrap}' +
     '.haut,.tc{display:flex;justify-content:space-between;align-items:center}.code{font-size:10em;line-height:.85;font-weight:900}.prix{font-size:3.6em;font-weight:700}' +
     '.ps{font-weight:800;line-height:1.1}.tc{border-top:.3em solid #000;border-bottom:.3em solid #000;padding:.5em 0}.t,.c{line-height:1.1}' +
-    '.art,.cmd{overflow:hidden;text-overflow:ellipsis}.art{font-size:2.5em;line-height:1.15}.cmd{line-height:1.15;font-weight:700}</style></head><body>' + htmlEtiquetteLive(item, autres || []) + '<script>window.print();<\/script></body></html>');
+    '.art,.cmd{overflow:hidden;text-overflow:ellipsis}.art{font-size:2.5em;line-height:1.15}.cmd{line-height:1.15;font-weight:700}.lbl+.lbl{break-before:page}</style></head><body>' + lot.map(function(x) { return htmlEtiquetteLive(x, autres || []); }).join('') + '<script>window.print();<\/script></body></html>');
   w.document.close();
 }
 

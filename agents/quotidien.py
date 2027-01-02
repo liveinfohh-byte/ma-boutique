@@ -88,7 +88,7 @@ def main():
         msg.append(f"\n💬 Avis à valider : <b>{len(avis_a_valider)}</b>")
 
     if codes:
-        msg.append(f"🎟️ Codes live non utilisés : <b>{len(codes)}</b>")
+        msg.append(f"🎟️ Pièces live pas encore récupérées : <b>{len(codes)}</b>")
 
     if retours:
         a_rembourser = sum(1 for r in retours if r.get("statut") == "Reçu")

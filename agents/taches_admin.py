@@ -78,10 +78,10 @@ def bilan_live():
     top = sorted(ventes.items(), key=lambda x: -x[1])[:3]
     utilises = sum(1 for c in codes if c.get("utilise"))
     tg("🎬 <b>Bilan du live</b>\n\n"
-       f"🎟️ Codes créés : <b>{len(codes)}</b> • récupérés : <b>{utilises}</b> ({round(100 * utilises / len(codes))} %)\n"
+       f"🎟️ Pièces réservées : <b>{len(codes)}</b> (<b>{len(codes_txt)}</b> codes) • récupérées : <b>{utilises}</b> ({round(100 * utilises / len(codes))} %)\n"
        f"💶 Commandes payées : <b>{payees}</b> • <b>{ca:.2f} €</b>\n\n"
        "🔥 Pièces les plus demandées :\n" + "\n".join(f"• {e(n)} ({q})" for n, q in top) +
-       "\n\n⏳ Les codes non récupérés seront annulés 2 h après leur création et les pièces remises en stock.")
+       "\n\n⏳ Les pièces non récupérées seront libérées 2 h après la dernière ajoutée au code et remises en stock.")
     return True
 
 def surveillance_robots():
