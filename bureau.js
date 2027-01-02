@@ -66,7 +66,7 @@
     '#bo-form[hidden]{display:none!important}',
     '#p-admin #a-prods>.row{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap}#p-admin #a-prods .bo-ph{width:52px;height:64px;border-radius:8px;object-fit:cover;flex:none;background:#eee4df}#p-admin #a-prods>.row>span{min-width:130px}#p-admin #a-prods>.row button{min-height:40px}',
     '#bo-promo hr{display:none}#t-apparence>.btn{margin:0 0 10px!important}',
-    '#p-admin .bo-code{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 12px}.bo-code .num{flex:none;min-width:58px;padding:9px 0;border-radius:10px;background:#f6e3e6;color:#7a2e3b;font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.bo-code .txt{flex:1;min-width:170px;font-size:14px;line-height:1.45}.bo-code .act,.bo-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}@media(min-width:900px){.bo-code .act,#a-prods .bo-act{width:auto;min-width:220px}}',
+    '#p-admin .bo-code{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 12px}.bo-code .num{flex:none;min-width:58px;padding:9px 0;border-radius:10px;background:#f6e3e6;color:#7a2e3b;font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.bo-code .txt{flex:1;min-width:170px;font-size:14px;line-height:1.45}.bo-code .act,.bo-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.bo-code .act{grid-template-columns:repeat(3,minmax(0,1fr))}.bo-code .act .bo-sec{padding:0 4px;font-size:13px}#bo-apercu{margin-top:10px;padding:8px 10px;border-radius:8px;background:#161616;color:#f3e7e3;text-align:center;font-size:11px;font-weight:700;letter-spacing:.8px;line-height:16px;text-wrap:balance;overflow-wrap:anywhere}@media(min-width:900px){.bo-code .act{width:auto;min-width:300px}#a-prods .bo-act{width:auto;min-width:220px}}',
     '#p-admin .bo-sec.rouge{color:#b3261e;border-color:#e7b9b5}#p-admin .bo-sec.vert{background:#24602a;border-color:#24602a;color:#fff}',
     '.bo-stock{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:99px;font-style:normal;font-size:12.5px;font-weight:700;background:#e3f0e4;color:#24602a}.bo-stock.bas{background:#fff4d6;color:#7a5200}.bo-stock.vide{background:#fbe6e4;color:#a3261d}#p-admin #a-prods>.row>span{line-height:1.45}',
     '#bo-sommaire{margin-bottom:12px}#p-admin #bo-compte .btn{margin:0 0 10px!important}#p-admin #bo-compte .btn:last-child{margin:0!important}.bo-champ{display:block;font-size:13px;font-weight:600;color:#4c413d}.bo-champ .inp{width:100%;margin-top:4px;font-weight:400}#p-admin .bo-aide{font-size:13px;line-height:1.5;color:#6b6460;margin:0 0 10px}',
@@ -185,6 +185,11 @@
   (function () { var t = promo.querySelector('h3'), b = promo.querySelector('button[onclick^="addPromoCode"]'); if (t) t.textContent = 'Codes promo'; if (b) b.textContent = 'Créer le code promo'; if ($('pr-code')) $('pr-code').placeholder = 'VIP15'; if ($('pr-pct')) $('pr-pct').placeholder = '15'; if ($('pr-max')) $('pr-max').placeholder = '100'; })();
   // Réglages : le lien technique de la photo est rangé, le compte est à part
   (function () {
+    var t = $('adm-banner-txt'), z = document.createElement('div'); z.innerHTML = '<div id="bo-apercu" aria-hidden="true"></div><p class="bo-aide" style="margin:8px 0 0">Voici comment il s\'affichera, sur toutes les pages du site. <span id="bo-reste"></span></p>'; t.parentNode.insertBefore(z, t.nextSibling);
+    window.dlApercuBandeau = function () { $('bo-apercu').textContent = t.value.replace(/\s+/g, ' ').trim() || 'Écrivez votre texte'; $('bo-reste').textContent = t.value.length > 120 ? 'Encore ' + (160 - t.value.length) + ' caractères.' : ''; };
+    ['adm-banner-txt', 'adm-hero-title', 'adm-hero-img'].forEach(function (id) { $(id).addEventListener('input', function () { this.dataset.modifie = '1'; window.dlApercuBandeau(); }); });
+    document.addEventListener('dl-bandeau', function () { if (!t.dataset.modifie && document.activeElement !== t) { t.value = window.dlBandeauLu; window.dlApercuBandeau(); } });
+    window.dlApercuBandeau();
     var u = $('adm-hero-img'); if (u) { var d = document.createElement('details'); d.innerHTML = '<summary>Utiliser un lien de photo</summary>'; u.parentNode.insertBefore(d, u); d.appendChild(u); }
     var c = carte('bo-compte', 'Cet appareil'); reg.appendChild(c); PLACE['dl-direct-btn'] = [c]; PLACE['dl-deconnexion'] = [c];
   })();
@@ -468,6 +473,59 @@ for (var t = 0; t < g.length; t++) { var z = orders.findIndex(function (y) { ret
     var f = vueCA.querySelector('.bo-filtres'), x = f ? f.scrollLeft : 0; peindreVentes(); vueCA.querySelector('.bo-filtres').scrollLeft = x;
   });
   function versCommandes(s) { var v = s.split(':'); if (v[1]) filtre = v[1]; if (rech && v[1]) rech.value = ''; aller(v[0]); dessiner(); }
+
+  /* ---------- Modifier un code du live ---------- */
+  window.boModifierCode = function (id) {
+    var c = liveCodes.find(function (x) { return x.db_id === id; }); if (!c) return toast('Ce code n\'est plus dans la liste');
+    var choix = { ref: c.ref, couleur: c.couleur || '', taille: c.size || 'Unique' }, d = document.createElement('div');
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'bo-mc-t');
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto';
+    d.innerHTML = '<form class="bo-carte" novalidate style="max-width:440px;width:100%;margin:auto"><h3 id="bo-mc-t" style="margin-bottom:4px">Modifier le code ' + h(c.code) + '</h3><p class="bo-aide" style="font-size:13px;color:#6b6460">Le numéro du code ne change pas. Le stock est corrigé tout seul.</p>' +
+      '<label class="bo-lab">Pseudo TikTok<input class="inp" data-k="pseudo" autocomplete="off" autocapitalize="none" maxlength="60" style="width:100%;font-size:16px" value="' + h(c.pseudo) + '"></label>' +
+      (c.ref ? '<label class="bo-lab">Pièce<select class="inp" data-k="ref" style="width:100%;font-size:16px"></select></label><div class="form-row-2"><label class="bo-lab" data-z="couleur">Couleur<select class="inp" data-k="couleur" style="width:100%;font-size:16px"></select></label><label class="bo-lab">Taille<select class="inp" data-k="taille" style="width:100%;font-size:16px"></select></label></div>' : '<p class="bo-petit" style="margin-top:12px">' + h(c.prod) + '</p>') +
+      '<label class="bo-lab">Prix (€)<input class="inp" data-k="prix" inputmode="decimal" autocomplete="off" style="width:100%;font-size:16px" value="' + h(Number(c.price).toFixed(2).replace('.', ',')) + '"></label>' +
+      '<p data-err role="alert" style="color:#b3261e;font-size:14px;font-weight:600;margin:10px 0 0"></p><button type="submit" class="bo-go">Enregistrer</button><button type="button" class="bo-sec" style="width:100%;margin-top:8px" onclick="dlFermerModale()">Annuler</button></form>';
+    document.body.appendChild(d); dlModale(d, function () { d.remove(); });
+    var k = function (n) { return d.querySelector('[data-k=' + n + ']'); }, er = d.querySelector('[data-err]'), ok = d.querySelector('[type=submit]'), perte = '';
+    function reste(p, coul, t) { // la pièce déjà réservée par ce code compte comme disponible pour lui
+      var col = (p.couleurs || []).find(function (x) { return x.nom === coul; }), n = (p.couleurs || []).length ? (col ? stockTaille(col, t) : 0) : Number(p.stock) || 0;
+      return n + (p.id === c.ref && (coul || '') === (c.couleur || '') && t === c.size ? 1 : 0);
+    }
+    function option(v, txt, sel, non) { return '<option value="' + h(v) + '"' + (sel ? ' selected' : '') + (non && !sel ? ' disabled' : '') + '>' + h(txt) + '</option>'; }
+    function listes() {
+      if (!c.ref) return; var p = prods.find(function (x) { return x.id === choix.ref; }); if (!p) return;
+      var T = (p.tailles || 'Unique').split(',').map(function (t) { return t.trim(); }).filter(Boolean), C = (p.couleurs || []).map(function (x) { return x.nom; });
+      if (T.indexOf(choix.taille) < 0 && !(p.id === c.ref && choix.taille === c.size)) choix.taille = ''; if (T.indexOf(c.size) < 0 && p.id === c.ref) T.push(c.size);
+      var dispo = function (coul) { return T.some(function (t) { return reste(p, coul, t) > 0; }); };
+      if (C.length && C.indexOf(choix.couleur) < 0) choix.couleur = C.find(dispo) || C[0]; if (!C.length) choix.couleur = '';
+      if (!choix.taille || reste(p, choix.couleur, choix.taille) < 1) choix.taille = T.find(function (t) { return reste(p, choix.couleur, t) > 0; }) || T[0];
+      k('ref').innerHTML = prods.map(function (x) { return option(x.id, x.nom, x.id === choix.ref, totalStock(x) < 1 && x.id !== c.ref); }).join('');
+      d.querySelector('[data-z=couleur]').style.display = C.length ? '' : 'none';
+      k('couleur').innerHTML = C.map(function (x) { return option(x, x + (dispo(x) ? '' : ' (épuisée)'), x === choix.couleur, !dispo(x)); }).join('');
+      k('taille').innerHTML = T.map(function (t) { var n = reste(p, choix.couleur, t); return option(t, t + (n > 0 ? '' : ' (épuisée)'), t === choix.taille, n < 1); }).join('');
+    }
+    listes();
+    d.addEventListener('change', function (ev) {
+      var n = ev.target.dataset.k; if (['ref', 'couleur', 'taille'].indexOf(n) < 0) return; choix[n] = ev.target.value; er.textContent = '';
+      if (n === 'ref') { var p = prods.find(function (x) { return x.id === choix.ref; }); if (p) k('prix').value = (p.id === c.ref ? Number(c.price) : Number(p.prix)).toFixed(2).replace('.', ','); }
+      listes();
+    });
+    d.querySelector('form').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); if (ok.disabled) return; er.textContent = '';
+      var pseudo = k('pseudo').value.trim(), prix = Number(k('prix').value.replace(/[\s€]/g, '').replace(',', '.'));
+      if (pseudo.replace(/[@\s]/g, '').length < 2) { k('pseudo').focus(); return er.textContent = 'Écrivez le pseudo TikTok.'; }
+      if (!(prix > 0 && prix <= 10000)) { k('prix').focus(); return er.textContent = 'Vérifiez le prix.'; }
+      var m = c.ref && window.dlMarge ? window.dlMarge(choix.ref, prix) : null, cle = choix.ref + '|' + prix;
+      if (m && m.niveau === 'perte' && perte !== cle) { perte = cle; return er.textContent = 'À ce prix, vous vendez à perte. Appuyez encore sur Enregistrer pour confirmer.'; }
+      ok.disabled = true; ok.textContent = 'Enregistrement…'; var r;
+      try { r = await sb.rpc('modifier_code_live', { p_id: id, p_ref: choix.ref || null, p_couleur: choix.couleur || null, p_taille: choix.taille, p_pseudo: pseudo, p_prix: prix }); } catch (x) { r = { error: { message: '' } }; }
+      ok.disabled = false; ok.textContent = 'Enregistrer';
+      if (r.error) return er.textContent = r.error.code === 'P0001' ? r.error.message : 'Connexion interrompue. Regardez la liste avant de recommencer.';
+      await syncFromSupabase(true); var neuf = liveCodes.find(function (x) { return x.db_id === id; });
+      d.querySelector('form').innerHTML = '<h3 id="bo-mc-t" style="margin-bottom:8px">Code ' + h(c.code) + ' modifié</h3><p class="bo-art" style="margin:0 0 4px"><strong>' + h(r.data[0].pseudo) + '</strong><br>' + h(r.data[0].description) + ' (' + h(r.data[0].taille) + ') · ' + euro(r.data[0].montant) + '</p><p class="bo-petit">L\'ancienne étiquette n\'est plus bonne : jetez-la.</p><button type="button" class="bo-go" data-etq>Imprimer la nouvelle étiquette</button><button type="button" class="bo-sec" style="width:100%;margin-top:8px" onclick="dlFermerModale()">Fermer</button>';
+      d.querySelector('[data-etq]').onclick = function () { if (neuf) imprimerEtiquetteLive(neuf); }; d.querySelector('[data-etq]').focus();
+    });
+  };
 
   /* ---------- Accueil ---------- */
   var autres = { retours: null, avis: null }, dernier = 0;

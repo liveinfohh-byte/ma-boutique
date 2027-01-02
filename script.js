@@ -94,7 +94,7 @@ async function lireBase(equipe) {
     }
     if (resC.data) {
       liveCodes = resC.data.map(function(c) {
-        return { db_id: c.id, code: c.code, pseudo: c.pseudo_tiktok, prod: c.description, couleur: c.couleur || '', cree: c.created_at, size: c.taille || 'Unique', price: c.montant };
+        return { db_id: c.id, code: c.code, pseudo: c.pseudo_tiktok, prod: c.description, couleur: c.couleur || '', ref: c.produit_ref || '', cree: c.created_at, size: c.taille || 'Unique', price: c.montant };
       });
       setDB('dl_codes', liveCodes);
     }
@@ -229,8 +229,7 @@ function prixFR(n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' �
 let catalogueCharge = false; // vrai dès que la base a répondu
 function renderAll() {
   const cfg = getDB('dl_cfg', { banner: 'NOS LIVES SUR TIKTOK', heroTitle: "L'élégance à petits prix, en direct", heroImg: HERO_DEF });
-  const bDate = document.getElementById('b-date'); const hTitle = document.getElementById('hero-title-display'); const hb = document.getElementById('hero-banner');
-  if (bDate) bDate.textContent = cfg.banner;
+  const hTitle = document.getElementById('hero-title-display'); const hb = document.getElementById('hero-banner');
   if (hTitle) hTitle.textContent = cfg.heroTitle;
   if (hb) {
     const bgUrl = validImg(cfg.heroImg, '');
@@ -595,15 +594,19 @@ function refreshAdmin() {
   if (nextPreview) nextPreview.textContent = getNextSequentialCode();
 
   const cfg = getDB('dl_cfg', { banner: 'NOS LIVES SUR TIKTOK', heroTitle: "L'élégance à petits prix, en direct", heroImg: HERO_DEF });
-  document.getElementById('adm-banner-txt').value = cfg.banner;
-  document.getElementById('adm-hero-title').value = cfg.heroTitle;
-  document.getElementById('adm-hero-img').value = cfg.heroImg.indexOf('data:') === 0 ? '' : cfg.heroImg;
+  // une saisie pas encore enregistrée n'est jamais effacée par la mise à jour automatique
+  const remplir = function(id, v) { const el = document.getElementById(id); if (!el.dataset.modifie && document.activeElement !== el) el.value = v; };
+  const bandeau = document.querySelector('.banner');
+  remplir('adm-banner-txt', window.dlBandeauLu || (bandeau ? bandeau.textContent.trim() : ''));
+  remplir('adm-hero-title', cfg.heroTitle);
+  remplir('adm-hero-img', cfg.heroImg.indexOf('data:') === 0 ? '' : cfg.heroImg);
+  if (window.dlApercuBandeau) window.dlApercuBandeau();
 
   const codesList = document.getElementById('a-codes-list');
   if (codesList) {
     codesList.innerHTML = liveCodes.length ? liveCodes.map(function(c, idx) {
-      return '<div class="row bo-code"><span class="num">' + esc(c.code) + '</span><span class="txt"><strong>' + esc(c.pseudo) + '</strong><br>' + esc(c.prod) + ' (' + esc(c.size) + ') · ' + prixFR(c.price) + '</span>' +
-        '<span class="act"><button type="button" class="bo-sec" onclick="imprimerEtiquetteLive(liveCodes[' + idx + '])">Réimprimer</button>' +
+      return '<div class="row bo-code"><span class="num">' + esc(c.code) + '</span><span class="txt"><strong>' + esc(c.pseudo) + '</strong><br>' + esc(c.prod) + ' (' + esc(c.size) + ') · ' + prixFR(c.price).replace(' ', '\u00a0') + '</span>' +
+        '<span class="act"><button type="button" class="bo-sec" onclick="boModifierCode(' + Number(c.db_id) + ')">Modifier</button><button type="button" class="bo-sec" onclick="imprimerEtiquetteLive(liveCodes[' + idx + '])">Réimprimer</button>' +
         '<button type="button" class="bo-sec rouge" aria-label="Supprimer le code ' + esc(c.code) + ', la pièce revient en stock" onclick="deleteLiveCode(' + idx + ')">Supprimer</button></span></div>';
     }).join('') : '<p style="font-size:12px;color:#666">Aucun code Live généré.</p>';
   }
@@ -928,13 +931,16 @@ async function addPromoCode() {
 
 
 async function saveAppearance() {
-  const b = document.getElementById('adm-banner-txt').value.trim() || 'NOS LIVES SUR TIKTOK';
+  const b = document.getElementById('adm-banner-txt').value.replace(/\s+/g, ' ').trim();
+  if (!b) { document.getElementById('adm-banner-txt').focus(); return toast('Écrivez le texte du bandeau noir'); }
   const t = document.getElementById('adm-hero-title').value.trim() || "L'élégance à petits prix, en direct";
   const im = document.getElementById('adm-hero-img').value.trim() || getDB('dl_cfg', {}).heroImg || HERO_DEF;
   const p = document.getElementById('adm-new-pin').value.trim();
-  setDB('dl_cfg', { banner: b, heroTitle: t, heroImg: im });
   if (p) localStorage.setItem('dl_pin', p);
-  if (sb) { const u = { banner_txt: b, hero_title: t, hero_img: im }; if (p) u.admin_pin = p; const { error } = await sb.from('parametres').update(u).eq('id', 1); if (error) return alert('Erreur : ' + error.message); }
+  if (sb) { const u = { bandeau: b, hero_title: t, hero_img: im }; if (p) u.admin_pin = p; const { error } = await sb.from('parametres').update(u).eq('id', 1); if (error) return alert('Erreur : ' + error.message); }
+  setDB('dl_cfg', { banner: b, heroTitle: t, heroImg: im });
+  window.dlBandeauLu = b; if (window.dlBandeau) window.dlBandeau(b);
+  ['adm-banner-txt', 'adm-hero-title', 'adm-hero-img'].forEach(function(id) { delete document.getElementById(id).dataset.modifie; });
   renderAll(); toast('Réglages enregistrés en ligne');
 }
 

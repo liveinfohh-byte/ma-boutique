@@ -209,6 +209,7 @@ def page_produit(p, ref, slug, img):
 </head>
 <body>
 <div class="banner">POINT RELAIS OFFERT DÈS 100 € EN FRANCE • EXPÉDITION 24 H</div>
+<script src="/bandeau.js?v=1"></script>
 <header>
   <div class="header-top">
     <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
@@ -291,6 +292,7 @@ def page_collection(items):
 </head>
 <body>
 <div class="banner">POINT RELAIS OFFERT DÈS 100 € EN FRANCE • EXPÉDITION 24 H</div>
+<script src="/bandeau.js?v=1"></script>
 <header>
   <div class="header-top">
     <button class="icon-btn" onclick="location.href='/#compte'" aria-label="Compte"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
