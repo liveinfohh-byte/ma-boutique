@@ -655,12 +655,13 @@
       return;
     }
     if (go.dataset.risque === '1' && Date.now() - Number(go.dataset.arme || 0) < 900) return; // double appui trop rapide : le message n'a pas pu être lu
-    var r = await sb.rpc('creer_code_live', { p_ref: ml.ref, p_couleur: ml.couleur || '', p_taille: ml.taille || 'Unique', p_pseudo: pseudo, p_prix: prix });
+    var couleur = ml.couleur || '';
+    var r = await sb.rpc('creer_code_live', { p_ref: ml.ref, p_couleur: couleur, p_taille: ml.taille || 'Unique', p_pseudo: pseudo, p_prix: prix });
     if (r.error) { if (!r.error.code && typeof syncFromSupabase === 'function') await syncFromSupabase(); res.innerHTML = '<p style="color:#c62828;font-weight:700">' + (r.error.code ? e(r.error.message) : 'Connexion coupée. Le code est peut-être déjà créé : regardez la liste ci-dessous avant de recommencer.') + '</p>'; return; }
     var c = r.data[0];
     var pc = mlProduit(), prixCatalogue = pc ? Number(pc.prix) : Number(c.montant);
     var remiseFaite = Number(c.montant) < prixCatalogue ? Math.round((1 - Number(c.montant) / prixCatalogue) * 100) : 0;
-    var item = { code: c.code, pseudo: c.pseudo, prod: c.description, size: c.taille, price: Number(c.montant) };
+    var item = { code: c.code, pseudo: c.pseudo, prod: c.description, couleur: couleur, size: c.taille, price: Number(c.montant) };
     res.innerHTML = '<div style="text-align:center;padding:12px;border:2px dashed #161616;border-radius:12px;margin-top:10px">' +
       '<div style="font-size:12px;font-weight:700">CODE POUR @' + e(c.pseudo.replace(/^@/, '')) + '</div>' +
       '<div style="font-size:38px;font-weight:900;letter-spacing:2px">' + e(c.code) + '</div>' +
