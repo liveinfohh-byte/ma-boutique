@@ -137,8 +137,8 @@ const DL_ADRESSE_RETOUR = {
     var box = document.createElement('div');
     box.className = 'box'; box.id = 'dl-retours'; box.style.marginTop = '14px';
     box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><h3>Retours</h3>' +
-      '<button class="btn" style="padding:6px 10px" onclick="dlChargerRetours()">Actualiser</button></div>' +
-      '<div id="dl-retours-list" style="margin-top:10px"><p style="font-size:12px;color:#666">Cliquez sur Actualiser.</p></div>';
+      '</div>' +
+      '<div id="dl-retours-list" style="margin-top:10px"><p style="font-size:13px;color:#666">Lecture des retours…</p></div>';
     dash.appendChild(box);
   }
 
@@ -151,7 +151,7 @@ const DL_ADRESSE_RETOUR = {
     list.innerHTML = _dlRetours.length ? _dlRetours.map(function (x, i) {
       return '<div class="box" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between">' +
         '<strong>' + e(x.numero_retour) + ' — ' + e(x.numero_commande) + '</strong><span class="tag">' + e(x.statut) + '</span></div>' +
-        '<p style="font-size:12px;color:#555;margin:4px 0">' + e(x.client_nom) + ' • ' + e(x.email) + ' • ' + e(x.telephone) + '</p>' +
+        '<p style="font-size:12px;color:#555;margin:4px 0">' + [x.client_nom, x.email, x.telephone].filter(Boolean).map(e).join(' · ') + '</p>' +
         '<p style="font-size:12px;color:#555">Articles : ' + e(x.articles) + ' — Motif : ' + e(x.motif) + '</p>' +
         '<div class="form-row-2" style="margin-top:6px">' +
         '<select class="inp" style="margin:0" onchange="dlStatutRetour(' + i + ', this.value)">' +
@@ -159,7 +159,7 @@ const DL_ADRESSE_RETOUR = {
           return '<option' + (s === x.statut ? ' selected' : '') + '>' + s + '</option>';
         }).join('') + '</select>' +
         '<input class="inp" style="margin:0" placeholder="N° suivi retour" value="' + e(x.tracking_retour || '') + '" onblur="dlSuiviRetour(' + i + ', this.value)">' +
-        '</div><button class="btn" style="width:100%;margin-top:6px;padding:6px;font-size:11px" onclick="dlImprimerRetourAdmin(' + i + ')">🖨️ Étiquette de retour</button></div>';
+        '</div><button class="btn" style="width:100%;margin-top:6px;padding:6px;font-size:11px" onclick="dlImprimerRetourAdmin(' + i + ')">Imprimer l\'étiquette de retour</button></div>';
     }).join('') : '<p style="font-size:12px;color:#666">Aucune demande de retour.</p>';
   };
   window.dlStatutRetour = async function (i, v) {

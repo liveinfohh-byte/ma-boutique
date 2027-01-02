@@ -768,7 +768,7 @@
     if (r.error) return;
     z.innerHTML = (r.data || []).map(function (p) {
       var etat = !p.actif ? 'désactivé' : (p.expire_le && new Date(p.expire_le) < new Date() ? 'expiré' : (p.usages_max && p.usages >= p.usages_max ? 'épuisé' : 'actif'));
-      return '<div class="row" style="font-size:12px"><span><strong>' + e(p.code) + '</strong> −' + e(p.pct) + ' % • ' + e(p.usages) + (p.usages_max ? '/' + e(p.usages_max) : '') + ' utilisation(s)' +
+      return '<div class="row" style="font-size:12px"><span><strong>' + e(p.code) + '</strong> −' + e(p.pct) + ' % • ' + e(p.usages) + (p.usages_max ? '/' + e(p.usages_max) : '') + ' ' + (p.usages > 1 ? 'utilisations' : 'utilisation') +
         (p.expire_le ? ' • jusqu\'au ' + new Date(p.expire_le).toLocaleDateString('fr-FR') : '') + (p.email_reserve ? ' • réservé ' + e(p.email_reserve) : '') + ' • <em>' + etat + '</em></span>' +
         (p.actif ? '<button type="button" class="btn" style="padding:4px 8px;font-size:11px" onclick="dlStopPromo(\'' + e(p.code) + '\')">Désactiver</button>' : '') + '</div>';
     }).join('') || '<p style="font-size:12px;color:#666">Aucun code.</p>';
@@ -994,7 +994,7 @@
     var dash = document.getElementById('a-dash'); if (!dash || dash.style.display !== 'block' || document.getElementById('dl-direct-btn')) return;
     var b = document.createElement('button'); b.id = 'dl-direct-btn'; b.type = 'button'; b.className = 'btn';
     b.style.cssText = 'width:100%;margin:0 0 10px;background:#fff;color:#161616;font-size:12px';
-    function maj() { b.textContent = directCoupe() ? '⏸️ Mise à jour automatique : coupée (toucher pour réactiver)' : '🔄 Mise à jour automatique : active (toucher pour couper)'; }
+    function maj() { b.textContent = directCoupe() ? 'Commandes et stock en direct : arrêté. Relancer' : 'Commandes et stock en direct : allumé. Arrêter'; }
     b.onclick = function () { try { directCoupe() ? localStorage.removeItem('dl_direct_off') : localStorage.setItem('dl_direct_off', '1'); } catch (er) {} maj(); if (!directCoupe()) { brancherDirect(); rafraichirDirect(); } else if (window._dlDirect) { try { sb.removeChannel(window._dlDirect); } catch (er) {} window._dlDirect = null; } };
     maj(); dash.insertBefore(b, dash.firstChild);
   }, 1500);

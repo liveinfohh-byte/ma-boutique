@@ -66,7 +66,11 @@
     '#bo-form[hidden]{display:none!important}',
     '#p-admin #a-prods>.row{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap}#p-admin #a-prods .bo-ph{width:52px;height:64px;border-radius:8px;object-fit:cover;flex:none;background:#eee4df}#p-admin #a-prods>.row>span{min-width:130px}#p-admin #a-prods>.row button{min-height:40px}',
     '#bo-promo hr{display:none}#t-apparence>.btn{margin:0 0 10px!important}',
-    '#p-admin #a-codes-list .row button{min-width:42px;min-height:42px}',
+    '#p-admin .bo-code{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 12px}.bo-code .num{flex:none;min-width:58px;padding:9px 0;border-radius:10px;background:#f6e3e6;color:#7a2e3b;font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.bo-code .txt{flex:1;min-width:170px;font-size:14px;line-height:1.45}.bo-code .act,.bo-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}@media(min-width:900px){.bo-code .act,#a-prods .bo-act{width:auto;min-width:220px}}',
+    '#p-admin .bo-sec.rouge{color:#b3261e;border-color:#e7b9b5}#p-admin .bo-sec.vert{background:#24602a;border-color:#24602a;color:#fff}',
+    '.bo-stock{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:99px;font-style:normal;font-size:12.5px;font-weight:700;background:#e3f0e4;color:#24602a}.bo-stock.bas{background:#fff4d6;color:#7a5200}.bo-stock.vide{background:#fbe6e4;color:#a3261d}#p-admin #a-prods>.row>span{line-height:1.45}',
+    '#bo-sommaire{margin-bottom:12px}#p-admin #bo-compte .btn{margin:0 0 10px!important}#p-admin #bo-compte .btn:last-child{margin:0!important}.bo-champ{display:block;font-size:13px;font-weight:600;color:#4c413d}.bo-champ .inp{width:100%;margin-top:4px;font-weight:400}#p-admin .bo-aide{font-size:13px;line-height:1.5;color:#6b6460;margin:0 0 10px}',
+    '#bo-tete .ic.nom{border:1px solid var(--border);background:#fff;height:46px}#bo-tete .ic.nom[aria-current=page]{background:#161616;border-color:#161616}#bo-tete .ic.nom[aria-current=page] span{color:#faf2ef}',
     '#p-admin .bo-vue button.btn{min-height:44px}',
     '#p-admin #dl-hero-cards,#t-stats .kpi-grid{display:none!important}',
     '.bo-gros{font-size:38px;line-height:1.1;font-weight:700;letter-spacing:-.5px;color:#161616;margin:2px 0 6px;font-variant-numeric:tabular-nums}.bo-petit{font-size:13.5px;color:#6b6460}.bo-evo{display:inline-block;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:700;margin-right:6px}',
@@ -83,7 +87,7 @@
   function bouton(o) { return '<button type="button" data-o="' + o[0] + '">' + svg(ICO[o[0]]) + '<span>' + o[1] + '</span></button>'; }
   var tete = document.createElement('div'); tete.id = 'bo-tete';
   tete.innerHTML = '<div class="l1"><button type="button" class="ic" id="bo-sortir" aria-label="Retour à la boutique">' + svg('<path d="M15 5l-7 7 7 7"/>') + '</button><b>Ma boutique</b>' +
-    '<button type="button" id="bo-direct"><i></i><span>Hors live</span></button>' +
+    '<button type="button" id="bo-direct"><i></i><span>Live éteint</span></button>' +
     '<button type="button" class="ic nom" data-o="reglages" aria-label="Réglages">' + svg(ICO.reglages) + '<span>Réglages</span></button></div>' +
     '<nav id="bo-nav" aria-label="Back-office">' + ONGLETS.map(bouton).join('') + '</nav>';
   dash.insertBefore(tete, dash.firstChild);
@@ -166,10 +170,24 @@
       var n = $(id), p = PLACE[id]; if (!n || p[0].contains(n)) return;
       if (p[1]) p[0].insertBefore(n, p[0].firstChild); else p[0].appendChild(n);
     });
+    var an = $('dl-annonce'); if (an && !$('bo-liste-inscrites')) { var bi = document.createElement('button'); bi.type = 'button'; bi.id = 'bo-liste-inscrites'; bi.className = 'bo-sec'; bi.style.cssText = 'width:100%;margin-top:10px'; bi.textContent = 'Télécharger la liste des inscrites'; bi.onclick = function () { window.dlExportNewsletter(); }; an.appendChild(bi); }
     if (dash.firstElementChild !== tete) dash.insertBefore(tete, dash.firstChild);
   }
   ranger();
   clientes.appendChild(promo); // après les retours et les avis
+  // Clientes : un sommaire en haut, pour aller droit au bon bloc
+  var sommaire = document.createElement('div'); sommaire.id = 'bo-sommaire'; sommaire.className = 'bo-filtres'; sommaire.setAttribute('role', 'group'); sommaire.setAttribute('aria-label', 'Aller à');
+  sommaire.innerHTML = [['dl-retours', 'Retours'], ['dl-admin-mkt', 'Avis'], ['dl-annonce', 'Écrire aux inscrites'], ['bo-promo', 'Codes promo']].map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+  clientes.insertBefore(sommaire, clientes.querySelector('h2').nextSibling);
+  sommaire.addEventListener('click', function (ev) { var b = ev.target.closest('[data-v]'), n = b && $(b.dataset.v); if (n) window.scrollTo({ top: n.getBoundingClientRect().top + window.scrollY - tete.offsetHeight - 12, behavior: 'smooth' }); });
+  // Codes promo : chaque case a son nom écrit au-dessus
+  [['pr-code', 'Nom du code'], ['pr-pct', 'Remise (%)'], ['pr-fin', 'Dernier jour (facultatif)'], ['pr-max', 'Maximum (facultatif)']].forEach(function (x) { var el = $(x[0]); if (!el) return; var l = document.createElement('label'); l.className = 'bo-champ'; l.textContent = x[1]; el.parentNode.insertBefore(l, el); l.appendChild(el); });
+  (function () { var t = promo.querySelector('h3'), b = promo.querySelector('button[onclick^="addPromoCode"]'); if (t) t.textContent = 'Codes promo'; if (b) b.textContent = 'Créer le code promo'; if ($('pr-code')) $('pr-code').placeholder = 'VIP15'; if ($('pr-pct')) $('pr-pct').placeholder = '15'; if ($('pr-max')) $('pr-max').placeholder = '100'; })();
+  // Réglages : le lien technique de la photo est rangé, le compte est à part
+  (function () {
+    var u = $('adm-hero-img'); if (u) { var d = document.createElement('details'); d.innerHTML = '<summary>Utiliser un lien de photo</summary>'; u.parentNode.insertBefore(d, u); d.appendChild(u); }
+    var c = carte('bo-compte', 'Cet appareil'); reg.appendChild(c); PLACE['dl-direct-btn'] = [c]; PLACE['dl-deconnexion'] = [c];
+  })();
   new MutationObserver(ranger).observe(dash, { childList: true });
 
   /* ---------- Navigation ---------- */
@@ -468,6 +486,7 @@ for (var t = 0; t < g.length; t++) { var z = orders.findIndex(function (y) { ret
       [autres.avis, 'avis à valider', '', 'clientes'], [bas.length, pl(bas.length, 'pièce à réassortir', 'pièces à réassortir'), bas.slice(0, 3).map(function (p) { var s = totalStock(p); return p.nom + (s > 0 ? ' (reste ' + s + ')' : ' (épuisée)'); }).join(', ') + (bas.length > 3 ? '…' : ''), 'produits']];
     $('bo-faire').innerHTML = L.map(function (x) { return '<button type="button" data-v="' + x[3] + '"' + (x[0] ? '' : ' class="zero"') + '><span class="n">' + (x[0] === null ? '–' : x[0] || '✓') + '</span><span class="t">' + (x[0] === 0 ? (/^commande/.test(x[1]) ? 'Aucune commande en attente de paiement' : 'Aucun' + (/^pièce/.test(x[1]) ? 'e ' : ' ') + x[1]) : x[1]) + (x[2] && x[0] ? '<small>' + h(x[2]) + '</small>' : '') + '</span>' + svg('<path d="M9 5l7 7-7 7"/>') + '</button>'; }).join('');
     if (ventes) $('bo-ca').innerHTML = [['jour', 'Encaissé aujourd\'hui'], ['mois', 'Encaissé ce mois']].map(function (x) { return '<button type="button" class="bo-carte" data-p="' + x[0] + '"><span class="bo-petit">' + x[1] + '</span><b>' + euro(encaisse(x[0])) + '</b></button>'; }).join('');
+    var so = $('bo-sommaire'); if (so) [['dl-retours', 'Retours', autres.retours], ['dl-admin-mkt', 'Avis', autres.avis]].forEach(function (x) { so.querySelector('[data-v=' + x[0] + ']').textContent = x[1] + (x[2] ? ' (' + x[2] + ')' : ''); });
     [['commandes', a + b], ['clientes', (autres.retours || 0) + (autres.avis || 0)]].forEach(function (x) {
       var t = tete.querySelector('[data-o=' + x[0] + ']'), e = t.querySelector('em'); if (e) e.remove();
       if (x[1]) t.insertAdjacentHTML('beforeend', '<em aria-label="' + x[1] + ' à traiter">' + x[1] + '</em>');
@@ -489,7 +508,7 @@ for (var t = 0; t < g.length; t++) { var z = orders.findIndex(function (y) { ret
     var o = ouvert(); document.body.classList.toggle('bo-on', !!o);
     if (o && !etait) { aller(actif, false); dessiner(); accueilMaj(); compter(); window.scrollTo(0, 0); }
     etait = o;
-    var d = $('bo-direct'), on = !!window.dlEnDirect; if (d.classList.contains('on') !== on) { d.classList.toggle('on', on); d.lastElementChild.textContent = on ? 'En direct' : 'Hors live'; }
+    var d = $('bo-direct'), on = !!window.dlEnDirect; if (d.classList.contains('on') !== on) { d.classList.toggle('on', on); d.lastElementChild.textContent = on ? 'En direct' : 'Live éteint'; }
   }
   var mo = new MutationObserver(etat); mo.observe(page, { attributes: true, attributeFilter: ['class'] }); mo.observe(dash, { attributes: true, attributeFilter: ['style'] });
   setInterval(function () { etat(); if (ouvert()) compter(); }, 1000);

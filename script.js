@@ -602,14 +602,15 @@ function refreshAdmin() {
   const codesList = document.getElementById('a-codes-list');
   if (codesList) {
     codesList.innerHTML = liveCodes.length ? liveCodes.map(function(c, idx) {
-      return '<div class="row"><span style="font-size:13px"><span class="tag">' + esc(c.code) + '</span> <strong>' + esc(c.pseudo) + '</strong> — ' + esc(c.prod) + ' (' + esc(c.size) + ') • ' + esc(c.price) + ' €</span>' +
-        '<span style="display:flex;gap:6px;flex-shrink:0"><button class="btn" style="padding:4px 8px" title="Réimprimer l\'étiquette" aria-label="Réimprimer l\'étiquette" onclick="imprimerEtiquetteLive(liveCodes[' + idx + '])">🖨️</button>' +
-        '<button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" title="Supprimer (la pièce revient en stock)" aria-label="Supprimer le code" onclick="deleteLiveCode(' + idx + ')">✕</button></span></div>';
+      return '<div class="row bo-code"><span class="num">' + esc(c.code) + '</span><span class="txt"><strong>' + esc(c.pseudo) + '</strong><br>' + esc(c.prod) + ' (' + esc(c.size) + ') · ' + prixFR(c.price) + '</span>' +
+        '<span class="act"><button type="button" class="bo-sec" onclick="imprimerEtiquetteLive(liveCodes[' + idx + '])">Réimprimer</button>' +
+        '<button type="button" class="bo-sec rouge" aria-label="Supprimer le code ' + esc(c.code) + ', la pièce revient en stock" onclick="deleteLiveCode(' + idx + ')">Supprimer</button></span></div>';
     }).join('') : '<p style="font-size:12px;color:#666">Aucun code Live généré.</p>';
   }
 
   document.getElementById('a-prods').innerHTML = prods.map(function(p, i) {
-    return '<div class="row"><span style="flex:1"><strong>' + esc(p.nom) + '</strong> (' + p.prix + ' €) — stock ' + totalStock(p) + ((p.couleurs || []).length ? ' · ' + p.couleurs.length + ' coul.' : '') + '</span><div style="display:flex;gap:6px"><button class="btn" style="padding:6px 10px" onclick="editProd(' + i + ')">Modifier</button><button class="btn" style="padding:6px 10px;background:var(--rose);border-color:var(--rose)" onclick="deleteProd(' + i + ')">Supprimer</button></div></div>';
+    const st = totalStock(p), nc = (p.couleurs || []).length;
+    return '<div class="row"><span style="flex:1"><strong>' + esc(p.nom) + '</strong><br>' + prixFR(p.prix) + (nc ? ' · ' + nc + (nc > 1 ? ' couleurs' : ' couleur') : '') + '<br><em class="bo-stock ' + (st <= 0 ? 'vide' : st <= 2 ? 'bas' : 'ok') + '">' + (st <= 0 ? 'Épuisée' : st <= 2 ? 'Reste ' + st : st + ' en stock') + '</em></span><div class="bo-act"><button type="button" class="bo-sec" onclick="editProd(' + i + ')">Modifier</button><button type="button" class="bo-sec rouge" aria-label="Supprimer ' + esc(p.nom) + '" onclick="deleteProd(' + i + ')">Supprimer</button></div></div>';
   }).join('');
 
   const searchInp = document.getElementById('adm-order-search');

@@ -120,9 +120,7 @@
     if (!dash || document.getElementById('dl-admin-mkt')) return;
     var b = document.createElement('div');
     b.className = 'box'; b.id = 'dl-admin-mkt'; b.style.marginTop = '14px';
-    b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Avis & Newsletter</h3>' +
-      '<div style="display:flex;gap:6px"><button class="btn" style="padding:6px 10px" onclick="dlAdminAvis()">Avis à valider</button>' +
-      '<button class="btn" style="padding:6px 10px" onclick="dlExportNewsletter()">Export newsletter</button></div></div>' +
+    b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Avis à valider</h3></div>' +
       '<div id="dl-admin-avis" style="margin-top:10px"></div>';
     dash.appendChild(b);
   }
@@ -132,10 +130,10 @@
     if (r.error) { box.textContent = r.error.message; return; }
     window._dlAvis = r.data || [];
     box.innerHTML = _dlAvis.length ? _dlAvis.map(function (x, i) {
-      return '<div class="row" style="align-items:flex-start;gap:8px"><span style="flex:1;font-size:13px"><strong>' + e(x.pseudo) + '</strong> ' +
+      return '<div class="row" style="align-items:flex-start;gap:8px;border:0;padding-bottom:0"><span style="flex:1;font-size:14px;line-height:1.5"><strong>' + e(x.pseudo) + '</strong> ' +
         '★'.repeat(Math.max(0, Math.min(5, Math.round(Number(x.note) || 0)))) + '<br>' + e(x.commentaire) + '</span>' +
-        '<button class="btn" style="padding:4px 8px;background:#2e7d32;border-color:#2e7d32" onclick="dlValiderAvis(' + i + ',true)">✓</button>' +
-        '<button class="btn" style="padding:4px 8px;background:var(--rose);border-color:var(--rose)" onclick="dlValiderAvis(' + i + ',false)">✕</button></div>';
+        '</div><div class="bo-act" style="margin-top:8px"><button type="button" class="bo-sec vert" onclick="dlValiderAvis(' + i + ',true)">Publier</button>' +
+        '<button type="button" class="bo-sec rouge" onclick="dlValiderAvis(' + i + ',false)">Supprimer</button></div>';
     }).join('') : '<p style="font-size:12px;color:#666">Aucun avis en attente.</p>';
   };
   var avisOccupe = false;
