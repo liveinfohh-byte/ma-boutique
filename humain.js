@@ -2,7 +2,7 @@
    Presque toujours invisible ; au pire, une case à cocher s'affiche au-dessus du bouton.
    C'est le serveur qui décide : si la vérification échoue ici, on continue et il accepte ou refuse. */
 (function () {
-  var CLE_SITE = ''; // clé publique du widget Turnstile « Discount Live » ; vide = anti-robot éteint
+  var CLE_SITE = '0x4AAAAAAHNwYlWBFX3TADfA'; // clé publique du widget Turnstile « Discount Live » ; vide = anti-robot éteint
   var script = null;
   function charger() {
     if (!script) script = new Promise(function (ok, non) {
