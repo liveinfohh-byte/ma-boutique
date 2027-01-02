@@ -94,7 +94,7 @@ async function lireBase(equipe) {
     }
     if (resC.data) {
       liveCodes = resC.data.map(function(c) {
-        return { db_id: c.id, code: c.code, pseudo: c.pseudo_tiktok, prod: c.description, couleur: c.couleur || '', size: c.taille || 'Unique', price: c.montant };
+        return { db_id: c.id, code: c.code, pseudo: c.pseudo_tiktok, prod: c.description, couleur: c.couleur || '', cree: c.created_at, size: c.taille || 'Unique', price: c.montant };
       });
       setDB('dl_codes', liveCodes);
     }
@@ -1100,35 +1100,44 @@ window.deleteLiveCode = async function(idx) {
   toast('Code supprimé');
 };
 
-// Étiquette d'un code live (petite étiquette) : code, pseudo, couleur, taille et, en petit, la commande déjà en cours de la cliente
+// Étiquette d'un code live (petite étiquette) : code, pseudo, couleur, taille et, en petit, ses autres codes du même live (pour regrouper)
 function pseudoSimple(p) { return String(p || '').normalize('NFKC').toLowerCase().replace(/[@\s'"`<>\u00A0\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, ''); }
-function commandesEnCoursDe(pseudo) { // ni annulées, ni essais, ni déjà expédiées : seulement ce qui peut partir ensemble
-  const p = pseudoSimple(pseudo);
-  return !p ? [] : orders.filter(function(o) { return pseudoSimple(o.pseudo) === p && !/^(annul|test|exp[ée]di|livr)/i.test(o.status || ''); });
+async function autresCodesDuLive(item) { // ses autres codes du même live (6 h autour), même déjà mis au panier ou commandés ; null = base injoignable
+  const p = pseudoSimple(item.pseudo), t = item.cree ? new Date(item.cree).getTime() : Date.now(), h = 6 * 3600 * 1000;
+  if (!p || !sb) return p ? null : [];
+  const lecture = sb.from('codes_live').select('code,pseudo_tiktok,created_at').gte('created_at', new Date(t - h).toISOString()).lte('created_at', new Date(t + h).toISOString()).order('created_at');
+  const rep = await Promise.race([lecture, new Promise(function(fin) { setTimeout(function() { fin({ error: true }); }, 5000); })]).catch(function() { return { error: true }; });
+  if (rep.error) return null;
+  return rep.data.filter(function(c) { return pseudoSimple(c.pseudo_tiktok) === p && c.code !== item.code; }).map(function(c) { return c.code; });
 }
 const ETIQUETTE_LIVE = { largeur: 45, hauteur: 30 }; // en mm : seul endroit à changer, tout le reste s'adapte
-function htmlEtiquetteLive(item) {
+function htmlEtiquetteLive(item, autres) {
   let nom = String(item.prod || ''), couleur = item.couleur || '';
   if (couleur && nom.endsWith(' – ' + couleur)) nom = nom.slice(0, -(couleur.length + 3));
   const pseudo = '@' + String(item.pseudo || '').trim().replace(/^@+/, '');
-  const cmds = commandesEnCoursDe(item.pseudo), taille = item.size || 'Unique';
+  const avec = 'Avec : ' + autres.join(', '), taille = item.size || 'Unique';
   const serre = function(t, max, place) { return ' style="font-size:' + Math.min(max, place / (t.length * 0.62)).toFixed(2) + 'em"'; }; // un texte long rétrécit au lieu d'être coupé
   return '<div class="lbl"><div class="haut"><b class="code">' + esc(item.code) + '</b><span class="prix">' + Number(item.price || 0).toFixed(2).replace('.', ',') + ' €</span></div>' +
     '<div class="ps"' + serre(pseudo, 4.4, 41) + '>' + esc(pseudo) + '</div>' +
     '<div class="tc"><b class="t"' + serre(taille, 4.4, 17) + '>' + esc(taille) + '</b>' + (couleur ? '<b class="c"' + serre(couleur, 3.6, 41 - Math.min(17, taille.length * 2.75) - 4) + '>' + esc(couleur) + '</b>' : '') + '</div>' +
     '<div class="art">' + esc(nom) + '</div>' +
-    (cmds.length ? '<div class="cmd">Déjà : ' + esc(cmds[0].id) + (commandeEncaissee(cmds[0].status) ? '' : ' (non payée)') + (cmds.length > 1 ? ' + ' + (cmds.length - 1) : '') + '</div>' : '') + '</div>';
+    (autres.length ? '<div class="cmd"' + serre(avec, 2.9, 41) + '>' + esc(avec) + '</div>' : '') + '</div>';
 }
-function imprimerEtiquetteLive(item) {
+async function imprimerEtiquetteLive(item) {
   if (!item) return;
   const w = window.open('', '_blank', 'width=420,height=400');
   if (!w) return toast('Autorisez les fenetres pop-up pour imprimer');
+  w.document.write('<p style="font-family:sans-serif">Préparation de l\'étiquette…</p>'); // fenêtre ouverte tout de suite, sinon le navigateur la bloque
+  const autres = await autresCodesDuLive(item);
+  if (w.closed) return;
+  if (!autres) toast('Connexion coupée : l\'étiquette sort sans les autres codes de la cliente');
+  w.document.open();
   const L = ETIQUETTE_LIVE.largeur, H = ETIQUETTE_LIVE.hauteur;
   w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Code ' + esc(item.code) + '</title><style>@page{size:' + L + 'mm ' + H + 'mm;margin:0}body{font-family:Arial,sans-serif;margin:0;color:#000}' +
     '.lbl{font-size:' + Math.min(L / 45, H / 30).toFixed(3) + 'mm;width:' + L + 'mm;height:' + (H - 0.3) + 'mm;box-sizing:border-box;padding:1.4em 2em;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;white-space:nowrap}' +
     '.haut,.tc{display:flex;justify-content:space-between;align-items:center}.code{font-size:10em;line-height:.85;font-weight:900}.prix{font-size:3.6em;font-weight:700}' +
     '.ps{font-weight:800;line-height:1.1}.tc{border-top:.3em solid #000;border-bottom:.3em solid #000;padding:.5em 0}.t,.c{line-height:1.1}' +
-    '.art,.cmd{overflow:hidden;text-overflow:ellipsis}.art{font-size:2.5em;line-height:1.15}.cmd{font-size:2.5em;line-height:1.15;font-weight:700}</style></head><body>' + htmlEtiquetteLive(item) + '<script>window.print();<\/script></body></html>');
+    '.art,.cmd{overflow:hidden;text-overflow:ellipsis}.art{font-size:2.5em;line-height:1.15}.cmd{line-height:1.15;font-weight:700}</style></head><body>' + htmlEtiquetteLive(item, autres || []) + '<script>window.print();<\/script></body></html>');
   w.document.close();
 }
 
